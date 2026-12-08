@@ -21,6 +21,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 |---|---|
 | [generate-and-qc.md](generate-and-qc.md) | Building structures from PORMAKE blocks or SMILES linkers, or reading your own CIFs; the structural checks |
 | [describe.md](describe.md) | Composition, pore geometry (Zeo++) and xTB proxies; stored results and cluster job arrays |
+| [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |
 | [export.md](export.md) | Filters, the bundle, `validate` and `merge`, and the JSON Schemas |
 

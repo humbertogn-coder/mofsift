@@ -22,8 +22,8 @@ stays empty, and the result is a folder that explains itself. It is meant for ch
 deserves a DFT calculation, not for replacing one.
 
 > **Status: pre-alpha, no release yet** (version `0.1.0.dev0`). Every stage of the pipeline runs:
-> `generate`, `qc`, `describe` (composition, pore geometry, xTB), `score` (synthetic-accessibility
-> components), `filter` and `export`. The tests run on Linux with every tool, and on Windows for
+> `generate`, `qc`, `describe` (composition, pore geometry, xTB, and an optional pre-relaxation),
+> `score` (synthetic-accessibility components), `filter` and `export`. The tests run on Linux with every tool, and on Windows for
 > the parts that need none of the optional tools (PORMAKE, Zeo++, xTB). What is still to be
 > checked before a first release is listed in [docs/releasing.md](docs/releasing.md).
 
@@ -34,6 +34,8 @@ two minutes of computing. All the documentation: [docs/](docs/README.md).
 
 - All structures are **hypothetical**. Passing the structural checks does not make a framework
   stable or synthesisable.
+- The optional pre-relaxation is a **screen** with a machine-learned potential. A framework that
+  keeps its shape in it is not thereby stable.
 - A low band gap is **not** electrical conductivity.
 - xTB band gaps are **proxies**. How well they follow DFT gaps depends on the chemistry; for
   open-shell transition-metal frameworks, which are often the low-gap candidates, treat them as
@@ -59,7 +61,8 @@ skipped and the table says why. Smaller installs:
 pip install -e .                 # core: config, structure I/O, QC, SMILES linkers, linker scores
 pip install -e ".[generate]"     # + PORMAKE (structure assembly)
 pip install -e ".[zeo,xtb]"      # + pyzeo and tblite
-pip install -e ".[all,dev]"      # everything, plus pytest and ruff
+pip install -e ".[relax]"        # + chgnet for the optional pre-relaxation (brings PyTorch, several GB)
+pip install -e ".[all,dev]"      # everything except chgnet, plus pytest and ruff
 ```
 
 `pyzeo` and `tblite` have no Windows wheels. On Windows the core tier and PORMAKE work natively;
@@ -97,7 +100,8 @@ work/
   03_describe.csv        the same rows plus composition, pore geometry and xTB columns
   04_score.csv           the same rows plus the synthetic-accessibility components
   05_filter.csv          the same rows plus filter_pass and the filters each row failed
-  describe/              one stored result per structure and sub-stage (reused on later runs)
+  describe/              one stored result per structure and sub-stage (reused on later runs);
+                         with the pre-relaxation on, also the relaxed structures
   run.log                what ran, what was skipped, and why
   *.meta.json            what produced each table (versions, config hash, counts)
   structures/<id>.cif    one CIF per structure
@@ -117,6 +121,12 @@ qc get the last two. Every result is stored per structure, so an interrupted run
 a table can be split over cluster jobs (`--block 3/20`) and assembled afterwards, even on a
 machine without the tools. If pyzeo or tblite is missing the stage is skipped with a warning.
 Columns, settings and what the xTB numbers mean: [docs/describe.md](docs/describe.md).
+
+Optionally, the structures are **relaxed first** with a machine-learned potential (CHGNet). The
+relaxation marks the frameworks that do not keep their shape (`relax_pass`), and pore geometry
+and xTB are then computed on the relaxed structure; `descriptor_structure` says for every row
+which geometry was used. It is off unless the config sets `describe.relax.enabled: true`, and it
+needs `pip install -e ".[relax]"`. See [docs/relax.md](docs/relax.md).
 Installing the tools (Linux, Windows with WSL, clusters): [docs/install.md](docs/install.md).
 
 ### Synthetic-accessibility components
@@ -213,7 +223,8 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 | 5 | Filter and export: table + viewer bundle + manifest; `merge`; `validate` | done |
 | 6 | Viewer for bundles: the Bundles section of [MOF Discovery Studio](https://github.com/humbertogn-coder/MOF_Discovery_Studio) | done |
 | 7 | Tutorial, reference pages, contribution guide, release checklist | done |
-| 8 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
+| 8 | Optional pre-relaxation with a machine-learned potential (CHGNet) | done |
+| 9 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
 
 ## Development
 

@@ -1,21 +1,26 @@
-"""The describe stage: composition, pore geometry and xTB descriptors.
+"""The describe stage: composition, pre-relaxation, pore geometry and xTB descriptors.
 
-Three sub-stages, each with its own status columns:
+Four sub-stages, each with its own status columns:
 
 * ``describe.composition``  from the formula; no optional tool;
+* ``describe.relax``        relaxation with a machine-learned potential (CHGNet); off by default;
 * ``describe.geometry``     Zeo++ (pyzeo or the ``network`` binary);
 * ``describe.xtb``          periodic GFN-xTB (tblite).
 
-Geometry and xTB are slow, so every result is stored per structure (see ``cache``) and
-reused. That is also how a cluster is used: jobs compute blocks of the table
+Relaxation, geometry and xTB are slow, so every result is stored per structure (see
+``cache``) and reused. That is also how a cluster is used: jobs compute blocks of the table
 (``block=(i, n)``) and write only those files; a later call assembles the table from them,
 and that call does not need the tools to be installed.
+
+Geometry and xTB read the relaxed structure of a row when the relaxation gave one that
+passed its checks, and the structure as built otherwise. The column
+``descriptor_structure`` says which, for every row.
 """
 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Set
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -25,11 +30,12 @@ import pandas as pd
 
 from mofsift.chem import count_symbols, parse_formula
 from mofsift.config import Config
-from mofsift.describe import cache, composition, geometry, xtb
+from mofsift.describe import cache, composition, geometry, relax, xtb
 from mofsift.describe.isolate import WorkerError
 from mofsift.io.structures import StructureError, read_structure
 from mofsift.io.tables import register_columns, sha256_file
 from mofsift.plan import StagePlan
+from mofsift.qc.stage import building_block_bonds
 from mofsift.stages import (
     STATUS_FAILED,
     STATUS_OK,
@@ -39,9 +45,10 @@ from mofsift.stages import (
 )
 
 STAGE = "describe"
-SUBSTAGES = ("composition", "geometry", "xtb")
+SUBSTAGES = ("composition", "relax", "geometry", "xtb")
 VALUE_COLUMNS = {
     "composition": composition.COLUMNS,
+    "relax": {**relax.COLUMNS, **relax.DERIVED},
     "geometry": geometry.COLUMNS,
     "xtb": xtb.COLUMNS,
 }
@@ -49,7 +56,9 @@ for _name, _columns in VALUE_COLUMNS.items():
     _s, _r = status_columns(f"describe.{_name}")
     register_columns({**_columns, _s: "string", _r: "string"})
 
-Backend = Callable[[Path, dict[str, Any], float | None], dict[str, Any]]
+Backend = Callable[..., dict[str, Any]]
+"""Called with (structure file, settings, time limit in seconds); the relaxation also gets
+``target``, the file to write the relaxed structure to."""
 Progress = Callable[[str, int, int, str, str, str | None], None]
 """Called per structure with (sub-stage, position, total, name, status, detail)."""
 
@@ -62,6 +71,16 @@ class SubstageReport:
     from_cache: int = 0
     reasons: dict[str, int] = field(default_factory=dict)
     not_run_because: str | None = None  # set when the tool is missing or the sub-stage is disabled
+    summary: dict[str, int] = field(default_factory=dict)  # counts worth a line of their own
+
+
+@dataclass
+class _Choice:
+    """Which structure pore geometry and xTB read, as decided by the relaxation."""
+
+    relaxed: dict[str, Path] = field(default_factory=dict)  # rows that use the relaxed structure
+    waiting: Set[str] = frozenset()  # rows whose relaxation is still to be computed
+    rejected: Set[str] = frozenset()  # rows with relax_pass false
 
 
 @dataclass
@@ -101,7 +120,11 @@ def default_backends(cfg: Config) -> dict[str, Backend]:
         geometry_backend: Backend = partial(geometry.compute_zeopp, executable=executable)
     else:
         geometry_backend = geometry.compute_pyzeo
-    return {"geometry": geometry.with_fallback(geometry_backend), "xtb": xtb.compute_tblite}
+    return {
+        "relax": relax.compute_chgnet,
+        "geometry": geometry.with_fallback(geometry_backend),
+        "xtb": xtb.compute_tblite,
+    }
 
 
 def _value(row: pd.Series, column: str) -> Any:
@@ -167,7 +190,17 @@ def _composition(
     return rows, report
 
 
-# ---------------------------------------------------------- geometry / xtb
+# -------------------------------------------------- relax / geometry / xtb
+def _artifact_is_there(stored: dict[str, Any], artifact: Path) -> bool:
+    """True when the file a stored result goes with is still the one that was written."""
+    if stored["status"] != STATUS_OK:
+        return True  # a failed calculation leaves no file
+    try:
+        return stored.get("artifact_sha256") == sha256_file(artifact)
+    except OSError:
+        return False
+
+
 def _slow_substage(
     name: str,
     table: pd.DataFrame,
@@ -183,17 +216,31 @@ def _slow_substage(
     backend: Backend,
     max_atoms: int | None,
     progress: Progress | None,
-) -> tuple[list[dict[str, Any]], SubstageReport]:
+    columns: Mapping[str, str] | None = None,
+    artifact: Callable[[str], Path] | None = None,
+    choice: _Choice | None = None,
+) -> tuple[list[dict[str, Any]], SubstageReport, set[str]]:
+    """One slow sub-stage over the table: reuse what is stored, compute what this call may.
+
+    ``columns`` are the values one calculation must return (default: every value column of
+    the sub-stage). With ``artifact`` the calculation also writes a file per record, and a
+    stored result counts only while that file is unchanged. ``choice`` says which structure
+    to read. The third value returned is the set of records that have a structure and no
+    result yet because this call was not asked to compute them.
+    """
     s_col, r_col = status_columns(f"describe.{name}")
-    columns = VALUE_COLUMNS[name]
+    columns = VALUE_COLUMNS[name] if columns is None else columns
+    choice = choice or _Choice()
     disabled = plan.action == "skip" and plan.reason == "disabled in the config"
     has_qc = "qc_pass" in table.columns
     rows: list[dict[str, Any]] = []
+    pending: set[str] = set()
     computed = cached = 0
     total = len(table)
     for position, (record_id, row) in enumerate(table.iterrows()):
-        out: dict[str, Any] = dict.fromkeys([*columns, s_col, r_col], pd.NA)
+        out: dict[str, Any] = dict.fromkeys([*VALUE_COLUMNS[name], s_col, r_col], pd.NA)
         label = _value(row, "name") or str(record_id)
+        rid = str(record_id)
 
         def skip(reason: str, out: dict[str, Any] = out) -> None:
             out[s_col], out[r_col] = STATUS_SKIPPED, reason
@@ -205,11 +252,16 @@ def _slow_substage(
             skip("no structure")
         elif cfg.describe.only_qc_passed and has_qc and _value(row, "qc_pass") is not True:
             skip("did not pass qc" if _value(row, "qc_pass") is False else "qc did not run")
+        elif rid in choice.waiting:
+            skip("the relaxation of this structure has not run yet")
+        elif cfg.describe.only_relax_passed and rid in choice.rejected:
+            skip("did not pass the relaxation checks")
         elif max_atoms is not None and n_atoms is not None and n_atoms > max_atoms:
             skip(f"{n_atoms} atoms; describe.{name}.max_atoms is {max_atoms}")
         else:
-            cif = workdir / row["cif_path"]
-            path = cache.cache_path(workdir, name, str(record_id))
+            cif = choice.relaxed.get(rid, workdir / row["cif_path"])
+            path = cache.cache_path(workdir, name, rid)
+            target = artifact(rid) if artifact is not None else None
             try:
                 key = cache.cache_key(name, options, sha256_file(cif))
             except OSError:
@@ -219,16 +271,25 @@ def _slow_substage(
             in_block = block is None or position % block[1] == block[0] - 1
             wanted = selected and in_block and plan.action == "run"
             stored = None if (force and wanted) else cache.load(path, key)
+            if stored is not None and target is not None and not _artifact_is_there(stored, target):
+                stored = None
             source = "from an earlier run"
             if stored is None and wanted:
                 started = time.monotonic()
                 extra: dict[str, Any] = {"settings": options}
                 try:
-                    values = backend(cif, options, timeout)
+                    if target is None:
+                        values = backend(cif, options, timeout)
+                    else:
+                        values = backend(cif, options, timeout, target=target)
                     missing = [c for c in columns if values.get(c) is None]
+                    if target is not None and not missing and not target.is_file():
+                        raise WorkerError("no structure file was written", values)
                     if missing:
                         raise WorkerError(f"no result for {', '.join(missing)}", values)
                     status, kept = STATUS_OK, {c: values[c] for c in columns}
+                    if target is not None:
+                        extra["artifact_sha256"] = sha256_file(target)
                 except WorkerError as err:
                     status = STATUS_FAILED
                     kept = {c: err.partial[c] for c in columns if err.partial.get(c) is not None}
@@ -250,16 +311,95 @@ def _slow_substage(
                     progress(name, position + 1, total, label, stored["status"], detail)
             elif plan.action != "run":
                 skip(plan.reason or "not available")
-            elif not selected:
-                skip("not requested in this call")
             else:
-                skip("outside the block of this call")
+                pending.add(rid)
+                skip("not requested in this call" if not selected else "outside the block of this call")
         rows.append(out)
     report = _report(name, rows)
     report.computed, report.from_cache = computed, cached
     if plan.action != "run":
         report.not_run_because = plan.reason
-    return rows, report
+    return rows, report, pending
+
+
+def _relax_reasons(cfg: Config, workdir: Path, rid: str, row: pd.Series, out: dict[str, Any]) -> list[str]:
+    """Why a relaxed structure does not have ``relax_pass`` (see ``relax.assess``).
+
+    The answer depends on the limits and on the qc settings of the config, so it is not part
+    of the stored relaxation. It is stored on its own, and worked out again only when one of
+    them, the relaxed structure or the bond list has changed.
+    """
+    settings = cfg.describe.relax
+    relaxed = relax.relaxed_path(workdir, rid)
+    bond_file = (workdir / row["cif_path"]).with_suffix(".build.json")
+    try:
+        inputs = {
+            "volume_change": out["relax_volume_change"],
+            "max_angle_change": out["relax_max_angle_change"],
+            "max_volume_change": settings.max_volume_change,
+            "max_angle_change_allowed": settings.max_angle_change,
+            "qc": cfg.qc.model_dump(mode="json"),
+            "bonds": sha256_file(bond_file) if bond_file.is_file() else None,
+        }
+        path = cache.cache_path(workdir, "relax_check", rid)
+        key = cache.cache_key("relax_check", inputs, sha256_file(relaxed))
+        stored = cache.load(path, key)
+        if stored is None:
+            reasons = relax.assess(
+                inputs["volume_change"],
+                inputs["max_angle_change"],
+                read_structure(relaxed),
+                max_volume_change=settings.max_volume_change,
+                max_angle_change_allowed=settings.max_angle_change,
+                qc=cfg.qc,
+                bonds=building_block_bonds(workdir, row["cif_path"]),
+            )
+            stored = cache.store(path, key, STATUS_OK, {"reasons": reasons})
+        return list(stored["values"]["reasons"])
+    except (OSError, StructureError, ValueError) as err:
+        return [f"the relaxed structure cannot be read: {err}"]
+
+
+def _relax(
+    table: pd.DataFrame, cfg: Config, workdir: Path, **kwargs: Any
+) -> tuple[list[dict[str, Any]], SubstageReport, _Choice]:
+    """The relaxation, and from it the structure that pore geometry and xTB read."""
+    settings = cfg.describe.relax
+    s_col, _ = status_columns("describe.relax")
+    rows, report, pending = _slow_substage(
+        "relax",
+        table,
+        cfg,
+        workdir,
+        columns=relax.COLUMNS,
+        artifact=partial(relax.relaxed_path, workdir),
+        max_atoms=settings.max_atoms,
+        **kwargs,
+    )
+    choice = _Choice(waiting=frozenset(pending) if settings.use_for_descriptors else frozenset())
+    rejected: set[str] = set()
+    for (record_id, row), out in zip(table.iterrows(), rows, strict=True):
+        rid = str(record_id)
+        if out[s_col] == STATUS_OK:
+            path = relax.relaxed_path(workdir, rid)
+            reasons = _relax_reasons(cfg, workdir, rid, row, out)
+            out["relax_pass"] = not reasons
+            out["relax_reasons"] = "; ".join(reasons) if reasons else pd.NA
+            if reasons:
+                rejected.add(rid)
+            elif settings.use_for_descriptors:
+                choice.relaxed[rid] = path
+        if _has_structure(row):
+            out["descriptor_structure"] = relax.RELAXED if rid in choice.relaxed else relax.GENERATED
+    choice.rejected = frozenset(rejected)
+    ok = [out for out in rows if out[s_col] == STATUS_OK]
+    if ok:
+        report.summary = {
+            "passed": sum(out["relax_pass"] is True for out in ok),
+            "not_passed": len(rejected),
+            "not_converged": sum(out["relax_converged"] is False for out in ok),
+        }
+    return rows, report, choice
 
 
 def run(
@@ -291,6 +431,22 @@ def run(
     rows, reports["composition"] = _composition(table, workdir, desc.composition)
     out = _attach(table, rows, "composition")
 
+    rlx = desc.relax
+    rows, reports["relax"], choice = _relax(
+        out,
+        cfg,
+        workdir,
+        options=relax.settings(rlx.model, rlx.fmax, rlx.max_steps, rlx.relax_cell),
+        timeout=rlx.timeout_minutes * 60 if rlx.timeout_minutes else None,
+        plan=plans["describe.relax"],
+        selected="relax" in only,
+        block=block,
+        force=force,
+        backend=backends["relax"],
+        progress=progress,
+    )
+    out = _attach(out, rows, "relax")
+
     geo, xt = desc.geometry, desc.xtb
     slow = (
         (
@@ -307,7 +463,7 @@ def run(
         ),
     )
     for name, options, minutes, max_atoms in slow:
-        rows, reports[name] = _slow_substage(
+        rows, reports[name], _ = _slow_substage(
             name,
             out,
             cfg,
@@ -321,6 +477,7 @@ def run(
             backend=backends[name],
             max_atoms=max_atoms,
             progress=progress,
+            choice=choice,
         )
         out = _attach(out, rows, name)
     return DescribeResult(out, reports)

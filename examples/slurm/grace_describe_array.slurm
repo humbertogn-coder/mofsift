@@ -1,5 +1,7 @@
 #!/bin/bash
-# Pore geometry and xTB on Grace (TAMU HPRC), one block of the table per array task.
+# Pore geometry and xTB on Grace (TAMU HPRC), one block of the table per array task. With
+# describe.relax.enabled: true in the config, each task relaxes its block first (CHGNet, on the
+# CPU cores of the task).
 #
 #   mofsift generate config.yaml && mofsift qc config.yaml                 # first, once (login node)
 #   sbatch --account=YOUR_ACCOUNT --array=1-20 examples/slurm/grace_describe_array.slurm
@@ -13,7 +15,7 @@
 #SBATCH --time=24:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8             # threads for xTB; Zeo++ uses one
+#SBATCH --cpus-per-task=8             # threads for xTB and CHGNet; Zeo++ uses one
 #SBATCH --mem=32G
 #SBATCH --output=mofsift-describe-%A_%a.out
 
@@ -32,5 +34,5 @@ export OMP_STACKSIZE=4G               # a large thread stack, as the xtb documen
 ulimit -s unlimited || true
 
 cd "$SLURM_SUBMIT_DIR"
-mofsift describe "$CONFIG" --only geometry,xtb \
+mofsift describe "$CONFIG" --only relax,geometry,xtb \
     --block "${SLURM_ARRAY_TASK_ID}/${SLURM_ARRAY_TASK_COUNT}"

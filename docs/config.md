@@ -70,8 +70,27 @@ Descriptors added to every candidate: composition, pore geometry and xTB proxies
 
 | Key | Accepts | Default | Meaning |
 |---|---|---|---|
-| `describe.only_qc_passed` | true / false | `true` | Run pore geometry and xTB only on structures that passed qc. Set to false to run them on every structure. |
+| `describe.only_qc_passed` | true / false | `true` | Run the relaxation, pore geometry and xTB only on structures that passed qc. Set to false to run them on every structure. |
+| `describe.only_relax_passed` | true / false | `true` | Do not run pore geometry and xTB on structures that have relax_pass false. Rows that were not relaxed are not affected. |
 | `describe.composition` | true / false | `true` | Composition statistics (always available). |
+
+## `describe.relax`
+
+Pre-relaxation with a machine-learned interatomic potential (CHGNet).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `describe.relax.enabled` | true / false \| `auto` | `false` | false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when chgnet is installed, otherwise skip and record why. |
+| `describe.relax.model` | `chgnet` | `chgnet` | The potential. This version knows the pretrained CHGNet model. |
+| `describe.relax.fmax` | number (> 0) | `0.05` | Stop when the largest force is below this (eV/angstrom). With relax_cell the stress on the cell counts as a force too. |
+| `describe.relax.max_steps` | whole number (>= 1) | `1500` | Largest number of optimiser steps. A run that needs more is recorded with relax_converged false. |
+| `describe.relax.relax_cell` | true / false | `true` | Relax the cell together with the atoms. false = atoms only, fixed cell. |
+| `describe.relax.max_atoms` | whole number (> 0) | `500` | Structures above this size are not relaxed. |
+| `describe.relax.max_volume_change` | number (> 0) | `20.0` | Largest accepted change of the cell volume, in percent. Above it the row gets relax_pass false. |
+| `describe.relax.max_angle_change` | number (> 0) | `10.0` | Largest accepted change of a cell angle, in degrees. Above it the row gets relax_pass false. |
+| `describe.relax.use_for_descriptors` | true / false | `true` | Compute pore geometry and xTB on the relaxed structure where it has relax_pass true. false = always use the structure as built; the relaxation is then a screen only. |
+| `describe.relax.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
+| `describe.relax.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and chgnet is not installed. |
 
 ## `describe.geometry`
 

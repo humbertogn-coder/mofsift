@@ -87,6 +87,28 @@ Guide: [describe.md](describe.md).
 | `describe_composition_status` | string |  | Whether the composition descriptors were computed: ok, skipped or failed. |
 | `describe_composition_skip_reason` | string |  | Why, when the status is not ok. |
 
+## describe: pre-relaxation (CHGNet)
+
+Guide: [relax.md](relax.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `relax_model` | string |  | Potential used for the relaxation, with its version. |
+| `relax_converged` | boolean |  | The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell is relaxed, for the cell as well. |
+| `relax_n_steps` | integer |  | Optimiser steps taken. |
+| `relax_fmax_initial` | number | eV/angstrom | Largest force on an atom in the structure as built. |
+| `relax_fmax_final` | number | eV/angstrom | Largest force on an atom in the relaxed structure. |
+| `relax_energy_change` | number | eV/atom | Energy of the relaxed structure minus that of the structure as built, from the potential. |
+| `relax_volume` | number | angstrom3 | Cell volume of the relaxed structure. |
+| `relax_density` | number | g/cm3 | Density of the relaxed structure. |
+| `relax_volume_change` | number | percent | Change of the cell volume in the relaxation. |
+| `relax_max_angle_change` | number | degree | Largest change of a cell angle in the relaxation. |
+| `relax_pass` | boolean |  | The cell changed less than the limits of the config and the relaxed structure passes the structural checks. A screen with a machine-learned potential, not a proof of stability. |
+| `relax_reasons` | string |  | Why relax_pass is false, separated by ; . |
+| `descriptor_structure` | string |  | Structure that pore geometry and xTB read, and that an export carries: relaxed or generated. |
+| `describe_relax_status` | string |  | Whether the relaxation ran: ok, skipped or failed. |
+| `describe_relax_skip_reason` | string |  | Why, when the status is not ok. |
+
 ## describe: pore geometry (Zeo++)
 
 Guide: [describe.md](describe.md).

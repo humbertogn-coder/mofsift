@@ -17,13 +17,29 @@ def test_everything_runs_when_all_tools_are_present(example_dict):
         "generate",
         "qc",
         "describe.composition",
+        "describe.relax",
         "describe.geometry",
         "describe.xtb",
         "score",
         "filter",
         "export",
     ]
+    # the relaxation is the one stage that is off unless the config turns it on
+    relax = plan.pop("describe.relax")
+    assert relax.action == "skip" and relax.reason == "disabled in the config"
     assert all(p.action == "run" for p in plan.values())
+
+
+def test_the_relaxation_runs_only_when_asked_for(minimal_dict):
+    with_chgnet = {**ALL, "chgnet": True}
+    assert _plan(minimal_dict, with_chgnet)["describe.relax"].action == "skip"
+    minimal_dict["describe"] = {"relax": {"enabled": "auto"}}
+    assert _plan(minimal_dict, with_chgnet)["describe.relax"].action == "run"
+    missing = _plan(minimal_dict, ALL)["describe.relax"]
+    assert missing.action == "skip" and "mofsift[relax]" in missing.reason
+    minimal_dict["describe"] = {"relax": {"enabled": True, "on_missing": "error"}}
+    assert _plan(minimal_dict, ALL)["describe.relax"].action == "error"
+    assert _plan(minimal_dict, with_chgnet)["describe.relax"].action == "run"
 
 
 def test_missing_optional_tools_are_skipped_with_a_reason(example_dict):

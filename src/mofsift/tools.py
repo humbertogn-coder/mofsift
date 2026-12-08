@@ -206,6 +206,14 @@ def default_tools(cfg: ToolsConfig | None = None) -> list[Tool]:
             "pip install 'mofsift[xtb]' (Linux/macOS; on Windows use WSL or a cluster)",
         ),
         PythonTool(
+            "chgnet",
+            "chgnet",
+            "chgnet",
+            "relax",
+            "describe.relax (off unless the config turns it on)",
+            "pip install 'mofsift[relax]' (installs PyTorch, several GB)",
+        ),
+        PythonTool(
             "scikit-learn",
             "sklearn",
             "scikit-learn",

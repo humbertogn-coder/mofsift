@@ -56,6 +56,7 @@ sbatch --account=YOUR_ACCOUNT --export=ALL,CONFIG=mofsift.yaml --array=1-20 \
     /scratch/user/$USER/mofsift/examples/slurm/grace_describe_array.slurm
 squeue -u $USER                   # wait until the array has finished
 mofsift describe mofsift.yaml     # assembles the table from the stored results
+                                  # (and computes whatever a task did not finish)
 mofsift score mofsift.yaml
 mofsift filter mofsift.yaml
 mofsift export mofsift.yaml       # writes the bundle: export/<project>/
@@ -63,6 +64,11 @@ mofsift validate export/<project>
 ```
 
 The bundle is the folder to copy to the laptop or to share; it does not need the `work/` folder.
+
+With the [pre-relaxation](relax.md) turned on in the config (`describe.relax.enabled: true`, and
+`pip install -e "mofsift[relax]"` once), the same array does it: each task relaxes the structures
+of its block and then describes them. Give the tasks more time, since a relaxation takes minutes
+per structure.
 
 To update the installation later: `cd /scratch/user/$USER/mofsift && git pull`.
 

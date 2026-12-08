@@ -69,6 +69,7 @@ Config mofsift.yaml: valid (project first_screening, hash …)
   generate              run   9 candidate(s)
   qc                    run
   describe.composition  run
+  describe.relax        skip  disabled in the config
   describe.geometry     run
   describe.xtb          run
   score                 run   components: …
@@ -78,6 +79,8 @@ Config mofsift.yaml: valid (project first_screening, hash …)
 
 A misspelt key, an unknown building block or a filter on a column that does not exist would be
 reported here, before any time is spent. A stage whose tool is missing says `skip` and why.
+`describe.relax` is the optional pre-relaxation, which stays off in this tutorial
+([relax.md](relax.md)).
 
 ## 3. Run it
 
@@ -103,6 +106,8 @@ qc: 9 row(s): 8 ok, 1 skipped, 0 failed; 6 passed the checks, 2 did not
 …
 describe.composition: 9 row(s): 8 ok, 1 skipped, 0 failed
     1 x no structure
+describe.relax: 9 row(s): 0 ok, 9 skipped, 0 failed
+    9 x disabled in the config
 describe.geometry: 9 row(s): 6 ok, 3 skipped, 0 failed (computed 6, reused 0)
     2 x did not pass qc
     1 x no structure
@@ -166,7 +171,8 @@ How to read it:
   derived from the QMOF database: 355 with BDC, 67 with BPDC, 15 with the amino linker. It is an
   indication of how familiar the linker is, not a probability that the framework can be made.
 - **xTB gaps are proxies** computed on geometries that were not relaxed. Use them to rank and to
-  choose what to compute with a better method, not as results.
+  choose what to compute with a better method, not as results. The optional
+  [pre-relaxation](relax.md) relaxes the structures first.
 
 [describe.md](describe.md) and [limitations.md](limitations.md) say more about each number.
 
@@ -350,6 +356,7 @@ What is different when mofsift did not build the structure:
 | You want to | Read |
 |---|---|
 | Run the slow stages on a cluster and continue on your laptop | [running.md](running.md), [describe.md](describe.md#on-a-cluster) |
+| Relax the structures first, and leave out the frameworks that lose their shape | [relax.md](relax.md) |
 | Join bundles from several configs or two machines | [export.md](export.md#mofsift-merge) |
 | Use your own linkers or building blocks | [generate-and-qc.md](generate-and-qc.md#linkers-from-smiles) |
 | Understand the synthetic-accessibility components | [score.md](score.md), [score-validation.md](score-validation.md) |

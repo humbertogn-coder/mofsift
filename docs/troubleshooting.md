@@ -57,6 +57,9 @@ and in the `_skip_reason` column. The usual ones:
 | Reason | What to do |
 |---|---|
 | `did not pass qc` | Nothing, or set `describe.only_qc_passed: false` to describe every structure |
+| `disabled in the config` (on `describe.relax`) | Nothing: the pre-relaxation is off unless `describe.relax.enabled` is `true` or `auto` ([relax.md](relax.md)) |
+| `did not pass the relaxation checks` | The framework lost its shape in the pre-relaxation; `relax_reasons` says how. Set `describe.only_relax_passed: false` to describe it anyway, as built |
+| `the relaxation of this structure has not run yet` | Run `mofsift describe config.yaml` (or the remaining `--only relax` blocks) first; the descriptors wait for the relaxed structure |
 | `324 atoms; describe.xtb.max_atoms is 300` | Raise `describe.xtb.max_atoms`; larger cells take longer |
 | `432 atoms expected; generate.max_atoms is 400` | Raise `generate.max_atoms`, or leave it out for no limit |
 | `no structure` | The structure was not built; look at `generate_skip_reason` |

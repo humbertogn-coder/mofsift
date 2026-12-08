@@ -18,6 +18,7 @@ def test_descriptions_are_complete():
         "generate",
         "qc",
         "describe.composition",
+        "describe.relax",
         "describe.geometry",
         "describe.xtb",
         "score",

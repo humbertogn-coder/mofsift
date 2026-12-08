@@ -107,6 +107,44 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "describe.composition", "Spread of the Pauling electronegativity over all atoms."
     ),
     **_status("describe.composition", "the composition descriptors were computed"),
+    # ------------------------------------------------------- describe.relax
+    "relax_model": ColumnInfo("describe.relax", "Potential used for the relaxation, with its version."),
+    "relax_converged": ColumnInfo(
+        "describe.relax",
+        "The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell "
+        "is relaxed, for the cell as well.",
+    ),
+    "relax_n_steps": ColumnInfo("describe.relax", "Optimiser steps taken."),
+    "relax_fmax_initial": ColumnInfo(
+        "describe.relax", "Largest force on an atom in the structure as built.", "eV/angstrom"
+    ),
+    "relax_fmax_final": ColumnInfo(
+        "describe.relax", "Largest force on an atom in the relaxed structure.", "eV/angstrom"
+    ),
+    "relax_energy_change": ColumnInfo(
+        "describe.relax",
+        "Energy of the relaxed structure minus that of the structure as built, from the potential.",
+        "eV/atom",
+    ),
+    "relax_volume": ColumnInfo("describe.relax", "Cell volume of the relaxed structure.", "angstrom3"),
+    "relax_density": ColumnInfo("describe.relax", "Density of the relaxed structure.", "g/cm3"),
+    "relax_volume_change": ColumnInfo(
+        "describe.relax", "Change of the cell volume in the relaxation.", "percent"
+    ),
+    "relax_max_angle_change": ColumnInfo(
+        "describe.relax", "Largest change of a cell angle in the relaxation.", "degree"
+    ),
+    "relax_pass": ColumnInfo(
+        "describe.relax",
+        "The cell changed less than the limits of the config and the relaxed structure passes the "
+        "structural checks. A screen with a machine-learned potential, not a proof of stability.",
+    ),
+    "relax_reasons": ColumnInfo("describe.relax", "Why relax_pass is false, separated by ; ."),
+    "descriptor_structure": ColumnInfo(
+        "describe.relax",
+        "Structure that pore geometry and xTB read, and that an export carries: relaxed or generated.",
+    ),
+    **_status("describe.relax", "the relaxation ran"),
     # ---------------------------------------------------- describe.geometry
     "zeo_high_accuracy": ColumnInfo(
         "describe.geometry", "Zeo++ accuracy setting that produced this row: OCC, DEF or off."

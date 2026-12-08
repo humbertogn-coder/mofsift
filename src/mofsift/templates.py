@@ -34,8 +34,21 @@ qc:                          # built-in structural checks; distances in angstrom
   max_node_rmsd: 0.30        # node-to-vertex misfit reported by PORMAKE; null = do not check
 
 describe:
-  only_qc_passed: true       # pore geometry and xTB only for structures that passed qc
+  only_qc_passed: true       # relaxation, pore geometry and xTB only for structures that passed qc
+  only_relax_passed: true    # no pore geometry or xTB for structures with relax_pass false
   composition: true          # composition statistics (always available)
+  relax:                     # pre-relaxation with a machine-learned potential (CHGNet)
+    enabled: false           # false | true | auto. Minutes per structure; needs mofsift[relax]
+    model: chgnet
+    fmax: 0.05               # eV/angstrom: stop when the largest force is below this
+    max_steps: 1500          # more steps needed -> relax_converged is false
+    relax_cell: true         # false = atoms only, fixed cell
+    max_atoms: 500           # larger structures are not relaxed
+    max_volume_change: 20.0  # percent; above it relax_pass is false
+    max_angle_change: 10.0   # degrees; above it relax_pass is false
+    use_for_descriptors: true   # pore geometry and xTB read the relaxed structure when it passed
+    timeout_minutes: null    # per structure
+    on_missing: skip         # used when enabled: true and chgnet is missing: skip | error
   geometry:                  # pore diameters, accessible surface and volume from Zeo++
     enabled: auto            # auto = run if the tool is installed, else skip and say so
     tool: pyzeo              # pyzeo (pip) | zeopp (the 'network' binary)

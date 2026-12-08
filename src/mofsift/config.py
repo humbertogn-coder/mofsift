@@ -220,15 +220,74 @@ class XtbConfig(_Model):
     )
 
 
+class RelaxConfig(_Model):
+    """Pre-relaxation with a machine-learned interatomic potential (CHGNet)."""
+
+    enabled: AutoBool = Field(
+        False,
+        description="false = never run (the default: a relaxation takes minutes per structure and "
+        "changes the structure the descriptors are computed on); true = the relaxation is wanted "
+        "(see on_missing); auto = run when chgnet is installed, otherwise skip and record why.",
+    )
+    model: Literal["chgnet"] = Field(
+        "chgnet", description="The potential. This version knows the pretrained CHGNet model."
+    )
+    fmax: float = Field(
+        0.05,
+        gt=0,
+        description="Stop when the largest force is below this (eV/angstrom). With relax_cell the "
+        "stress on the cell counts as a force too.",
+    )
+    max_steps: int = Field(
+        1500,
+        ge=1,
+        description="Largest number of optimiser steps. A run that needs more is recorded with "
+        "relax_converged false.",
+    )
+    relax_cell: bool = Field(
+        True, description="Relax the cell together with the atoms. false = atoms only, fixed cell."
+    )
+    max_atoms: int = Field(500, gt=0, description="Structures above this size are not relaxed.")
+    max_volume_change: float = Field(
+        20.0,
+        gt=0,
+        description="Largest accepted change of the cell volume, in percent. Above it the row gets "
+        "relax_pass false.",
+    )
+    max_angle_change: float = Field(
+        10.0,
+        gt=0,
+        description="Largest accepted change of a cell angle, in degrees. Above it the row gets "
+        "relax_pass false.",
+    )
+    use_for_descriptors: bool = Field(
+        True,
+        description="Compute pore geometry and xTB on the relaxed structure where it has relax_pass "
+        "true. false = always use the structure as built; the relaxation is then a screen only.",
+    )
+    timeout_minutes: float | None = Field(
+        None, gt=0, description="Stop a structure that takes longer than this and record it as failed."
+    )
+    on_missing: Literal["skip", "error"] = Field(
+        "skip", description="What to do when enabled is true and chgnet is not installed."
+    )
+
+
 class DescribeConfig(_Model):
     """Descriptors added to every candidate: composition, pore geometry and xTB proxies."""
 
     only_qc_passed: bool = Field(
         True,
-        description="Run pore geometry and xTB only on structures that passed qc. Set to false to run "
-        "them on every structure.",
+        description="Run the relaxation, pore geometry and xTB only on structures that passed qc. Set "
+        "to false to run them on every structure.",
+    )
+    only_relax_passed: bool = Field(
+        True,
+        description="Do not run pore geometry and xTB on structures that have relax_pass false. Rows "
+        "that were not relaxed are not affected.",
     )
     composition: bool = Field(True, description="Composition statistics (always available).")
+    relax: RelaxConfig = Field(default_factory=RelaxConfig)
     geometry: GeometryConfig = Field(default_factory=GeometryConfig)
     xtb: XtbConfig = Field(default_factory=XtbConfig)
 

@@ -87,6 +87,9 @@ export:
 - **`candidates.csv`** is written like the work tables: UTF-8, an empty cell is a missing value.
   `cif_path` is relative to the bundle (`structures/<id>.cif`), and empty for a record without
   a file in the bundle, so a path never points at nothing.
+- **`structures/<id>.cif`** is the structure the descriptors of that row were computed on. With
+  the [pre-relaxation](relax.md) on, that is the relaxed structure for the rows whose
+  `descriptor_structure` is `relaxed`, and the structure as built for the others.
 - **`candidates.json`** holds one record per row, one per line:
   `{"id": "ms-…", "name": "pcu__N16__E14", …, "xtb_gap": 2.8622, …}`. A missing value is `null`.
   The keys are the columns of the table, in the same order.

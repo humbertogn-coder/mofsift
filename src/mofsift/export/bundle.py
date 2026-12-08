@@ -315,9 +315,21 @@ def notices(columns: Sequence[str]) -> list[str]:
             "qc_pass means the geometry passed geometric and compositional checks. It is not a "
             "statement about stability."
         )
-    if "xtb_gap" in names:
+    if "relax_pass" in names:
         out.append(
-            "xtb_gap is a semi-empirical proxy computed on an unrelaxed geometry, not a DFT or "
+            "relax_pass comes from a relaxation with a machine-learned potential trained mostly on "
+            "inorganic crystals. It is a screen for frameworks that lose their shape, not a proof of "
+            "stability. descriptor_structure says which rows were described on the relaxed structure "
+            "and which on the structure as built; the bundle carries that structure."
+        )
+    if "xtb_gap" in names:
+        geometry = (
+            "the structure named in descriptor_structure"
+            if "descriptor_structure" in names
+            else "an unrelaxed geometry"
+        )
+        out.append(
+            f"xtb_gap is a semi-empirical proxy computed on {geometry}, not a DFT or "
             "measured band gap. For open-shell transition-metal frameworks treat it as unvalidated; "
             "rows with xtb_unpaired_electrons other than 0 are not comparable with the others."
         )

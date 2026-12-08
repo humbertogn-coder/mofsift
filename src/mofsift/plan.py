@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 from mofsift.columns import COLUMN_INFO
-from mofsift.config import Config, GeometryConfig, XtbConfig
+from mofsift.config import Config, GeometryConfig, RelaxConfig, XtbConfig
 from mofsift.filters import ID_NAME, validate_expression
 
 Action = Literal["run", "skip", "error"]
@@ -28,7 +28,9 @@ class StagePlan:
         return asdict(self)
 
 
-def _optional(stage: str, block: GeometryConfig | XtbConfig, tool: str, found: bool, hint: str) -> StagePlan:
+def _optional(
+    stage: str, block: GeometryConfig | XtbConfig | RelaxConfig, tool: str, found: bool, hint: str
+) -> StagePlan:
     if block.enabled is False:
         return StagePlan(stage, "skip", "disabled in the config")
     if found:
@@ -61,6 +63,15 @@ def plan_stages(cfg: Config, available: Mapping[str, bool]) -> list[StagePlan]:
         plans.append(StagePlan("describe.composition", "run"))
     else:
         plans.append(StagePlan("describe.composition", "skip", "disabled in the config"))
+    plans.append(
+        _optional(
+            "describe.relax",
+            cfg.describe.relax,
+            "chgnet",
+            available.get("chgnet", False),
+            "pip install 'mofsift[relax]'",
+        )
+    )
     geo = cfg.describe.geometry
     if geo.tool == "pyzeo":
         geo_tool, geo_hint = "pyzeo", "pip install 'mofsift[zeo]'"

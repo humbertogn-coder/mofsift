@@ -81,7 +81,7 @@ def _result_row(res: QCResult) -> dict[str, Any]:
     }
 
 
-def _bonds(workdir: Path, cif_path: str) -> list[list[int]] | None:
+def building_block_bonds(workdir: Path, cif_path: str) -> list[list[int]] | None:
     """Bond list written by the generate stage next to the CIF, if there is one."""
     record = (workdir / cif_path).with_suffix(".build.json")
     if not record.is_file():
@@ -128,7 +128,7 @@ def run(table: pd.DataFrame, cfg: Config, workdir: Path) -> pd.DataFrame:
             result = check_atoms(
                 atoms,
                 cfg.qc,
-                bonds=_bonds(workdir, cif_path),
+                bonds=building_block_bonds(workdir, cif_path),
                 expected_counts=parse_formula(expected) if expected is not None else None,
                 node_rmsd=_value(row, "node_rmsd"),
             )

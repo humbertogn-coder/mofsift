@@ -1,6 +1,6 @@
 """Per-structure result files, so that slow calculations are never repeated.
 
-Each geometry or xTB result is stored in ``<workdir>/describe/<substage>/<id>.json`` with a
+Each relaxation, geometry or xTB result is stored in ``<workdir>/describe/<substage>/<id>.json`` with a
 key made from the settings and the content of the structure file. A result is reused only
 when the key matches. Because the files are independent, blocks of a table can be computed
 by separate jobs on a cluster and assembled later, on any machine, without the tool.

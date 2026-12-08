@@ -1,5 +1,6 @@
 #!/bin/bash
-# Pore geometry and xTB for one block of the table. Submit as a job array:
+# Pore geometry and xTB for one block of the table (after the pre-relaxation of that block,
+# when the config turns it on). Submit as a job array:
 #
 #   mofsift generate config.yaml && mofsift qc config.yaml      # first, once
 #   sbatch --array=1-20 examples/slurm/describe_array.slurm     # 20 blocks
@@ -29,5 +30,5 @@ export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}
 export OMP_STACKSIZE=4G                        # a large thread stack, as the xtb documentation advises
 ulimit -s unlimited || true
 
-mofsift describe "$CONFIG" --only geometry,xtb \
+mofsift describe "$CONFIG" --only relax,geometry,xtb \
     --block "${SLURM_ARRAY_TASK_ID}/${SLURM_ARRAY_TASK_COUNT}"

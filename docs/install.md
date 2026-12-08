@@ -8,6 +8,7 @@ mofsift needs Python 3.11, 3.12 or 3.13.
 | Structure assembly | PORMAKE (`mofsift[generate]`) | pip | pip (not tested by us on Windows) |
 | Pore geometry | pyzeo (`mofsift[zeo]`) | pip | no Windows build: use WSL or a cluster |
 | xTB | tblite (`mofsift[xtb]`) | pip | no Windows build on PyPI: use WSL or a cluster |
+| Pre-relaxation (optional, off by default) | chgnet (`mofsift[relax]`) | pip; brings PyTorch, several GB | pip (not tested by us on Windows) |
 
 `mofsift doctor` shows what is installed and, with a config, which stages will run.
 
@@ -18,6 +19,9 @@ python -m venv ~/venvs/mofsift && source ~/venvs/mofsift/bin/activate
 pip install -e ".[all]"        # from the repository folder
 mofsift doctor
 ```
+
+`all` does not include the pre-relaxation, because chgnet brings PyTorch. Add it when you want
+it ([relax.md](relax.md)): `pip install -e ".[all,relax]"`.
 
 With conda: `conda env create -f environment.yml`.
 

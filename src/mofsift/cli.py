@@ -30,6 +30,7 @@ from mofsift.runner import (
     Run,
     RunnerError,
     StageOutcome,
+    relax_summary_text,
     run_describe,
     run_export,
     run_filter,
@@ -282,6 +283,8 @@ def _do_describe(run_: Run, only: tuple[str, ...], block: tuple[int, int] | None
         if name != "composition" and (rep["computed"] or rep["from_cache"]):
             line += f" (computed {rep['computed']}, reused {rep['from_cache']})"
         typer.echo(line)
+        if rep.get("summary"):
+            typer.echo(f"    {relax_summary_text(rep['summary'])}")
         for reason, count in rep["reasons"].items():
             typer.echo(f"    {count} x {reason}")
     if outcome.written:
@@ -294,11 +297,18 @@ def _do_describe(run_: Run, only: tuple[str, ...], block: tuple[int, int] | None
     for warning in outcome.warnings:
         typer.echo("", err=True)
         typer.echo(f"WARNING: {warning}", err=True)
-        typer.echo(
-            "         Its columns are empty. Pore geometry and xTB are the main descriptors of mofsift;\n"
-            "         see docs/install.md (on Windows they run under WSL, or on a cluster).",
-            err=True,
-        )
+        if warning.startswith("describe.relax "):
+            typer.echo(
+                "         No structure was relaxed, so pore geometry and xTB used the structures as\n"
+                "         built (descriptor_structure says so). See docs/relax.md.",
+                err=True,
+            )
+        else:
+            typer.echo(
+                "         Its columns are empty. Pore geometry and xTB are the main descriptors of mofsift;\n"
+                "         see docs/install.md (on Windows they run under WSL, or on a cluster).",
+                err=True,
+            )
     return outcome
 
 
@@ -333,7 +343,7 @@ def describe_command(
     force: bool = typer.Option(False, "--force", help="Compute again instead of reusing stored results."),
     quiet: bool = _QUIET_OPT,
 ) -> None:
-    """Add composition, pore geometry (Zeo++) and xTB descriptors."""
+    """Add composition, pore geometry (Zeo++) and xTB descriptors; relax first if the config says so."""
     try:
         chosen, part = parse_only(only), parse_block(block)
     except ValueError as err:

@@ -1,4 +1,4 @@
-"""Describe stage: composition, pore geometry (Zeo++) and electronic proxies (xTB)."""
+"""Describe stage: composition, optional pre-relaxation (CHGNet), pore geometry (Zeo++), xTB proxies."""
 
 from mofsift.describe.composition import composition_features, primary_metal
 from mofsift.describe.isolate import WorkerError

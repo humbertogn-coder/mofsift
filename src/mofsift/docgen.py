@@ -39,6 +39,7 @@ _GROUP_TITLES = {
     "generate": ("generate", "generate-and-qc.md"),
     "qc": ("qc", "generate-and-qc.md"),
     "describe.composition": ("describe: composition", "describe.md"),
+    "describe.relax": ("describe: pre-relaxation (CHGNet)", "relax.md"),
     "describe.geometry": ("describe: pore geometry (Zeo++)", "describe.md"),
     "describe.xtb": ("describe: xTB", "describe.md"),
     "score": ("score", "score.md"),

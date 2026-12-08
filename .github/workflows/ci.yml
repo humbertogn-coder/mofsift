@@ -79,6 +79,21 @@ jobs:
           mofsift merge examples/export/pormake_small examples/export/linkers_from_smiles --out examples/export/both --project both --on-conflict first
           mofsift validate examples/export/both
 
+  relax:
+    name: tests with CHGNet (pre-relaxation)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install PyTorch for the CPU, then mofsift with chgnet
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,generate,zeo,xtb,relax]"
+      - name: Real relaxations
+        run: pytest -m relax
+
   build:
     runs-on: ubuntu-24.04
     steps:

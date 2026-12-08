@@ -35,16 +35,17 @@ pip install -e ".[dev,all]"        # plus PORMAKE, pyzeo and tblite (Linux, macO
 ```bash
 pytest -m "not external"           # core tier: no optional tool needed, under a minute
 pytest -m external                 # tests that need PORMAKE, pyzeo or tblite; a few minutes
+pytest -m relax                    # real relaxations; needs chgnet (pip install -e ".[relax]")
 ruff check .
 ruff format --check .              # "ruff format ." rewrites the files
 ```
 
 CI runs the core tier on Linux (Python 3.11, 3.12, 3.13) and on Windows, the external tier on
-Linux, the style checks, and a build of the package. A change needs tests: a test that fails
+Linux, the relaxations with CHGNet on Linux, the style checks, and a build of the package. A change needs tests: a test that fails
 without the change and passes with it.
 
 A test that needs an optional tool is marked `@pytest.mark.external` and must skip, not fail, when
-the tool is absent.
+the tool is absent. A test that runs CHGNet is marked `@pytest.mark.relax` as well.
 
 ## The rules of the code
 

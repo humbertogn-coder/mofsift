@@ -37,9 +37,18 @@
         },
         "only_qc_passed": {
           "default": true,
-          "description": "Run pore geometry and xTB only on structures that passed qc. Set to false to run them on every structure.",
+          "description": "Run the relaxation, pore geometry and xTB only on structures that passed qc. Set to false to run them on every structure.",
           "title": "Only Qc Passed",
           "type": "boolean"
+        },
+        "only_relax_passed": {
+          "default": true,
+          "description": "Do not run pore geometry and xTB on structures that have relax_pass false. Rows that were not relaxed are not affected.",
+          "title": "Only Relax Passed",
+          "type": "boolean"
+        },
+        "relax": {
+          "$ref": "#/$defs/RelaxConfig"
         },
         "xtb": {
           "$ref": "#/$defs/XtbConfig"
@@ -385,6 +394,106 @@
         }
       },
       "title": "QCConfig",
+      "type": "object"
+    },
+    "RelaxConfig": {
+      "additionalProperties": false,
+      "description": "Pre-relaxation with a machine-learned interatomic potential (CHGNet).",
+      "properties": {
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "description": "false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when chgnet is installed, otherwise skip and record why.",
+          "title": "Enabled"
+        },
+        "fmax": {
+          "default": 0.05,
+          "description": "Stop when the largest force is below this (eV/angstrom). With relax_cell the stress on the cell counts as a force too.",
+          "exclusiveMinimum": 0,
+          "title": "Fmax",
+          "type": "number"
+        },
+        "max_angle_change": {
+          "default": 10.0,
+          "description": "Largest accepted change of a cell angle, in degrees. Above it the row gets relax_pass false.",
+          "exclusiveMinimum": 0,
+          "title": "Max Angle Change",
+          "type": "number"
+        },
+        "max_atoms": {
+          "default": 500,
+          "description": "Structures above this size are not relaxed.",
+          "exclusiveMinimum": 0,
+          "title": "Max Atoms",
+          "type": "integer"
+        },
+        "max_steps": {
+          "default": 1500,
+          "description": "Largest number of optimiser steps. A run that needs more is recorded with relax_converged false.",
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "max_volume_change": {
+          "default": 20.0,
+          "description": "Largest accepted change of the cell volume, in percent. Above it the row gets relax_pass false.",
+          "exclusiveMinimum": 0,
+          "title": "Max Volume Change",
+          "type": "number"
+        },
+        "model": {
+          "const": "chgnet",
+          "default": "chgnet",
+          "description": "The potential. This version knows the pretrained CHGNet model.",
+          "title": "Model",
+          "type": "string"
+        },
+        "on_missing": {
+          "default": "skip",
+          "description": "What to do when enabled is true and chgnet is not installed.",
+          "enum": [
+            "skip",
+            "error"
+          ],
+          "title": "On Missing",
+          "type": "string"
+        },
+        "relax_cell": {
+          "default": true,
+          "description": "Relax the cell together with the atoms. false = atoms only, fixed cell.",
+          "title": "Relax Cell",
+          "type": "boolean"
+        },
+        "timeout_minutes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stop a structure that takes longer than this and record it as failed.",
+          "title": "Timeout Minutes"
+        },
+        "use_for_descriptors": {
+          "default": true,
+          "description": "Compute pore geometry and xTB on the relaxed structure where it has relax_pass true. false = always use the structure as built; the relaxation is then a screen only.",
+          "title": "Use For Descriptors",
+          "type": "boolean"
+        }
+      },
+      "title": "RelaxConfig",
       "type": "object"
     },
     "ScoreConfig": {

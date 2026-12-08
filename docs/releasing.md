@@ -12,6 +12,10 @@ These have not been done yet and should be, because the tests cannot cover them:
       keep the sentence in [install.md](install.md) that says it was tested against a stand-in.
 - [ ] PORMAKE installed and run natively on Windows, or the sentence in [install.md](install.md)
       that says it was not tested there kept as it is.
+- [ ] The pre-relaxation ([relax.md](relax.md)) run on a cluster in a job array, and installed
+      once on Windows, or the sentence in [install.md](install.md) that says it was not tested
+      there kept as it is. The CI job that installs PyTorch and chgnet was written without being
+      run; check that it is green.
 
 ## Steps
 

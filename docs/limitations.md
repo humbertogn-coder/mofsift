@@ -11,9 +11,13 @@ Read this before using any number produced with mofsift.
   be synthesised.
 - The checks do not test that the network is periodic in three dimensions: a molecule in a box is
   one connected component and passes.
-- Assembled geometries are not relaxed and can contain compressed bonds at node-linker junctions
-  (counted in `qc_n_short_bonds`). Pore descriptors and xTB gaps computed on unrelaxed geometries
-  change after relaxation.
+- Assembled geometries are not relaxed unless the [pre-relaxation](relax.md) is turned on. They
+  can contain compressed bonds at node-linker junctions (counted in `qc_n_short_bonds`). Pore
+  descriptors and xTB gaps computed on unrelaxed geometries change after relaxation; the column
+  `descriptor_structure` says which geometry a row was described on.
+- `relax_pass` comes from a machine-learned potential (CHGNet) trained mostly on inorganic
+  crystals, without a dispersion correction. It is a screen for frameworks that lose their
+  shape, not evidence of stability, and it can be wrong in both directions.
 - Bonds are detected from covalent radii. Unusual coordination (bridging hydrides, agostic
   contacts, disordered sites in experimental CIFs) can fail the valence check without being wrong;
   the thresholds and the individual checks can be switched in the `qc` section.
@@ -43,8 +47,9 @@ Read this before using any number produced with mofsift.
 
 ## Pore geometry
 
-- Zeo++ treats the framework as rigid hard spheres. The numbers describe the generated geometry,
-  which is not relaxed.
+- Zeo++ treats the framework as rigid hard spheres. The numbers describe the geometry named in
+  `descriptor_structure`: the generated one, which is not relaxed, unless the pre-relaxation is
+  on.
 - Accessible surface and volume depend on the probe radius; compare values only at the same one.
 - With `high_accuracy: OCC` Zeo++ ends on some structures. They are computed with the next setting
   in `fallback`, so one table can contain rows from different accuracy settings; the column
@@ -101,4 +106,5 @@ Read this before using any number produced with mofsift.
 
 ## Not included
 
-- No DFT automation, no trained models, no generative models, no server-side computation.
+- No DFT automation, no models trained by mofsift (the pre-relaxation uses the pretrained CHGNet
+  model as it is), no generative models, no server-side computation.

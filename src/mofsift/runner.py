@@ -22,6 +22,7 @@ import pandas as pd
 
 from mofsift import __version__, describe, export, filtering, generate, qc, score
 from mofsift.config import Config, export_dir, load_config, resolve_path
+from mofsift.describe.relax import RELAXED, relaxed_path
 from mofsift.filters import FilterError
 from mofsift.io.tables import TableError, read_table, sha256_file, stage_table_path, write_table
 from mofsift.plan import plan_stages
@@ -144,6 +145,14 @@ def _counts_text(counts: dict[str, int]) -> str:
     return f"{counts['ok']} ok, {counts['skipped']} skipped, {counts['failed']} failed"
 
 
+def relax_summary_text(summary: dict[str, int]) -> str:
+    """One line on what the relaxations gave, for the log and the command line."""
+    text = f"{summary['passed']} passed the relaxation checks, {summary['not_passed']} did not"
+    if summary["not_converged"]:
+        text += f"; {summary['not_converged']} did not converge"
+    return text
+
+
 def run_generate(
     run: Run, *, force: bool = False, progress: generate.stage.Progress | None = None, adapter: Any = None
 ) -> StageOutcome:
@@ -255,6 +264,7 @@ def run_describe(
             "from_cache": rep.from_cache,
             "reasons": rep.reasons,
             "not_run_because": rep.not_run_because,
+            **({"summary": rep.summary} if rep.summary else {}),
         }
         for name, rep in result.reports.items()
     }
@@ -284,11 +294,15 @@ def run_describe(
     for name, rep in result.reports.items():
         extra = f"; computed {rep.computed}, reused {rep.from_cache}" if name != "composition" else ""
         log_event(run, f"describe.{name}{scope}: {_counts_text(rep.counts)}{extra}")
+        if rep.summary:
+            log_event(run, f"describe.{name}{scope}:   {relax_summary_text(rep.summary)}")
         for reason, n in rep.reasons.items():
             log_event(run, f"describe.{name}{scope}:   {n} x {reason}")
     if block is None:
         write_table(result.table, path)
         tools = {d: _version(d) for d in ("ase", "pymatgen", "pyzeo", "tblite")}
+        if result.reports["relax"].counts["ok"]:  # only when a relaxed structure is in the table
+            tools.update({d: _version(d) for d in ("chgnet", "torch")})
         _write_meta(run, outcome, tools)
     return outcome
 
@@ -450,12 +464,17 @@ def run_export(run: Run, out_dir: str | Path | None = None, *, force: bool = Fal
     warnings = chain_warnings(run, metas)
     chosen = table[filtering.selected(table)]
 
+    # The bundle carries the structure the descriptors were computed on.
     structure_files: dict[str, Path] = {}
     if "cif_path" in chosen.columns:
         for record_id, relative in chosen["cif_path"].dropna().items():
             if not _stays_inside(str(relative)):
                 raise RunnerError(f"{source}: cif_path of {record_id} is not a path inside the work folder")
             structure_files[str(record_id)] = run.workdir / str(relative)
+    if "descriptor_structure" in chosen.columns:
+        on_relaxed = chosen["descriptor_structure"].eq(RELAXED).fillna(False).to_numpy(dtype=bool)
+        for record_id in chosen.index[on_relaxed]:
+            structure_files[str(record_id)] = relaxed_path(run.workdir, str(record_id))
 
     # the filters that were applied to the table, which a changed config no longer tells
     reports = (metas.get(filtering.STAGE, {}).get("details") or {}).get("filters")

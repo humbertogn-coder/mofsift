@@ -46,6 +46,8 @@ generate = ["pormake>=0.2.3"]
 # extras install nothing; use WSL or run those stages on a cluster and `merge` the results.
 zeo = ["pyzeo>=0.2.0; sys_platform != 'win32'"]
 xtb = ["tblite>=0.4.0; sys_platform != 'win32'"]
+# The relaxation is not part of 'all': chgnet brings PyTorch, which is several GB.
+relax = ["chgnet>=0.4"]
 ml = ["scikit-learn>=1.4", "shap>=0.45"]
 parquet = ["pyarrow>=15"]
 all = ["mofsift[generate,zeo,xtb,ml,parquet]"]
@@ -77,6 +79,7 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
   "external: needs a real optional tool (pormake, pyzeo, tblite, ...); skipped when it is absent",
+  "relax: needs chgnet and runs real relaxations (minutes); skipped when it is absent",
 ]
 filterwarnings = [
   # raised inside ASE and PORMAKE with recent NumPy; not ours to fix

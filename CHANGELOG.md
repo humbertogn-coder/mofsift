@@ -5,6 +5,22 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 ## [Unreleased]
 
 ### Added
+- Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
+  relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns
+  `relax_model`, `relax_converged`, `relax_n_steps`, `relax_fmax_initial`, `relax_fmax_final`,
+  `relax_energy_change`, `relax_volume`, `relax_density`, `relax_volume_change`,
+  `relax_max_angle_change`, `relax_pass` and `relax_reasons`. `relax_pass` is false when the cell
+  volume or a cell angle changed more than the limits of the config, or when the relaxed
+  structure no longer passes the structural checks. Off by default
+  (`describe.relax.enabled: false`); new extra `relax` (chgnet), which is not part of `all`.
+- Pore geometry and xTB read the relaxed structure of a row when it has `relax_pass` true, and
+  skip rows with `relax_pass` false (`describe.only_relax_passed`). The new column
+  `descriptor_structure` says for every row which structure was read, `relaxed` or `generated`,
+  and an export carries that structure.
+- Relaxations are stored per structure with the relaxed file and work with `--only relax`,
+  `--block` and `--force` like the other slow sub-stages. A row whose relaxation is still to
+  come is not described until it has run.
+- `docs/relax.md`.
 - Tutorial, `docs/tutorial.md`: a first screening from the config to the bundle, with the real
   output of every command, a filter with undecided rows, reading a bundle from Python, opening
   it in MOF Discovery Studio, and the variation that starts from existing CIF files. A test in
@@ -94,6 +110,10 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - CI: a job that installs PORMAKE and runs the tests marked `external`.
 
 ### Changed
+- The notice about `xtb_gap` in a manifest names the column `descriptor_structure` instead of
+  saying that the geometry is unrelaxed, since that now depends on the row.
+- The Slurm templates ask for `--only relax,geometry,xtb`, so one array task relaxes (when the
+  config turns it on) and describes its block.
 - Every key of the config has a description (also in `config.schema.json`). `tools.xtb` is
   described as reserved: this version runs xTB through tblite.
 - Each `.meta.json` also records `stage_config_hash`, the hash of the part of the config its

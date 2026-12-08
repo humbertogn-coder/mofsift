@@ -135,6 +135,22 @@
         null
       ]
     },
+    "describe_relax_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_relax_status": {
+      "description": "Whether the relaxation ran: ok, skipped or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
     "describe_xtb_skip_reason": {
       "description": "Why, when the status is not ok.",
       "type": [
@@ -149,6 +165,13 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "descriptor_structure": {
+      "description": "Structure that pore geometry and xTB read, and that an export carries: relaxed or generated.",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "edges": {
@@ -524,6 +547,90 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "relax_converged": {
+      "description": "The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell is relaxed, for the cell as well.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "relax_density": {
+      "description": "Density of the relaxed structure. Unit: g/cm3.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "relax_energy_change": {
+      "description": "Energy of the relaxed structure minus that of the structure as built, from the potential. Unit: eV/atom.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "relax_fmax_final": {
+      "description": "Largest force on an atom in the relaxed structure. Unit: eV/angstrom.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "relax_fmax_initial": {
+      "description": "Largest force on an atom in the structure as built. Unit: eV/angstrom.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "relax_max_angle_change": {
+      "description": "Largest change of a cell angle in the relaxation. Unit: degree.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "relax_model": {
+      "description": "Potential used for the relaxation, with its version.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relax_n_steps": {
+      "description": "Optimiser steps taken.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "relax_pass": {
+      "description": "The cell changed less than the limits of the config and the relaxed structure passes the structural checks. A screen with a machine-learned potential, not a proof of stability.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "relax_reasons": {
+      "description": "Why relax_pass is false, separated by ; .",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relax_volume": {
+      "description": "Cell volume of the relaxed structure. Unit: angstrom3.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "relax_volume_change": {
+      "description": "Change of the cell volume in the relaxation. Unit: percent.",
+      "type": [
+        "number",
+        "null"
       ]
     },
     "score_aggregate": {

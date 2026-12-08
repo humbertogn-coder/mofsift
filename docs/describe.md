@@ -1,18 +1,22 @@
 # The describe stage
 
-Adds three groups of descriptors to the table. Each group has its own status columns, so you can
+Adds four groups of columns to the table. Each group has its own status columns, so you can
 always tell whether a value is missing because it was skipped, because it failed, or because the
 tool is not installed.
 
 | Sub-stage | Needs | Status columns |
 |---|---|---|
 | `describe.composition` | nothing extra | `describe_composition_status`, `..._skip_reason` |
+| `describe.relax` | chgnet; off unless the config turns it on | `describe_relax_status`, `..._skip_reason` |
 | `describe.geometry` | pyzeo, or the Zeo++ `network` binary | `describe_geometry_status`, `..._skip_reason` |
 | `describe.xtb` | tblite | `describe_xtb_status`, `..._skip_reason` |
 
 Pore geometry and xTB are the descriptors mofsift exists for. They are optional only in the sense
 that a run without them does not crash: their columns stay empty, the reason is in the table and
 in `work/run.log`, and the command prints a warning. See [install.md](install.md).
+
+The pre-relaxation is different: it is off by default, and when it is on it decides which
+structure pore geometry and xTB read. It has its own page, [relax.md](relax.md).
 
 ```bash
 mofsift describe config.yaml                    # everything that can run
@@ -24,16 +28,19 @@ mofsift describe config.yaml --force            # compute again
 ## Which structures are described
 
 - Composition: every row with a formula or a structure.
-- Geometry and xTB: by default only structures that **passed qc** (`describe.only_qc_passed: true`).
-  The others are `skipped` with the reason `did not pass qc`. Set the key to `false` to run them
-  anyway.
+- Relaxation, geometry and xTB: by default only structures that **passed qc**
+  (`describe.only_qc_passed: true`). The others are `skipped` with the reason `did not pass qc`.
+  Set the key to `false` to run them anyway.
+- Geometry and xTB, when the relaxation is on: not the structures with `relax_pass` false
+  (`describe.only_relax_passed: true`). The column `descriptor_structure` says for every row
+  whether the relaxed structure or the structure as built was read ([relax.md](relax.md)).
 - xTB: structures with more than `describe.xtb.max_atoms` atoms (default 300) are skipped, never
   truncated.
 
 ## Results are stored per structure
 
-Every geometry and xTB result is written to `work/describe/<sub-stage>/<id>.json` as soon as it
-exists, together with the settings that produced it. A later call reuses it when the settings and
+Every relaxation, geometry and xTB result is written to `work/describe/<sub-stage>/<id>.json` as
+soon as it exists, together with the settings that produced it. A later call reuses it when the settings and
 the structure file are unchanged. Consequences:
 
 - An interrupted run continues where it stopped.
@@ -51,7 +58,7 @@ with the reason and the run goes on.
 
 ```bash
 mofsift generate config.yaml && mofsift qc config.yaml        # fast; on the login node or locally
-sbatch --array=1-20 examples/slurm/describe_array.slurm       # each task: mofsift describe --block $i/20
+sbatch --array=1-20 examples/slurm/describe_array.slurm       # each task: one block; relax (if on), geometry, xTB
 mofsift describe config.yaml                                  # afterwards: writes work/03_describe.csv
 ```
 
@@ -123,6 +130,7 @@ at most 500 SCF iterations by default, spin-restricted with a fixed number of un
   `xtb_gap` is the distance from the doubly occupied levels to the singly occupied levels. It is
   small by construction and is not a band gap in the usual sense. Filter on
   `xtb_unpaired_electrons == 0` if you need comparable gaps.
-- The structure is used as generated, without relaxation.
+- The structure is the one named in `descriptor_structure`: as generated, without relaxation,
+  unless the [pre-relaxation](relax.md) is turned on.
 
 See also [limitations.md](limitations.md).
