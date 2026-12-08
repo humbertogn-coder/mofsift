@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -101,9 +102,13 @@ def test_connection_distance_is_configurable():
 
 
 def test_a_bent_linker_is_built_and_flagged():
-    block = build_linker("ipa", "OC(=O)c1cccc(c1)C(=O)O")  # isophthalic acid, 120 degrees
+    block = build_linker("ipa", "OC(=O)c1cccc(c1)C(=O)O")  # isophthalic acid: 120 degrees in the ideal ring
     assert block.role == "edge" and len(block.notes) == 1
-    assert "bent linker" in block.notes[0] and "120 degrees" in block.notes[0]
+    found = re.fullmatch(
+        r"bent linker: the two connection directions are (\d+) degrees apart .*", block.notes[0]
+    )
+    # the embedded conformer, and with it the angle, shifts by a few degrees between RDKit versions
+    assert found and 110 <= int(found.group(1)) <= 125
 
 
 @pytest.mark.parametrize(
