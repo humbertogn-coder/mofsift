@@ -73,6 +73,8 @@ include = [
   "src", "tests", "docs", "examples", "scripts",
   "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "environment*.yml",
 ]
+# Working notes of the development (audit, plan, progress) stay in the repository only.
+exclude = ["docs/development"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
