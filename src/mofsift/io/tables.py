@@ -12,6 +12,7 @@ import hashlib
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -28,6 +29,11 @@ STAGE_FILES: dict[str, str] = {
 }
 """File name of each stage's output table, in pipeline order."""
 
+EXACT_FLOATS: dict[str, Any] = (
+    {"float_precision": "round_trip"} if int(pd.__version__.split(".")[0]) < 3 else {}
+)
+"""For ``read_csv``: the default parser of pandas 2 changes the last digit of about half of all floats;
+pandas 3 reads them exactly (and drops the option later)."""
 _ALLOWED_TYPES = {"string", "Int64", "Float64", "boolean"}
 _COLUMN_TYPES: dict[str, str] = {}
 
@@ -106,7 +112,14 @@ def read_table(path: str | Path) -> pd.DataFrame:
     dtypes = {c: _COLUMN_TYPES[c] for c in header if c in _COLUMN_TYPES}
     dtypes[ID_COLUMN] = "string"
     try:
-        table = pd.read_csv(path, dtype=dtypes, keep_default_na=False, na_values=[""], encoding="utf-8")
+        table = pd.read_csv(
+            path,
+            dtype=dtypes,
+            keep_default_na=False,
+            na_values=[""],
+            encoding="utf-8",
+            **EXACT_FLOATS,
+        )
     except (ValueError, TypeError, OverflowError, pd.errors.ParserError) as err:
         raise TableError(f"{path}: cannot read the table ({err})") from err
     table = table.set_index(ID_COLUMN)

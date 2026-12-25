@@ -109,8 +109,15 @@ def test_replay_chooses_the_same_batches_after_the_config_and_the_table_changed(
 def test_random_selection_is_replayed_from_its_seed(config):
     _write_config(config, {"enabled": True, "strategy": "random", "batch_size": 3}, seed=7)
     campaign = _new(config)
-    assert campaign.select().snapshot["seed"] == 7
-    assert campaign.replay() == [(1, True, "")]
+    first = campaign.select()
+    campaign.ingest(_labels(dict.fromkeys(first.batch, 1.0)))
+    second = campaign.select()
+    # the seed of a round derives from that of the config: the same seed would draw the same ranks
+    # again from the shrinking pool
+    assert first.snapshot["seed"] != second.snapshot["seed"]
+    assert campaign.replay() == [(1, True, ""), (2, True, "")]
+    table = read_table(second.folder / "selection.csv")
+    assert set(table["select_batch"].dropna()) == {"round-2"}
 
 
 def test_the_acquisition_rule_counts_the_labels_of_the_campaign(config):
@@ -134,6 +141,24 @@ def test_the_acquisition_rule_counts_the_labels_of_the_campaign(config):
     campaign.ingest(_labels({r: 1.0 for r in second.batch}))
     with pytest.raises(CampaignError, match="counted from the labels of the campaign"):
         campaign.select()
+
+
+def test_a_pool_older_than_the_config_is_refused(tmp_path):
+    """The filter table and the config that is frozen next to it must belong together."""
+    from conftest import MOLECULE_QC, methane, write_cif
+
+    for i, cell in enumerate([10.0, 11.0, 12.0]):
+        write_cif(tmp_path / "cifs" / f"m{i}.cif", methane(cell=cell))
+    sections = {"qc": MOLECULE_QC, "describe": {"geometry": {"enabled": False}, "xtb": {"enabled": False}}}
+    by_density = {**SELECT, "column": "density", "batch_size": 1}
+    _write_config(tmp_path / "run.yaml", by_density, filter=["density > 0"], **sections)
+    assert runner.invoke(cli.app, ["run", str(tmp_path / "run.yaml"), "-q"]).exit_code == 0
+    campaign = _new(tmp_path / "run.yaml")
+    _write_config(tmp_path / "run.yaml", by_density, filter=["density > 0.02"], **sections)
+    with pytest.raises(CampaignError, match=r"out of date: 05_filter.csv was made before 'filter'"):
+        campaign.select()
+    assert runner.invoke(cli.app, ["filter", str(tmp_path / "run.yaml")]).exit_code == 0
+    assert len(campaign.select().batch) == 1
 
 
 # ------------------------------------------------------------------ labels
@@ -187,11 +212,13 @@ def test_labels_come_from_the_dft_tables_and_undecided_runs_stay_open(config):
         {"id": "r1", "dft_label_category": "undetermined"},
     ]
     rows[0]["dft_label_category"] = "accepted"
+    rows.append({**rows[0], "id": "r7"})  # prepared outside the campaign
     results.write(
         results.frame(rows, results.LABEL_TYPES), config.parent / "work" / "dft" / results.LABELS_NAME
     )
     out = _run("ingest", campaign.folder)
     assert "1 outcome(s) added" in out and "no decision yet: r1" in out
+    assert "not chosen by this campaign: r7" in out
     label = campaign.labels().loc["r0"]
     assert label["value"] == 0.31 and label["source"] == "dft parse, run afm"
     assert pd.isna(label["cost"])  # not known, so not zero
@@ -208,6 +235,41 @@ def test_a_changed_file_is_found_and_stops_the_campaign(config):
     assert "CHANGED: rounds/001/pool.csv" in _run("status", campaign.folder, code=1)
     with pytest.raises(CampaignError, match="the campaign folder was changed"):
         campaign.ingest(_labels({"r0": 0.4}))
+
+
+def test_the_last_line_of_the_journal_is_protected_too(config):
+    campaign = _new(config)
+    campaign.select()
+    campaign.ingest(_labels({"r0": 0.4}))
+    path = campaign.folder / "journal.jsonl"
+    whole = path.read_text(encoding="utf-8")
+    lines = whole.splitlines(keepends=True)
+    for text in ("".join(lines[:-1]), whole.replace('"added": 1', '"added": 9')):
+        path.write_text(text, encoding="utf-8")
+        assert campaign.problems() == ["journal.jsonl: its last line was changed or removed"]
+        assert "CHANGED" in _run("status", campaign.folder, code=1)
+    path.write_text(whole[:-20], encoding="utf-8")  # a step that was interrupted while writing
+    assert "delete the incomplete line" in _run("status", campaign.folder, code=1)
+
+
+def test_a_missing_file_is_reported_and_not_a_traceback(config):
+    campaign = _new(config)
+    done = campaign.select()
+    campaign.ingest(_labels({"r0": 0.4}))
+    for path in (campaign.folder / "labels" / "0001.csv", done.folder / "snapshot.json"):
+        content = path.read_bytes()
+        path.unlink()
+        assert "is missing (written by step" in _run("status", campaign.folder, code=1)
+        assert "the campaign folder was changed" in _run("report", campaign.folder, code=1)
+        path.write_bytes(content)
+    assert "every recorded file is unchanged" in _run("status", campaign.folder)
+
+
+def test_a_reason_may_hold_any_character(config):
+    campaign = _new(config)
+    _run("stop", campaign.folder, "--reason", "done\u2028really\x85\nyes")
+    assert campaign.reached() == ["stopped by the user: done\u2028really\x85\nyes"]
+    assert campaign.problems() == []
 
 
 def test_a_line_removed_from_the_journal_is_found(config):
@@ -240,6 +302,15 @@ def test_the_user_can_stop_a_campaign_and_calculations_are_counted_with_the_fail
     _run("stop", campaign.folder, "--reason", "answer found")
     assert campaign.reached()[0] == "stopped by the user: answer found"
     assert "stopped by the user" in _run("select", campaign.folder, code=1)
+
+
+def test_a_cost_limit_that_cannot_be_judged_is_said(config):
+    campaign = _new(config, stop={"max_cost": 5})
+    campaign.select()
+    new = _labels({"r0": 0.4, "r1": 0.5})
+    new["cost"] = pd.array([pd.NA, pd.NA], dtype="Float64")
+    campaign.ingest(new)
+    assert "max_cost cannot be judged: 2 of 2 outcome(s)" in _run("status", campaign.folder)
 
 
 def test_hits_are_accepted_labels_that_meet_the_condition(config):
@@ -311,7 +382,8 @@ def test_retraining_keeps_the_first_model_and_compares_on_unseen_labels_only(tmp
         json.loads((campaign.folder / "models" / n / "model.json").read_text(encoding="utf-8"))
         for n in ("001", "002")
     )
-    assert first["campaign_labels"] == [] and len(second["campaign_labels"]) == 12
+    assert first["campaign_labels"] == {"training": [], "calibration": []}
+    assert len(second["campaign_labels"]["training"]) == 12 and second["campaign_labels_not_used"] == []
     training = read_table(campaign.folder / "models" / "002" / "training_table.csv")
     assert len(training) == 52 and training.loc["s000", TARGET] == pytest.approx(truth["s000"])
     compared = build_report(campaign)["model_comparison"]
@@ -321,6 +393,80 @@ def test_retraining_keeps_the_first_model_and_compares_on_unseen_labels_only(tmp
     spec.write_text(yaml.safe_dump({**content, "output": "m"}), encoding="utf-8")
     assert "remove 'output'" in _run("update", campaign.folder, "--spec", spec, code=1)
     assert not (campaign.folder / "models" / "003").exists() and campaign.problems() == []
+
+
+def _retraining(tmp_path, pool, truth, batches):
+    """A campaign over ``pool`` with a model after round 0 and after round 1; returns its report."""
+    from predict_helpers import SMALL_MODEL, TARGET, synthetic_table
+
+    base = synthetic_table(40, seed=9, unlabelled=0)
+    base.index = pd.Index([f"base{i}" for i in range(40)], name="id")
+    write_table(base, tmp_path / "base.csv")
+    content = {"table": "base.csv", "target": {"column": TARGET, "unit": "eV"}, "model": SMALL_MODEL}
+    (tmp_path / "spec.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
+    _write_config(tmp_path / "run.yaml", {**SELECT, "batch_size": 12})
+    campaign = None
+    for number, rows in enumerate(batches):
+        write_table(pool.loc[rows], tmp_path / "work" / "05_filter.csv")
+        campaign = campaign or _new(tmp_path / "run.yaml")
+        batch = campaign.select().batch
+        if number < 2:
+            _run("update", campaign.folder, "--spec", tmp_path / "spec.yaml")
+        campaign.ingest(_labels({r: float(truth[r]) for r in batch}))
+    return build_report(campaign)
+
+
+def _labelled_pool(n):
+    from predict_helpers import TARGET, synthetic_table
+
+    table = synthetic_table(n, seed=3, unlabelled=0)
+    table["filter_pass"] = pd.array([True] * n, dtype="boolean")
+    table["xtb_gap"] = pd.array(range(n), dtype="Float64")
+    return table.drop(columns=[TARGET]), table[TARGET]
+
+
+def test_a_label_of_a_structure_seen_under_another_id_is_not_unseen(tmp_path):
+    pytest.importorskip("sklearn")
+    pool, truth = _labelled_pool(24)
+    twins, same = pool.iloc[:12].copy(), truth.iloc[:12].copy()
+    twins.index = same.index = pd.Index([f"twin{i:02d}" for i in range(12)], name="id")
+    twins["xtb_gap"] += 100.0  # chosen in the third round, under other record IDs
+    pool, truth = pd.concat([pool, twins]), pd.concat([truth, same])
+    report = _retraining(tmp_path, pool, truth, [list(pool.index)] * 3)
+    # 36 labels: 12 trained on, 12 with the same structures, 12 really unseen
+    assert report["model_comparison"]["models"]["002"]["labels_unseen"] == 12
+
+
+def test_records_that_were_not_in_the_pool_of_a_model_are_predicted_for_the_report(tmp_path):
+    pytest.importorskip("sklearn")
+    pool, truth = _labelled_pool(36)
+    ids = list(pool.index)
+    report = _retraining(tmp_path, pool, truth, [ids[:12], ids[:24], ids])
+    found = report["model_comparison"]["models"]["002"]
+    assert found["labels_unseen"] == found["n"] == 24 and found["labels_without_a_prediction"] == 0
+
+
+def test_labels_whose_rows_lack_a_feature_are_not_counted_as_used(tmp_path):
+    pytest.importorskip("sklearn")
+    from predict_helpers import SMALL_MODEL, TARGET, synthetic_table
+
+    pool, truth = _labelled_pool(24)
+    pool["pld"] = pd.array([pd.NA] * 6 + [5.0] * 18, dtype="Float64")
+    base = synthetic_table(40, seed=9, unlabelled=0)
+    base.index = pd.Index([f"base{i}" for i in range(40)], name="id")
+    write_table(base, tmp_path / "base.csv")
+    write_table(pool, tmp_path / "work" / "05_filter.csv")
+    content = {"table": "base.csv", "target": {"column": TARGET, "unit": "eV"}, "model": SMALL_MODEL}
+    (tmp_path / "spec.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
+    _write_config(tmp_path / "run.yaml", {**SELECT, "batch_size": 6})
+    campaign = _new(tmp_path / "run.yaml")
+    campaign.ingest(_labels({r: float(truth[r]) for r in campaign.select().batch}))  # the six without pld
+    out = _run("update", campaign.folder, "--spec", tmp_path / "spec.yaml", code=1)
+    assert "none of the 6 accepted label(s) can be used" in out
+    campaign.ingest(_labels({r: float(truth[r]) for r in campaign.select().batch}))
+    out = _run("update", campaign.folder, "--spec", tmp_path / "spec.yaml")
+    assert "6 label(s) of the campaign for training, 0 for calibration" in out
+    assert "not used, a feature is missing: s000, s001" in out
 
 
 # ----------------------------------------------------------------- command

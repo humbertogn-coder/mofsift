@@ -35,7 +35,7 @@ COLUMNS = {
     "linker_strain": "Float64",
     "linker_strain_mean": "Float64",
     "linker_strain_n": "Int64",
-    "linker_strain_status": "string",
+    "linker_strain_category": "string",
     "linker_strain_reason": "string",
     "linker_strain_structure": "string",
 }
@@ -156,6 +156,8 @@ def _molecule(graph: BondGraph, members: list[int], positions: np.ndarray, refer
     for k, xyz in enumerate(positions):
         conformer.SetAtomPosition(k, Point3D(*map(float, xyz)))
     mol.AddConformer(conformer)
+    # the free linker must stay the isomer the structure holds (cis or trans, R or S)
+    Chem.AssignStereochemistryFrom3D(mol)
     return mol
 
 
@@ -223,12 +225,12 @@ def describe(atoms: Atoms, linker_smiles: str | None, bond_factor: float = 1.2) 
             raise StrainError("the structure holds no organic piece")
         values = [strain_of(_molecule(graph, members, xyz, reference)) for members, xyz in pieces]
     except StrainError as err:
-        out.update(linker_strain_status=INDETERMINATE, linker_strain_reason=str(err))
+        out.update(linker_strain_category=INDETERMINATE, linker_strain_reason=str(err))
         return out
     out.update(
         linker_strain=round(max(values), 2),
         linker_strain_mean=round(float(np.mean(values)), 2),
         linker_strain_n=len(values),
-        linker_strain_status=OK,
+        linker_strain_category=OK,
     )
     return out

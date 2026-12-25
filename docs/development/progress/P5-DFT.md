@@ -200,3 +200,10 @@ External and `relax` tiers were not run (nothing of this package uses those tool
 2. Run the job script once on a cluster with VASP and record what had to be changed.
 3. Integration: README status row; decide whether `labels.csv` feeds the prediction data sets (P3) and campaigns (P6).
 4. Parse scheduler accounting (`sacct`) for wall time and `timeout` where no Slurm output file is kept.
+
+## Integration notes (2026-12-25)
+
+The final audit found that a run whose `EIGENVAL` is missing was accepted with an empty gap. It is now
+`undetermined`, and so is a label whose lowest solution has no gap. From the files of the repository alone 19
+of 27 decisions now agree and 8 are undetermined (before: 21 and 6); none disagrees. With the archived table
+supplying what the files lack, all 27 agree. `dft.job.template` is resolved against the folder of the config.

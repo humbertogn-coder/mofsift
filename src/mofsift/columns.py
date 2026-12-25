@@ -496,7 +496,7 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     "sbu_n_families": ColumnInfo("score", "Number of different families in the structure."),
     "sbu_n_units": ColumnInfo("score", "Inorganic units per cell."),
     "sbu_nuclearity_max": ColumnInfo("score", "Metal atoms of the largest finite unit."),
-    "sbu_connectivity_max": ColumnInfo("score", "Binding groups to linkers, most connected finite unit."),
+    "sbu_connectivity_max": ColumnInfo("score", "Binding groups of linkers, most connected finite unit."),
     "sbu_infinite": ColumnInfo("score", "An inorganic unit is a rod, a layer or a framework itself."),
     "sbu_reason": ColumnInfo("score", "Why sbu_ values are empty or not defined for this row."),
     "linker_strain": ColumnInfo(
@@ -508,7 +508,7 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     ),
     "linker_strain_mean": ColumnInfo("score", "Mean of the same over the linkers of the cell.", "kJ/mol"),
     "linker_strain_n": ColumnInfo("score", "Linkers evaluated."),
-    "linker_strain_status": ColumnInfo("score", "ok or indeterminate. Never a reason to fail a row."),
+    "linker_strain_category": ColumnInfo("score", "ok or indeterminate. Never a reason to fail a row."),
     "linker_strain_reason": ColumnInfo("score", "Why the strain could not be determined."),
     "linker_strain_structure": ColumnInfo(
         "score", "The linkers were cut from the generated or the relaxed one."

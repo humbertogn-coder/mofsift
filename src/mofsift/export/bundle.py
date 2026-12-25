@@ -32,7 +32,7 @@ import pandas as pd
 
 from mofsift import __version__
 from mofsift.columns import PANDAS_TYPES, describe_columns, json_type
-from mofsift.io.tables import ID_COLUMN, column_types, normalise, sha256_file, write_table
+from mofsift.io.tables import EXACT_FLOATS, ID_COLUMN, column_types, normalise, sha256_file, write_table
 
 BUNDLE_KIND = "mofsift-bundle"
 BUNDLE_SCHEMA_VERSION = "1.0.0"
@@ -150,7 +150,12 @@ def read_table_file(path: Path, table_format: str, columns: Sequence[Mapping[str
             dtypes = {c: types[c] for c in header if c in types}
             dtypes[ID_COLUMN] = "string"
             table = pd.read_csv(
-                path, dtype=dtypes, keep_default_na=False, na_values=[""], encoding="utf-8"
+                path,
+                dtype=dtypes,
+                keep_default_na=False,
+                na_values=[""],
+                encoding="utf-8",
+                **EXACT_FLOATS,
             ).set_index(ID_COLUMN)
     except (
         OSError,

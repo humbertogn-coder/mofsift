@@ -21,7 +21,6 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
-from scipy.stats import rankdata
 
 from mofsift.predict.calibration import CI_LEVEL, proportion
 
@@ -43,6 +42,13 @@ def tidy(value: float | None, digits: int = DIGITS) -> float | None:
 
 
 # ------------------------------------------------------------- point values
+def rankdata(values: np.ndarray, axis: int | None = None) -> np.ndarray:
+    """Average ranks; ``scipy.stats`` is imported on first use because it is slow to import."""
+    from scipy.stats import rankdata as ranks
+
+    return ranks(values, axis=axis)
+
+
 def mae(predicted: np.ndarray, reference: np.ndarray) -> float | None:
     return float(np.mean(np.abs(predicted - reference))) if len(reference) else None
 

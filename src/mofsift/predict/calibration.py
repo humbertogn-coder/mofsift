@@ -35,7 +35,6 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy.stats import beta
 
 METHOD_ABSOLUTE = "split_absolute"
 METHOD_NORMALISED = "split_normalised"
@@ -187,6 +186,8 @@ def clopper_pearson(k: int, n: int, level: float = CI_LEVEL) -> tuple[float, flo
     if n == 0:
         return None
     alpha = 1.0 - level
+    from scipy.stats import beta  # here: slow to import, and the command line imports this module
+
     low = 0.0 if k == 0 else float(beta.ppf(alpha / 2, k, n - k + 1))
     high = 1.0 if k == n else float(beta.ppf(1 - alpha / 2, k + 1, n - k))
     return low, high

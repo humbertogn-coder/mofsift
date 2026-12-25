@@ -22,7 +22,7 @@ connected to its own periodic image is a rod or a layer; it has no nuclearity.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ase import Atoms
 
@@ -50,7 +50,7 @@ class Unit:
     coordination: tuple[int, ...]  # first-shell sizes, sorted; 6 before 4
     bridging: tuple[tuple[str, int], ...]  # (e.g. "mu4-O", how many) atoms on two or more metals, no group
     groups: tuple[tuple[str, int], ...]  # binding groups, e.g. ("O2C", 6), ("N", 2)
-    connectivity: int  # binding groups that lead to a linker
+    connectivity: int  # binding groups of pieces that bind through at least two groups (linkers)
 
     def family(self, symbols: list[str]) -> str:
         counts = Counter(symbols[i] for i in self.metals)
@@ -73,6 +73,22 @@ def _group_centre(graph: BondGraph, oxygen: int) -> int | None:
             if sum(graph.symbols[m.index] == "O" for m in around) >= 2:
                 return n.index
     return None
+
+
+def _pieces(graph: BondGraph) -> list[int]:
+    """Number of the connected non-metal piece every atom belongs to (-1 for metals)."""
+    piece = [-1] * len(graph)
+    for root in range(len(graph)):
+        if graph.metal[root] or piece[root] >= 0:
+            continue
+        piece[root] = root
+        stack = [root]
+        while stack:
+            for n in graph.nonmetal_neighbours(stack.pop()):
+                if piece[n.index] < 0:
+                    piece[n.index] = root
+                    stack.append(n.index)
+    return piece
 
 
 def units(graph: BondGraph) -> list[Unit]:
@@ -100,7 +116,9 @@ def units(graph: BondGraph) -> list[Unit]:
             ):
                 link(donor, n.index, n.offset)
 
+    piece = _pieces(graph)
     out = []
+    heads: list[list[int]] = []  # per unit, one atom of each binding group
     for component in analyse(len(graph), first, second, offsets).components if first else ():
         members = set(component.atoms)
         metals = tuple(sorted(members & set(shells)))
@@ -109,7 +127,7 @@ def units(graph: BondGraph) -> list[Unit]:
         on = Counter(n.index for m in metals for n in shells[m])  # donor -> metal contacts
         bridging: Counter[str] = Counter()
         groups: Counter[str] = Counter()
-        connectivity = 0
+        head: list[int] = []
         seen: set[int] = set()
         for donor in sorted(on):
             symbol = graph.symbols[donor]
@@ -120,9 +138,7 @@ def units(graph: BondGraph) -> list[Unit]:
                     seen.add(middle)
                     n_oxygen = sum(graph.symbols[n.index] == "O" for n in graph.nonmetal_neighbours(middle))
                     groups[f"O{n_oxygen}{graph.symbols[middle]}"] += 1
-                    connectivity += any(
-                        graph.symbols[n.index] not in ("O", "H") for n in graph.nonmetal_neighbours(middle)
-                    )
+                    head.append(middle)
                 continue
             heavy = [n for n in around if graph.symbols[n.index] != "H"]
             if not heavy:  # oxide, hydroxide, water, halide, sulfide
@@ -135,10 +151,10 @@ def units(graph: BondGraph) -> list[Unit]:
                 if pair not in seen:
                     seen.add(pair)
                     groups["N-N"] += 1
-                    connectivity += 1
+                    head.append(pair)
                 continue
             groups[symbol] += 1
-            connectivity += 1
+            head.append(donor)
         coordination = tuple(sorted((len(shells[m]) for m in metals), reverse=True))
         out.append(
             Unit(
@@ -147,10 +163,16 @@ def units(graph: BondGraph) -> list[Unit]:
                 coordination,
                 tuple(sorted(bridging.items())),
                 tuple(sorted(groups.items())),
-                connectivity,
+                0,
             )
         )
-    return sorted(out, key=lambda u: u.metals)
+        heads.append(head)
+    # a piece with a single binding group (acetate, pyridine, a solvent molecule) leads nowhere
+    ends = Counter(piece[atom] for head in heads for atom in head)
+    linked = [sum(ends[piece[atom]] > 1 for atom in head) for head in heads]
+    return sorted(
+        (replace(u, connectivity=n) for u, n in zip(out, linked, strict=True)), key=lambda u: u.metals
+    )
 
 
 def describe(atoms: Atoms, bond_factor: float = 1.2) -> dict[str, object]:

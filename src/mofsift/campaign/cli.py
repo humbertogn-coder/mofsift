@@ -15,6 +15,7 @@ import typer
 
 from mofsift.campaign.core import Campaign, CampaignError, labels_from_dft, labels_from_file, write_text
 from mofsift.config import ConfigError
+from mofsift.io.tables import TableError
 
 app = typer.Typer(
     add_completion=False,
@@ -32,6 +33,9 @@ def _errors() -> Iterator[None]:
     except ConfigError as err:
         typer.echo(str(err), err=True)
         raise typer.Exit(code=2) from err
+    except (TableError, OSError) as err:
+        typer.echo(f"campaign: {err}", err=True)
+        raise typer.Exit(code=1) from err
     except CampaignError as err:
         typer.echo(f"campaign: {err}", err=True)
         raise typer.Exit(code=1) from err
@@ -80,18 +84,21 @@ def status(folder: Path = _DIR) -> None:
     """Show the rounds, what is open, the stopping rules, and whether a recorded file changed."""
     with _errors():
         campaign = Campaign(folder)
-        labels, waiting, found = campaign.labels(), campaign.open_records(), campaign.problems()
-        rounds = campaign.rounds() if not found else []
+        found = campaign.problems()
+        if found:  # nothing else can be read safely
+            typer.echo(f"campaign {campaign.state['name']}: the folder was changed")
+            for problem in found:
+                typer.echo(f"  CHANGED: {problem}", err=True)
+            raise typer.Exit(code=1)
+        labels, waiting, rounds = campaign.labels(), campaign.open_records(), campaign.rounds()
         typer.echo(f"campaign {campaign.state['name']}: {len(rounds)} round(s), {len(labels)} outcome(s)")
         for r in rounds:
             missing = [record for record in r.batch if record in waiting]
             typer.echo(f"  round {r.number}: {len(r.batch)} chosen, {len(missing)} without an outcome")
         for text in campaign.reached():
             typer.echo(f"  stopping rule holds: {text}")
-    for problem in found:
-        typer.echo(f"  CHANGED: {problem}", err=True)
-    if found:
-        raise typer.Exit(code=1)
+        if campaign.cost_warning():
+            typer.echo(f"  warning: {campaign.cost_warning()}", err=True)
     typer.echo("  every recorded file is unchanged")
 
 
@@ -103,11 +110,13 @@ def select(
 ) -> None:
     """Choose the next batch from work/05_filter.csv and freeze what was seen."""
     with _errors():
-        done = Campaign(folder).select(allow_open=allow_open, ignore_stop=ignore_stop)
+        campaign = Campaign(folder)
+        blind = campaign.cost_warning()
+        done = campaign.select(allow_open=allow_open, ignore_stop=ignore_stop)
     typer.echo(f"campaign: round {done.number}: {len(done.batch)} of {done.snapshot['n_pool']} chosen")
     for record in done.batch:
         typer.echo(f"  {record}")
-    for warning in done.snapshot["warnings"]:
+    for warning in [*done.snapshot["warnings"], *([blind] if blind else [])]:
         typer.echo(f"  warning: {warning}", err=True)
 
 
@@ -137,18 +146,29 @@ def prepare(
         if not waiting:
             raise CampaignError("no chosen record is waiting for a calculation")
         cfg, workdir = campaign.config()
-        try:
-            report = dft_prepare(cfg, workdir, ids=waiting, dry_run=dry_run)
-        except PrepareError as err:
-            raise CampaignError(str(err)) from err
+        reports = []
+        for r in campaign.rounds():  # the rows as the round froze them, whatever the work tables hold now
+            ids = [record for record in r.batch if record in waiting]
+            if not ids:
+                continue
+            try:
+                table = r.folder / "selection.csv"
+                reports.append(dft_prepare(cfg, workdir, ids=ids, table=table, dry_run=dry_run))
+            except PrepareError as err:
+                raise CampaignError(str(err)) from err
+        counts: dict[str, int] = {}
+        for part in reports:
+            for what, n in part.counts().items():
+                counts[what] = counts.get(what, 0) + n
+        skipped = [entry for part in reports for entry in part.skipped]
         if not dry_run:
-            campaign.log("prepare", {"records": waiting, "counts": report.counts()}, [])
-    counts = ", ".join(f"{n} {what}" for what, n in sorted(report.counts().items())) or "no run folder"
-    typer.echo(f"campaign: {counts} in {report.out_dir}")
-    for record, why in report.skipped:
+            campaign.log("prepare", {"records": waiting, "counts": counts}, [])
+    text = ", ".join(f"{n} {what}" for what, n in sorted(counts.items())) or "no run folder"
+    typer.echo(f"campaign: {text} in {reports[0].out_dir}")
+    for record, why in skipped:
         typer.echo(f"  not prepared: {record}: {why}", err=True)
     typer.echo("  mofsift submits nothing: build each POTCAR, check the job scripts, submit them yourself")
-    if report.skipped and not report.runs:
+    if skipped and not any(part.runs for part in reports):
         raise typer.Exit(code=1)
 
 
@@ -167,11 +187,15 @@ def ingest(
     with _errors():
         campaign = Campaign(folder)
         undecided: list[str] = []
+        foreign: list[str] = []
         if labels is not None:
             new = labels_from_file(labels, campaign.state["target"]["unit"], campaign.state["cost_unit"])
         else:
             cfg, workdir = campaign.config()
             new, undecided = labels_from_dft(workdir, cfg.dft.out_dir, campaign.state["target"]["unit"])
+            chosen = campaign.chosen()  # the work folder may hold runs that no round asked for
+            foreign = [str(i) for i in new.index if i not in chosen]
+            new, undecided = new.drop(index=foreign), [i for i in undecided if i in chosen]
         done = campaign.ingest(new, revise=revise)
     typer.echo(
         f"campaign: {done['added']} outcome(s) added, {done['revised']} revised, "
@@ -179,6 +203,8 @@ def ingest(
     )
     if undecided:
         typer.echo(f"  not ingested, no decision yet: {', '.join(undecided)}")
+    if foreign:
+        typer.echo(f"  not ingested, not chosen by this campaign: {', '.join(foreign)}")
 
 
 @app.command()
@@ -191,9 +217,16 @@ def update(
 
     with _errors():
         done = train_update(Campaign(folder), spec)
+    mine = done["campaign_labels"]
     typer.echo(
-        f"campaign: model {done['number']:03d} ({done['model']}), {len(done['campaign_labels'])} label(s)"
+        f"campaign: model {done['number']:03d} ({done['model']}): {len(mine['training'])} label(s) of the "
+        f"campaign for training, {len(mine['calibration'])} for calibration"
     )
+    if done["campaign_labels_not_used"]:
+        names = ", ".join(done["campaign_labels_not_used"])
+        typer.echo(f"  not used, a feature is missing: {names}", err=True)
+    for note in done["notes"]:
+        typer.echo(f"  note: {note}")
     typer.echo(f"  folder: {done['folder']}")
     typer.echo(
         "  to use it: set predict.model in the config, then run 'mofsift predict' and 'mofsift filter'"
@@ -209,7 +242,9 @@ def report(
     from mofsift.campaign.report import build_report, report_text
 
     with _errors():
-        full = build_report(Campaign(folder))
+        campaign = Campaign(folder)
+        campaign.require_intact()
+        full = build_report(campaign)
     typer.echo(report_text(full))
     if out is not None:
         write_text(out, json.dumps(full, indent=2, sort_keys=True, ensure_ascii=False) + "\n")

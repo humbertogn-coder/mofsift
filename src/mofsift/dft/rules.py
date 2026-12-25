@@ -239,6 +239,8 @@ def decide(run: RuleInput, cfg: DftAcceptanceConfig | None = None) -> Decision:
             found.append((ELECTRONIC, "static SCF not converged"))
         elif run.static_converged_electronic is None:
             unknown.append("whether the SCF cycle of the static calculation converged (OSZICAR and NELM)")
+        if run.static_problem is None and run.gap is None:
+            unknown.append("the gap (EIGENVAL)")
         if run.static_problem is None:
             if run.structure_check_passed is False:
                 found.append(
@@ -431,6 +433,9 @@ def choose_label(solutions: Sequence[Solution], cfg: DftAcceptanceConfig | None 
                     f"the lowest solution found ({best.run}) has {moment:.3f} muB on a non-metal atom "
                     f"(limit {cfg.max_ligand_moment:g})"
                 ]
+            elif label.gap is None:
+                label.accepted, label.category, label.run = None, UNDETERMINED, None
+                label.reasons = [f"not known: the gap of the lowest solution found ({best.run})"]
     else:
         label.spin_solution = "reference"
         label.energy_gain = 0.0

@@ -354,3 +354,17 @@ def test_spread_against_error():
     assert found["spearman_spread_vs_absolute_error"]["value"] == pytest.approx(0.8704, abs=1e-4)
     assert found["mean_spread"] == 3.5 and found["mean_absolute_error"] == 5.5
     assert "refused" in metrics.spread_error_relation(predicted[:5], reference[:5], spread[:5])
+
+
+def test_duplicates_without_identity_columns_stay_on_one_side_of_a_split():
+    from mofsift.predict.dataset import build_dataset
+    from mofsift.predict.evaluation import make_splits
+    from predict_helpers import TARGET, synthetic_table
+
+    one = synthetic_table(40, unlabelled=0)
+    two = one.copy()
+    two.index = pd.Index([f"copy{i}" for i in range(40)], name="id")
+    data = build_dataset(pd.concat([one, two]), TARGET, "eV")
+    assert data.structure_columns == ()
+    for part in make_splits(data, np.arange(80), "random", folds=4):
+        assert not {i % 40 for i in part.train} & {i % 40 for i in part.test}

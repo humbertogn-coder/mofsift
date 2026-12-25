@@ -23,6 +23,7 @@ from typing import Any
 import pandas as pd
 
 from mofsift.columns import ColumnInfo
+from mofsift.io.tables import EXACT_FLOATS
 
 RESULTS_NAME = "results.csv"
 LABELS_NAME = "labels.csv"
@@ -282,7 +283,14 @@ def read(path: str | Path, types: Mapping[str, str]) -> pd.DataFrame:
     """Read a result table back with its dtypes; only empty cells are missing."""
     header = list(pd.read_csv(path, nrows=0, encoding="utf-8").columns)
     dtypes = {c: types[c] for c in header if c in types}
-    return pd.read_csv(path, dtype=dtypes, keep_default_na=False, na_values=[""], encoding="utf-8")
+    return pd.read_csv(
+        path,
+        dtype=dtypes,
+        keep_default_na=False,
+        na_values=[""],
+        encoding="utf-8",
+        **EXACT_FLOATS,
+    )
 
 
 def dictionary_markdown(columns: Mapping[str, ColumnInfo], types: Mapping[str, str]) -> str:

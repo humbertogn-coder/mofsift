@@ -357,3 +357,17 @@ def test_one_run_and_bad_input():
     assert rejected.accepted is False and rejected.run is None and rejected.gap is None
     with pytest.raises(ValueError, match="exactly one reference run"):
         choose_label([_solution("a", -1.0, 1.0), _solution("b", -1.0, 1.0)])
+
+
+def test_a_static_run_without_a_gap_gives_no_label():
+    decision = decide(good(gap=None))
+    assert decision.accepted is None and decision.category == "undetermined"
+    assert decision.reasons == ["not known: the gap (EIGENVAL)"]
+
+
+def test_the_lowest_solution_without_a_gap_leaves_the_label_undetermined():
+    ref = Solution("fm", "reference", -10.0, True, True, "accepted", gap=0.5)
+    low = Solution("afm", "sibling", -10.5, True, None, "undetermined", gap=None)
+    label = choose_label([ref, low])
+    assert label.accepted is None and label.gap is None and label.category == "undetermined"
+    assert "the gap of the lowest solution found (afm)" in label.reasons[0]

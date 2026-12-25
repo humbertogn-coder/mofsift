@@ -515,15 +515,15 @@ The three disagreements, each with its likely cause:
 
 **Decisions, framework by framework** (27 frameworks; 18 with a label and 9 without in the study).
 
-- From the files of the repository alone, 21 of 27 decisions agree and none disagrees; 6 are undetermined:
+- From the files of the repository alone, 19 of 27 decisions agree and none disagrees; 8 are undetermined:
   five labels come from relaxations stopped by hand, whose last forces are only in `OUTCAR`, and
-  one from a relaxation whose last SCF cycle was accepted through the static forces. For the 12
-  labels that could be decided, the run that gives the gap agrees in all 12, and the gap in the 10
-  cases where that run has an `EIGENVAL`.
-- With the quantities that only `OUTCAR` holds taken from the archived table (ionic convergence,
-  largest forces, largest moment on a non-metal atom; 79 values), all 27 decisions agree, the run
-  that gives the gap agrees for all 18 labels, and the gap for the 15 whose run has an `EIGENVAL`.
-  This tests the rules, not the reading of those quantities.
+  one from a relaxation whose last SCF cycle was accepted through the static forces; two take their
+  gap from a run without an `EIGENVAL` in the repository, and a label without a gap is not given. For
+  the 10 labels that could be decided, the run that gives the gap and the gap agree in all 10.
+- With what the files lack taken from the archived table (ionic convergence, largest forces, largest
+  moment on a non-metal atom, and the gap of runs without `EIGENVAL`; 85 values), all 27 decisions agree, the run
+  that gives the gap agrees for all 18 labels, and the gap for the 15 whose run has an `EIGENVAL`
+  (the others are not compared). This tests the rules, not the reading of those quantities.
 - The class of the exclusion agrees for 8 of the 9 frameworks without a label. The one that does
   not is `dia__Ni-N649__short-NH2`: the study classed it by hand as an SCF failure in the relaxation
   (its `EXCLUDED` note: NELM reached in 5 of 8 ionic steps, excluded for cost). In the files the last

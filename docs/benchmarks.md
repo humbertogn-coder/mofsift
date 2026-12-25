@@ -204,7 +204,7 @@ What this says, on these frameworks only:
   a smaller error and a positive rank correlation; on the assembled geometry the error is above
   that of a constant. Eight related frameworks do not establish an accuracy, and the
   MAE interval on the relaxed geometry includes the constant.
-- The two separations around the singly occupied levels exist only for the copper frameworks
+- Among the labelled frameworks the two separations around the singly occupied levels exist only for copper
   (6 or 7 labels); errors near or below a constant on so few rows are an observation, not a
   validation. DFT gaps of open-shell cells also depend on the magnetic solution.
 - The other open-shell cells have fractionally occupied levels at 500 K and are marked

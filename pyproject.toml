@@ -50,7 +50,7 @@ zeo = ["pyzeo>=0.2.0; sys_platform != 'win32'"]
 xtb = ["tblite>=0.4.0; sys_platform != 'win32'"]
 # The relaxation is not part of 'all': chgnet brings PyTorch, which is several GB.
 relax = ["chgnet>=0.4"]
-ml = ["scikit-learn>=1.4", "shap>=0.45"]
+ml = ["scikit-learn>=1.4"]
 parquet = ["pyarrow>=15"]
 # The DFT interface (mofsift dft ...) needs nothing beyond the core: pymatgen and ASE read and
 # write the VASP files. The group exists so that "mofsift[dft]" can be asked for; VASP itself and

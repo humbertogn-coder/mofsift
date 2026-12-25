@@ -339,7 +339,9 @@ Splits for `--preset`:
 | `group:COLUMN` | `--folds` folds of whole groups: no group is on both sides |
 | `logo:COLUMN` | each group once (leave one group out), for example `logo:metal`, `logo:topology`, `logo:linker` |
 
-In every split, rows that hold the same structure never sit on both sides. In a leave-one-group-out
+In every split, rows known to hold the same structure never sit on both sides. That is known from
+`structure_id`, `geometry_hash` and `composition_group`; a table without these columns is searched for
+rows with identical features only, and the output says so. In a leave-one-group-out
 split a training row that shares a structure with a test row is dropped from training and counted.
 Splits are deterministic given `--seed`.
 

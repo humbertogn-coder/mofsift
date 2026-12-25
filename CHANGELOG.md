@@ -174,6 +174,22 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
 - Both are off by default and never part of the aggregate.
 - `docs/examples.md`: ten worked examples, and which of them were run.
 
+### Corrected after the final audit
+
+Found by an independent review of the branch; each has a test.
+
+- A DFT run without a gap was accepted with an empty label; it is now `undetermined`.
+- `campaign update` counted labels as used whose rows lacked a feature; the comparison of models counted a
+  structure under another record ID as unseen; records absent from an earlier pool were dropped from it.
+- The last line of the campaign journal is protected; a damaged folder is reported, not a traceback; a filter
+  table older than the config is refused.
+- Linker strain keeps the stereochemistry of the structure (a cis linker was compared with its trans isomer).
+- The connectivity of a building unit counts linkers, not terminal ligands.
+- Tables are read with exact floats under pandas 2, too: its default parser changed last digits.
+- Splits of a table without identity columns keep rows with identical features together and say that nothing
+  else is known.
+- The `ml` extra no longer installs `shap`, which nothing used.
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.

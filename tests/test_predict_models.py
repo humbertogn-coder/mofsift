@@ -28,6 +28,7 @@ from mofsift.predict.models import (
     fit_model,
     get_model_spec,
 )
+from mofsift.predict.splits import NO_IDENTITY
 from mofsift.predict.train import TrainError, train
 from predict_helpers import SMALL_MODEL, TARGET, synthetic_table
 
@@ -194,7 +195,10 @@ def test_training_uses_labelled_rows_only_and_keeps_the_calibration_set_apart(da
     data = trained.card["training_data"]
     assert (data["n_rows"], data["n_labelled"], data["n_unlabelled"]) == (120, 110, 10)
     assert data["n_training"] + data["n_calibration"] == 110 and data["n_calibration"] == 28
-    assert trained.notes == ["10 row(s) without a label were not used (unlabelled, not negatives)"]
+    assert trained.notes == [
+        NO_IDENTITY,  # the synthetic table has no identity column
+        "10 row(s) without a label were not used (unlabelled, not negatives)",
+    ]
     calibration = trained.card["calibration"]
     assert calibration["method"] == "split_absolute" and calibration["n"] == 28
     assert calibration["scores"] == sorted(calibration["scores"]) and calibration["fraction"] == 0.25

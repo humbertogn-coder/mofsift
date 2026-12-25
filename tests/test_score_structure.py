@@ -33,13 +33,20 @@ def paddlewheel(metal="Zn"):
 
 def test_a_paddlewheel_is_one_unit_of_two_metals():
     found = sbu.describe(paddlewheel())
-    assert found["sbu_family"] == "Zn2(O2C)4 CN4,4 4-c"
+    assert found["sbu_family"] == "Zn2(O2C)4 CN4,4 0-c"
     assert (found["sbu_nuclearity_max"], found["sbu_connectivity_max"], found["sbu_infinite"]) == (
         2,
-        4,
+        0,
         False,
     )
-    assert sbu.describe(paddlewheel("Cu"))["sbu_family"] == "Cu2(O2C)4 CN4,4 4-c"
+    assert sbu.describe(paddlewheel("Cu"))["sbu_family"] == "Cu2(O2C)4 CN4,4 0-c"
+
+
+def test_the_connectivity_counts_linkers_and_not_terminal_ligands():
+    # the third carbon of two opposite acids is joined to its counterpart in the next cell
+    atoms = paddlewheel()
+    atoms.set_cell([2 * 4.02 + 1.5, 16, 16])
+    assert sbu.describe(atoms)["sbu_family"] == "Zn2(O2C)4 CN4,4 2-c"
 
 
 def test_the_same_metal_in_other_surroundings_is_another_family():
@@ -126,7 +133,7 @@ def linker_in_a_box(stretch=0.0, smiles=ACID):
 
 def test_a_linker_at_its_own_minimum_has_no_strain_and_a_stretched_one_has():
     values = [strain.describe(linker_in_a_box(d), ACID) for d in (0.0, 0.05, 0.10)]
-    assert [v["linker_strain_status"] for v in values] == ["ok"] * 3
+    assert [v["linker_strain_category"] for v in values] == ["ok"] * 3
     none, some, more = (v["linker_strain"] for v in values)
     assert none == pytest.approx(0.0, abs=0.2)
     # a harmonic bond: twice the stretch is about four times the energy
@@ -148,7 +155,32 @@ def test_the_strain_does_not_depend_on_the_description_of_the_crystal():
 def test_a_substituted_ring_is_mapped_by_its_hydrogen_atoms():
     smiles = "Nc1cc(C(=O)O)ccc1C(=O)O"
     found = strain.describe(linker_in_a_box(0.0, smiles), smiles)
-    assert found["linker_strain_status"] == "ok" and abs(found["linker_strain"]) < 0.5
+    assert found["linker_strain_category"] == "ok" and abs(found["linker_strain"]) < 0.5
+
+
+@pytest.mark.parametrize("smiles", ["O=C(O)/C=C\\C(=O)O", "O=C(O)[C@H]1CC[C@@H](C(=O)O)CC1"])
+def test_another_isomer_is_not_the_relaxed_linker(smiles):
+    """The SMILES of a row often has no stereochemistry; the structure decides which isomer it is."""
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+
+    mol = Chem.AddHs(strain.template(smiles))
+    AllChem.EmbedMolecule(mol, randomSeed=1)
+    # the lowest conformer of this isomer, found in the same way as by the module
+    held = Chem.Mol(mol)
+    AllChem.EmbedMultipleConfs(held, 20, randomSeed=5)
+    energies = [e for _, e in AllChem.MMFFOptimizeMoleculeConfs(held, maxIters=9000, mmffVariant="MMFF94s")]
+    best = int(np.argmin(energies))
+    atoms = Atoms(
+        [a.GetSymbol() for a in held.GetAtoms()],
+        positions=held.GetConformer(best).GetPositions() + 10,
+        cell=[25, 25, 25],
+        pbc=True,
+    )
+    flat = Chem.MolFromSmiles(smiles)
+    Chem.RemoveStereochemistry(flat)
+    found = strain.describe(atoms, Chem.MolToSmiles(flat))
+    assert found["linker_strain_category"] == "ok" and abs(found["linker_strain"]) < 1.0
 
 
 @pytest.mark.parametrize(
@@ -163,7 +195,7 @@ def test_a_substituted_ring_is_mapped_by_its_hydrogen_atoms():
 )
 def test_what_cannot_be_told_is_indeterminate_with_its_reason(change, smiles, reason):
     found = strain.describe(change(linker_in_a_box()), smiles)
-    assert found["linker_strain"] is None and found["linker_strain_status"] == "indeterminate"
+    assert found["linker_strain"] is None and found["linker_strain_category"] == "indeterminate"
     assert reason in found["linker_strain_reason"]
 
 
@@ -171,7 +203,7 @@ def test_a_periodic_organic_part_is_indeterminate():
     from periodic_structures import polyethylene
 
     found = strain.describe(polyethylene(), "CC")
-    assert found["linker_strain_status"] == "indeterminate" and "periodic" in found["linker_strain_reason"]
+    assert found["linker_strain_category"] == "indeterminate" and "periodic" in found["linker_strain_reason"]
 
 
 # ------------------------------------------------------------------- stage
@@ -196,9 +228,11 @@ def test_the_stage_writes_both_and_changes_nothing_when_they_are_off(tmp_path, m
     both = {"components": ["linker_size"], "sbu": {"enabled": True}, "strain": {"enabled": True}}
     out = score.run(table, parse_config({**minimal_dict, "score": both}), tmp_path).table
     pd.testing.assert_frame_equal(out[plain.columns], plain)
-    assert out.loc["b", "sbu_family"] == "Zn2(O2C)4 CN4,4 4-c"
+    assert out.loc["b", "sbu_family"] == "Zn2(O2C)4 CN4,4 0-c"
     assert out.loc["a", "linker_strain"] > 0 and out.loc["a", "linker_strain_structure"] == "generated"
-    assert out.loc["b", "linker_strain_status"] == "indeterminate" and pd.isna(out.loc["b", "linker_strain"])
+    assert out.loc["b", "linker_strain_category"] == "indeterminate" and pd.isna(
+        out.loc["b", "linker_strain"]
+    )
     assert (
         "cannot be read" in out.loc["c", "sbu_reason"]
         and "cannot be read" in out.loc["c", "linker_strain_reason"]

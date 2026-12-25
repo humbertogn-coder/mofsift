@@ -77,6 +77,12 @@ def merge_groups(*labels: Sequence[object]) -> np.ndarray:
     return np.array([numbering.setdefault(r, len(numbering)) for r in roots], dtype=int)
 
 
+NO_IDENTITY = (
+    "the table has no column that identifies structures (structure_id, geometry_hash, composition_group): "
+    "only rows with identical features are treated as one structure"
+)
+
+
 def structure_groups(table: pd.DataFrame, columns: Sequence[str] | None = None) -> np.ndarray:
     """Group number of every row: rows that hold the same structure share one.
 

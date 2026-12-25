@@ -757,6 +757,13 @@
         "null"
       ]
     },
+    "linker_strain_category": {
+      "description": "ok or indeterminate. Never a reason to fail a row.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "linker_strain_mean": {
       "description": "Mean of the same over the linkers of the cell. Unit: kJ/mol.",
       "type": [
@@ -776,15 +783,6 @@
       "type": [
         "string",
         "null"
-      ]
-    },
-    "linker_strain_status": {
-      "description": "ok or indeterminate. Never a reason to fail a row.",
-      "enum": [
-        "ok",
-        "skipped",
-        "failed",
-        null
       ]
     },
     "linker_strain_structure": {
@@ -1354,7 +1352,7 @@
       ]
     },
     "sbu_connectivity_max": {
-      "description": "Binding groups to linkers, most connected finite unit.",
+      "description": "Binding groups of linkers, most connected finite unit.",
       "type": [
         "integer",
         "null"

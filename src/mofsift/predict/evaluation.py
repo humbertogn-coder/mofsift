@@ -39,6 +39,7 @@ from mofsift.predict.metrics import (
 from mofsift.predict.models import ModelSpec, fit_model, get_model_spec
 from mofsift.predict.registry import LoadedModel
 from mofsift.predict.splits import (
+    NO_IDENTITY,
     Split,
     SplitError,
     group_kfold,
@@ -308,7 +309,7 @@ def cross_validate(
     upper = np.full(n, np.nan) if with_interval else None
     flag = np.full(n, np.nan) if applicability else None
     base = {name: np.full(n, np.nan) for name in baselines}
-    notes: list[str] = []
+    notes: list[str] = [] if dataset.structure_columns else [NO_IDENTITY]
     folds_out = []
     for part in splits:
         train_rows, test_rows = part.train, part.test

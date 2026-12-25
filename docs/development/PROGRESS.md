@@ -15,33 +15,24 @@ against what. A task can be TESTED as software and unvalidated as science; the l
 | P1-STORE stored results, failures, retry | P0 | TESTED | a work folder of the previous version: same values, nothing recomputed | [progress/P1-STORE.md](progress/P1-STORE.md) |
 | P1-REL integration, release readiness | P0 | TESTED | Linux only; Windows, macOS, WSL, cluster, Zeo++ binary, CI not run | [progress/P1-REL.md](progress/P1-REL.md) |
 | P2-BENCH reference benchmark, CHGNet validation | P1 | VALIDATED (counts, tables) | counts and tables against the reference repository at v1.1 and main; CHGNet analysis from archived data, 5 positives only | [progress/P2-BENCH.md](progress/P2-BENCH.md) |
-| P2-ELEC electronic benchmark (xTB against DFT labels) | P1 | IN_PROGRESS | - | |
-| P2-RELAX relaxation interface | P1 | PENDING | | |
-| P2-ORB orbital character | P2 | PENDING | | |
-| P2-SA SBU families, linker strain | P2 | PENDING | | |
-| P3-FEAT feature preset | P1 | PENDING | | |
-| P3-ML prediction | P1 | PENDING | | |
-| P4-SEL selection | P1 | PENDING | | |
-| P4-COST cost records | P2 | PENDING | | |
-| P5-PREP VASP inputs | P2 | PENDING | | |
-| P5-MAG magnetic configurations | P2 | PENDING | | |
-| P5-PARSE DFT parsing | P2 | PENDING | | |
-| P6-CAMP campaigns | P2 | PENDING | | |
-| F-AUDIT final audit | P0 | PENDING | | |
+| P2-ELEC electronic benchmark (xTB against DFT labels) | P1 | VALIDATED (computation) | 36 labels; negative result for open-shell frameworks | [../benchmarks.md](../benchmarks.md) |
+| P2-RELAX relaxation interface | P1 | TESTED | chgnet and ASE calculators run; **mace never run** | [progress/P2-RELAX.md](progress/P2-RELAX.md) |
+| P2-ORB orbital character | P2 | TESTED | conventions of tblite on molecules; not against DFT | [progress/P2-RELAX.md](progress/P2-RELAX.md) |
+| P2-SA SBU families, linker strain | P2 | TESTED | families: 130 of 131 catalogue nodes; strain: not validated | [../score.md](../score.md) |
+| P3-FEAT feature preset | P1 | VALIDATED | code of the study, bit for bit | [progress/P3-ML.md](progress/P3-ML.md) |
+| P3-ML prediction | P1 | TESTED | synthetic data; reproduction on QMOF BLOCKED (table not available) | [progress/P3-ML.md](progress/P3-ML.md) |
+| P4-SEL selection | P1 | VALIDATED (replay) | the three batches of the study; no rule shown to beat random | [progress/P4-SEL.md](progress/P4-SEL.md) |
+| P4-COST cost records | P2 | TESTED | - | [progress/P4-SEL.md](progress/P4-SEL.md) |
+| P5-PREP VASP inputs | P2 | VALIDATED (inputs) | archived inputs of the study; never run with VASP | [progress/P5-DFT.md](progress/P5-DFT.md) |
+| P5-MAG magnetic configurations | P2 | TESTED | archived MAGMOM lines | [progress/P5-DFT.md](progress/P5-DFT.md) |
+| P5-PARSE DFT parsing | P2 | VALIDATED in part | 27 frameworks; OUTCAR and vasprun.xml on synthetic fragments only | [progress/P5-DFT.md](progress/P5-DFT.md) |
+| P6-CAMP campaigns | P2 | TESTED | synthetic tables; one real round up to the VASP inputs | [../campaigns.md](../campaigns.md) |
+| F-AUDIT final audit | P0 | TESTED | 24 findings, all addressed | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 
-## Tests on `dev/platform` after phase 1 (2026-12-24)
+## Tests
 
-| Tier | Environment | Result |
-|---|---|---|
-| Core | Python 3.12, development environment | 906 passed, 7 skipped |
-| Core, installed as CI does (`.[dev]`) | Python 3.11, 3.12, 3.13 | 905 passed, 8 skipped, each |
-| `reference` | Python 3.12, reference checkout | 7 passed |
-| External (PORMAKE, pyzeo, tblite) | Python 3.12 | 24 passed, 0 failed |
-| `relax` (chgnet 0.4.2, CPU) | Python 3.12 | 3 passed |
-| Lint, format | ruff 0.17.8 | clean |
-| Build | hatchling 1.27.0; wheel installed on Python 3.13 | built, `twine check` passed, CLI run from the wheel |
-
-Baseline before the work (`ccd3f77`): core 499 passed; external 16 passed, 2 failed.
+See [VALIDATION_REPORT.md](VALIDATION_REPORT.md#tests). Baseline before the work (`ccd3f77`): core 499 passed;
+external 16 passed, 2 failed.
 
 ## Decisions waiting for the owner
 
@@ -54,6 +45,9 @@ Baseline before the work (`ccd3f77`): core 499 passed; external 16 passed, 2 fai
 4. xTB: the occupation tolerance (0.05 electron) and the three reliability categories.
 5. Chemistry: whether three-coordinate metals and near contacts should warn by default (45 of 131 catalogue
    frameworks get an overall warning).
+6. Final names of the benchmark (`MOF45`) and of the presets (`mofal_...`).
+7. Whether the finding on xTB (it does not order open-shell frameworks by their DFT gap) changes its place as the
+   main electronic descriptor of the screening.
 
 ## Log
 
@@ -61,3 +55,6 @@ Baseline before the work (`ccd3f77`): core 499 passed; external 16 passed, 2 fai
   failed with current package versions; branch `dev/platform` created from `ccd3f77`.
 - 2026-12-24: phase 1 (P1-STRUCT, P1-CHEM, P1-XTB, P1-STORE) and P2-BENCH developed on five branches and merged;
   release-readiness package; test table above.
+- 2026-12-25: electronic benchmark run (89 calculations); selection, prediction, DFT interface, relaxation
+  backends and orbital character merged; building units, linker strain and campaigns added; final audit and
+  corrections.

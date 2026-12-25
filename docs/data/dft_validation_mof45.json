@@ -400,9 +400,9 @@
   },
   "labels_from_files": {
     "decision": {
-      "agree": 21,
+      "agree": 19,
       "disagree": 0,
-      "undetermined": 6
+      "undetermined": 8
     },
     "disagreements": [
       {
@@ -422,11 +422,11 @@
     "label_gap": {
       "agree": 10,
       "compared": 10,
-      "not_checkable": 2
+      "not_checkable": 0
     },
     "label_run": {
-      "agree": 12,
-      "compared": 12
+      "agree": 10,
+      "compared": 10
     },
     "mode": "files of the repository only",
     "undetermined": [
@@ -457,8 +457,18 @@
       },
       {
         "archive_label": true,
+        "framework": "cds__Cu-N409__short-F4",
+        "why": "not known: the gap of the lowest solution found (afmbs)"
+      },
+      {
+        "archive_label": true,
         "framework": "bcu__Co-N35__short-H",
         "why": "not known: the forces of the static calculation, which decide whether the unconverged last SCF cycle of the relaxation is accepted (OUTCAR of the static stage)"
+      },
+      {
+        "archive_label": true,
+        "framework": "cds__Cu-N409__long-F8",
+        "why": "not known: the gap of the lowest solution found (afmbs)"
       }
     ]
   },
@@ -492,9 +502,9 @@
       "agree": 18,
       "compared": 18
     },
-    "mode": "with ionic convergence, forces and ligand moments taken from the archived table",
+    "mode": "with ionic convergence, forces, ligand moments and missing gaps taken from the archived table",
     "undetermined": [],
-    "values_taken_from_the_table": 79
+    "values_taken_from_the_table": 85
   },
   "mofsift_version": "0.1.0.dev0",
   "not_checkable": {

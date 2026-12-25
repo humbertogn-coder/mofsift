@@ -59,15 +59,17 @@ run only.
 ```
 campaign.json          target, units, hit, stopping rules
 journal.jsonl          one line per step, with the checksums of the files it wrote
+journal.head.json      number and hash of the last line
 rounds/001/            config.yaml, pool.csv, selection.csv (every row, with its reason), snapshot.json
 labels/0001.csv        all outcomes after the first ingest; a later ingest writes 0002.csv
 models/001/            model, training table, predictions for the whole pool
 ```
 
 A round is never changed afterwards, whatever happens to the config or the work folder. Each journal
-line holds the hash of the line before, so an edited or missing file or line is found by `status`,
-and the other commands then refuse to go on. This finds accidents and edits by hand. It is not a
-signature: somebody who rewrites the whole folder consistently is not detected.
+line holds the hash of the line before, and `journal.head.json` that of the last one, so an edited or
+missing file or line is found by `status` (exit code 1), and the other commands then refuse to go on.
+This finds accidents and edits by hand. It is not a signature: somebody who rewrites the whole folder
+consistently is not detected.
 
 ## Choosing
 
@@ -77,12 +79,15 @@ signature: somebody who rewrites the whole folder consistently is not detected.
 - a record chosen in an earlier round is not offered again, also when its calculation failed;
 - with the strategy `mofal_acquisition` the label counts per topology come from the accepted labels
   of the campaign. `select.acquisition.labels_per_group` must then be absent from the config;
-- a round with open records blocks the next one, unless you say `--allow-open`.
+- a round with open records blocks the next one, unless you say `--allow-open`;
+- a filter table made before the config was changed is refused: run the stages again first;
+- with `strategy: random` every round has its own seed, derived from `select.seed` (or `seed`).
 
 ## Stopping rules
 
 `--max-rounds`, `--max-calculations` (failures included), `--max-labels` (accepted ones),
-`--max-cost` (known costs, failures included), `--target-hits` with `--hit`, and `campaign stop`.
+`--max-cost` (known costs, failures included; a warning says when outcomes have no known cost, as
+those read from the DFT tables), `--target-hits` with `--hit`, and `campaign stop`.
 When one holds, `select` refuses. `--ignore-stop "reason"` goes on and records the reason.
 
 There is **no automatic rule "the model no longer improves"**. With the batch sizes of a DFT campaign
@@ -102,9 +107,16 @@ Its `table`, if given, is the base training set; the accepted labels of the camp
 the target column. Models are numbered and kept. To use a new one, set `predict.model` in the config
 and run `mofsift predict` and `mofsift filter` before the next `campaign select`.
 
-The first model is the *frozen* one. The report compares each later model with it on accepted labels
-that were in the training set of **neither**, and gives no number for fewer than 10. Without the
-frozen model there is nothing to say about whether the new labels helped.
+The first model is the *frozen* one. The report compares each later model with it on the accepted labels
+whose **structure** neither was trained or calibrated with (the same framework under another record ID
+counts as seen), and gives no number for fewer than 10. Without the frozen model there is nothing to
+say about whether the new labels helped.
+
+**This comparison is biased when a model chose the labels.** A record chosen because the retrained model
+predicted a low value tends to be one where that model erred low. In a simulation with two equally good
+models and the 20 lowest of 200 chosen by one of them, that one looked worse by 0.05 eV on average, and
+26 % of the 95 % intervals excluded zero. To compare models, choose part of each batch with
+`strategy: random` and compare on that part.
 
 ## What a campaign does not show
 

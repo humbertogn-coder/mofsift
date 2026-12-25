@@ -7,6 +7,7 @@ every later one is compared with, on labels neither was trained with (``campaign
 from __future__ import annotations
 
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -94,6 +95,13 @@ def update(campaign: Campaign, spec_file: str | Path) -> dict[str, Any]:
             applicability=spec.applicability,
             n_jobs=spec.n_jobs,
         )
+        used = {"training": set(result.training_ids), "calibration": set(result.calibration_ids)}
+        mine = {what: sorted(ids & set(map(str, accepted.index))) for what, ids in used.items()}
+        if len(accepted) and not any(mine.values()):
+            raise CampaignError(
+                f"none of the {len(accepted)} accepted label(s) can be used: a feature the model needs is "
+                "missing in their rows"
+            )
         card = registry.save_model(result, folder / "model")
     except CampaignError:
         shutil.rmtree(folder, ignore_errors=True)
@@ -105,11 +113,52 @@ def update(campaign: Campaign, spec_file: str | Path) -> dict[str, Any]:
     write_table(outcome.columns, folder / POOL_PREDICTIONS)
     info = {
         "model": registry.model_label(card),
-        "campaign_labels": sorted(str(i) for i in accepted.index),
+        "campaign_labels": mine,
+        "campaign_labels_not_used": sorted(set(map(str, accepted.index)) - set().union(*mine.values())),
+        "rows_used": sorted(used["training"] | used["calibration"]),
+        "input_map": spec.input_map,
+        "structure_columns": spec.structure_columns,
+        "notes": result.notes,
         "base_table": None if base is None else {"name": Path(base).name, "n_rows": len(table) - len(rows)},
         "after_round": len(campaign.rounds()),
     }
     write_text(folder / INFO, _dump(info))
     files = sorted(p for p in folder.rglob("*") if p.is_file())
-    campaign.log("update", {"model": number, "n_campaign_labels": len(accepted)}, files)
+    campaign.log("update", {"model": number, "n_campaign_labels": sum(map(len, mine.values()))}, files)
     return {**info, "number": number, "folder": folder / "model"}
+
+
+def predictions(folder: Path, candidates: pd.DataFrame, info: Mapping[str, Any]) -> pd.Series:
+    """Predictions of a stored model; those it was not asked for when it was trained are made now."""
+    known = read_table(folder / POOL_PREDICTIONS)["prediction"]
+    new = candidates[~candidates.index.isin(known.index)]
+    if len(new):
+        from mofsift.predict import registry
+        from mofsift.predict.inference import predict_table
+
+        found = predict_table(new, registry.load_model(folder / "model"), input_map=info["input_map"])
+        known = pd.concat([known, found.columns["prediction"]])
+    return known.reindex(candidates.index)
+
+
+def seen(folder: Path, candidates: pd.DataFrame, info: Mapping[str, Any]) -> set[str]:
+    """Candidates that hold the structure of a row the model was trained or calibrated with.
+
+    One framework can have several record IDs. Rows count as one structure when they share a value of
+    the identity columns of qc (as far as both tables have them) or every feature of the model.
+    """
+    from mofsift.predict import registry
+    from mofsift.predict.dataset import identical_rows
+    from mofsift.predict.features import compute_features
+    from mofsift.predict.splits import STRUCTURE_COLUMNS, merge_groups
+
+    used = read_table(folder / TRAINING_TABLE).loc[info["rows_used"]]
+    columns = info["structure_columns"] or [c for c in STRUCTURE_COLUMNS if c in used and c in candidates]
+    both = pd.concat([used, candidates])
+    feature_set = registry.read_card(folder / "model")["feature_set"]["name"]
+    features = compute_features(both.reset_index(drop=True), feature_set, info["input_map"]).values
+    keys = [identical_rows(features).tolist(), *(both[c].astype(object).tolist() for c in columns)]
+    groups = merge_groups(*keys)
+    trained = set(groups[: len(used)])
+    same = {str(i) for i, g in zip(candidates.index, groups[len(used) :], strict=True) if g in trained}
+    return same | (set(info["rows_used"]) & set(map(str, candidates.index)))

@@ -281,13 +281,13 @@ Guide: [score.md](score.md).
 | `sbu_n_families` | integer |  | Number of different families in the structure. |
 | `sbu_n_units` | integer |  | Inorganic units per cell. |
 | `sbu_nuclearity_max` | integer |  | Metal atoms of the largest finite unit. |
-| `sbu_connectivity_max` | integer |  | Binding groups to linkers, most connected finite unit. |
+| `sbu_connectivity_max` | integer |  | Binding groups of linkers, most connected finite unit. |
 | `sbu_infinite` | boolean |  | An inorganic unit is a rod, a layer or a framework itself. |
 | `sbu_reason` | string |  | Why sbu_ values are empty or not defined for this row. |
 | `linker_strain` | number | kJ/mol | Largest strain of a linker in the cell: MMFF94s energy with the heavy atoms where the structure has them minus the lowest energy found for the free linker. Mostly an artefact of the assembly for a structure that was not relaxed. |
 | `linker_strain_mean` | number | kJ/mol | Mean of the same over the linkers of the cell. |
 | `linker_strain_n` | integer |  | Linkers evaluated. |
-| `linker_strain_status` | string |  | ok or indeterminate. Never a reason to fail a row. |
+| `linker_strain_category` | string |  | ok or indeterminate. Never a reason to fail a row. |
 | `linker_strain_reason` | string |  | Why the strain could not be determined. |
 | `linker_strain_structure` | string |  | The linkers were cut from the generated or the relaxed one. |
 | `score_status` | string |  | Whether at least one component was computed: ok, skipped or failed. |

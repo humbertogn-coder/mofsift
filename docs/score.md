@@ -77,7 +77,8 @@ nuclearity, bridging atoms, binding groups, coordination numbers and connectivit
 | Copper paddlewheel | `Cu2(O2C)4 CN4,4 4-c` |
 | Mn3(CO2)6 | `Mn3(O2C)6 CN6,4,4 6-c` |
 
-Metals belong to one unit when they share a donor atom, are bridged by the two oxygens of one
+The connectivity (`6-c`) counts the binding groups of pieces that bind through at least two groups; an
+acetate or a solvent molecule is listed and not counted. Metals belong to one unit when they share a donor atom, are bridged by the two oxygens of one
 carboxylate (phosphonate, sulfonate), or by two nitrogens bonded to each other. A rod or layer has
 no nuclearity (`sbu_infinite`). Checked on the 131 frameworks of the reference catalogue against
 the node descriptions of the study: metal, nuclearity, central oxide and number of carboxylates
@@ -95,7 +96,7 @@ its acid groups as carboxylates. Constrained: heavy atoms where the structure ha
 relaxed. Relaxed: the lowest energy among minimisations from that shape and from ten embedded
 conformers (fixed seed). `linker_strain` is the largest value in the cell, in kJ/mol.
 
-`linker_strain_status` is `indeterminate`, with the reason, when the linker is not known as a
+`linker_strain_category` is `indeterminate`, with the reason, when the linker is not known as a
 complete molecule (`[*]` SMILES), when there are several linkers, when the organic part is
 periodic, or when the atoms, bonds or hydrogens in the structure are not those of the SMILES.
 

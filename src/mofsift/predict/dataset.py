@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mofsift.io.tables import ID_COLUMN, TableError, read_table, sha256_file
+from mofsift.io.tables import EXACT_FLOATS, ID_COLUMN, TableError, read_table, sha256_file
 from mofsift.predict.features import FeatureSet, FeatureTable, InputMap, compute_features
 from mofsift.predict.splits import structure_groups
 
@@ -108,7 +108,7 @@ def read_table_file(path: str | Path, id_column: str = ID_COLUMN) -> pd.DataFram
         elif id_column == ID_COLUMN:
             table = read_table(path)
         else:
-            table = pd.read_csv(path, keep_default_na=False, na_values=[""], low_memory=False)
+            table = pd.read_csv(path, keep_default_na=False, na_values=[""], **EXACT_FLOATS)
             table.columns = [str(c).strip() for c in table.columns]
             if id_column not in table.columns:
                 raise DatasetError(
@@ -146,6 +146,16 @@ def numeric_target(table: pd.DataFrame, column: str) -> np.ndarray:
     return values
 
 
+def identical_rows(features: pd.DataFrame) -> np.ndarray:
+    """Group number per row: rows with the same value of every feature share one."""
+    groups = np.arange(len(features), dtype=int)
+    first: dict[bytes, int] = {}
+    values = features.to_numpy(dtype=float)
+    for i in np.flatnonzero(np.isfinite(values).all(axis=1)):
+        groups[i] = first.setdefault((values[i] + 0.0).tobytes(), i)
+    return groups
+
+
 def build_dataset(
     table: pd.DataFrame,
     target: str,
@@ -180,6 +190,8 @@ def build_dataset(
         from mofsift.predict.splits import STRUCTURE_COLUMNS
 
         used = [c for c in STRUCTURE_COLUMNS if c in table.columns]
+        if not used:  # duplicates can still be told by identical features
+            structure = identical_rows(features.values)
     return Dataset(
         ids=table.index,
         features=features.values,

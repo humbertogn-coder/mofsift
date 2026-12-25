@@ -14,13 +14,17 @@ from typing import Any
 import pandas as pd
 
 from mofsift.campaign.core import ACCEPTED, EXCLUDED, Campaign
-from mofsift.campaign.models import INFO, POOL_PREDICTIONS
-from mofsift.io.tables import read_table
+from mofsift.campaign.models import INFO, pool, predictions, seen
 
 NOTE = (
     "The batches were chosen, not sampled: hit rates and errors describe the chosen records and are not "
     "estimates for the pool. No comparison with random selection is made, because the outcomes of the "
     "records that were not chosen are unknown."
+)
+COMPARISON_NOTE = (
+    "A label chosen because one of the two models predicted a low value carries that model's low-side error: "
+    "the comparison is biased against the model that chose. To compare models, choose part of each batch at "
+    "random."
 )
 
 
@@ -54,24 +58,24 @@ def _models(campaign: Campaign, labels: pd.DataFrame) -> dict[str, Any] | None:
 
     values = labels.loc[labels["outcome"] == ACCEPTED, "value"]
     infos = [json.loads((f / INFO).read_text(encoding="utf-8")) for f in folders]
-    predictions = [read_table(f / POOL_PREDICTIONS)["prediction"] for f in folders]
+    candidates = pool(campaign).loc[values.index]
+    made = [predictions(f, candidates, i) for f, i in zip(folders, infos, strict=True)]
+    known = [seen(f, candidates, i) for f, i in zip(folders, infos, strict=True)]
     out = {}
     for i in range(1, len(folders)):
-        seen = set(infos[0]["campaign_labels"]) | set(infos[i]["campaign_labels"])
-        rows = [record for record in values.index if record not in seen]
-        out[folders[i].name] = compare_models(
-            {
-                "retrained": predictions[i].reindex(rows).to_numpy(dtype=float, na_value=float("nan")),
-                "frozen": predictions[0].reindex(rows).to_numpy(dtype=float, na_value=float("nan")),
-            },
-            values.loc[rows].to_numpy(dtype=float),
-            main="retrained",
-        )
-    return {
-        "frozen": folders[0].name,
-        "compared_on": "labels in the training set of neither model",
-        "models": out,
-    }
+        rows = [record for record in values.index if record not in known[0] | known[i]]
+        pair = {"retrained": made[i].loc[rows], "frozen": made[0].loc[rows]}
+        out[folders[i].name] = {
+            **compare_models(
+                {name: p.to_numpy(dtype=float, na_value=float("nan")) for name, p in pair.items()},
+                values.loc[rows].to_numpy(dtype=float),
+                main="retrained",
+            ),
+            "labels_unseen": len(rows),
+            "labels_without_a_prediction": int((pair["retrained"].isna() | pair["frozen"].isna()).sum()),
+        }
+    compared_on = "accepted labels whose structure neither model was trained or calibrated with"
+    return {"frozen": folders[0].name, "compared_on": compared_on, "models": out, "note": COMPARISON_NOTE}
 
 
 def build_report(campaign: Campaign) -> dict[str, Any]:
@@ -97,7 +101,6 @@ def build_report(campaign: Campaign) -> dict[str, Any]:
         "stopping_rules": state["stop"],
         "stopping_rules_reached": campaign.reached(),
         "model_comparison": _models(campaign, labels),
-        "integrity": campaign.problems(),
         "note": NOTE,
     }
 
@@ -131,5 +134,8 @@ def report_text(report: dict[str, Any]) -> str:
                 f"{report['target']['unit']}, n = {d['n']}"
             )
             lines.append(f"  absolute error, model {name} minus frozen {compared['frozen']}: {text}")
-    lines += [f"  CHANGED: {p}" for p in report["integrity"]]
+            if found["labels_without_a_prediction"]:
+                n = found["labels_without_a_prediction"]
+                lines.append(f"    {n} of {found['labels_unseen']} unseen label(s) have no prediction")
+        lines.append(f"  {COMPARISON_NOTE}")
     return "\n".join([*lines, f"  {report['note']}"])

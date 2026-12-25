@@ -4,6 +4,7 @@ Layout::
 
     campaign.json              name, config, target, cost unit, stopping rules
     journal.jsonl              one line per step; each line holds the SHA-256 of the line before
+    journal.head.json          number and SHA-256 of the last line
     rounds/001/                what one selection saw and chose; never changed afterwards
         snapshot.json          checksums, seed, versions, labels known, stopping rules at that time
         config.yaml            the config file as it was
@@ -38,7 +39,7 @@ from mofsift.filters import FilterError, evaluate, validate_expression
 from mofsift.io.tables import TableError, read_table, sha256_file, stage_table_path, write_table
 
 SCHEMA_VERSION = "1.0.0"
-STATE, JOURNAL = "campaign.json", "journal.jsonl"
+STATE, JOURNAL, HEAD = "campaign.json", "journal.jsonl", "journal.head.json"
 ACCEPTED, EXCLUDED = "accepted", "excluded"
 LABEL_COLUMNS = {
     "outcome": "string",
@@ -84,6 +85,18 @@ def write_text(path: Path, text: str) -> Path:
     tmp.write_text(text, encoding="utf-8", newline="\n")
     os.replace(tmp, path)
     return path
+
+
+def _hash(line: str) -> str:
+    return hashlib.sha256(line.encode("utf-8")).hexdigest()
+
+
+def _relative(path: Path, start: Path) -> str:
+    """``path`` relative to ``start``; absolute when there is no relative one (another Windows drive)."""
+    try:
+        return Path(os.path.relpath(path.resolve(), start.resolve())).as_posix()
+    except ValueError:
+        return path.resolve().as_posix()
 
 
 class Campaign:
@@ -144,7 +157,7 @@ class Campaign:
         state = {
             "schema_version": SCHEMA_VERSION,
             "name": name,
-            "config": Path(os.path.relpath(config.resolve(), folder.resolve())).as_posix(),
+            "config": _relative(config, folder),
             "target": {"name": target, "unit": unit},
             "cost_unit": cost_unit,
             "hit": hit,
@@ -158,19 +171,27 @@ class Campaign:
         return campaign
 
     # -------------------------------------------------------------- journal
-    def journal(self) -> list[dict[str, Any]]:
+    def _lines(self) -> list[str]:
         path = self.folder / JOURNAL
         if not path.exists():
             return []
+        text = path.read_text(encoding="utf-8")
+        if text and not text.endswith("\n"):
+            raise CampaignError(
+                f"{path}: the last line is incomplete (a step was interrupted while it was written). That "
+                "step does not count; delete the incomplete line to go on"
+            )
+        return text.split("\n")[:-1]
+
+    def journal(self) -> list[dict[str, Any]]:
         try:
-            return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+            return [json.loads(line) for line in self._lines()]
         except ValueError as err:
-            raise CampaignError(f"{path} holds a line that is not JSON ({err})") from err
+            raise CampaignError(f"{self.folder / JOURNAL} holds a line that is not JSON ({err})") from err
 
     def log(self, step: str, details: Mapping[str, Any], files: Sequence[Path]) -> None:
         """Append one line: the step, the checksums of the files it wrote, the hash of the line before."""
-        path = self.folder / JOURNAL
-        lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+        lines = self._lines()
         entry = {
             "n": len(lines) + 1,
             "time_utc": _now(),
@@ -178,29 +199,38 @@ class Campaign:
             "mofsift": __version__,
             "details": dict(details),
             "files": {f.relative_to(self.folder).as_posix(): sha256_file(f) for f in files},
-            "previous": hashlib.sha256(lines[-1].encode("utf-8")).hexdigest() if lines else None,
+            "previous": _hash(lines[-1]) if lines else None,
         }
-        with path.open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
+        line = json.dumps(entry, sort_keys=True)  # ASCII: no character that some reader takes for a line end
+        with (self.folder / JOURNAL).open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(line + "\n")
+        write_text(self.folder / HEAD, _dump({"n": len(lines) + 1, "sha256": _hash(line)}))
 
     def problems(self) -> list[str]:
         """What no longer agrees with the journal; empty when nothing changed."""
-        path = self.folder / JOURNAL
-        if not path.exists():
+        if not (self.folder / JOURNAL).exists():
             return [f"{JOURNAL} is missing"]
         found: list[str] = []
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = self._lines()
         before: str | None = None
         for i, (line, entry) in enumerate(zip(lines, self.journal(), strict=True), start=1):
             if entry.get("previous") != before or entry.get("n") != i:
                 found.append(f"{JOURNAL}: line {i} does not follow the line before it")
-            before = hashlib.sha256(line.encode("utf-8")).hexdigest()
+            before = _hash(line)
             for name, checksum in entry["files"].items():
                 file = self.folder / name
                 if not file.is_file():
                     found.append(f"{name} is missing (written by step {i}, {entry['step']})")
                 elif sha256_file(file) != checksum:
                     found.append(f"{name} changed after step {i} ({entry['step']}) wrote it")
+        try:
+            head = json.loads((self.folder / HEAD).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return [*found, f"{HEAD} is missing or not readable"]
+        n = head.get("n")
+        # a step interrupted between its two writes leaves the head one line behind, which is harmless
+        if n not in (len(lines), len(lines) - 1) or n < 1 or head.get("sha256") != _hash(lines[n - 1]):
+            found.append(f"{JOURNAL}: its last line was changed or removed")
         return found
 
     def require_intact(self) -> None:
@@ -215,6 +245,8 @@ class Campaign:
 
     def config(self) -> tuple[Config, Path]:
         cfg = load_config(self.config_path)
+        if cfg.dft.job.template is not None:
+            cfg.dft.job.template = resolve_path(self.config_path, cfg.dft.job.template)
         return cfg, resolve_path(self.config_path, cfg.workdir)
 
     def rounds(self) -> list[Round]:
@@ -271,14 +303,25 @@ class Campaign:
             out.append(f"target_hits: {self.hits(labels)} of {rules['target_hits']:g} ({self.state['hit']})")
         return out
 
+    def cost_warning(self) -> str | None:
+        """Said when a cost limit is set and outcomes without a cost make it blind."""
+        labels = self.labels()
+        unknown = int(labels["cost"].isna().sum())
+        if "max_cost" not in self.state["stop"] or not unknown:
+            return None
+        return (
+            f"max_cost cannot be judged: {unknown} of {len(labels)} outcome(s) have no known cost "
+            "(give them with 'ingest --labels')"
+        )
+
     # --------------------------------------------------------------- select
     def _select(
-        self, pool: pd.DataFrame, cfg: Config, labels: pd.DataFrame
+        self, pool: pd.DataFrame, cfg: Config, labels: pd.DataFrame, number: int
     ) -> tuple[pd.DataFrame, dict[str, Any]]:
         """The select table of ``pool``; the label counts of the acquisition rule come from ``labels``."""
         from mofsift.select.stage import select_table
 
-        sel = cfg.select
+        sel = cfg.select.model_copy(update={"batch": f"round-{number}"})
         counts: dict[str, int] = {}
         if sel.strategy == "mofal_acquisition":
             if sel.acquisition.labels_per_group:
@@ -289,7 +332,9 @@ class Campaign:
             counts = self._label_counts(labels, sel.acquisition.group_column)
             acquisition = sel.acquisition.model_copy(update={"labels_per_group": counts})
             sel = sel.model_copy(update={"acquisition": acquisition})
-        seed = cfg.seed if sel.seed is None else sel.seed
+        # one seed for all rounds would draw the same ranks again from the shrinking pool
+        base = cfg.seed if sel.seed is None else sel.seed
+        seed = int.from_bytes(hashlib.sha256(f"{base}:{number}".encode()).digest()[:4], "big")
         try:
             result = select_table(pool, sel, seed=seed)
         except (FilterError, ValueError) as err:
@@ -332,13 +377,16 @@ class Campaign:
             table = read_table(source)
         except TableError as err:
             raise CampaignError(f"{err}; run the stages up to 'mofsift filter' first") from err
+        stale, unrecorded = _out_of_step(self.config_path)
+        if stale:
+            raise CampaignError("the filter table is out of date: " + "; ".join(stale))
         earlier = self.chosen()
         gone = [r for r in cfg.select.forced if r in earlier]
         if gone:
             raise CampaignError(f"select.forced names records chosen in an earlier round: {', '.join(gone)}")
         pool = table[[record not in earlier for record in table.index]]
         labels = self.labels()
-        selection, used = self._select(pool, cfg, labels)
+        selection, used = self._select(pool, cfg, labels, len(self.rounds()) + 1)
         order = selection[selection["select_selected"] == True].sort_values("select_batch_position")  # noqa: E712
         batch = [str(i) for i in order.index]
         if not batch:
@@ -369,7 +417,7 @@ class Campaign:
             "n_chosen_before": len(earlier),
             "models": _models_named(pool),
             "batch": batch,
-            "warnings": used["warnings"],
+            "warnings": [*used["warnings"], *unrecorded],
             "stop_ignored": {"rules": reached, "reason": ignore_stop} if reached else None,
             "open_records": waiting,
         }
@@ -425,7 +473,7 @@ class Campaign:
             cfg = load_config(r.folder / "config.yaml")
             name = r.snapshot["labels_file"]
             labels = read_labels(self.folder / name) if name else empty_labels()
-            table, _ = self._select(read_table(r.folder / "pool.csv"), cfg, labels)
+            table, _ = self._select(read_table(r.folder / "pool.csv"), cfg, labels, r.number)
             again = write_table(table, self.folder / f".replay-{os.getpid()}.csv")
             try:
                 identical = again.read_bytes() == (r.folder / "selection.csv").read_bytes()
@@ -438,6 +486,16 @@ class Campaign:
             )
             out.append((r.number, identical, note))
         return out
+
+
+def _out_of_step(config: Path) -> tuple[list[str], list[str]]:
+    """Tables up to the filter that do not belong to the config or to each other, and unrecorded ones."""
+    from mofsift.runner import Run, chain_warnings, read_stage_metas
+
+    run = Run.load(config)
+    found = [w for w in chain_warnings(run, read_stage_metas(run)) if not w.startswith("06_select.csv")]
+    unrecorded = [w for w in found if "is not recorded" in w or "is not in the work folder" in w]
+    return [w for w in found if w not in unrecorded], unrecorded
 
 
 def _models_named(pool: pd.DataFrame) -> list[str]:
@@ -521,9 +579,10 @@ def labels_from_dft(workdir: Path, out_dir: str, unit: str) -> tuple[pd.DataFram
     if unit != "eV":
         raise CampaignError(f"the DFT tables hold gaps in eV; the target of this campaign is in {unit}")
     table = results.read(path, results.LABEL_TYPES).set_index("id")
-    undecided = (
-        table["dft_label_category"].isin(["undetermined", "not_run"]) | table["dft_label_category"].isna()
-    )
+    category = table["dft_label_category"]
+    undecided = category.isin(["undetermined", "not_run"]) | category.isna()
+    # an accepted row without a gap (tables written before that was ruled out) decides nothing
+    undecided |= table["dft_label_accepted"].fillna(False).astype(bool) & table["dft_label_gap"].isna()
     done = table[~undecided]
     accepted = done["dft_label_accepted"].fillna(False).astype(bool)
     out = pd.DataFrame(index=done.index.astype("string"))

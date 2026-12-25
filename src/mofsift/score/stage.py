@@ -98,7 +98,7 @@ def structure_row(row: pd.Series, record_id: str, cfg: Config, workdir: Path) ->
         out.update({**found, **({"sbu_reason": problem} if problem else {})})
     if cfg.score.strain.enabled:
         if problem:
-            found = {"linker_strain_status": strain.INDETERMINATE, "linker_strain_reason": problem}
+            found = {"linker_strain_category": strain.INDETERMINATE, "linker_strain_reason": problem}
         else:
             found = strain.describe(atoms, _value(row, "linker_smiles"), cfg.qc.bond_factor)
             found["linker_strain_structure"] = RELAXED if relaxed else GENERATED

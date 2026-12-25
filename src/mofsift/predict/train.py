@@ -44,7 +44,7 @@ from mofsift.predict.models import (
     get_model_spec,
     require_sklearn,
 )
-from mofsift.predict.splits import SplitError, merge_groups, random_split
+from mofsift.predict.splits import NO_IDENTITY, SplitError, merge_groups, random_split
 
 CARD_SCHEMA_VERSION = "1.0.0"
 CARD_KIND = "mofsift-model-card"
@@ -65,6 +65,8 @@ class TrainingResult:
     model: FittedModel
     card: dict[str, Any]
     notes: list[str] = field(default_factory=list)
+    training_ids: list[str] = field(default_factory=list)
+    calibration_ids: list[str] = field(default_factory=list)
 
 
 def library_versions() -> dict[str, str | None]:
@@ -120,6 +122,8 @@ def train(
         raise TrainError(f"calibration group column(s) not among the group columns: {', '.join(absent)}")
 
     notes: list[str] = []
+    if not dataset.structure_columns:
+        notes.append(NO_IDENTITY)
     usable = np.flatnonzero(dataset.usable)
     counts = dataset.counts()
     if len(usable) < 2:
@@ -243,4 +247,10 @@ def train(
         "estimator": None,  # file name, checksum and size are filled in when the model is saved
         "security_note": SECURITY_NOTE,
     }
-    return TrainingResult(model=model, card=card, notes=notes)
+    return TrainingResult(
+        model=model,
+        card=card,
+        notes=notes,
+        training_ids=[str(i) for i in dataset.ids[train_rows]],
+        calibration_ids=[str(i) for i in dataset.ids[calibration_rows]],
+    )

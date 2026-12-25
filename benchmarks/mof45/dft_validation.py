@@ -434,8 +434,12 @@ def compare_runs(
             )
 
 
+TABLE_GAP = "archived table"
+
+
 def supplement(results: list[Any], expected: dict[tuple[str, str], dict[str, Any]], acceptance: Any) -> int:
-    """Give the rules the quantities that only OUTCAR holds, from the archived table.
+    """Give the rules what the files in the repository lack, from the archived table: the quantities
+    of OUTCAR, and the gap of a run without EIGENVAL.
 
     Returns the number of values taken from the table.
     """
@@ -464,6 +468,11 @@ def supplement(results: list[Any], expected: dict[tuple[str, str], dict[str, Any
         ):
             info.max_abs_nonmetal_moment = float(row.mag_max_abs_ligand)
             given += 1
+        if info.gap is None and want["describes_this_run"] and not _nan(row.get("gap_eV")):
+            # EIGENVAL was not collected for this run: the gap serves the decision and is not compared
+            info.gap = result.row["dft_gap"] = float(row.gap_eV)
+            result.row["dft_gap_source"] = TABLE_GAP
+            given += 1
         result.decision = rules.decide(info, acceptance)
     return given
 
@@ -474,6 +483,7 @@ def compare_labels(results: list[Any], data: dict[str, Any], acceptance: Any, mo
 
     labels = {row["id"]: row for row in label_rows(results, acceptance)}
     table, excluded = data["table"], data["excluded"]
+    supplied = {(r.spec.record_id, r.spec.label) for r in results if r.row.get("dft_gap_source") == TABLE_GAP}
     out: dict[str, Any] = {
         "mode": mode,
         "frameworks": len(labels),
@@ -526,7 +536,7 @@ def compare_labels(results: list[Any], data: dict[str, Any], acceptance: Any, mo
                         "likely_cause": "not explained",
                     }
                 )
-            if mine.get("dft_label_gap") is None:
+            if (name, mine.get("dft_label_run")) in supplied:
                 out["label_gap"]["not_checkable"] += 1
             else:
                 out["label_gap"]["compared"] += 1
@@ -833,7 +843,7 @@ def run(source: Path) -> dict[str, Any]:
         results,
         data,
         acceptance,
-        "with ionic convergence, forces and ligand moments taken from the archived table",
+        "with ionic convergence, forces, ligand moments and missing gaps taken from the archived table",
     )
     labels_supplemented["values_taken_from_the_table"] = given
     pool = pd.read_csv(source / "data/dft/pool_completion_results.csv")

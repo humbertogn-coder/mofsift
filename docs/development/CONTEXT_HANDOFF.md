@@ -13,5 +13,6 @@ For whoever resumes this work. Read this page, then [PROGRESS.md](PROGRESS.md).
   change of the config model or of a column (commands in the plan).
 - **Worktrees**: each package is developed in `/home/claude/work/wt/<name>` on `feat/<name>` and merged centrally;
   helper scripts in `/home/claude/work/tools/` (`regen.sh`, `matrix.sh`, `fullcheck.sh`, conflict helpers).
+- **Phases 1 to 6 are on the branch.** What is open: [REMAINING_WORK.md](REMAINING_WORK.md).
 - **State**: see the table and the log in PROGRESS.md; each task page under `progress/` lists files, tests run with
   their results, limits and next steps.

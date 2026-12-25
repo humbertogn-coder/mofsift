@@ -35,6 +35,8 @@ def _load(config: Path):
     except ConfigError as err:
         typer.echo(str(err), err=True)
         raise typer.Exit(code=2) from err
+    if cfg.dft.job.template is not None:  # like every path of the config: relative to its folder
+        cfg.dft.job.template = resolve_path(config, cfg.dft.job.template)
     return cfg, resolve_path(config, cfg.workdir)
 
 
