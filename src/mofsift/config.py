@@ -22,6 +22,7 @@ from typing import Any, Literal, get_args
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from mofsift.chemistry.config import ChemistryConfig
 from mofsift.filters import validate_expression
 
 AutoBool = bool | Literal["auto"]
@@ -153,6 +154,7 @@ class QCConfig(_Model):
         description="Largest accepted misfit (angstrom) between a node and its vertex in the topology, "
         "as reported by PORMAKE. null = do not check.",
     )
+    chemistry: ChemistryConfig = Field(default_factory=ChemistryConfig)
 
 
 class GeometryConfig(_Model):

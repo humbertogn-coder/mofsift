@@ -22,6 +22,21 @@ Read this before using any number produced with mofsift.
   contacts, disordered sites in experimental CIFs) can fail the valence check without being wrong;
   the thresholds and the individual checks can be switched in the `qc` section.
 
+## Chemistry checks
+
+- The optional [chemistry checks](chemistry.md) are heuristics on a bond graph made from covalent
+  radii. A category is a grade of plausibility, not a statement about synthesis or stability.
+- Oxidation states that you do not give are estimates (charge counting, or pymatgen's
+  bond-valence statistics) and are labelled as such. They are not the states a calculation or a
+  measurement would find.
+- Charge balance assumes a neutral framework with every ion in the file and ligands whose charge
+  follows from their neighbours. Redox-active ligands, missing hydrogen atoms and frameworks that
+  are charged by design cannot be judged; `indeterminate` is the honest answer and never rejects
+  a structure.
+- In structures that are not relaxed, a contact inside the bond cutoff counts as a bond. The
+  warnings it causes (over-bound carboxylates, linker atoms with unexpected neighbours) describe
+  the geometry as built. The relaxed structure is not checked again.
+
 ## Generation
 
 - Building blocks are PORMAKE blocks (bundled, or your own in PORMAKE's `.xyz` format) and
