@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -228,8 +230,6 @@ def test_the_same_input_gives_the_same_bytes(project, tmp_path):
     assert [r.action for r in again.runs] == ["up to date"] and _files(work / "dft") == first
     other = tmp_path / "elsewhere"
     other.mkdir()
-    import shutil
-
     shutil.copytree(work, other / "work")  # another place on disk: no path enters a file
     shutil.rmtree(other / "work" / "dft")
     prepare(cfg, other / "work", ids=[ids["cu2"]])
@@ -517,3 +517,79 @@ def test_the_pipeline_does_not_know_the_dft_section(project):
     _set(config, preset="mofal_v2", magnetism={"configurations": ["ferro", "pairs"]})
     assert runner.invoke(cli.app, ["generate", str(config), "-q"]).exit_code == 0
     assert sha256_file(work / "01_generate.csv") == before and not (work / "dft").exists()
+
+
+# ------------------------------------------------- the job script, run with a stand-in program
+_FAKE_VASP = """#!/bin/bash
+# Stand-in for VASP in the tests: writes the files the job script looks at. Synthetic content.
+cp POSCAR CONTCAR
+printf '   1 F= -.10000000E+02 E0= -.10000000E+02  d E =0.000000E+00  mag=     0.0000\\n' > OSZICAR
+printf ' reached required accuracy - stopping structural energy minimisation\\n' > OUTCAR
+printf ' General timing and accounting informations for this job:\\n' >> OUTCAR
+echo "fake vasp ran in $(basename "$PWD")"
+"""
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_the_job_script_runs_its_stages_with_a_stand_in_for_vasp(project, tmp_path):
+    """No scheduler and no VASP: the script is run by bash, and a small program plays VASP."""
+    config, work, ids = project
+    fake = tmp_path / "fake_vasp"
+    fake.write_text(_FAKE_VASP)
+    fake.chmod(0o755)
+    variables = {
+        "time": "00:10:00",
+        "nodes": "1",
+        "ntasks": "1",
+        "launcher": "env",
+        "setup": "# nothing to load",
+    }
+    _set(
+        config,
+        magnetism={"configurations": ["ferro", "alternating"]},
+        job={"variables": {**variables, "vasp_std": str(fake), "vasp_gam": str(fake)}},
+    )
+    prepare(load_config(config), work, ids=[ids["cu2"]])
+    fm, afm = (work / "dft" / "runs" / ids["cu2"] / label for label in ("fm", "afm"))
+    assert subprocess.run(["bash", "-n", "run.slurm"], cwd=fm).returncode == 0  # valid shell syntax
+
+    no_potcar = subprocess.run(["bash", "run.slurm"], cwd=fm, capture_output=True, text=True)
+    assert no_potcar.returncode == 2 and "POTCAR is missing: build it as POTCAR.spec says" in no_potcar.stderr
+    early = subprocess.run(["bash", "run.slurm"], cwd=afm, capture_output=True, text=True)
+    assert early.returncode == 2  # no POTCAR there either
+    for run in (fm, afm):
+        (run / "POTCAR").write_text("synthetic stand-in, no pseudopotential data\n")
+    waiting = subprocess.run(["bash", "run.slurm"], cwd=afm, capture_output=True, text=True)
+    assert waiting.returncode == 1 and "no finished relaxation at ../fm/relax/CONTCAR" in waiting.stderr
+    assert not (afm / "static" / "OSZICAR").exists()  # the sibling does not run on an unrelaxed geometry
+
+    done = subprocess.run(["bash", "run.slurm"], cwd=fm, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert "relaxation converged in round 1" in done.stdout
+    assert (fm / "relax" / "RELAX_DONE").is_file() and (fm / "static" / "STATIC_DONE").is_file()
+    assert (fm / "relax" / "POSCAR.start").read_bytes() == (fm / "relax" / "POSCAR").read_bytes()
+    assert (fm / "static" / "POSCAR").read_bytes() == (fm / "relax" / "CONTCAR").read_bytes()
+    assert (fm / "relax" / "POTCAR").is_symlink() and (fm / "relax" / "OUTCAR.round1").is_file()
+    again = subprocess.run(["bash", "run.slurm"], cwd=fm, capture_output=True, text=True)
+    assert again.returncode == 0
+    assert (
+        "-- relax round" not in again.stdout and "-- static" not in again.stdout
+    )  # finished stages are skipped
+
+    sibling = subprocess.run(["bash", "run.slurm"], cwd=afm, capture_output=True, text=True)
+    assert sibling.returncode == 0 and (afm / "static" / "STATIC_DONE").is_file()
+    assert (afm / "static" / "POSCAR").read_bytes() == (fm / "relax" / "CONTCAR").read_bytes()
+
+    parsed = runner.invoke(cli.app, ["dft", "parse", str(config)])
+    assert parsed.exit_code == 0 and "2 run(s) of 1 record(s)" in parsed.output
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_the_job_script_refuses_to_run_with_placeholders_left(project):
+    config, work, ids = project
+    prepare(load_config(config), work, ids=[ids["zn"]])
+    run = work / "dft" / "runs" / ids["zn"] / "fm"
+    (run / "POTCAR").write_text("synthetic stand-in, no pseudopotential data\n")
+    result = subprocess.run(["bash", "run.slurm"], cwd=run, capture_output=True, text=True)
+    assert result.returncode == 2 and "run.slurm still holds EDIT_ values" in result.stderr
+    assert not (run / "relax" / "OSZICAR").exists() and not (run / "relax" / "POTCAR").exists()
