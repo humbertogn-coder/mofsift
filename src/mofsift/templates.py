@@ -67,6 +67,14 @@ describe:
     max_iterations: 500
     timeout_minutes: null    # per structure
     on_missing: skip
+  reuse:                     # stored results that the present method would not produce the same way
+    algorithm_changed: recompute   # recompute (when the tool is here and asked for) | keep | reject
+    backend_changed: keep    # another backend or backend version than the one installed here
+    model_changed: recompute # a relaxation with a model the installed package does not hold
+    no_provenance: keep      # results stored before mofsift recorded what produced them
+    backend_missing: keep    # keep | reject: the backend is not installed here, nothing to compare
+  retry:
+    max_attempts: 3          # failed attempts per structure before --retry-failed leaves it alone
 
 score:                       # synthetic-accessibility components, reported separately
   components:

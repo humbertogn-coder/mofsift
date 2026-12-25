@@ -122,6 +122,26 @@ Semi-empirical electronic proxies (band gap, band edges) from tblite.
 | `describe.xtb.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
 | `describe.xtb.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and tblite is not installed. |
 
+## `describe.reuse`
+
+Which stored results of relaxation, pore geometry and xTB are reused (see docs/reproducibility.md).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `describe.reuse.algorithm_changed` | `recompute` \| `keep` \| `reject` | `recompute` | A result made by an older algorithm version of the sub-stage. recompute = compute it again when the tool is installed and the sub-stage is asked for, and show the archived result until then; keep = always show the archived result; reject = never show it. |
+| `describe.reuse.backend_changed` | `recompute` \| `keep` \| `reject` | `keep` | A result made by another backend, or another version of it, than the one installed here. keep = use it (the column describe_&lt;sub-stage&gt;_backend and the manifest say what produced it); recompute and reject as for algorithm_changed. |
+| `describe.reuse.model_changed` | `recompute` \| `keep` \| `reject` | `recompute` | A relaxation made with a model that the installed package does not hold (another version or another checksum of the weights). Values as for algorithm_changed. |
+| `describe.reuse.no_provenance` | `recompute` \| `keep` \| `reject` | `keep` | A result stored by a version of mofsift that recorded no provenance. keep = use it, marked no_provenance; recompute and reject as for algorithm_changed. |
+| `describe.reuse.backend_missing` | `keep` \| `reject` | `keep` | A result whose backend is not installed on this machine, so that nothing can be compared. keep = use it (tables can be assembled without the tools); reject = do not. |
+
+## `describe.retry`
+
+Limits of 'mofsift describe --retry-failed' and '--retry-reason'.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `describe.retry.max_attempts` | whole number (>= 1) | `3` | Largest number of failed attempts per structure, sub-stage and settings, the first one included. When it is reached, --retry-failed and --retry-reason leave the failure as it is and say so; --force computes it again all the same. Interrupted attempts do not count. |
+
 ## `score`
 
 Synthetic-accessibility components, reported separately.

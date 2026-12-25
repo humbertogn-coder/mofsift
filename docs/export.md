@@ -101,8 +101,8 @@ export:
 | `config`, `config_hash` | The validated config of the run, defaults included, and its SHA-256 |
 | `counts` | Rows before the filters (`enumerated`), rows in the bundle (`selected`), records with a structure file |
 | `filters` | Each filter with the number of rows found true, false and undecided |
-| `stages` | What every stage reported: status counts, tool versions, checksums of the work tables |
-| `tools` | Versions of the programs that produced the numbers |
+| `stages` | What every stage reported: status counts, tool versions, checksums of the work tables. For relaxation, pore geometry and xTB also what produced the values (`provenance`: counts per backend version, algorithm version and origin) and the failures per category |
+| `tools` | Versions of the programs that produced the numbers. For relaxation, pore geometry and xTB they are read from the stored results, so they are the versions that computed, also when the bundle is written on a machine without these tools; two versions of one tool are written `0.8.0 / 0.9.0`. A sub-stage that is disabled or did not run adds nothing. `python` is the interpreter that wrote the bundle |
 | `columns` | The column dictionary: name, type, stage, unit and a one-line description of every column |
 | `table`, `records`, `structures` | The parts of the bundle |
 | `files` | Every file with its size and SHA-256 |
@@ -111,8 +111,9 @@ export:
 | `warnings` | What was out of step when the bundle was written (see below) |
 | `sources` | For a merged bundle: the bundles it was made from |
 
-Everything except `created_utc` follows from the work folder: two exports of the same work
-folder differ in that one line.
+Everything except `created_utc` and `tools.python` follows from the work folder: two exports of
+the same work folder on one machine differ in that one line.
+[reproducibility.md](reproducibility.md) says what is identical between two runs and what is not.
 
 The manifest contains the whole config of the run, defaults included, with the paths as you
 wrote them. If a path in your config says something you would not publish (a user name in
@@ -147,6 +148,10 @@ work folder is out of step, for example:
 WARNING: 02_qc.csv was made before 'qc' in the config was changed; run 'mofsift qc' and the stages after it again
 WARNING: 05_filter.csv was made from an older 04_score.csv; run 'mofsift filter' and the stages after it again
 ```
+
+The `warnings` of the manifest also carry what the describe stage found about the origin of its
+values: several versions of one tool in the table, archived results of an older algorithm
+version, results without provenance ([reproducibility.md](reproducibility.md#where-a-value-came-from)).
 
 The bundle is still written, and the warnings are stored in its manifest. Changing only the
 filters or the export settings does not make the earlier tables out of date. The `filters` of

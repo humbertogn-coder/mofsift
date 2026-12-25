@@ -23,6 +23,8 @@ mofsift describe config.yaml                    # everything that can run
 mofsift describe config.yaml --only xtb         # compute only this; stored results of the others are kept
 mofsift describe config.yaml --block 3/20       # one block of twenty, for a cluster job array
 mofsift describe config.yaml --force            # compute again
+mofsift describe config.yaml --retry-failed     # compute the stored failures again, nothing else
+mofsift describe config.yaml --retry-reason timeout,memory_error   # only failures of these kinds
 ```
 
 ## Which structures are described
@@ -35,24 +37,97 @@ mofsift describe config.yaml --force            # compute again
   (`describe.only_relax_passed: true`). The column `descriptor_structure` says for every row
   whether the relaxed structure or the structure as built was read ([relax.md](relax.md)).
 - xTB: structures with more than `describe.xtb.max_atoms` atoms (default 300) are skipped, never
-  truncated.
+  truncated. When the table has no `n_atoms` column the atoms of the structure file are counted.
 
 ## Results are stored per structure
 
 Every relaxation, geometry and xTB result is written to `work/describe/<sub-stage>/<id>.json` as
-soon as it exists, together with the settings that produced it. A later call reuses it when the settings and
-the structure file are unchanged. Consequences:
+soon as it exists, together with the settings that produced it, the checksum of the structure
+file, the program and version that computed it, the environment and the time. A later call
+reuses it when the settings and the structure file are unchanged. Consequences:
 
 - An interrupted run continues where it stopped.
-- A failure is stored too, with its reason, and is not retried until `--force`.
+- A failure is stored too, with its reason and its category, and is not retried until you ask
+  for it ([below](#failures-and-retries)).
 - Changing a setting (probe radius, method, ...) recomputes that sub-stage only.
 - The table can be assembled on a machine that does not have the tools: compute on a cluster,
   copy the `work/` folder to a laptop, run `mofsift describe` there. Copy the whole folder,
   structures included: a result is tied to the exact structure file it was computed from.
+- A stored result is validated when it is read. A file that is damaged, or that holds a value
+  of the wrong type, is not shown as a result.
+- A result that the present version of mofsift would not produce in the same way (an older
+  algorithm version, a record without provenance) is either computed again or shown as an
+  archived result, marked in `describe_<sub-stage>_origin`. The config section `describe.reuse`
+  decides which.
+
+[reproducibility.md](reproducibility.md) has the record, the rules and the settings in full.
+Three columns per stored sub-stage say where each row comes from:
+
+| Column | Meaning |
+|---|---|
+| `describe_<sub-stage>_origin` | `current`, `archived` (made by an older algorithm version) or `no_provenance` (stored by a version of mofsift that did not record what produced it) |
+| `describe_<sub-stage>_backend` | Program and version that computed the row, for example `tblite 0.8.0` |
+| `describe_<sub-stage>_failure_category` | The kind of failure when the status is `failed` |
 
 Each structure is computed in its own process. If Zeo++ or xTB ends that process (Zeo++ does this
 on structures it cannot decompose; a large xTB run can run out of memory), the row is `failed`
 with the reason and the run goes on.
+
+## Failures and retries
+
+A failed row keeps its reason in `describe_<sub-stage>_skip_reason` and gets one category in
+`describe_<sub-stage>_failure_category`:
+
+| Category | Assigned when |
+|---|---|
+| `timeout` | `timeout_minutes` of the config stopped the calculation, or the system ended it for its CPU time (SIGXCPU) |
+| `memory_error` | The backend reported that memory could not be allocated, or the process was killed (SIGKILL) while mofsift went on. The second is an inference: that is usually the out-of-memory killer of the system, but a `kill -9` looks the same |
+| `missing_dependency` | The backend could not be imported or started: a missing package, a shared library that cannot be opened, an executable that cannot be run |
+| `invalid_structure` | The structure file is missing, cannot be read, or holds no periodic structure |
+| `electronic_nonconvergence` | The SCF of xTB did not converge within `max_iterations` |
+| `geometry_nonconvergence` | A relaxation ended without a usable structure (positions or cell no longer finite), or its backend reported that it did not converge. A relaxation that only ran out of steps is not a failure: its status is `ok` and `relax_converged` is false |
+| `backend_failure` | The backend reported another error, ended with an exit code or a fatal signal (SIGSEGV, SIGABRT, ...), or returned fewer values than it must |
+| `interrupted` | The calculation was stopped from outside (SIGINT, SIGTERM, SIGHUP, SIGQUIT), or mofsift itself was interrupted with Ctrl-C while it ran |
+| `unknown` | None of these: a process that ended normally without a result, or a stored result that cannot be read |
+
+A category that a backend reports itself is used as it is. Otherwise the way the process ended
+decides, and last the wording of the reason; that is also how failures stored by earlier
+versions of mofsift get a category. With `fallback` settings of Zeo++ the category is that of
+the first attempt.
+
+A stored failure is not computed again by a plain `mofsift describe`. Three things do it:
+
+```bash
+mofsift describe config.yaml --retry-failed                       # every stored failure
+mofsift describe config.yaml --retry-reason timeout               # failures of one category
+mofsift describe config.yaml --retry-reason timeout,memory_error --retry-reason unknown
+mofsift describe config.yaml --force                              # everything, also what succeeded
+```
+
+- `--retry-failed` and `--retry-reason` never compute a successful result again. A name that is
+  not a category is an error (exit code 2).
+- They apply to what the call is asked to compute: the sub-stages of `--only` (all by default)
+  and the rows of `--block`. They need the tool: where it is not installed nothing is retried.
+- A structure is retried until it has failed `describe.retry.max_attempts` times (default 3,
+  the first attempt included) with the same settings. After that the retry options leave it
+  alone and the command says how many were left
+  (`not retried: describe.retry.max_attempts (3) is reached`). Raise the limit in the config,
+  or use `--force`, which does not look at it. Other settings are another calculation, with its
+  own count.
+- Two kinds of failure are taken up again without being asked, by the next call that may
+  compute them: an `interrupted` attempt (it says nothing about the structure, and does not
+  count towards the limit), and a `timeout` when `timeout_minutes` is now longer than the limit
+  that stopped it, or was removed.
+
+Every attempt is kept: the record of a structure holds a `history` with the time, category,
+reason, settings key and duration of each earlier attempt, also after a later one succeeded
+([reproducibility.md](reproducibility.md#the-history-of-a-structure)).
+
+```yaml
+describe:
+  retry:
+    max_attempts: 3
+```
 
 ## On a cluster
 

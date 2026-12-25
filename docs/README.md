@@ -24,6 +24,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |
 | [export.md](export.md) | Filters, the bundle, `validate` and `merge`, and the JSON Schemas |
+| [reproducibility.md](reproducibility.md) | Stored results: what a record holds, when it is reused, archived or computed again, where a value came from, moving a work folder between machines |
 
 ## Reference
 
@@ -46,6 +47,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | Page | Content |
 |---|---|
 | [troubleshooting.md](troubleshooting.md) | Common messages and what to do about them |
+| [migration.md](migration.md) | What a user of an earlier version must know |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Reporting a problem, setting up for development, the rules of the code |
 | [releasing.md](releasing.md) | The steps of a release, for maintainers |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed |

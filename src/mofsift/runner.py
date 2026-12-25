@@ -22,6 +22,7 @@ import pandas as pd
 
 from mofsift import __version__, describe, export, filtering, generate, qc, score
 from mofsift.config import Config, export_dir, load_config, resolve_path
+from mofsift.describe.provenance import reported_tools
 from mofsift.describe.relax import RELAXED, relaxed_path
 from mofsift.filters import FilterError
 from mofsift.io.tables import TableError, read_table, sha256_file, stage_table_path, write_table
@@ -223,12 +224,14 @@ def run_describe(
     force: bool = False,
     progress: Any = None,
     backends: Any = None,
+    retry: describe.Retry | None = None,
 ) -> StageOutcome:
     """Add the descriptors to the qc table.
 
     ``available`` says which tools are installed (by tool name, as in ``mofsift doctor``).
     With ``block`` only that part of the table is computed and stored per structure; the
-    table itself is written by a later call without ``block``.
+    table itself is written by a later call without ``block``. ``retry`` computes stored
+    failures again (``--retry-failed``, ``--retry-reason``).
     """
     source = stage_table_path(run.workdir, qc.STAGE)
     if not source.exists():
@@ -252,6 +255,7 @@ def run_describe(
             force=force,
             progress=progress,
             backends=backends,
+            retry=retry,
         )
     except (TableError, ValueError) as err:
         raise RunnerError(f"{source}: {err}") from err
@@ -265,9 +269,14 @@ def run_describe(
             "reasons": rep.reasons,
             "not_run_because": rep.not_run_because,
             **({"summary": rep.summary} if rep.summary else {}),
+            **({"failure_categories": rep.categories} if rep.categories else {}),
+            # what this call did with the stored results, and what produced the values of the table
+            **({"reuse": rep.reuse, "reuse_details": rep.reuse_details} if name in describe.STORED else {}),
+            **({"provenance": rep.provenance} if rep.provenance else {}),
         }
         for name, rep in result.reports.items()
     }
+    provenance_warnings = [w for rep in result.reports.values() for w in rep.warnings]
     warnings = [
         f"describe.{name} did not run: {rep.not_run_because}"
         for name, rep in result.reports.items()
@@ -285,9 +294,11 @@ def run_describe(
             "substages": reports,
             "only": list(only),
             "block": f"{block[0]}/{block[1]}" if block else None,
+            "retry": {"failed": retry.failed, "categories": list(retry.categories)} if retry else None,
+            "provenance_warnings": provenance_warnings,
             "input_sha256": sha256_file(source),
         },
-        warnings=warnings,
+        warnings=[*warnings, *provenance_warnings],
         written=block is None,
     )
     scope = f" (block {block[0]}/{block[1]})" if block else ""
@@ -296,15 +307,47 @@ def run_describe(
         log_event(run, f"describe.{name}{scope}: {_counts_text(rep.counts)}{extra}")
         if rep.summary:
             log_event(run, f"describe.{name}{scope}:   {relax_summary_text(rep.summary)}")
+        for line in reuse_lines(reports[name]):
+            log_event(run, f"describe.{name}{scope}:   {line}")
         for reason, n in rep.reasons.items():
             log_event(run, f"describe.{name}{scope}:   {n} x {reason}")
+    for warning in provenance_warnings:
+        log_event(run, f"describe{scope}: warning: {warning}")
     if block is None:
         write_table(result.table, path)
-        tools = {d: _version(d) for d in ("ase", "pymatgen", "pyzeo", "tblite")}
-        if result.reports["relax"].counts["ok"]:  # only when a relaxed structure is in the table
-            tools.update({d: _version(d) for d in ("chgnet", "torch")})
+        # The stage itself reads structures with ASE and takes electronegativities from pymatgen
+        # each time it runs. The slow sub-stages are reported from their stored records: the
+        # tools that computed the values, which need not be installed on this machine.
+        tools: dict[str, str | None] = {"ase": _version("ase")}
+        if run.cfg.describe.composition:
+            tools["pymatgen"] = _version("pymatgen")
+        tools.update(reported_tools({name: rep.provenance for name, rep in result.reports.items()}))
         _write_meta(run, outcome, tools)
     return outcome
+
+
+def reuse_lines(report: dict[str, Any]) -> list[str]:
+    """What a describe call did with stored results, for the log and the command line.
+
+    Empty for the ordinary case (first calculations, results reused unchanged), so that the
+    output of a plain run stays as short as it was.
+    """
+    did = report.get("reuse") or {}
+    details = report.get("reuse_details") or {}
+    lines = []
+    if did.get("archived"):
+        lines.append(f"{did['archived']} archived result(s) reused with their original provenance")
+    if did.get("recomputed"):
+        lines.append(f"{did['recomputed']} computed again after a method change")
+    if did.get("retried"):
+        lines.append(f"{did['retried']} failure(s) computed again")
+    if did.get("forced"):
+        lines.append(f"{did['forced']} computed again because of --force")
+    lines += [f"  {n} x {text}" for text, n in details.items()]
+    categories = report.get("failure_categories") or {}
+    if categories:
+        lines.append("failures by category: " + ", ".join(f"{n} {c}" for c, n in categories.items()))
+    return lines
 
 
 def run_score(run: Run) -> StageOutcome:
@@ -462,6 +505,10 @@ def run_export(run: Run, out_dir: str | Path | None = None, *, force: bool = Fal
     target = Path(out_dir) if out_dir is not None else export_dir(run.config_path, cfg)
     metas = read_stage_metas(run)
     warnings = chain_warnings(run, metas)
+    # what the describe stage found out about the origin of its values (several tool versions,
+    # archived results, results without provenance) belongs to the bundle as well
+    recorded = (metas.get(describe.STAGE, {}).get("details") or {}).get("provenance_warnings")
+    warnings += [str(w) for w in recorded] if isinstance(recorded, list) else []
     chosen = table[filtering.selected(table)]
 
     # The bundle carries the structure the descriptors were computed on.

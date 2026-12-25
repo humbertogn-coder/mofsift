@@ -86,6 +86,7 @@ Guide: [describe.md](describe.md).
 | `std_electronegativity` | number |  | Spread of the Pauling electronegativity over all atoms. |
 | `describe_composition_status` | string |  | Whether the composition descriptors were computed: ok, skipped or failed. |
 | `describe_composition_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_composition_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
 
 ## describe: pre-relaxation (CHGNet)
 
@@ -108,6 +109,9 @@ Guide: [relax.md](relax.md).
 | `descriptor_structure` | string |  | Structure that pore geometry and xTB read, and that an export carries: relaxed or generated. |
 | `describe_relax_status` | string |  | Whether the relaxation ran: ok, skipped or failed. |
 | `describe_relax_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_relax_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
+| `describe_relax_origin` | string |  | Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it. |
+| `describe_relax_backend` | string |  | Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded. |
 
 ## describe: pore geometry (Zeo++)
 
@@ -125,6 +129,9 @@ Guide: [describe.md](describe.md).
 | `accessible_volume_cm3_g` | number | cm3/g | Volume accessible to the centre of the probe. |
 | `describe_geometry_status` | string |  | Whether the pore geometry was computed: ok, skipped or failed. |
 | `describe_geometry_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_geometry_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
+| `describe_geometry_origin` | string |  | Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it. |
+| `describe_geometry_backend` | string |  | Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded. |
 
 ## describe: xTB
 
@@ -138,6 +145,9 @@ Guide: [describe.md](describe.md).
 | `xtb_unpaired_electrons` | integer |  | Unpaired electrons used in the calculation (a rule of thumb, not computed). |
 | `describe_xtb_status` | string |  | Whether the xTB calculation ran: ok, skipped or failed. |
 | `describe_xtb_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_xtb_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
+| `describe_xtb_origin` | string |  | Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it. |
+| `describe_xtb_backend` | string |  | Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded. |
 
 ## score
 

@@ -24,6 +24,7 @@ What is done, and what the numbers are:
 
 from __future__ import annotations
 
+import importlib.util
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -34,9 +35,16 @@ from ase import Atoms
 from mofsift.config import QCConfig
 from mofsift.describe.cache import CACHE_DIR
 from mofsift.describe.isolate import run_worker
+from mofsift.io.tables import sha256_file
 from mofsift.qc.checks import check_atoms
 
 SUBSTAGE = "relax"
+ALGORITHM_VERSION = 1
+"""Raised when a change of this sub-stage changes a stored value (see docs/reproducibility.md)."""
+CHECK_VERSION = 2
+"""Version of the rule behind ``relax_pass``. 2: the limits are compared with the change of the
+cell worked out from the two structure files, not with the stored values rounded to 0.01."""
+MODEL_NAME = "CHGNet"
 COLUMNS = {
     "relax_model": "string",
     "relax_converged": "boolean",
@@ -90,6 +98,18 @@ def density(atoms: Atoms) -> float:
     return float(atoms.get_masses().sum() / _AVOGADRO / (float(atoms.cell.volume) * 1e-24))
 
 
+def _beyond(value: float, limit: float, sign: str) -> str:
+    """``value`` with one decimal, or with as many as it takes to show that it is beyond ``limit``.
+
+    20.004 against a limit of 20 is written 20.004, not 20.0.
+    """
+    for digits in range(1, 9):
+        text = format(value, f"{sign}.{digits}f")
+        if abs(float(text)) > limit:
+            return text
+    return format(value, f"{sign}.9g")
+
+
 def assess(
     volume_change: float,
     max_angle_change: float,
@@ -108,13 +128,66 @@ def assess(
     """
     reasons: list[str] = []
     if abs(volume_change) > max_volume_change:
-        reasons.append(f"volume changed by {volume_change:+.1f} % (limit {max_volume_change:g} %)")
+        shown = _beyond(volume_change, max_volume_change, "+")
+        reasons.append(f"volume changed by {shown} % (limit {max_volume_change:g} %)")
     if max_angle_change > max_angle_change_allowed:
-        reasons.append(
-            f"a cell angle changed by {max_angle_change:.1f} degrees (limit {max_angle_change_allowed:g})"
-        )
+        shown = _beyond(max_angle_change, max_angle_change_allowed, "")
+        reasons.append(f"a cell angle changed by {shown} degrees (limit {max_angle_change_allowed:g})")
     reasons += [f"after relaxation: {reason}" for reason in check_atoms(relaxed, qc, bonds=bonds).reasons]
     return reasons
+
+
+def installed_models() -> list[dict[str, Any]] | None:
+    """The pretrained CHGNet models of the installed package, identified without importing it.
+
+    One entry per checkpoint file ``pretrained/<version>/*.pth.tar``: name, version, the file
+    and its SHA-256. None when chgnet is not installed or ships no such file. Importing
+    chgnet loads PyTorch, which takes seconds; reading the files does not.
+    """
+    try:
+        spec = importlib.util.find_spec("chgnet")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.submodule_search_locations:
+        return None
+    models = []
+    for folder in spec.submodule_search_locations:
+        for file in sorted(Path(folder).glob("pretrained/*/*.pth.tar")):
+            models.append(
+                {
+                    "name": MODEL_NAME,
+                    "version": file.parent.name,
+                    "file": f"{file.parent.name}/{file.name}",
+                    "checksum": sha256_file(file),
+                    "checksum_of": "checkpoint file",
+                }
+            )
+    return models or None
+
+
+def model_identity(relax_model: Any) -> dict[str, Any] | None:
+    """The model behind a ``relax_model`` value such as ``CHGNet 0.3.0``, with its checksum.
+
+    The checksum is the SHA-256 of the checkpoint file from which the installed chgnet loads
+    that version of the model; it is None when the package holds no file, or more than one,
+    for the version. The weights in memory are not hashed.
+    """
+    if not isinstance(relax_model, str) or not relax_model.startswith(f"{MODEL_NAME} "):
+        return None
+    version = relax_model.removeprefix(f"{MODEL_NAME} ").strip()
+    files = [m for m in installed_models() or [] if m["version"] == version]
+    if len(files) == 1:
+        return dict(files[0])
+    return {"name": MODEL_NAME, "version": version, "checksum": None}
+
+
+def record_provenance(values: dict[str, Any]) -> dict[str, Any]:
+    """What is known about the calculation that gave ``values``, beyond the backend version.
+
+    Called by the stage for the relaxations of ``compute_chgnet`` and stored in the record:
+    the identity of the model that the worker loaded (see ``model_identity``) and the device.
+    """
+    return {"model": model_identity(values.get("relax_model")), "device": "cpu"}
 
 
 def compute_chgnet(

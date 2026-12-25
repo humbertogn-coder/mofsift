@@ -35,6 +35,38 @@ def _status(group: str, what: str) -> dict[str, ColumnInfo]:
     }
 
 
+def _failure(group: str) -> dict[str, ColumnInfo]:
+    """The failure category of a describe sub-stage (the vocabulary is in describe/failures.py)."""
+    key = group.replace(".", "_")
+    return {
+        f"{key}_failure_category": ColumnInfo(
+            group,
+            "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, "
+            "invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, "
+            "interrupted or unknown. The reason is in the skip_reason column.",
+        )
+    }
+
+
+def _stored(group: str) -> dict[str, ColumnInfo]:
+    """Failure category and provenance of a sub-stage whose results are stored per structure."""
+    key = group.replace(".", "_")
+    return {
+        **_failure(group),
+        f"{key}_origin": ColumnInfo(
+            group,
+            "Where the stored result of the row comes from: current = made by the present algorithm "
+            "version; archived = made by an older algorithm version and shown as it was stored; "
+            "no_provenance = stored by a version of mofsift that did not record what produced it.",
+        ),
+        f"{key}_backend": ColumnInfo(
+            group,
+            "Program and version that computed the stored result of the row, as recorded when it was "
+            "computed; empty when that was not recorded.",
+        ),
+    }
+
+
 _A = "angstrom"
 
 COLUMN_INFO: dict[str, ColumnInfo] = {
@@ -107,6 +139,7 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "describe.composition", "Spread of the Pauling electronegativity over all atoms."
     ),
     **_status("describe.composition", "the composition descriptors were computed"),
+    **_failure("describe.composition"),
     # ------------------------------------------------------- describe.relax
     "relax_model": ColumnInfo("describe.relax", "Potential used for the relaxation, with its version."),
     "relax_converged": ColumnInfo(
@@ -145,6 +178,7 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "Structure that pore geometry and xTB read, and that an export carries: relaxed or generated.",
     ),
     **_status("describe.relax", "the relaxation ran"),
+    **_stored("describe.relax"),
     # ---------------------------------------------------- describe.geometry
     "zeo_high_accuracy": ColumnInfo(
         "describe.geometry", "Zeo++ accuracy setting that produced this row: OCC, DEF or off."
@@ -165,6 +199,7 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "describe.geometry", "Volume accessible to the centre of the probe.", "cm3/g"
     ),
     **_status("describe.geometry", "the pore geometry was computed"),
+    **_stored("describe.geometry"),
     # --------------------------------------------------------- describe.xtb
     "xtb_gap": ColumnInfo(
         "describe.xtb",
@@ -178,6 +213,7 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "describe.xtb", "Unpaired electrons used in the calculation (a rule of thumb, not computed)."
     ),
     **_status("describe.xtb", "the xTB calculation ran"),
+    **_stored("describe.xtb"),
     # --------------------------------------------------------------- score
     "linker_sa": ColumnInfo("score", "SA score of the linker, 1 (easy) to 10 (hard). Smaller is better."),
     "linker_sc": ColumnInfo("score", "SCScore of the linker, 1 (simple) to 5 (complex). Smaller is better."),

@@ -21,6 +21,9 @@ from typing import Any
 
 from mofsift.describe.isolate import run_worker
 
+ALGORITHM_VERSION = 1
+"""Raised when a change of this sub-stage changes a stored value (see docs/reproducibility.md)."""
+
 COLUMNS = {
     "xtb_gap": "Float64",
     "xtb_homo": "Float64",
