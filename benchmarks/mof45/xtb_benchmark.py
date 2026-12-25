@@ -277,6 +277,42 @@ def _refused(n: int, minimum: int, what: str) -> dict[str, Any]:
     return {"computed": False, "reason": f"n = {n} is below the minimum of {minimum} for {what}"}
 
 
+def leave_one_out_mean_mae(y: np.ndarray) -> float:
+    """MAE of predicting every label by the mean of the other labels: what no descriptor achieves.
+
+    ``|y_i - mean(y without i)| = n / (n - 1) |y_i - mean(y)|``.
+    """
+    n = len(y)
+    return float(np.mean(np.abs(y - y.mean())) * n / (n - 1))
+
+
+def summarise(result: Mapping[str, Any]) -> dict[str, Any]:
+    """The part of a report that is small enough to commit: whole shell classes and metals.
+
+    The other strata are subsets of the same few labels; the full report (``--out``) has them.
+    """
+    kept = ("all", "metal")
+    columns: dict[str, Any] = {}
+    for column, geometries in result["columns"].items():
+        columns[column] = {
+            geometry: {
+                **{k: v for k, v in part.items() if k not in ("shell_classes", "runs")},
+                "n_structures": part["runs"]["n_structures"],
+                "failure_rate": part["runs"]["failure_rate"],
+                "shell_classes": {
+                    shell: {k: v for k, v in strata.items() if k in kept}
+                    for shell, strata in part["shell_classes"].items()
+                },
+            }
+            for geometry, part in geometries.items()
+        }
+    return {
+        **{k: v for k, v in result.items() if k != "columns"},
+        "strata_kept": list(kept),
+        "columns": columns,
+    }
+
+
 def stratum_statistics(rows: Sequence[Mapping[str, Any]], column: str, settings: Settings) -> dict[str, Any]:
     """Every statistic of one column on the rows of one stratum.
 
@@ -301,6 +337,7 @@ def stratum_statistics(rows: Sequence[Mapping[str, Any]], column: str, settings:
             "mae": _with_interval(mean_absolute_error, x, y, settings),
             "rmse": _with_interval(root_mean_square_error, x, y, settings),
             "mean_signed_error": _with_interval(mean_signed_error, x, y, settings),
+            "baseline_mae": tidy(leave_one_out_mean_mae(y)),
         }
     if n < settings.min_n_rank:
         refusal = _refused(n, settings.min_n_rank, "correlation, classification and enrichment")
@@ -522,6 +559,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--bootstrap", type=int, default=Settings.n_bootstrap, metavar="N")
     parser.add_argument("--seed", type=int, default=Settings.seed)
     parser.add_argument("--out", help="write the full report here (JSON)")
+    parser.add_argument("--summary", help="write whole shell classes and metals only (JSON, for committing)")
     args = parser.parse_args(argv)
     settings = Settings(
         unpaired_column=args.unpaired_column,
@@ -548,6 +586,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.out:
         Path(args.out).write_text(source.to_json(result), encoding="utf-8", newline="\n")
         print(f"\nwrote {args.out}")
+    if args.summary:
+        Path(args.summary).write_text(source.to_json(summarise(result)), encoding="utf-8", newline="\n")
+        print(f"\nwrote {args.summary}")
     return 0
 
 

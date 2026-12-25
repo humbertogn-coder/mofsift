@@ -159,7 +159,9 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
   `docs/data/relaxation_validation_mof45.json`.
 - `benchmarks/mof45/prepare_xtb_benchmark.py` and `xtb_benchmark.py`: input and statistics of a
   comparison of xTB columns with the accepted DFT gaps, by geometry and shell class, with sample
-  sizes, intervals and a minimum number of rows. Prepared; not run on the full set.
+  sizes, intervals, a constant baseline and a minimum number of rows. Run on 45 as-assembled and
+  44 relaxed structures (`docs/data/xtb_benchmark_mof45.json`): for frameworks with unpaired
+  electrons `xtb_gap` does not order the DFT gaps (Spearman -0.11 and -0.02).
 - `docs/benchmarks.md`; pytest marker `reference` for the tests that need a checkout of the
   reference repository (`MOFSIFT_REFERENCE_REPO`); `benchmarks/` is part of the sdist.
 
