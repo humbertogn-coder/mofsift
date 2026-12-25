@@ -12,7 +12,7 @@ def main(argv: list[str]) -> int:
     from mofsift.describe.xtb import (
         ANGSTROM_TO_BOHR,
         KELVIN_TO_HARTREE,
-        frontier_levels,
+        descriptors,
         unpaired_electrons,
     )
     from mofsift.io.structures import read_structure
@@ -25,7 +25,8 @@ def main(argv: list[str]) -> int:
         return 0
 
     atoms = read_structure(payload["cif"])
-    uhf = unpaired_electrons(atoms.get_chemical_symbols(), atoms.numbers.tolist(), payload["spin"])
+    symbols = atoms.get_chemical_symbols()
+    uhf = unpaired_electrons(symbols, atoms.numbers.tolist(), payload["spin"])
     keywords = {"uhf": uhf}
     if payload["periodic"]:
         keywords.update(lattice=atoms.cell.array * ANGSTROM_TO_BOHR, periodic=np.array([True, True, True]))
@@ -35,19 +36,20 @@ def main(argv: list[str]) -> int:
         calc.set("max-iter", int(payload["max_iterations"]))
         calc.set("verbosity", 0)
         result = calc.singlepoint()
-        gap, homo, lumo = frontier_levels(result.get("orbital-energies"), result.get("orbital-occupations"))
+        # the legacy columns, the occupation-class columns and stored_extra; a ValueError
+        # (non-finite levels, no separable levels) is reported like any other failure below
+        values = descriptors(
+            result.get("orbital-energies"),
+            result.get("orbital-occupations"),
+            symbols=symbols,
+            unpaired=uhf,
+            spin=payload["spin"],
+        )
     except Exception as err:  # tblite reports SCF and parameter problems as RuntimeError
         text = " ".join(str(err).split())
         emit({"error": f"xTB failed: {text[:200] or type(err).__name__}"})
         return 0
-    emit(
-        {
-            "xtb_gap": round(gap, 4),
-            "xtb_homo": round(homo, 4),
-            "xtb_lumo": round(lumo, 4),
-            "xtb_unpaired_electrons": int(uhf),
-        }
-    )
+    emit(values)
     emit({"done": True})
     return 0
 

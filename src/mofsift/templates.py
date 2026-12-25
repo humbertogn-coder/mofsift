@@ -62,7 +62,7 @@ describe:
     method: GFN1-xTB         # GFN1-xTB | GFN2-xTB
     periodic: true           # keep true for frameworks
     max_atoms: 300           # larger structures are skipped, not truncated
-    spin: high_spin          # high_spin (rule of thumb for Mn-Cu) | low_spin
+    spin: high_spin          # high_spin (rule of thumb for Mn-Cu) | low_spin; not magnetic states
     electronic_temperature: 500.0   # kelvin
     max_iterations: 500
     timeout_minutes: null    # per structure

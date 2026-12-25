@@ -1,0 +1,46 @@
+diff --git a/src/mofsift/describe/stage.py b/src/mofsift/describe/stage.py
+index 075cd4a..8eef2fe 100644
+--- a/src/mofsift/describe/stage.py
++++ b/src/mofsift/describe/stage.py
+@@ -50,8 +50,10 @@ VALUE_COLUMNS = {
+     "composition": composition.COLUMNS,
+     "relax": {**relax.COLUMNS, **relax.DERIVED},
+     "geometry": geometry.COLUMNS,
+-    "xtb": xtb.COLUMNS,
++    "xtb": {**xtb.COLUMNS, **xtb.OPTIONAL_COLUMNS},
+ }
++OPTIONAL_COLUMNS = {"xtb": tuple(xtb.OPTIONAL_COLUMNS)}
++"""Columns a result may leave missing by definition; a missing value there is not a failure."""
+ for _name, _columns in VALUE_COLUMNS.items():
+     _s, _r = status_columns(f"describe.{_name}")
+     register_columns({**_columns, _s: "string", _r: "string"})
+@@ -282,12 +284,15 @@ def _slow_substage(
+                         values = backend(cif, options, timeout)
+                     else:
+                         values = backend(cif, options, timeout, target=target)
+-                    missing = [c for c in columns if values.get(c) is None]
++                    optional = OPTIONAL_COLUMNS.get(name, ())
++                    missing = [c for c in columns if values.get(c) is None and c not in optional]
+                     if target is not None and not missing and not target.is_file():
+                         raise WorkerError("no structure file was written", values)
+                     if missing:
+                         raise WorkerError(f"no result for {', '.join(missing)}", values)
+-                    status, kept = STATUS_OK, {c: values[c] for c in columns}
++                    status, kept = STATUS_OK, {c: values.get(c) for c in columns}
++                    if "stored_extra" in values:  # what a sub-stage needs to derive its columns again
++                        extra["stored_extra"] = values["stored_extra"]
+                     if target is not None:
+                         extra["artifact_sha256"] = sha256_file(target)
+                 except WorkerError as err:
+@@ -301,7 +306,10 @@ def _slow_substage(
+             elif stored is not None:
+                 cached += 1
+             if stored is not None:
+-                out.update(stored["values"])
++                shown = stored["values"]
++                if name == "xtb" and not all(c in shown for c in xtb.OPTIONAL_COLUMNS):
++                    shown = xtb.upgrade_stored(shown, stored)  # a result of an earlier algorithm
++                out.update(shown)
+                 out[s_col] = stored["status"]
+                 if stored["status"] != STATUS_OK:
+                     out[r_col] = stored.get("reason") or "failed"

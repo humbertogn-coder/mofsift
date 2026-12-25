@@ -23,6 +23,7 @@ import pandas as pd
 from mofsift import __version__, describe, export, filtering, generate, qc, score
 from mofsift.config import Config, export_dir, load_config, resolve_path
 from mofsift.describe.relax import RELAXED, relaxed_path
+from mofsift.describe.xtb import table_notices as xtb_table_notices
 from mofsift.filters import FilterError
 from mofsift.io.tables import TableError, read_table, sha256_file, stage_table_path, write_table
 from mofsift.plan import plan_stages
@@ -290,6 +291,8 @@ def run_describe(
         warnings=warnings,
         written=block is None,
     )
+    if block is None:  # what a reader of the assembled table must know about open-shell rows
+        outcome.notes = xtb_table_notices(result.table)
     scope = f" (block {block[0]}/{block[1]})" if block else ""
     for name, rep in result.reports.items():
         extra = f"; computed {rep.computed}, reused {rep.from_cache}" if name != "composition" else ""
@@ -298,6 +301,8 @@ def run_describe(
             log_event(run, f"describe.{name}{scope}:   {relax_summary_text(rep.summary)}")
         for reason, n in rep.reasons.items():
             log_event(run, f"describe.{name}{scope}:   {n} x {reason}")
+    for note in outcome.notes:
+        log_event(run, f"describe: note: {note}")
     if block is None:
         write_table(result.table, path)
         tools = {d: _version(d) for d in ("ase", "pymatgen", "pyzeo", "tblite")}

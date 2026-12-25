@@ -116,7 +116,7 @@ Semi-empirical electronic proxies (band gap, band edges) from tblite.
 | `describe.xtb.method` | `GFN1-xTB` \| `GFN2-xTB` | `GFN1-xTB` | The xTB Hamiltonian. |
 | `describe.xtb.periodic` | true / false | `true` | Keep true for frameworks: a finite cluster is a different system. |
 | `describe.xtb.max_atoms` | whole number (> 0) | `300` | Structures above this size are skipped, not truncated. |
-| `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu). low_spin: none, or one when the electron count is odd. |
+| `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons imposed on the spin-restricted calculation. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu; zero for every other element). low_spin: none, or one when the electron count is odd. Neither is a magnetic configuration: the method has no spin polarisation (docs/electronic-descriptors.md). |
 | `describe.xtb.electronic_temperature` | number (> 0) | `500.0` | Electronic temperature in kelvin. |
 | `describe.xtb.max_iterations` | whole number (>= 1) | `500` | Maximum number of SCF iterations. |
 | `describe.xtb.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |

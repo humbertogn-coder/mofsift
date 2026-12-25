@@ -287,6 +287,8 @@ def _do_describe(run_: Run, only: tuple[str, ...], block: tuple[int, int] | None
             typer.echo(f"    {relax_summary_text(rep['summary'])}")
         for reason, count in rep["reasons"].items():
             typer.echo(f"    {count} x {reason}")
+    for note in outcome.notes:
+        typer.echo(f"  note: {note}")
     if outcome.written:
         typer.echo(f"  table: {outcome.path}")
     else:

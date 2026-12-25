@@ -207,8 +207,10 @@ class XtbConfig(_Model):
     max_atoms: int = Field(300, gt=0, description="Structures above this size are skipped, not truncated.")
     spin: Literal["high_spin", "low_spin"] = Field(
         "high_spin",
-        description="Number of unpaired electrons. high_spin: rule of thumb (M(II) high-spin count for "
-        "Mn, Fe, Co, Ni, Cu). low_spin: none, or one when the electron count is odd.",
+        description="Number of unpaired electrons imposed on the spin-restricted calculation. high_spin: "
+        "rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu; zero for every other element). "
+        "low_spin: none, or one when the electron count is odd. Neither is a magnetic configuration: "
+        "the method has no spin polarisation (docs/electronic-descriptors.md).",
     )
     electronic_temperature: float = Field(500.0, gt=0, description="Electronic temperature in kelvin.")
     max_iterations: int = Field(500, ge=1, description="Maximum number of SCF iterations.")
