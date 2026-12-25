@@ -1,0 +1,30 @@
+# A small discovery campaign: five IRMOF-type frameworks, two of them chosen per round.
+# Steps and output: docs/campaigns.md. Needs PORMAKE and tblite; about a minute of computing.
+project: campaign_demo
+workdir: work_campaign
+seed: 42
+generate:
+  source: pormake
+  topologies: [pcu]
+  nodes: [N16]
+  edges: [E14]
+  linkers:
+    smiles:
+      bpdc: "OC(=O)c1ccc(cc1)-c1ccc(cc1)C(=O)O"
+      ndc: "OC(=O)c1ccc2cc(ccc2c1)C(=O)O"
+      bdc_nh2: "Nc1cc(ccc1C(=O)O)C(=O)O"
+      bdc_br: "OC(=O)c1ccc(c(Br)c1)C(=O)O"
+describe:
+  geometry: {enabled: false}
+score:
+  sbu: {enabled: true}
+  strain: {enabled: true}
+filter:
+  - "qc_pass == True"
+  - "xtb_gap_closed_shell < 4"
+select:
+  enabled: true
+  strategy: greedy
+  column: xtb_gap_closed_shell
+  direction: minimise
+  batch_size: 2

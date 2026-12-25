@@ -156,6 +156,24 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
 - The config has a new section, so `config_hash` changed for every config; the hashes of the
   stages did not.
 
+### Campaigns
+
+- Command group `mofsift campaign` (`init`, `status`, `select`, `prepare`, `ingest`, `update`,
+  `report`, `replay`, `stop`): frozen snapshots per round, outcomes with failures and costs, numbered
+  models, stopping rules, a hash-linked journal, and a replay that compares the tables byte for byte.
+  It starts no calculation. `docs/campaigns.md`, `examples/campaign.yaml`.
+
+### Secondary building units and linker strain
+
+- `score.sbu`: families of inorganic units (nuclearity, bridges, binding groups, coordination,
+  connectivity), seven `sbu_` columns. They agree with the node descriptions of the reference
+  catalogue for 130 of 131 frameworks.
+- `score.strain`, reserved until now, can be enabled: MMFF94s strain of the linker, six
+  `linker_strain` columns, `indeterminate` with a reason when the linker cannot be extracted. Not
+  validated; on structures that were not relaxed it measures the assembly.
+- Both are off by default and never part of the aggregate.
+- `docs/examples.md`: ten worked examples, and which of them were run.
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.

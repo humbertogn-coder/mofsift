@@ -119,7 +119,8 @@ score:                       # synthetic-accessibility components, reported sepa
     - precedent_node         # ... with this metal in the node
     - precedent_linker       # ... with this linker
     - precedent_pair         # ... with this metal and this linker
-  strain: {enabled: false}   # not available in this version
+  sbu: {enabled: false}      # families of the inorganic units: nuclearity, coordination, connectivity
+  strain: {enabled: false}   # MMFF94s strain of the linker; meaningful for relaxed structures only
   aggregate:                 # optional rank-based indicator within this table; not a probability
     enabled: false
     weights: {}              # for example {linker_sc: 1, precedent_linker: 1}

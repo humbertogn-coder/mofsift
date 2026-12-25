@@ -7,6 +7,10 @@ Precedent components (counts of distinct synthesised MOFs in the reference, see
 ``reference``): ``precedent_topology``, ``precedent_node`` (the primary metal),
 ``precedent_linker`` and ``precedent_pair`` (the least common linker, or pair, counts).
 
+Two optional parts read the structure instead of the building blocks: the family of the
+secondary building units (``sbu``) and the strain of the linker (``strain``). They are
+reported on their own and are never part of the aggregate.
+
 None of these is a probability. ``docs/score-validation.md`` shows how well each one ranks
 synthesised MOFs above hypothetical ones; a component that does not is still reported but
 cannot be part of the optional aggregate.
@@ -24,7 +28,10 @@ import pandas as pd
 from mofsift.chem import parse_formula
 from mofsift.config import Config
 from mofsift.describe.composition import primary_metal
+from mofsift.describe.relax import GENERATED, RELAXED, relaxed_path
+from mofsift.io.structures import StructureError, read_structure
 from mofsift.io.tables import register_columns
+from mofsift.score import sbu, strain
 from mofsift.score.linker import COLUMNS as LINKER_COLUMNS
 from mofsift.score.linker import LinkerScoreError, linker_scores
 from mofsift.score.reference import Reference, load_reference, normalise_linker
@@ -45,7 +52,7 @@ OTHER_COLUMNS = {
     "score_status": "string",
     "score_skip_reason": "string",
 }
-register_columns({**COMPONENT_COLUMNS, **OTHER_COLUMNS})
+register_columns({**COMPONENT_COLUMNS, **OTHER_COLUMNS, **strain.COLUMNS, **sbu.COLUMNS})
 
 
 @dataclass
@@ -68,6 +75,35 @@ def _metal(row: pd.Series) -> str | None:
         except ValueError:
             metal = None
     return metal
+
+
+def structure_row(row: pd.Series, record_id: str, cfg: Config, workdir: Path) -> dict[str, Any]:
+    """The columns read from the structure: SBU families and linker strain, as far as enabled.
+
+    The structure is the one the descriptors were computed on: the relaxed one when
+    ``descriptor_structure`` says so, otherwise the assembled one.
+    """
+    out: dict[str, Any] = {}
+    relaxed = _value(row, "descriptor_structure") == RELAXED
+    cif = relaxed_path(workdir, record_id) if relaxed else _value(row, "cif_path")
+    problem = None
+    try:
+        if cif is None:
+            raise StructureError("no structure for this candidate")
+        atoms = read_structure(cif if relaxed else workdir / cif)
+    except (OSError, StructureError, ValueError) as err:
+        problem = f"the structure cannot be read: {err}"
+    if cfg.score.sbu.enabled:
+        found = dict.fromkeys(sbu.COLUMNS) if problem else sbu.describe(atoms, cfg.qc.bond_factor)
+        out.update({**found, **({"sbu_reason": problem} if problem else {})})
+    if cfg.score.strain.enabled:
+        if problem:
+            found = {"linker_strain_status": strain.INDETERMINATE, "linker_strain_reason": problem}
+        else:
+            found = strain.describe(atoms, _value(row, "linker_smiles"), cfg.qc.bond_factor)
+            found["linker_strain_structure"] = RELAXED if relaxed else GENERATED
+        out.update({**dict.fromkeys(strain.COLUMNS), **found})
+    return out
 
 
 def score_row(
@@ -138,16 +174,26 @@ def run(
     if agg.enabled:
         types["score_aggregate"] = OTHER_COLUMNS["score_aggregate"]
     types.update({k: v for k, v in OTHER_COLUMNS.items() if k != "score_aggregate"})
+    types.update(sbu.COLUMNS if cfg.score.sbu.enabled else {})
+    types.update(strain.COLUMNS if cfg.score.strain.enabled else {})
     clash = [c for c in types if c in table.columns]
     if clash:
         raise ValueError(
             f"the input table already has columns written by the score stage: {', '.join(clash)}"
         )
 
+    from_structure = cfg.score.sbu.enabled or cfg.score.strain.enabled
+    if from_structure and workdir is None:
+        raise ValueError("score.sbu and score.strain need the work folder with the structures")
+
     rows: list[dict[str, Any]] = []
-    for _, row in table.iterrows():
+    for record_id, row in table.iterrows():
         out: dict[str, Any] = dict.fromkeys(types, pd.NA)
-        if not components:
+        read = structure_row(row, str(record_id), cfg, Path(workdir)) if from_structure else {}
+        out.update({k: (pd.NA if v is None else v) for k, v in read.items()})
+        if not components and (read.get("sbu_family") or read.get("linker_strain") is not None):
+            out["score_status"] = STATUS_OK
+        elif not components:
             out["score_status"], out["score_skip_reason"] = (
                 STATUS_SKIPPED,
                 "no components listed in the config",

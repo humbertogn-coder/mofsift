@@ -126,7 +126,7 @@ class Campaign:
             raise CampaignError(f"{folder} exists and is not empty; a campaign starts in a new folder")
         load_config(config)
         rules = {k: v for k, v in (stop or {}).items() if v is not None}
-        unknown = set(rules) - {"max_rounds", "max_labels", "max_cost", "target_hits"}
+        unknown = set(rules) - {"max_rounds", "max_calculations", "max_labels", "max_cost", "target_hits"}
         if unknown:
             raise CampaignError(f"unknown stopping rule {', '.join(sorted(unknown))}")
         bad = [k for k, v in rules.items() if not (math.isfinite(v) and v > 0)]
@@ -250,14 +250,19 @@ class Campaign:
         return int((evaluate(self.state["hit"], accepted) == True).sum()) if len(accepted) else 0  # noqa: E712
 
     def reached(self) -> list[str]:
-        """The stopping rules that hold now, in words."""
+        """The stopping rules that hold now, in words; the first may be the decision of the user."""
         rules, labels = self.state["stop"], self.labels()
         accepted = int((labels["outcome"] == ACCEPTED).sum())
         cost = float(labels["cost"].sum(min_count=1)) if labels["cost"].notna().any() else 0.0
-        out = []
+        stopped = [e["details"]["reason"] for e in self.journal() if e["step"] == "stop"]
+        out = [f"stopped by the user: {stopped[-1]}"] if stopped else []
         n_rounds = len(self.rounds())
         if n_rounds >= rules.get("max_rounds", math.inf):
             out.append(f"max_rounds: {n_rounds} of {rules['max_rounds']:g} rounds")
+        if len(labels) >= rules.get("max_calculations", math.inf):
+            out.append(
+                f"max_calculations: {len(labels)} of {rules['max_calculations']:g} records with an outcome"
+            )
         if accepted >= rules.get("max_labels", math.inf):
             out.append(f"max_labels: {accepted} of {rules['max_labels']:g} accepted labels")
         if cost >= rules.get("max_cost", math.inf):

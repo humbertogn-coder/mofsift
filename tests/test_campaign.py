@@ -232,6 +232,16 @@ def test_stopping_rules_count_failed_calculations_and_can_be_passed_only_with_a_
     assert done.snapshot["stop_ignored"]["reason"] == "extension granted"
 
 
+def test_the_user_can_stop_a_campaign_and_calculations_are_counted_with_the_failures(config):
+    campaign = _new(config, stop={"max_calculations": 2})
+    campaign.select()
+    campaign.ingest(_labels({"r0": "collapse", "r1": "wall time"}))
+    assert campaign.reached() == ["max_calculations: 2 of 2 records with an outcome"]
+    _run("stop", campaign.folder, "--reason", "answer found")
+    assert campaign.reached()[0] == "stopped by the user: answer found"
+    assert "stopped by the user" in _run("select", campaign.folder, code=1)
+
+
 def test_hits_are_accepted_labels_that_meet_the_condition(config):
     campaign = _new(config, hit="value < 0.5", stop={"target_hits": 1})
     campaign.select()

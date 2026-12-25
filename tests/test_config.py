@@ -98,10 +98,12 @@ def test_invalid_values_are_rejected(minimal_dict, path, value):
         parse_config(minimal_dict)
 
 
-def test_strain_cannot_be_enabled_yet(minimal_dict):
-    minimal_dict["score"] = {"strain": {"enabled": True}}
-    with pytest.raises(ConfigError, match="not available in this version"):
-        parse_config(minimal_dict)
+def test_the_components_read_from_the_structure_are_off_by_default(minimal_dict):
+    cfg = parse_config(minimal_dict)
+    assert not cfg.score.strain.enabled and not cfg.score.sbu.enabled
+    minimal_dict["score"] = {"strain": {"enabled": True}, "sbu": {"enabled": True}}
+    cfg = parse_config(minimal_dict)
+    assert cfg.score.strain.enabled and cfg.score.sbu.enabled
 
 
 def test_aggregate_rules(minimal_dict):

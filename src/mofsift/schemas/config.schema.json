@@ -1546,6 +1546,20 @@
       "title": "ReuseConfig",
       "type": "object"
     },
+    "SbuConfig": {
+      "additionalProperties": false,
+      "description": "Families of secondary building units: nuclearity, coordination, bridges, connectivity.",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Write the sbu_ columns.",
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "title": "SbuConfig",
+      "type": "object"
+    },
     "ScoreConfig": {
       "additionalProperties": false,
       "description": "Synthetic-accessibility components, reported separately.",
@@ -1570,6 +1584,9 @@
           },
           "title": "Components",
           "type": "array"
+        },
+        "sbu": {
+          "$ref": "#/$defs/SbuConfig"
         },
         "strain": {
           "$ref": "#/$defs/StrainConfig"
@@ -1789,11 +1806,11 @@
     },
     "StrainConfig": {
       "additionalProperties": false,
-      "description": "Linker strain. Reserved: not available in this version.",
+      "description": "Strain of the linker in the structure (MMFF94s). Reported on its own, never part of the aggregate.",
       "properties": {
         "enabled": {
           "default": false,
-          "description": "Must stay false; the component does not exist yet.",
+          "description": "Write linker_strain and its status columns. The value of a structure that was not relaxed is mostly an artefact of the assembly.",
           "title": "Enabled",
           "type": "boolean"
         }

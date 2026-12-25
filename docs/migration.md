@@ -371,3 +371,12 @@ ran ("unknown column"). `mofsift doctor` and `mofsift run` now report it before 
 
 **Loading a model runs code.** A model folder holds a joblib (pickle) file. Use only models you
 trained yourself or received from a source you trust.
+
+## Campaigns, building units, linker strain
+
+- `mofsift campaign` is new and separate: it reads the config and the work folder and writes only into
+  the campaign folder (and, with `prepare`, the DFT folder).
+- `score.strain.enabled: true` used to be an error and now computes the strain. `score.sbu` is a new
+  section. With both off, which is the default, the score table has the same columns as before; the hash
+  of the `score` section changed, so `mofsift export` reports `04_score.csv` as made with another config
+  until `mofsift score` is run again. Nothing slow is repeated.

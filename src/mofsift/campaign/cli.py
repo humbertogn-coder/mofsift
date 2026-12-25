@@ -47,6 +47,9 @@ def init(
     cost_unit: str = typer.Option("core-hours", "--cost-unit"),
     hit: str = typer.Option(None, "--hit", help='What counts as a hit, e.g. "value < 0.5".'),
     max_rounds: int = typer.Option(None, "--max-rounds", help="Stop after this many rounds."),
+    max_calculations: int = typer.Option(
+        None, "--max-calculations", help="Stop at this many outcomes, failures included."
+    ),
     max_labels: int = typer.Option(None, "--max-labels", help="Stop at this many accepted labels."),
     max_cost: float = typer.Option(None, "--max-cost", help="Stop at this cost, failures included."),
     target_hits: int = typer.Option(None, "--target-hits", help="Stop at this many hits."),
@@ -63,6 +66,7 @@ def init(
             hit=hit,
             stop={
                 "max_rounds": max_rounds,
+                "max_calculations": max_calculations,
                 "max_labels": max_labels,
                 "max_cost": max_cost,
                 "target_hits": target_hits,
@@ -105,6 +109,16 @@ def select(
         typer.echo(f"  {record}")
     for warning in done.snapshot["warnings"]:
         typer.echo(f"  warning: {warning}", err=True)
+
+
+@app.command()
+def stop(folder: Path = _DIR, reason: str = typer.Option(..., "--reason", help="Why.")) -> None:
+    """End the campaign by decision. 'select' then needs --ignore-stop; nothing is removed."""
+    with _errors():
+        campaign = Campaign(folder)
+        campaign.require_intact()
+        campaign.log("stop", {"reason": reason}, [])
+    typer.echo(f"campaign: stopped ({reason})")
 
 
 @app.command()

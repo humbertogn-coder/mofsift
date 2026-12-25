@@ -54,6 +54,63 @@ Read the counts with this in mind:
 - `precedent_node` is evaluated at the level of the metal element, not of the whole cluster
   (Zn4O and a zinc paddlewheel both count as Zn).
 
+## Read from the structure (optional)
+
+Two parts look at the assembled or relaxed structure instead of the names of the blocks. Both are
+off by default, are reported on their own, and never enter the aggregate or fail a row.
+
+```yaml
+score:
+  sbu: {enabled: true}
+  strain: {enabled: true}
+```
+
+### Families of secondary building units
+
+`precedent_node` counts synthesised MOFs with the same **metal**. Zn4O(CO2)6 and the zinc
+paddlewheel share the metal and are different nodes. `score.sbu` describes each inorganic unit by
+nuclearity, bridging atoms, binding groups, coordination numbers and connectivity:
+
+| Node | `sbu_family` |
+|---|---|
+| IRMOF-1 | `Zn4(mu4-O)(O2C)6 CN4,4,4,4 6-c` |
+| Copper paddlewheel | `Cu2(O2C)4 CN4,4 4-c` |
+| Mn3(CO2)6 | `Mn3(O2C)6 CN6,4,4 6-c` |
+
+Metals belong to one unit when they share a donor atom, are bridged by the two oxygens of one
+carboxylate (phosphonate, sulfonate), or by two nitrogens bonded to each other. A rod or layer has
+no nuclearity (`sbu_infinite`). Checked on the 131 frameworks of the reference catalogue against
+the node descriptions of the study: metal, nuclearity, central oxide and number of carboxylates
+agree for 130; in the other a fluorine of the linker lies within the bond cutoff of two
+magnesium atoms and is counted as a ligand. Coordination numbers depend on that cutoff too (a
+long Co-O contact gives `CN6,3,3`). The family is a description. It is not looked up in any
+database, and a family that nobody has made is **novel, not unlikely**: no component penalises it.
+
+### Linker strain
+
+    E_strain = E_constrained_linker - E_relaxed_linker
+
+Both are MMFF94s energies of the same molecule, the linker cut out at its metal-ligand bonds with
+its acid groups as carboxylates. Constrained: heavy atoms where the structure has them, hydrogens
+relaxed. Relaxed: the lowest energy among minimisations from that shape and from ten embedded
+conformers (fixed seed). `linker_strain` is the largest value in the cell, in kJ/mol.
+
+`linker_strain_status` is `indeterminate`, with the reason, when the linker is not known as a
+complete molecule (`[*]` SMILES), when there are several linkers, when the organic part is
+periodic, or when the atoms, bonds or hydrogens in the structure are not those of the SMILES.
+
+**Use it on relaxed structures only, relaxed in the same way.** On a structure as assembled it
+measures the assembly. The same framework, Zn4O(BDC)3 on `pcu`, gives 176 kJ/mol with PORMAKE's
+bundled edge E14 and 40 kJ/mol with the same linker built from its SMILES; the difference is the
+bond lengths of the two blocks. The value also holds the repulsion of the charged ends of a free
+anion. It has not been validated against DFT or against synthesis outcomes.
+
+### Precedent, novelty, accessibility
+
+These are different statements. `precedent_*` counts what is in the reference database. A count of
+zero means *not in the reference*, never *cannot be made*. Chemical and structural novelty are not
+scored. `linker_sa` and `linker_sc` describe the linker molecule alone.
+
 ## Validation
 
 How well each component ranks synthesised MOFs above hypothetical ones is measured in

@@ -487,6 +487,32 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "Not a probability, and not comparable between tables.",
     ),
     "score_notes": ColumnInfo("score", "Why a component is empty for this row."),
+    "sbu_family": ColumnInfo(
+        "score",
+        "Families of the secondary building units, separated by ; : metals, bridging atoms, binding groups, "
+        "coordination numbers and connectivity, e.g. Zn4(mu4-O)(O2C)6 CN4,4,4,4 6-c. From bonds by "
+        "covalent radii; a description, not an identification of a known SBU.",
+    ),
+    "sbu_n_families": ColumnInfo("score", "Number of different families in the structure."),
+    "sbu_n_units": ColumnInfo("score", "Inorganic units per cell."),
+    "sbu_nuclearity_max": ColumnInfo("score", "Metal atoms of the largest finite unit."),
+    "sbu_connectivity_max": ColumnInfo("score", "Binding groups to linkers, most connected finite unit."),
+    "sbu_infinite": ColumnInfo("score", "An inorganic unit is a rod, a layer or a framework itself."),
+    "sbu_reason": ColumnInfo("score", "Why sbu_ values are empty or not defined for this row."),
+    "linker_strain": ColumnInfo(
+        "score",
+        "Largest strain of a linker in the cell: MMFF94s energy with the heavy atoms where the structure has "
+        "them minus the lowest energy found for the free linker. Mostly an artefact of the assembly for a "
+        "structure that was not relaxed.",
+        "kJ/mol",
+    ),
+    "linker_strain_mean": ColumnInfo("score", "Mean of the same over the linkers of the cell.", "kJ/mol"),
+    "linker_strain_n": ColumnInfo("score", "Linkers evaluated."),
+    "linker_strain_status": ColumnInfo("score", "ok or indeterminate. Never a reason to fail a row."),
+    "linker_strain_reason": ColumnInfo("score", "Why the strain could not be determined."),
+    "linker_strain_structure": ColumnInfo(
+        "score", "The linkers were cut from the generated or the relaxed one."
+    ),
     **_status("score", "at least one component was computed"),
     # ------------------------------------------ predict (optional; mofsift.predict.columns)
     **{

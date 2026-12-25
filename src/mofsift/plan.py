@@ -80,8 +80,10 @@ def plan_stages(cfg: Config, available: Mapping[str, bool]) -> list[StagePlan]:
             "pip install 'mofsift[xtb]'",
         )
     )
-    if cfg.score.components:
-        plans.append(StagePlan("score", "run", "components: " + ", ".join(cfg.score.components)))
+    scored = [*cfg.score.components]
+    scored += [name for name in ("sbu", "strain") if getattr(cfg.score, name).enabled]
+    if scored:
+        plans.append(StagePlan("score", "run", "components: " + ", ".join(scored)))
     else:
         plans.append(StagePlan("score", "skip", "no components listed in the config"))
     if cfg.predict.enabled:  # listed only when it is on: an optional stage between score and filter

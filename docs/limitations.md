@@ -198,6 +198,15 @@ reads finished runs. What it does not tell you:
 - The k-meshes of all stages are fixed from the start structure. A cell that changes much in the
   relaxation keeps the mesh of the start in the static stage, as in the study.
 
+## Campaigns, building units, linker strain
+
+- A campaign records decisions. It does not show that a strategy beats random selection
+  ([campaigns.md](campaigns.md#what-a-campaign-does-not-show)).
+- SBU families follow from bonds by covalent radii. Long bonds change coordination numbers and with
+  them the name of the family.
+- Linker strain is a force-field value for a free anion. It is not validated, and on structures as
+  assembled it is mostly an artefact of the assembly ([score.md](score.md#linker-strain)).
+
 ## Not included
 
 - No DFT calculation is run or submitted by mofsift, and no pseudopotential is shipped: the DFT

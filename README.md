@@ -189,6 +189,18 @@ Details: [docs/export.md](docs/export.md).
 The commands for Windows, a Slurm cluster and GitHub are collected in
 [docs/running.md](docs/running.md).
 
+### After the screening (optional)
+
+| Step | Command | Page |
+|---|---|---|
+| Predict a property with a model you trained | `mofsift train`, `predict`, `evaluate` | [machine-learning.md](docs/machine-learning.md), [uncertainty.md](docs/uncertainty.md) |
+| Choose a batch under caps and a budget | `mofsift select` | [candidate-selection.md](docs/candidate-selection.md) |
+| Write VASP inputs, read finished runs | `mofsift dft prepare`, `parse`, `compare` | [dft.md](docs/dft.md), [magnetism.md](docs/magnetism.md) |
+| Keep the record of several rounds | `mofsift campaign` | [campaigns.md](docs/campaigns.md) |
+
+All are off unless you use them. mofsift ships no trained model and no pseudopotential, and it
+never submits a job.
+
 ### Linkers from SMILES
 
 Linkers can be PORMAKE's bundled blocks, SMILES, or both in the same run:
@@ -263,7 +275,7 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 | 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | on `dev/platform` |
 | 10 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
 | 11 | Reference benchmark from the study data; relaxation validated against DFT failures | import, CHGNet analysis and xTB benchmark on `dev/platform` |
-| 12 | Prediction, candidate selection, DFT preparation and parsing, campaigns | planned ([docs/development/IMPLEMENTATION_PLAN.md](docs/development/IMPLEMENTATION_PLAN.md)) |
+| 12 | Relaxation backends, orbital character, prediction, candidate selection, DFT preparation and parsing, campaigns | on `dev/platform`; what is validated and what is not: [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md) |
 
 ## Development
 

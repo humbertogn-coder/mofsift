@@ -200,11 +200,19 @@ Synthetic-accessibility components, reported separately.
 
 ## `score.strain`
 
-Linker strain. Reserved: not available in this version.
+Strain of the linker in the structure (MMFF94s). Reported on its own, never part of the aggregate.
 
 | Key | Accepts | Default | Meaning |
 |---|---|---|---|
-| `score.strain.enabled` | true / false | `false` | Must stay false; the component does not exist yet. |
+| `score.strain.enabled` | true / false | `false` | Write linker_strain and its status columns. The value of a structure that was not relaxed is mostly an artefact of the assembly. |
+
+## `score.sbu`
+
+Families of secondary building units: nuclearity, coordination, bridges, connectivity.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `score.sbu.enabled` | true / false | `false` | Write the sbu_ columns. |
 
 ## `score.aggregate`
 

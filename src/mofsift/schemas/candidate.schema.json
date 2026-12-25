@@ -750,6 +750,50 @@
         "null"
       ]
     },
+    "linker_strain": {
+      "description": "Largest strain of a linker in the cell: MMFF94s energy with the heavy atoms where the structure has them minus the lowest energy found for the free linker. Mostly an artefact of the assembly for a structure that was not relaxed. Unit: kJ/mol.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "linker_strain_mean": {
+      "description": "Mean of the same over the linkers of the cell. Unit: kJ/mol.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "linker_strain_n": {
+      "description": "Linkers evaluated.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "linker_strain_reason": {
+      "description": "Why the strain could not be determined.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "linker_strain_status": {
+      "description": "ok or indeterminate. Never a reason to fail a row.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
+    "linker_strain_structure": {
+      "description": "The linkers were cut from the generated or the relaxed one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "mean_atomic_number": {
       "description": "Mean atomic number over all atoms.",
       "type": [
@@ -1306,6 +1350,55 @@
       "description": "Change of the cell volume in the relaxation. Unit: percent.",
       "type": [
         "number",
+        "null"
+      ]
+    },
+    "sbu_connectivity_max": {
+      "description": "Binding groups to linkers, most connected finite unit.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_family": {
+      "description": "Families of the secondary building units, separated by ; : metals, bridging atoms, binding groups, coordination numbers and connectivity, e.g. Zn4(mu4-O)(O2C)6 CN4,4,4,4 6-c. From bonds by covalent radii; a description, not an identification of a known SBU.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sbu_infinite": {
+      "description": "An inorganic unit is a rod, a layer or a framework itself.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "sbu_n_families": {
+      "description": "Number of different families in the structure.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_n_units": {
+      "description": "Inorganic units per cell.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_nuclearity_max": {
+      "description": "Metal atoms of the largest finite unit.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_reason": {
+      "description": "Why sbu_ values are empty or not defined for this row.",
+      "type": [
+        "string",
         "null"
       ]
     },

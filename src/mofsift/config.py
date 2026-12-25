@@ -563,16 +563,19 @@ class DescribeConfig(_Model):
 
 
 class StrainConfig(_Model):
-    """Linker strain. Reserved: not available in this version."""
+    """Strain of the linker in the structure (MMFF94s). Reported on its own, never part of the aggregate."""
 
-    enabled: bool = Field(False, description="Must stay false; the component does not exist yet.")
+    enabled: bool = Field(
+        False,
+        description="Write linker_strain and its status columns. The value of a structure that was not "
+        "relaxed is mostly an artefact of the assembly.",
+    )
 
-    @field_validator("enabled")
-    @classmethod
-    def _not_yet(cls, v: bool) -> bool:
-        if v:
-            raise ValueError("linker strain is not available in this version of mofsift; set it to false")
-        return v
+
+class SbuConfig(_Model):
+    """Families of secondary building units: nuclearity, coordination, bridges, connectivity."""
+
+    enabled: bool = Field(False, description="Write the sbu_ columns.")
 
 
 class AggregateConfig(_Model):
@@ -611,6 +614,7 @@ class ScoreConfig(_Model):
         description="The components to compute; each one is a column of the same name.",
     )
     strain: StrainConfig = Field(default_factory=StrainConfig)
+    sbu: SbuConfig = Field(default_factory=SbuConfig)
     aggregate: AggregateConfig = Field(default_factory=AggregateConfig)
 
     @field_validator("components")
