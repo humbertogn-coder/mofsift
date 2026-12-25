@@ -70,7 +70,7 @@ packages = ["src/mofsift"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "src", "tests", "docs", "examples", "scripts",
+  "src", "tests", "docs", "examples", "scripts", "benchmarks",
   "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "environment*.yml",
 ]
 # Working notes of the development (audit, plan, progress) stay in the repository only.
@@ -82,6 +82,7 @@ addopts = "-ra --strict-markers"
 markers = [
   "external: needs a real optional tool (pormake, pyzeo, tblite, ...); skipped when it is absent",
   "relax: needs chgnet and runs real relaxations (minutes); skipped when it is absent",
+  "reference: needs a checkout of MOF_3D_Generator in MOFSIFT_REFERENCE_REPO; skipped when it is not set",
 ]
 filterwarnings = [
   # raised inside ASE and PORMAKE with recent NumPy; not ours to fix
