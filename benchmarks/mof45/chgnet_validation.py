@@ -882,7 +882,57 @@ def markdown_tables(result: Mapping[str, Any]) -> dict[str, str]:
     header += ["Metal coordination: failures flagged", "Metal coordination: accepted flagged"]
     header += ["Metal-ligand coordination: failures flagged", "Metal-ligand coordination: accepted flagged"]
     tables["bond_factor_sensitivity"] = _table(header, rows)
+    tables["summary"] = summary(result)
     return tables
+
+
+def summary(result: Mapping[str, Any]) -> str:
+    """The findings in sentences, every number taken from the result (the page quotes them verbatim)."""
+    criteria, population, cost = result["criteria"], result["population"], result["cost"]
+    rule, metal, graph = (
+        criteria["relax_pass_false"],
+        criteria["metal_coordination_changed"],
+        criteria["bond_graph_changed"],
+    )
+    volume = result["descriptors"]["abs_volume_change_pct"]
+    n_pos, n_neg = rule["n_positive"], rule["n_negative"]
+    silent = [k for k, c in criteria.items() if c["n_flagged"] == 0]
+    rows = [r for r in result["bond_factor_sensitivity"] if r["criterion"] == "metal_coordination_changed"]
+    factors = [r["bond_factor"] for r in rows]
+    from_chgnet = source.PRERELAXED
+    started = rule["by_dft_start"][from_chgnet]
+    failure_cost, all_cost = cost["by_class"][POSITIVE], cost["all_frameworks"]
+    low = [metal["low_gap_removed"][f"{t:g}"] for t in result["settings"]["low_gap_thresholds_eV"]]
+    low_text = " and ".join(f"{part['n_removed']} below {part['threshold_eV']:g} eV" for part in low)
+    lines = [
+        f"- `relax_pass`, the rule mofsift applies, is false for {rule['n_flagged']} of the "
+        f"{rule['n_evaluated']} archived CHGNet results. It flagged {rule['confusion']['tp']} of the {n_pos} "
+        f"DFT structural failures: recall {_ratio(rule['recall'])}.",
+        f"- Criteria that flagged no framework at all: {', '.join(f'`{k}`' for k in silent) or 'none'}.",
+        "- The CHGNet volume change of the structural failures is at most "
+        f"{_value(volume[POSITIVE]['max'], 'g')} % in absolute value; that of the accepted frameworks "
+        f"reaches {_value(volume[NEGATIVE]['max'], 'g')} %. ROC-AUC of the absolute volume change: "
+        f"{_value(volume['roc_auc'])} (0.5 is no separation; below 0.5 the failures changed less).",
+        f"- `metal_coordination_changed` flagged {metal['confusion']['tp']} of the {n_pos} structural "
+        f"failures (recall {_ratio(metal['recall'])}) and {metal['confusion']['fp']} of the {n_neg} "
+        f"accepted frameworks (false-rejection rate {_ratio(metal['false_rejection_rate'])}). "
+        f"`bond_graph_changed` flagged {graph['confusion']['tp']} and {graph['confusion']['fp']}.",
+        f"- With bond factors from {min(factors):.2f} to {max(factors):.2f}, `metal_coordination_changed` "
+        f"flagged {min(r['tp'] for r in rows)} to {max(r['tp'] for r in rows)} of the {n_pos} failures and "
+        f"{min(r['fp'] for r in rows)} to {max(r['fp'] for r in rows)} of the {n_neg} accepted frameworks.",
+        f"- Of the {started['tp'] + started['fn']} structural failures whose DFT relaxation started from the "
+        f"CHGNet structure, `relax_pass_false` flagged {started['tp']} and `metal_coordination_changed` "
+        f"{metal['by_dft_start'][from_chgnet]['tp']}.",
+        f"- The {n_pos} structural failures used {_hours(failure_cost)} of {_hours(all_cost)} core-hours "
+        f"({100 * failure_cost / all_cost:.1f} %). `relax_pass_false` would have avoided "
+        f"{_hours(rule['cost']['avoided_on_structural_failures'])} core-hours of them; "
+        f"`metal_coordination_changed` {_hours(metal['cost']['avoided_on_structural_failures'])}, while "
+        f"removing {metal['confusion']['fp']} accepted labels that cost "
+        f"{_hours(metal['cost']['of_flagged_accepted_frameworks'])} core-hours, {low_text}.",
+        f"- The archived CHGNet runs of the {population['with_chgnet_archive']} frameworks took "
+        f"{cost['chgnet_seconds_logged']:,.0f} s in total according to the log.",
+    ]
+    return "\n".join(lines)
 
 
 def to_csv(table: Sequence[Mapping[str, Any]]) -> str:
