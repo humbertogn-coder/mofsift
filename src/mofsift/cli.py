@@ -1,7 +1,8 @@
 """Command-line interface.
 
 ``init`` and ``doctor``; one command per stage (``generate``, ``qc``, ``describe``, ``score``,
-``filter``, ``export``) and ``run`` for all of them; ``validate`` and ``merge`` for bundles.
+``filter``, ``export``) and ``run`` for all of them; ``validate`` and ``merge`` for bundles;
+``predict`` (an optional stage), ``train`` and ``evaluate`` for surrogate models.
 
 Exit codes: 0 = done; 1 = a stage could not run, or a bundle is not valid; 2 = the config
 is invalid or names something that does not exist.
@@ -36,6 +37,7 @@ from mofsift.runner import (
     run_export,
     run_filter,
     run_generate,
+    run_predict,
     run_qc,
     run_score,
 )
@@ -407,6 +409,238 @@ def score_command(config: Path = _CONFIG_ARG) -> None:
     _do_score(_load_run(config))
 
 
+def _do_predict(run_: Run) -> StageOutcome:
+    from mofsift.predict.commands import prediction_lines
+
+    try:
+        outcome = run_predict(run_)
+    except RunnerError as err:
+        typer.echo(f"predict cannot run: {err}", err=True)
+        raise typer.Exit(code=1) from err
+    for line in prediction_lines(outcome.details, outcome.notes, len(outcome.table)):
+        typer.echo(line)
+    typer.echo(f"  table: {outcome.path}")
+    return outcome
+
+
+def _ml_command(action, *args, **kwargs) -> None:
+    """Run a command of ``mofsift.predict.commands``: print its lines, or its message and exit."""
+    from mofsift.predict.commands import CommandError
+
+    try:
+        lines = action(*args, **kwargs)
+    except CommandError as err:
+        typer.echo(err.message, err=True)
+        raise typer.Exit(code=err.code) from err
+    for line in lines:
+        typer.echo(line)
+
+
+_MODEL_HELP = (
+    "A model folder holds a joblib (pickle) file. Loading it RUNS CODE: "
+    "use only a model from a source you trust."
+)
+_MISMATCH_OPT = typer.Option(
+    False,
+    "--allow-version-mismatch",
+    help="Load a model written with another scikit-learn version (reported; predictions may differ).",
+)
+
+
+@app.command(name="predict")
+def predict_command(
+    config: Path = typer.Argument(
+        None, help="Config file: run the predict stage (predict.enabled) on the score table."
+    ),
+    table: Path = typer.Option(
+        None, "--table", help="Direct form, instead of CONFIG: any CSV or parquet table to predict."
+    ),
+    model: Path = typer.Option(None, "--model", help=f"Direct form: folder of the model. {_MODEL_HELP}"),
+    out: Path = typer.Option(None, "--out", help="Direct form: the table with the prediction columns added."),
+    id_column: str = typer.Option("id", "--id-column", help="Direct form: column that identifies the rows."),
+    input_map: str = typer.Option(
+        "mofsift", "--input-map", help="Direct form: where the model's inputs are: mofsift, mofal or qmof."
+    ),
+    on_missing_feature: str = typer.Option(
+        "skip", "--on-missing-feature", help="Direct form: skip, fail or impute (training median)."
+    ),
+    interval_level: float = typer.Option(
+        0.9, "--interval-level", help="Direct form: nominal coverage of the conformal interval."
+    ),
+    applicability: str = typer.Option(
+        "auto", "--applicability", help="Direct form: auto, none, mofal_range or zscore_distance."
+    ),
+    allow_version_mismatch: bool = _MISMATCH_OPT,
+    force: bool = typer.Option(False, "--force", help="Direct form: overwrite the output table."),
+) -> None:
+    """Add the predictions of a trained model: prediction, spreads, interval, applicability flag.
+
+    With CONFIG this is the optional stage between score and filter (work/04a_predict.csv). With
+    --table, --model and --out it predicts any table. Spreads are not calibrated uncertainties, and
+    an interval holds only for rows exchangeable with the calibration rows. A model folder holds a
+    joblib (pickle) file: loading it RUNS CODE. Use only a model from a source you trust.
+    """
+    from mofsift.predict import commands
+
+    if config is not None and table is None and model is None and out is None:
+        _do_predict(_load_run(config))
+        return
+    if config is not None or table is None or model is None or out is None:
+        typer.echo("predict takes either CONFIG, or --table, --model and --out together", err=True)
+        raise typer.Exit(code=2)
+    _ml_command(
+        commands.predict_command,
+        table,
+        model,
+        out,
+        id_column=id_column,
+        input_map=input_map,
+        on_missing_feature=on_missing_feature,
+        interval_level=interval_level,
+        applicability=applicability,
+        allow_version_mismatch=allow_version_mismatch,
+        force=force,
+    )
+
+
+@app.command()
+def train(
+    spec: Path = typer.Argument(
+        None, help="Training spec (YAML; unknown keys are errors). Options below override it."
+    ),
+    table: Path = typer.Option(None, "--table", help="Labelled table (CSV or parquet)."),
+    target: str = typer.Option(None, "--target", help="Column that holds the label."),
+    unit: str = typer.Option(None, "--unit", help="Unit of the label, for example eV."),
+    feature_set: str = typer.Option(None, "--feature-set", help="Feature set (default mofal_c)."),
+    input_map: str = typer.Option(
+        None, "--input-map", help="Where the inputs are: mofsift (default), mofal or qmof."
+    ),
+    model: str = typer.Option(
+        None, "--model", help="Model preset: mofal_extra_trees (default), ridge or mean."
+    ),
+    name: str = typer.Option(None, "--name", help="Name of the model."),
+    group_column: list[str] = typer.Option(
+        None, "--group-column", help="Column recorded as a group (metal, linker, ...); repeat for several."
+    ),
+    calibration_fraction: float = typer.Option(
+        None,
+        "--calibration-fraction",
+        help="Part of the labelled rows set apart for conformal intervals (default 0: no interval).",
+    ),
+    calibration_method: str = typer.Option(
+        None, "--calibration-method", help="split_absolute (default) or split_normalised."
+    ),
+    seed: int = typer.Option(None, "--seed", help="Seed (default 0)."),
+    out: Path = typer.Option(None, "--out", help="Folder of the model."),
+    id_column: str = typer.Option(None, "--id-column", help="Column that identifies the rows (default id)."),
+    n_jobs: int = typer.Option(None, "--n-jobs", help="Processes used to fit the trees (default 1)."),
+    force: bool = typer.Option(False, "--force", help="Replace a model that is already in the folder."),
+) -> None:
+    """Train a surrogate model from a labelled table and write a model folder (estimator + model card).
+
+    Rows without a label are unlabelled, not negatives; they are counted and not used. Nothing is
+    downloaded. The estimator is a joblib (pickle) file: whoever loads it runs its code, so share a
+    model folder only with people who trust you, and load only folders from sources you trust.
+    """
+    from mofsift.predict import commands
+
+    overrides = {
+        "table": table.resolve() if table is not None else None,
+        "target_column": target,
+        "target_unit": unit,
+        "feature_set": feature_set,
+        "input_map": input_map,
+        "model": model,
+        "name": name,
+        "group_columns": list(group_column) if group_column else None,
+        "calibration_fraction": calibration_fraction,
+        "calibration_method": calibration_method,
+        "seed": seed,
+        "output": out.resolve() if out is not None else None,
+        "id_column": id_column,
+        "n_jobs": n_jobs,
+    }
+    _ml_command(commands.train_command, spec, overrides, force=force)
+
+
+@app.command()
+def evaluate(
+    table: Path = typer.Option(..., "--table", help="Labelled table (CSV or parquet)."),
+    target: str = typer.Option(..., "--target", help="Column that holds the label."),
+    unit: str = typer.Option(..., "--unit", help="Unit of the label, for example eV."),
+    out: Path = typer.Option(..., "--out", help="JSON report; a text summary is written next to it (.txt)."),
+    model: Path = typer.Option(None, "--model", help=f"Evaluate this model on the table. {_MODEL_HELP}"),
+    preset: str = typer.Option(
+        None, "--preset", help="Train and test this model preset on a split of the table (see --split)."
+    ),
+    predictions: Path = typer.Option(
+        None, "--predictions", help="Evaluate predictions that already exist (a table with the same IDs)."
+    ),
+    split: str = typer.Option(
+        "random",
+        "--split",
+        help="With --preset: random, group:<column> (folds of whole groups) or logo:<column> "
+        "(leave one group out). Rows that hold the same structure stay on one side.",
+    ),
+    folds: int = typer.Option(5, "--folds", help="Number of folds for random and group splits."),
+    group_column: list[str] = typer.Option(
+        None, "--group-column", help="Column to report by (metal, linker, topology, ...); repeat for several."
+    ),
+    threshold: list[float] = typer.Option(
+        None, "--threshold", help="Evaluate 'below this value' as a yes/no question; repeat for several."
+    ),
+    interval_level: float = typer.Option(0.9, "--interval-level", help="Nominal coverage to check."),
+    calibration_fraction: float = typer.Option(
+        0.0, "--calibration-fraction", help="With --preset: part of each training side used for intervals."
+    ),
+    applicability: str = typer.Option(
+        "auto", "--applicability", help="auto, none, mofal_range or zscore_distance."
+    ),
+    min_rows: int = typer.Option(10, "--min-rows", help="No statistic is computed from fewer rows."),
+    seed: int = typer.Option(0, "--seed", help="Seed of splits and bootstrap."),
+    id_column: str = typer.Option("id", "--id-column", help="Column that identifies the rows."),
+    feature_set: str = typer.Option("mofal_c", "--feature-set", help="With --preset: the feature set."),
+    input_map: str = typer.Option("mofsift", "--input-map", help="mofsift, mofal or qmof."),
+    prediction_column: str = typer.Option(
+        "prediction", "--prediction-column", help="With --predictions: the column that holds them."
+    ),
+    allow_version_mismatch: bool = _MISMATCH_OPT,
+    n_jobs: int = typer.Option(1, "--n-jobs", help="With --preset: processes used to fit the trees."),
+) -> None:
+    """Compare predictions with labels: errors with intervals, baselines, groups, coverage.
+
+    Every number comes with its number of rows; below --min-rows a statistic is refused. The report
+    describes the rows evaluated and nothing else.
+    """
+    from mofsift.predict import commands
+
+    _ml_command(
+        commands.evaluate_command,
+        table,
+        target,
+        unit,
+        out,
+        model_dir=model,
+        preset=preset,
+        predictions=predictions,
+        split=split,
+        folds=folds,
+        group_columns=list(group_column or []),
+        thresholds=list(threshold or []),
+        interval_level=interval_level,
+        calibration_fraction=calibration_fraction,
+        applicability=applicability,
+        min_rows=min_rows,
+        seed=seed,
+        id_column=id_column,
+        feature_set=feature_set,
+        input_map=input_map,
+        prediction_column=prediction_column,
+        allow_version_mismatch=allow_version_mismatch,
+        n_jobs=n_jobs,
+    )
+
+
 def _do_filter(run_: Run) -> StageOutcome:
     try:
         outcome = run_filter(run_)
@@ -558,19 +792,21 @@ def merge(
 
 @app.command(name="run")
 def run_all(config: Path = _CONFIG_ARG, force: bool = _FORCE_OPT, quiet: bool = _QUIET_OPT) -> None:
-    """Run every stage in order: generate, qc, describe, score, filter, export."""
+    """Run every stage in order: generate, qc, describe, score, (predict), filter, export."""
     run_ = _load_run(config)
     # A filter that names an unknown column, or an export that cannot be written, would only
     # show after the long stages; check both before starting.
     available = {t.name: t.check()[0] for t in default_tools(run_.cfg.tools)}
     for plan in plan_stages(run_.cfg, available):
-        if plan.stage in ("filter", "export") and plan.action == "error":
+        if plan.stage in ("predict", "filter", "export") and plan.action == "error":
             typer.echo(f"{config}: {plan.stage} cannot run: {plan.reason}", err=True)
             raise typer.Exit(code=2 if plan.stage == "filter" else 1)
     _do_generate(run_, force, quiet)
     _do_qc(run_)
     _do_describe(run_, SUBSTAGES, None, False, quiet)
     _do_score(run_)
+    if run_.cfg.predict.enabled:
+        _do_predict(run_)
     _do_filter(run_)
     _do_export(run_, None, False)
 

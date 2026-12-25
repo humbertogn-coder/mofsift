@@ -509,6 +509,82 @@
       "title": "LinkersConfig",
       "type": "object"
     },
+    "PredictConfig": {
+      "additionalProperties": false,
+      "description": "Prediction of a property with a trained surrogate model (optional stage, off by default).",
+      "properties": {
+        "applicability": {
+          "default": "auto",
+          "description": "Applicability rule behind prediction_ood: auto = the first rule stored in the model card; none = not assessed; or a rule by name, which the model card must hold.",
+          "enum": [
+            "auto",
+            "none",
+            "mofal_range",
+            "zscore_distance"
+          ],
+          "title": "Applicability",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "Run the predict stage between score and filter: it writes work/04a_predict.csv and the filters can then use the prediction columns.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "interval_level": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.9,
+          "description": "Nominal coverage of the split conformal interval (prediction_lower, prediction_upper); null = no interval. Needs a model trained with a calibration set.",
+          "title": "Interval Level"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Folder of a model written by 'mofsift train' (model.joblib and model_card.json). Required when enabled. Loading a model file runs code: use only a model from a source you trust.",
+          "title": "Model"
+        },
+        "on_missing_feature": {
+          "default": "skip",
+          "description": "A row lacks a feature the model reads: skip = not predicted, with the reason; fail = the same with status failed; impute = replaced by the training median and recorded in prediction_imputed_features.",
+          "enum": [
+            "skip",
+            "fail",
+            "impute"
+          ],
+          "title": "On Missing Feature",
+          "type": "string"
+        },
+        "on_version_mismatch": {
+          "default": "error",
+          "description": "The model was written with another scikit-learn version than the installed one: error = do not load it; warn = load it and report the difference.",
+          "enum": [
+            "error",
+            "warn"
+          ],
+          "title": "On Version Mismatch",
+          "type": "string"
+        }
+      },
+      "title": "PredictConfig",
+      "type": "object"
+    },
     "QCConfig": {
       "additionalProperties": false,
       "description": "Thresholds of the built-in structural checks (distances in angstrom).",
@@ -967,6 +1043,9 @@
     },
     "generate": {
       "$ref": "#/$defs/GenerateConfig"
+    },
+    "predict": {
+      "$ref": "#/$defs/PredictConfig"
     },
     "project": {
       "description": "Short name of the run; used in file names and the manifest.",
