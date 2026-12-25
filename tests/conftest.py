@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 import copy
+import os
 from types import SimpleNamespace
+
+# On GitHub Typer forces coloured output, and colour codes split the option names that the tests look
+# for in the help. The switch is read when Typer is imported, so it is set before anything else.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
 
 import pytest
 import yaml

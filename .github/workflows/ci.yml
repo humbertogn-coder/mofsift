@@ -51,7 +51,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install (core tier + test tools)
-        run: pip install -e ".[dev]"
+        run: |
+          pip install -e ".[dev]"
+          pip install pytest-github-actions-annotate-failures  # names the failed tests on the run page
       - name: Unit tests
         run: pytest -m "not external"
       - name: CLI smoke test
@@ -74,7 +76,9 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install with every optional tool
-        run: pip install -e ".[dev,all]"
+        run: |
+          pip install -e ".[dev,all]"
+          pip install pytest-github-actions-annotate-failures  # names the failed tests on the run page
       - name: Tests that build real structures
         run: pytest -m external
       - name: Example run
@@ -99,6 +103,7 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev,generate,zeo,xtb,relax]"
+          pip install pytest-github-actions-annotate-failures  # names the failed tests on the run page
       - name: Real relaxations
         run: pytest -m relax
 

@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -520,6 +521,10 @@ def test_the_pipeline_does_not_know_the_dft_section(project):
 
 
 # ------------------------------------------------- the job script, run with a stand-in program
+needs_bash = pytest.mark.skipif(
+    sys.platform == "win32" or shutil.which("bash") is None,
+    reason="the job script runs on a cluster: needs bash and symbolic links",
+)
 _FAKE_VASP = """#!/bin/bash
 # Stand-in for VASP in the tests: writes the files the job script looks at. Synthetic content.
 cp POSCAR CONTCAR
@@ -530,7 +535,7 @@ echo "fake vasp ran in $(basename "$PWD")"
 """
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@needs_bash
 def test_the_job_script_runs_its_stages_with_a_stand_in_for_vasp(project, tmp_path):
     """No scheduler and no VASP: the script is run by bash, and a small program plays VASP."""
     config, work, ids = project
@@ -584,7 +589,7 @@ def test_the_job_script_runs_its_stages_with_a_stand_in_for_vasp(project, tmp_pa
     assert parsed.exit_code == 0 and "2 run(s) of 1 record(s)" in parsed.output
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@needs_bash
 def test_the_job_script_refuses_to_run_with_placeholders_left(project):
     config, work, ids = project
     prepare(load_config(config), work, ids=[ids["zn"]])

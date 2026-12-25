@@ -25,10 +25,10 @@ deserves a DFT calculation, not for replacing one.
 > `generate`, `qc`, `describe` (composition, pore geometry, xTB, and an optional pre-relaxation),
 > `score` (synthetic-accessibility components), `filter` and `export`. The automated tests cover
 > Linux (Python 3.11 to 3.13; with PORMAKE, pyzeo and tblite on 3.12) and, for the parts that need
-> none of the optional tools, Windows. What has not been run anywhere yet (a cluster job array,
+> none of the optional tools, Windows and macOS. What has not been run anywhere yet (a cluster job array,
 > WSL, the Zeo++ binary, the CI job with CHGNet) is listed in [docs/releasing.md](docs/releasing.md).
-> The branch `dev/platform` extends the package towards a discovery platform; its state is in
-> [docs/development/PROGRESS.md](docs/development/PROGRESS.md).
+> Prediction, selection, the DFT interface and campaigns are **experimental**: what is validated, and
+> against what, is in [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md).
 
 **Start with the [tutorial](docs/tutorial.md)**: nine candidates from config to bundle in about
 two minutes of computing. All the documentation: [docs/](docs/README.md).
@@ -272,10 +272,10 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 | 6 | Viewer for bundles: the Bundles section of [MOF Discovery Studio](https://github.com/humbertogn-coder/MOF_Discovery_Studio) | done |
 | 7 | Tutorial, reference pages, contribution guide, release checklist | done |
 | 8 | Optional pre-relaxation with a machine-learned potential (CHGNet) | done |
-| 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | on `dev/platform` |
+| 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | done |
 | 10 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
-| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | import, CHGNet analysis and xTB benchmark on `dev/platform` |
-| 12 | Relaxation backends, orbital character, prediction, candidate selection, DFT preparation and parsing, campaigns | on `dev/platform`; what is validated and what is not: [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md) |
+| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | done: import, CHGNet analysis, xTB benchmark |
+| 12 | Relaxation backends, orbital character, prediction, candidate selection, DFT preparation and parsing, campaigns | written, experimental; what is validated and what is not: [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md) |
 
 ## Development
 
