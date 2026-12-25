@@ -79,10 +79,20 @@ Read this before using any number produced with mofsift.
   chemistry. For open-shell transition-metal frameworks, which are often the low-gap candidates,
   treat them as unvalidated. Check the proxy against a reference method on your own chemical space
   before relying on it.
+- xTB orbital energies are not experimental observables. They are not ionisation energies,
+  electron affinities or band edges on an absolute scale.
 - The xTB calculation is spin-restricted with a fixed number of unpaired electrons, chosen by a
-  rule of thumb for Mn, Fe, Co, Ni and Cu. For a structure with unpaired electrons `xtb_gap` is
-  the distance from the doubly occupied to the singly occupied levels, not a band gap in the usual
-  sense (see [describe.md](describe.md#xtb-tblite)).
+  rule of thumb for Mn, Fe, Co, Ni and Cu; every other metal counts zero. The method has no spin
+  polarisation: `high_spin` and `low_spin` are two ways to occupy one set of levels, not magnetic
+  configurations, and comparing them says nothing about ferro- or antiferromagnetic order.
+- For a structure with unpaired electrons `xtb_gap` is a spacing between two levels chosen by
+  occupation noise; it is not a HOMO-LUMO gap. The separation between doubly and singly occupied
+  levels is not a band gap either. `xtb_gap_closed_shell`, `xtb_frontier_separation` and
+  `xtb_reliability` say what is defined for each row
+  (see [electronic-descriptors.md](electronic-descriptors.md)).
+- In the manganese, iron and cobalt frameworks examined, the occupations are fractional at the
+  default settings and no frontier quantity beyond a bracket is defined (`xtb_reliability` is
+  `unreliable`).
 - Only the Gamma point of the given cell is sampled. For small cells that is a coarse sampling.
 - A finite cluster cut from a framework is a different system. Keep `periodic: true`.
 - Semi-local DFT (PBE) underestimates band gaps. A low PBE-level gap is a screening descriptor,
