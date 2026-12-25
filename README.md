@@ -158,6 +158,16 @@ share the candidate's topology, metal, linker, and metal-linker pair. None is a 
 How well each one separates synthesised from hypothetical MOFs is measured and reported in
 [docs/score-validation.md](docs/score-validation.md); details in [docs/score.md](docs/score.md).
 
+### Prediction (optional)
+
+`mofsift train` fits a surrogate model to a labelled table you provide and writes it with a model
+card; with `predict.enabled: true` its predictions become columns of the run (`prediction`, two
+ensemble spreads, a conformal interval, an applicability flag) that filters can use;
+`mofsift evaluate` compares predictions with labels. Needs `pip install "mofsift[ml]"`. mofsift
+ships no trained model, a spread is not a calibrated uncertainty, and a model file runs code when
+it is loaded: [docs/machine-learning.md](docs/machine-learning.md),
+[docs/uncertainty.md](docs/uncertainty.md).
+
 ### Filters, bundles, merging
 
 ```yaml

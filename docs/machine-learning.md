@@ -206,7 +206,7 @@ The same table, spec and library versions give the same estimator file, byte for
 | File | Content |
 |---|---|
 | `model.joblib` | The fitted scikit-learn estimators |
-| `model_card.json` | What the model is (schema version 1.0.0; unknown keys are errors) |
+| `model_card.json` | What the model is (schema version 1.0.0; unknown keys are errors; the JSON Schema is returned by `mofsift.predict.registry.card_json_schema()`) |
 
 The model card holds: name; feature set, its version and the feature names in order; target and
 unit; the training data (file name, SHA-256 of the file and of the content the model saw, numbers

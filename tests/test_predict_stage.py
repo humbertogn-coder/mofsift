@@ -246,6 +246,16 @@ def test_a_model_that_cannot_be_used_stops_the_stage_with_a_message(project):
     assert res.exit_code == 2 and "predict.model (the model folder) is not set" in res.output
 
 
+def test_the_stage_without_scikit_learn_is_a_message_not_a_traceback(project, monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "sklearn", None)  # makes 'import sklearn' fail
+    res = cli_runner.invoke(cli.app, ["predict", str(project)])
+    assert res.exit_code == 1 and "predict cannot run: scikit-learn is not installed" in res.output
+    assert "pip install 'mofsift[ml]'" in res.output and "Traceback" not in res.output
+    assert not (project.parent / "work" / "04a_predict.csv").exists()
+
+
 def test_a_table_that_already_has_predictions_is_not_predicted_again(project):
     work = project.parent / "work"
     assert cli_runner.invoke(cli.app, ["predict", str(project)]).exit_code == 0
