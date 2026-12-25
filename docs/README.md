@@ -28,6 +28,8 @@ config.yaml -> generate -> qc -> describe -> score -> (predict) -> filter -> exp
 | [machine-learning.md](machine-learning.md) | Optional prediction with a surrogate model: feature sets, model presets, `train`, `predict` and `evaluate`, model folders, the `predict` stage, a worked example on synthetic data |
 | [export.md](export.md) | Filters, the bundle, `validate` and `merge`, and the JSON Schemas |
 | [candidate-selection.md](candidate-selection.md) | Optional stage `select`: choosing a batch under a strategy, caps, forced rows and a budget, with a reason for every row; the acquisition rule of the reference study, the replay of its three batches and what a comparison of rules on its completed pool shows |
+| [dft.md](dft.md) | Optional, outside the pipeline: VASP input folders for chosen rows (no POTCAR, no submission), reading finished runs, acceptance rules, validation against archived runs |
+| [magnetism.md](magnetism.md) | Initial magnetic moments, collinear configurations and their enumeration, comparison of the solutions found, and how to word what they show |
 | [reproducibility.md](reproducibility.md) | Stored results: what a record holds, when it is reused, archived or computed again, where a value came from, moving a work folder between machines |
 
 ## Reference

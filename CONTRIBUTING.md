@@ -102,7 +102,9 @@ what it says. If you change an output that the tutorial quotes, run the tutorial
 
 mofsift screens: it builds or reads structures, checks them, describes them with fast methods
 and exports a table. It can train a property model on a table you provide and apply it
-([docs/machine-learning.md](docs/machine-learning.md)); it ships no trained model and no training
-data. DFT automation, generative models and server-side computation are outside its scope for
-now ([docs/limitations.md](docs/limitations.md)). Open an
+([docs/machine-learning.md](docs/machine-learning.md)). For DFT it writes VASP input folders and
+reads finished runs ([docs/dft.md](docs/dft.md)). Outside its scope, and not accepted in the
+repository: trained models and training data, pseudopotential files (POTCAR), the results of a
+study inside the package, and code that submits jobs. Generative models and server-side
+computation are not planned ([docs/limitations.md](docs/limitations.md)). Open an
 issue before starting a large change, so that the work is not wasted.

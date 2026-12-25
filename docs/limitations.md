@@ -166,9 +166,43 @@ Read this before using any number produced with mofsift.
 - The linker of a candidate is known only when it is given as SMILES or is one of PORMAKE's
   metal-free blocks used on its own; otherwise the linker components are empty.
 
+## DFT interface
+
+The optional DFT interface ([dft.md](dft.md), [magnetism.md](magnetism.md)) writes VASP inputs and
+reads finished runs. What it does not tell you:
+
+- **A low gap is not conductivity, and a converged relaxation is not stability.** A PBE gap is a
+  screening descriptor (semi-local functionals underestimate gaps, and the preset has no Hubbard U);
+  a relaxation that converged says nothing about thermodynamic or dynamic stability, about
+  synthesis, or about solvent, defects and charge-balancing ions that the model does not hold.
+- **A magnetic solution is not the ground state.** The solutions compared are those found from the
+  starts that were run; the lowest one found may not be the lowest that exists. In the reference
+  study the start changed the accepted gap of 13 frameworks by 0.07 to 0.74 eV.
+- **The preset is the protocol of one study**, not a recommendation: its tags reproduce the inputs
+  of MOF_3D_Generator for 3d-metal carboxylate frameworks. mofsift tuned nothing for other
+  chemistry, and elements outside the preset need a dataset and an initial moment from you.
+- **Acceptance is a rule set, not a judgement.** `mofal_labels_v1` reproduces the rules of the study,
+  exceptions included (relaxations stopped by hand, a relaxation SCF accepted through the static
+  forces). An accepted run can be fragile; read `dft_fragile_reasons` and `dft_unchecked`.
+- **Gaps near zero are fragile.** They depend on which occupations count as occupied (the rule acts
+  on four-decimal occupations) and on the smearing; mofsift reports the gap under three rules and
+  flags the difference, it does not decide which is right.
+- **What was validated**: reading `OSZICAR`, `EIGENVAL` and `CONTCAR`, the rule set and the written
+  inputs, against the archived runs of 27 frameworks of one study, one code version and one
+  protocol. **Not validated**: reading `OUTCAR` and `vasprun.xml` (synthetic fragments only), the
+  categories `timeout` and `backend_failure`, and anything about the 18 frameworks whose outputs are
+  not in the reachable archive.
+- **Nothing was run.** mofsift ran no DFT calculation; the job script template has not been run on
+  a cluster; whether a calculation fits a time limit or a memory limit is for you to find out. In
+  the study 9 of 27 frameworks ended without a label, and those runs cost as much as the others.
+- The k-meshes of all stages are fixed from the start structure. A cell that changes much in the
+  relaxation keeps the mesh of the start in the static stage, as in the study.
+
 ## Not included
 
-- No DFT automation, no generative models, no server-side computation.
+- No DFT calculation is run or submitted by mofsift, and no pseudopotential is shipped: the DFT
+  interface writes input folders and reads finished runs ([dft.md](dft.md)).
 - No trained model and no training data: `mofsift train` fits a model to a table you provide
   ([machine-learning.md](machine-learning.md)); the pre-relaxation uses the pretrained CHGNet
   model as it is.
+- No generative models and no server-side computation.

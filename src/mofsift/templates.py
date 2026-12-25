@@ -176,6 +176,51 @@ export:                      # the bundle: table + records for a viewer + struct
   include_cifs: true         # copy the structure file of every exported row
   table_format: csv          # csv | parquet (parquet needs pyarrow)
 
+# dft:                       # optional: VASP inputs and parsing ('mofsift dft ...'); not used by 'run'.
+#                            # No POTCAR is written and no job is submitted. See docs/dft.md.
+#   preset: mofal_v2         # the inputs of the reference study (PBE-D3(BJ), 520 eV, spin-polarised)
+#   out_dir: dft             # inside the work folder
+#   structure: descriptor    # descriptor (as the describe stage chose) | generated | relaxed
+#   stages: [relax, static]
+#   incar:                   # your INCAR tags on top of the preset; null removes a tag (VASP default)
+#     all: {}                # for example {ENCUT: 600}; SYSTEM and MAGMOM cannot be set
+#     relax: {}
+#     static: {}
+#     allow_unknown_tags: []
+#   kpoints:
+#     mode: preset           # preset | gamma | density
+#     length: null           # angstrom, with mode: density: n_i = max(1, round(length / a_i))
+#   potcar:
+#     datasets: {}           # for example {V: V_sv}; names only, the POTCAR is yours to build
+#     library: null          # for example potpaw_PBE.54; default: the one the preset names
+#   magnetism:
+#     initial_moments: {}    # Bohr magneton per element, for example {V: 3.0}
+#     configurations: [ferro]   # ferro | alternating | pairs | enumerate | a label of 'explicit'
+#     explicit: {}           # for example {ud_du: [1, -1, -1, 1]}: moments of the magnetic sites
+#     sibling_stages: static # static (at the geometry of the reference run) | all
+#     enumerate:
+#       max_configurations: 4
+#       remove_symmetry_equivalent: false
+#       symmetry_tolerance: 0.01   # angstrom
+#   job:
+#     template: null         # your own job-script template; default: the generic Slurm one
+#     variables: {}          # for example {time: "12:00:00", ntasks: "48", launcher: srun}
+#   acceptance:
+#     rule_set: mofal_labels_v1
+#     max_volume_change: 20.0      # percent
+#     max_angle_change: 10.0       # degrees
+#     collapse_reference: generated   # generated | poscar
+#     stopped_max_force: 0.25      # eV/angstrom
+#     static_force_limit: 0.05     # eV/angstrom
+#     max_ligand_moment: 0.3       # Bohr magneton
+#     solution_energy_margin: 0.001   # eV per cell
+#     occupation_threshold: 1.0e-8
+#     occupation_decimals: 4
+#     fragile_gap_margin: 0.1      # eV
+#     fragile_gap_shift: 0.001     # eV
+#     moment_uniform_tolerance: 0.5   # Bohr magneton
+#     moment_min: 0.15             # Bohr magneton
+
 # tools:                     # explicit paths to external binaries (default: look on PATH)
 #   zeopp: /path/to/network
 #   xtb: /path/to/xtb

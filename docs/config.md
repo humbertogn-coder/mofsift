@@ -291,6 +291,97 @@ The bundle written by the export: table, records for a viewer, structures, manif
 | `export.include_cifs` | true / false | `true` | Copy the structure file of every exported row. |
 | `export.table_format` | `csv` \| `parquet` | `csv` | Format of the exported table. parquet needs pyarrow. |
 
+## `dft`
+
+Optional interface to VASP: input folders, magnetic configurations, parsing, acceptance. Used only by the ``mofsift dft`` commands. No POTCAR is written and no job is submitted.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.preset` | `mofal_v2` | `mofal_v2` | Named settings. mofal_v2 reproduces the inputs of the reference study (MOF_3D_Generator, protocol v2): PBE-D3(BJ), 520 eV, spin-polarised; see docs/dft.md. |
+| `dft.out_dir` | path | `dft` | Folder of the run folders and result tables, inside the work folder. |
+| `dft.structure` | `descriptor` \| `generated` \| `relaxed` | `descriptor` | The geometry a run starts from: descriptor = the rule of the describe stage (the relaxed structure where descriptor_structure says so, else the generated one); generated = always as built; relaxed = the pre-relaxed structure, and a row without one is skipped. |
+| `dft.stages` | list of `relax` \| `static` | `[relax, static]` | Stages of the reference run, in order: relax (cell and atoms), static (fixed geometry; gives the gap). The study ran both. |
+
+## `dft.incar`
+
+INCAR tags set by the user, on top of the preset. A tag set to null is left out of the file.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.incar.all` | mapping of text to true / false \| whole number \| number \| text \| `null` | `{}` | Tags for every stage, as TAG: value. null removes a tag of the preset, which leaves it to the default of VASP. SYSTEM and MAGMOM cannot be set. |
+| `dft.incar.relax` | mapping of text to true / false \| whole number \| number \| text \| `null` | `{}` | Tags for the relaxation only; they win over 'all'. |
+| `dft.incar.static` | mapping of text to true / false \| whole number \| number \| text \| `null` | `{}` | Tags for the static calculation only; they win over 'all'. IBRION and NSW cannot be set here. |
+| `dft.incar.allow_unknown_tags` | list of text | `[]` | Tags that 'mofsift dft prepare' accepts although the tag list of pymatgen does not know them. Any other unknown tag is refused, because VASP ignores a misspelt tag. |
+
+## `dft.kpoints`
+
+The k-point mesh. Always centred on Gamma.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.kpoints.mode` | `preset` \| `gamma` \| `density` | `preset` | preset: the rule of the preset. gamma: the Gamma point only, in every stage. density: n_i = max(1, round(length / a_i)) along each lattice vector of length a_i, in every stage. |
+| `dft.kpoints.length` | number \| `null` (> 0, <= 1000) | `null` | The length of the density rule, in angstrom. Required with mode: density; not allowed otherwise. |
+
+## `dft.potcar`
+
+Which pseudopotential dataset is named for each element in POTCAR.spec.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.potcar.datasets` | mapping of text to text | `{}` | Dataset per element, for example {V: V_sv}. Wins over the preset. An element that neither the preset nor this key names stops the preparation of its structure. |
+| `dft.potcar.library` | text \| `null` | `null` | Name of the PAW library the datasets are meant from, written into POTCAR.spec as a comment (for example potpaw_PBE.54). null = the library the preset names. |
+
+## `dft.magnetism`
+
+Initial magnetic moments and the configurations a run is prepared for.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.magnetism.initial_moments` | mapping of text to number | `{}` | Initial moment per element in Bohr magnetons, for example {V: 3.0}. Wins over the preset. A metal that neither names stops the preparation of its structure. |
+| `dft.magnetism.configurations` | list of text | `[ferro]` | Configurations to prepare, the first one being the reference run: ferro (all moments parallel), alternating (signs alternate over the magnetic sites in POSCAR order), pairs (+m and -m on the two metals of every isolated pair), enumerate (flipped subsets within dft.magnetism.enumerate), or a label defined under 'explicit'. |
+| `dft.magnetism.explicit` | mapping of text to list of number | `{}` | Configurations given by hand, as label: [moments of the magnetic sites in POSCAR order, in Bohr magnetons]. A structure with another number of magnetic sites is reported and skipped for that label. |
+| `dft.magnetism.sibling_stages` | `static` \| `all` | `static` | What the configurations after the first one run: static = one static calculation at the relaxed geometry of the reference run; all = the same stages as the reference run, from the same start structure. |
+
+## `dft.magnetism.enumerate`
+
+The budget of the enumeration of collinear configurations (configuration 'enumerate').
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.magnetism.enumerate.max_configurations` | whole number (>= 1, <= 64) | `4` | Hard cap on the configurations kept, the ferromagnetic one included. The command says so when the cap cuts the list. |
+| `dft.magnetism.enumerate.remove_symmetry_equivalent` | true / false | `false` | Also remove configurations that a symmetry operation of the structure maps onto one already kept. |
+| `dft.magnetism.enumerate.symmetry_tolerance` | number (> 0, <= 1) | `0.01` | Distance tolerance (angstrom) of the symmetry search and of the matching of sites, used with remove_symmetry_equivalent. |
+
+## `dft.job`
+
+The job script written into every run folder. mofsift never submits it.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.job.template` | path \| `null` | `null` | A job-script template of your own, with {{name}} placeholders. null = the generic Slurm template of the package. |
+| `dft.job.variables` | mapping of text to text | `{}` | Values for the placeholders of the template, for example {time: '12:00:00', ntasks: '48'}. A placeholder without a value is written as EDIT_&lt;NAME&gt;, and the script refuses to run while one is left. Account names do not belong here: give the account on the sbatch command line. |
+
+## `dft.acceptance`
+
+Thresholds of the acceptance rule set and of the flag for fragile results.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.acceptance.rule_set` | `mofal_labels_v1` | `mofal_labels_v1` | The named rule set; mofal_labels_v1 reproduces the rules of the reference study (docs/dft.md lists them). |
+| `dft.acceptance.max_volume_change` | number (> 0) | `20.0` | A cell volume that changed by more than this, in percent, excludes the run. |
+| `dft.acceptance.max_angle_change` | number (> 0) | `10.0` | A cell angle that changed by more than this, in degrees, excludes the run. |
+| `dft.acceptance.collapse_reference` | `generated` \| `poscar` | `generated` | The structure the final cell is compared with: generated = the structure as assembled (the rule of the study); poscar = the first POSCAR of the run. |
+| `dft.acceptance.stopped_max_force` | number (> 0) | `0.25` | A relaxation stopped by hand counts as finished when its last largest force is at most this, in eV/angstrom. |
+| `dft.acceptance.static_force_limit` | number (> 0) | `0.05` | A relaxation whose last SCF cycle did not converge is accepted when the converged static calculation on its geometry has no force above this, in eV/angstrom. |
+| `dft.acceptance.max_ligand_moment` | number (> 0) | `0.3` | A magnetic moment above this on a non-metal atom, in Bohr magnetons, excludes the run. |
+| `dft.acceptance.solution_energy_margin` | number (>= 0) | `0.001` | Another magnetic solution replaces that of the reference run only when its energy is lower by more than this, in eV per cell. |
+| `dft.acceptance.occupation_threshold` | number (> 0, < 1) | `1e-08` | A state counts as occupied when its occupation is above this. |
+| `dft.acceptance.occupation_decimals` | whole number \| `null` (>= 1, <= 12) | `4` | Occupations are rounded to this many decimals before the threshold is applied (4 is the precision of vasprun.xml, which the study read). null = as printed in EIGENVAL. |
+| `dft.acceptance.fragile_gap_margin` | number (>= 0) | `0.1` | A gap below this, in eV, is flagged as close to zero. A choice of mofsift, not of the study. |
+| `dft.acceptance.fragile_gap_shift` | number (>= 0) | `0.001` | A gap that moves by more than this, in eV, between the occupation rules is flagged (1 meV is the criterion of the occupation check of the study). |
+| `dft.acceptance.moment_uniform_tolerance` | number (> 0) | `0.5` | Metal atoms of one element whose moments differ in magnitude by this or more, in Bohr magnetons, are flagged as a non-uniform spin state. |
+| `dft.acceptance.moment_min` | number (> 0) | `0.15` | A site with a moment below this, in Bohr magnetons, counts as non-magnetic when final moments are compared with the start. |
+
 ## `tools`
 
 Optional explicit paths to external binaries (otherwise they are looked up on PATH).
