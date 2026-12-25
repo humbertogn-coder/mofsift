@@ -1,0 +1,552 @@
+{
+  "schema_version": "1.0",
+  "analysis": "Retrospective comparison of selection rules on the completed pool of iteration 2",
+  "generated_by": "benchmarks/mof45/selection_retrospective.py",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "5c27865be4b548d89ea48546e67f584bdf86c728",
+    "read_from": "git archive",
+    "files_match_commit": true
+  },
+  "manifest": {
+    "benchmark": "MOF45",
+    "commit": "5c27865be4b548d89ea48546e67f584bdf86c728",
+    "sha256": "cb8f1671b46af8c93a1458f4a5a87ae8a1a54f7847c087e70fab2c100b8d9ab9"
+  },
+  "attribution": {
+    "data": "C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena, Active learning for low-band-gap 3D metal-organic frameworks (code and data)",
+    "files": "data/al/iter2 (predictions, ranking, settings); DFT outcomes and compute logs through the MOF45 manifest",
+    "licence": "CC-BY-4.0",
+    "changes": "Names of frameworks were copied; every count, sum and probability is new."
+  },
+  "settings": {
+    "iteration": 2,
+    "batch_size": 8,
+    "caps": {
+      "topology": 4,
+      "metal": 2,
+      "substituent": 4
+    },
+    "constants": {
+      "kappa": 1.0,
+      "alpha": 0.3,
+      "beta": 0.5
+    },
+    "labels_per_net": {
+      "bcu": 4,
+      "cds": 4,
+      "pcu": 3
+    },
+    "thresholds_eV": [
+      0.5,
+      1.0
+    ],
+    "cost_unit": "core-hours (cores x wall-clock hours of every job, failed jobs included)"
+  },
+  "pool": {
+    "frameworks": 26,
+    "labels": 24,
+    "without_label": 2,
+    "without_label_by_class": {
+      "electronic": 1,
+      "walltime_or_budget": 1
+    },
+    "gap_below_0.5_eV": 10,
+    "gap_below_1_eV": 19,
+    "labels_from_a_spin_sibling_run": 9,
+    "labels_within_0.1_eV_of_a_threshold": {
+      "gap_below_0.5_eV": 1,
+      "gap_below_1_eV": 0
+    },
+    "core_h": 17141.1,
+    "core_h_without_label": 1526.0,
+    "core_h_selected_batch": 3741.0,
+    "core_h_other_frameworks": 13400.1,
+    "mean_core_h_selected_batch": 467.6,
+    "mean_core_h_other_frameworks": 744.5,
+    "by_metal": {
+      "Co": {
+        "frameworks": 9,
+        "gap_below_0.5_eV": 3,
+        "gap_below_1_eV": 9
+      },
+      "Cu": {
+        "frameworks": 5,
+        "gap_below_0.5_eV": 1,
+        "gap_below_1_eV": 4
+      },
+      "Fe": {
+        "frameworks": 7,
+        "gap_below_0.5_eV": 6,
+        "gap_below_1_eV": 6
+      },
+      "Zn": {
+        "frameworks": 5,
+        "gap_below_0.5_eV": 0,
+        "gap_below_1_eV": 0
+      }
+    }
+  },
+  "strategies_within_caps": {
+    "acquisition": {
+      "rule": "mu - kappa * sigma_tree - alpha / max(1, N_net) + beta * I_ood, lowest first (the study)",
+      "batch": [
+        "bcu__Co-N35__short-H",
+        "cds__Fe-N355__short-NH2",
+        "bcu__Co-N35__short-NH2",
+        "cds__Fe-N355__short-Nring1",
+        "cds__Cu-N409__long-Nring1",
+        "cds__Cu-N409__long-F8",
+        "pcu__Zn-N16__short-Nring1",
+        "pcu__Zn-N16__long-Nring1"
+      ],
+      "complete": true,
+      "rows": 8,
+      "labels": 6,
+      "without_label": 2,
+      "core_h": 3741.0,
+      "gap_below_0.5_eV": 3,
+      "gap_below_1_eV": 4,
+      "core_h_per_label": 623.5,
+      "among_batches_within_caps": {
+        "share_of_batches_with_at_least_as_many_labels": 1.0,
+        "share_of_batches_with_no_more_without_label": 1.0,
+        "share_of_batches_costing_no_more": 0.3902,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 1.0,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 1.0
+      },
+      "among_all_batches": {
+        "share_of_batches_with_at_least_as_many_labels": 1.0,
+        "share_of_batches_with_no_more_without_label": 1.0,
+        "share_of_batches_costing_no_more": 0.0735,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 0.6879,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.9862
+      }
+    },
+    "greedy_mean": {
+      "rule": "mu, lowest first",
+      "batch": [
+        "bcu__Co-N35__short-NH2",
+        "bcu__Co-N35__short-H",
+        "cds__Fe-N355__short-NH2",
+        "cds__Fe-N355__short-H",
+        "cds__Cu-N409__long-F8",
+        "cds__Cu-N409__short-H",
+        "pcu__Zn-N16__long-Nring1",
+        "pcu__Zn-N16__long-F8"
+      ],
+      "complete": true,
+      "rows": 8,
+      "labels": 7,
+      "without_label": 1,
+      "core_h": 4113.7,
+      "gap_below_0.5_eV": 3,
+      "gap_below_1_eV": 5,
+      "core_h_per_label": 587.7,
+      "among_batches_within_caps": {
+        "share_of_batches_with_at_least_as_many_labels": 0.8813,
+        "share_of_batches_with_no_more_without_label": 0.8813,
+        "share_of_batches_costing_no_more": 0.7082,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 1.0,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.8813
+      },
+      "among_all_batches": {
+        "share_of_batches_with_at_least_as_many_labels": 0.9138,
+        "share_of_batches_with_no_more_without_label": 0.9138,
+        "share_of_batches_costing_no_more": 0.1404,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 0.6879,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.8994
+      }
+    },
+    "lcb": {
+      "rule": "mu - kappa * sigma_tree, lowest first",
+      "batch": [
+        "cds__Fe-N355__long-Nring1",
+        "cds__Fe-N355__long-F8",
+        "cds__Co-N317__long-Nring1",
+        "cds__Co-N317__long-Nring2",
+        "pcu__Zn-N16__long-Nring1",
+        "pcu__Zn-N16__long-F8"
+      ],
+      "complete": false,
+      "rows": 6,
+      "labels": 6,
+      "without_label": 0,
+      "core_h": 3735.1,
+      "gap_below_0.5_eV": 3,
+      "gap_below_1_eV": 4,
+      "core_h_per_label": 622.5,
+      "rows_passed_over_by_a_cap": 20,
+      "among_batches_within_caps": {
+        "share_of_batches_with_at_least_as_many_labels": 1.0,
+        "share_of_batches_with_no_more_without_label": 0.4164,
+        "share_of_batches_costing_no_more": 0.3813,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 1.0,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 1.0
+      },
+      "among_all_batches": {
+        "share_of_batches_with_at_least_as_many_labels": 1.0,
+        "share_of_batches_with_no_more_without_label": 0.4708,
+        "share_of_batches_costing_no_more": 0.0727,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 0.6879,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.9862
+      }
+    }
+  },
+  "strategies_without_caps": {
+    "acquisition": {
+      "rule": "mu - kappa * sigma_tree - alpha / max(1, N_net) + beta * I_ood, lowest first (the study)",
+      "batch": [
+        "bcu__Co-N35__short-H",
+        "cds__Fe-N355__short-NH2",
+        "bcu__Co-N35__short-NH2",
+        "cds__Fe-N355__short-Nring1",
+        "cds__Co-N317__short-NH2",
+        "cds__Co-N317__short-Nring1",
+        "cds__Fe-N355__long-Nring1",
+        "cds__Fe-N355__long-F8"
+      ],
+      "complete": true,
+      "rows": 8,
+      "labels": 7,
+      "without_label": 1,
+      "core_h": 6646.9,
+      "gap_below_0.5_eV": 5,
+      "gap_below_1_eV": 7,
+      "core_h_per_label": 949.6,
+      "among_all_batches": {
+        "share_of_batches_with_at_least_as_many_labels": 0.9138,
+        "share_of_batches_with_no_more_without_label": 0.9138,
+        "share_of_batches_costing_no_more": 0.8967,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 0.1077,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.2742
+      }
+    },
+    "greedy_mean": {
+      "rule": "mu, lowest first",
+      "batch": [
+        "bcu__Co-N35__short-NH2",
+        "bcu__Co-N35__short-H",
+        "cds__Fe-N355__short-NH2",
+        "cds__Co-N317__short-NH2",
+        "cds__Fe-N355__short-H",
+        "cds__Co-N317__short-H",
+        "cds__Co-N317__short-Nring1",
+        "cds__Fe-N355__short-Nring1"
+      ],
+      "complete": true,
+      "rows": 8,
+      "labels": 7,
+      "without_label": 1,
+      "core_h": 7345.4,
+      "gap_below_0.5_eV": 4,
+      "gap_below_1_eV": 7,
+      "core_h_per_label": 1049.3,
+      "among_all_batches": {
+        "share_of_batches_with_at_least_as_many_labels": 0.9138,
+        "share_of_batches_with_no_more_without_label": 0.9138,
+        "share_of_batches_costing_no_more": 0.9731,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 0.3524,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.2742
+      }
+    },
+    "lcb": {
+      "rule": "mu - kappa * sigma_tree, lowest first",
+      "batch": [
+        "cds__Fe-N355__long-Nring1",
+        "cds__Fe-N355__long-F8",
+        "cds__Fe-N355__long-Nring2",
+        "cds__Co-N317__long-Nring1",
+        "cds__Co-N317__long-Nring2",
+        "cds__Co-N317__long-H",
+        "cds__Fe-N355__long-H",
+        "cds__Co-N317__long-F8"
+      ],
+      "complete": true,
+      "rows": 8,
+      "labels": 8,
+      "without_label": 0,
+      "core_h": 7326.8,
+      "gap_below_0.5_eV": 5,
+      "gap_below_1_eV": 8,
+      "core_h_per_label": 915.9,
+      "among_all_batches": {
+        "share_of_batches_with_at_least_as_many_labels": 0.4708,
+        "share_of_batches_with_no_more_without_label": 0.4708,
+        "share_of_batches_costing_no_more": 0.9719,
+        "share_of_batches_with_at_least_as_many_gap_below_0.5_eV": 0.1077,
+        "share_of_batches_with_at_least_as_many_gap_below_1_eV": 0.0484
+      }
+    }
+  },
+  "random": {
+    "batches_of_this_size": 1562275,
+    "hypergeometric": {
+      "labels": {
+        "in_pool": 24,
+        "expected": 7.3846,
+        "pmf": {
+          "6": 0.086154,
+          "7": 0.443077,
+          "8": 0.470769
+        }
+      },
+      "without_label": {
+        "in_pool": 2,
+        "expected": 0.6154,
+        "pmf": {
+          "0": 0.470769,
+          "1": 0.443077,
+          "2": 0.086154
+        }
+      },
+      "gap_below_0.5_eV": {
+        "in_pool": 10,
+        "expected": 3.0769,
+        "pmf": {
+          "0": 0.008238,
+          "1": 0.073227,
+          "2": 0.230664,
+          "3": 0.335511,
+          "4": 0.244643,
+          "5": 0.09033,
+          "6": 0.01613,
+          "7": 0.001229,
+          "8": 2.9e-05
+        }
+      },
+      "gap_below_1_eV": {
+        "in_pool": 19,
+        "expected": 5.8462,
+        "pmf": {
+          "1": 1.2e-05,
+          "2": 0.000766,
+          "3": 0.013025,
+          "4": 0.086835,
+          "5": 0.260505,
+          "6": 0.364707,
+          "7": 0.225771,
+          "8": 0.048379
+        }
+      }
+    },
+    "any_batch": {
+      "batches": 1562275,
+      "method": "exact: every batch enumerated",
+      "labels": {
+        "mean": 7.3846,
+        "pmf": {
+          "6": 0.086154,
+          "7": 0.443077,
+          "8": 0.470769
+        },
+        "batches": {
+          "6": 134596,
+          "7": 692208,
+          "8": 735471
+        }
+      },
+      "without_label": {
+        "mean": 0.6154,
+        "pmf": {
+          "0": 0.470769,
+          "1": 0.443077,
+          "2": 0.086154
+        },
+        "batches": {
+          "0": 735471,
+          "1": 692208,
+          "2": 134596
+        }
+      },
+      "core_h": {
+        "mean": 5274.2,
+        "sd": 1061.8,
+        "min": 1207.8,
+        "max": 9417.8,
+        "quantiles": {
+          "0.05": 3551.7,
+          "0.25": 4532.2,
+          "0.5": 5257.2,
+          "0.75": 6001.5,
+          "0.95": 7052.8
+        }
+      },
+      "gap_below_0.5_eV": {
+        "mean": 3.0769,
+        "pmf": {
+          "0": 0.008238,
+          "1": 0.073227,
+          "2": 0.230664,
+          "3": 0.335511,
+          "4": 0.244643,
+          "5": 0.09033,
+          "6": 0.01613,
+          "7": 0.001229,
+          "8": 2.9e-05
+        },
+        "batches": {
+          "0": 12870,
+          "1": 114400,
+          "2": 360360,
+          "3": 524160,
+          "4": 382200,
+          "5": 141120,
+          "6": 25200,
+          "7": 1920,
+          "8": 45
+        }
+      },
+      "gap_below_1_eV": {
+        "mean": 5.8462,
+        "pmf": {
+          "1": 1.2e-05,
+          "2": 0.000766,
+          "3": 0.013025,
+          "4": 0.086835,
+          "5": 0.260505,
+          "6": 0.364707,
+          "7": 0.225771,
+          "8": 0.048379
+        },
+        "batches": {
+          "1": 19,
+          "2": 1197,
+          "3": 20349,
+          "4": 135660,
+          "5": 406980,
+          "6": 569772,
+          "7": 352716,
+          "8": 75582
+        }
+      }
+    },
+    "within_caps": {
+      "batches": 2022,
+      "method": "exact: every batch enumerated",
+      "labels": {
+        "mean": 7.2977,
+        "pmf": {
+          "6": 0.118694,
+          "7": 0.464886,
+          "8": 0.416419
+        },
+        "batches": {
+          "6": 240,
+          "7": 940,
+          "8": 842
+        }
+      },
+      "without_label": {
+        "mean": 0.7023,
+        "pmf": {
+          "0": 0.416419,
+          "1": 0.464886,
+          "2": 0.118694
+        },
+        "batches": {
+          "0": 842,
+          "1": 940,
+          "2": 240
+        }
+      },
+      "core_h": {
+        "mean": 3877.0,
+        "sd": 428.9,
+        "min": 2806.4,
+        "max": 5087.6,
+        "quantiles": {
+          "0.05": 3194.5,
+          "0.25": 3569.9,
+          "0.5": 3860.4,
+          "0.75": 4171.7,
+          "0.95": 4606.3
+        }
+      },
+      "gap_below_0.5_eV": {
+        "mean": 4.1182,
+        "pmf": {
+          "3": 0.174085,
+          "4": 0.53363,
+          "5": 0.292285
+        },
+        "batches": {
+          "3": 352,
+          "4": 1079,
+          "5": 591
+        }
+      },
+      "gap_below_1_eV": {
+        "mean": 5.2977,
+        "pmf": {
+          "4": 0.118694,
+          "5": 0.464886,
+          "6": 0.416419
+        },
+        "batches": {
+          "4": 240,
+          "5": 940,
+          "6": 842
+        }
+      },
+      "frameworks_in_every_batch": [
+        "bcu__Co-N35__short-H",
+        "bcu__Co-N35__short-NH2"
+      ],
+      "share_of_all_batches": 0.001294
+    },
+    "walk_under_caps": {
+      "method": "Monte Carlo: a uniformly random order walked under the caps (the strategy 'random')",
+      "draws": 20000,
+      "seed": 20261224,
+      "complete_batches": {
+        "mean": 0.0974,
+        "standard_error": 0.0021
+      },
+      "rows": {
+        "mean": 6.7274,
+        "standard_error": 0.0044
+      },
+      "labels": {
+        "mean": 6.2682,
+        "standard_error": 0.0055
+      },
+      "without_label": {
+        "mean": 0.4592,
+        "standard_error": 0.0042
+      },
+      "core_h": {
+        "mean": 3759.7,
+        "standard_error": 3.9
+      },
+      "gap_below_0.5_eV": {
+        "mean": 2.4413,
+        "standard_error": 0.008
+      },
+      "gap_below_1_eV": {
+        "mean": 4.2682,
+        "standard_error": 0.0055
+      }
+    }
+  },
+  "prospective_test_of_the_study": {
+    "gap_below_0.5_eV": {
+      "in_pool": 10,
+      "in_selected_batch": 3,
+      "expected_at_random": 3.0769,
+      "probability_random_at_least_as_many": 0.6879
+    },
+    "gap_below_1_eV": {
+      "in_pool": 19,
+      "in_selected_batch": 4,
+      "expected_at_random": 5.8462,
+      "probability_random_at_least_as_many": 0.9862
+    },
+    "labels": {
+      "in_pool": 24,
+      "in_selected_batch": 6,
+      "expected_at_random": 7.3846,
+      "probability_random_at_least_as_many": 1.0
+    }
+  }
+}

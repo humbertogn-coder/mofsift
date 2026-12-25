@@ -24,6 +24,7 @@ def test_descriptions_are_complete():
         "describe.xtb",
         "score",
         "filter",
+        "select",
     }
     for name, info in COLUMN_INFO.items():
         assert info.group in groups, name

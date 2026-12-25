@@ -92,6 +92,10 @@ def plan_stages(cfg: Config, available: Mapping[str, bool]) -> list[StagePlan]:
     else:
         plans.append(StagePlan("score", "skip", "no components listed in the config"))
     plans.append(_filter_plan(cfg))
+    if cfg.select.enabled:  # listed only when it is on, so that nothing changes for a config without it
+        plans.append(
+            StagePlan("select", "run", f"strategy {cfg.select.strategy}, batch of {cfg.select.batch_size}")
+        )
     if cfg.export.table_format == "parquet" and not available.get("pyarrow", False):
         plans.append(
             StagePlan(
@@ -113,7 +117,8 @@ def _filter_plan(cfg: Config) -> StagePlan:
     """Filters can name any column a stage writes; a name that no stage writes is caught here."""
     if not cfg.filter:
         return StagePlan("filter", "skip", "no filters in the config")
-    known = {ID_NAME, *COLUMN_INFO}
+    # the select stage runs after the filters, so its columns cannot be named in one
+    known = {ID_NAME, *(name for name, info in COLUMN_INFO.items() if info.group != "select")}
     unknown: list[str] = []
     for expression in cfg.filter:
         for name in sorted(validate_expression(expression) - known):

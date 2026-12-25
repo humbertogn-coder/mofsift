@@ -45,6 +45,7 @@ _GROUP_TITLES = {
     "describe.xtb": ("describe: xTB", "describe.md"),
     "score": ("score", "score.md"),
     "filter": ("filter", "export.md"),
+    "select": ("select: candidate selection (optional)", "candidate-selection.md"),
 }
 
 

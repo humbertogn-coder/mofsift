@@ -225,3 +225,26 @@ New in this version: `qc.chemistry` ([chemistry.md](chemistry.md)). It is off by
 - **A filter on a `chem_` column** passes `mofsift doctor` whether or not the checks are
   enabled, because the column is known; with the checks disabled the filter step then stops,
   since the table has no such column.
+
+## Selection
+
+**Nothing changes unless you turn it on.** The new stage `select` ([candidate-selection.md](candidate-selection.md))
+is off by default (`select.enabled: false`): `mofsift run` does not run it, no table is written
+and the bundle is what it was.
+
+- **Config.** A new section `select`. Because the config has a new section, the `config_hash` in
+  manifests written from now on differs from the one of the same file under an earlier version.
+  The hashes of the other stages did not change, so no existing table is reported as out of date.
+- **With `select.enabled: true`:** `mofsift run` runs `select` between `filter` and `export`;
+  `mofsift select CONFIG` runs it alone. It reads `work/05_filter.csv` and writes
+  `work/06_select.csv` with every row and twelve new columns (`select_selected`,
+  `select_eligible`, `select_score`, `select_rank`, `select_batch_position`, `select_strategy`,
+  `select_batch`, `select_reason`, `select_cost`, `select_cost_unit`, `select_status`,
+  `select_skip_reason`). `mofsift export` then reads `06_select.csv` and needs it: run
+  `mofsift select` after `mofsift filter`. The exported rows are the same as before (those that
+  pass the filters); the selection is a column, not a filter.
+- **Bundles** keep `schema_version` 1.0.0. The new columns are in the column dictionary of the
+  manifest and in `candidate.schema.json`; a reader that does not know them can ignore them.
+- **Filters** cannot name a `select_` column: the selection runs after them. `mofsift doctor`
+  reports such a filter as an error, as it does for any column no earlier stage writes.
+- `mofsift doctor CONFIG` lists the stage `select` only when it is enabled.

@@ -26,6 +26,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |
 | [export.md](export.md) | Filters, the bundle, `validate` and `merge`, and the JSON Schemas |
+| [candidate-selection.md](candidate-selection.md) | Optional stage `select`: choosing a batch under a strategy, caps, forced rows and a budget, with a reason for every row; the acquisition rule of the reference study, the replay of its three batches and what a comparison of rules on its completed pool shows |
 | [reproducibility.md](reproducibility.md) | Stored results: what a record holds, when it is reused, archived or computed again, where a value came from, moving a work folder between machines |
 
 ## Reference

@@ -23,6 +23,7 @@ STAGE_FILES: dict[str, str] = {
     "describe": "03_describe.csv",
     "score": "04_score.csv",
     "filter": "05_filter.csv",
+    "select": "06_select.csv",
 }
 """File name of each stage's output table, in pipeline order."""
 

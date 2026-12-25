@@ -8,6 +8,29 @@ The extension towards a discovery platform (development branch `dev/platform`), 
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### Selection
+
+- New optional stage `select` after `filter` (`mofsift select CONFIG`; run by `mofsift run` when
+  `select.enabled` is true; off by default). It chooses a batch among the eligible rows and writes
+  `work/06_select.csv`: no row is removed, and every row gets `select_selected`, its score, rank
+  and a reason (`select_reason`). Documentation: `docs/candidate-selection.md`.
+- Strategies: `greedy`, `random` (seeded), `lcb`, `ucb`, `maxmin`, `pareto`, `weighted_sum`,
+  `per_cost`, and `mofal_acquisition`, the acquisition rule of the reference study as a
+  compatibility preset. Constraints: batch size, caps per value of any column, forced rows,
+  eligibility conditions in the filter language, a cost budget. The order is total (score,
+  `select.tie_break`, record ID). A row with a missing value is never ranked as if it were zero.
+- Cost of a row from a column or from a power law with coefficients given in the config (none are
+  shipped), summed for the batch and reported with its unit.
+- With `select.enabled`, `mofsift export` carries the select columns; the exported rows and the
+  bundle format (`schema_version` 1.0.0) are unchanged.
+- `benchmarks/mof45/replay_selection.py`: the three batches of the reference study are chosen
+  again from the archived predictions and settings, using only what was known at each iteration;
+  all three are reproduced row for row (`docs/data/selection_replay_mof45.json`).
+- `benchmarks/mof45/selection_retrospective.py`: what the study's rule, greedy and a lower
+  confidence bound would have selected from the completed pool of iteration 2, against random
+  selection (exact, by enumeration). No rule is shown to do better than random selection
+  (`docs/data/selection_retrospective_mof45.json`).
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.

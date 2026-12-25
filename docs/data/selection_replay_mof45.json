@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.0",
+  "analysis": "Replay of the three batch selections of the reference study with mofsift.select",
+  "generated_by": "benchmarks/mof45/replay_selection.py",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "5c27865be4b548d89ea48546e67f584bdf86c728",
+    "read_from": "git archive",
+    "files_match_commit": true
+  },
+  "attribution": {
+    "data": "C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena, Active learning for low-band-gap 3D metal-organic frameworks (code and data)",
+    "files": "data/al/iter0, iter1, iter2: predictions.csv, acquisition_ranking.csv, selected_batch.csv, selection_rules.json",
+    "licence": "CC-BY-4.0",
+    "changes": "Names of frameworks and settings were copied; the comparisons are new."
+  },
+  "reference_code": {
+    "score": "src/mofal/acquisition.py:21-25",
+    "constants": "src/mofal/acquisition.py:17-18",
+    "walk": "src/mofal/acquisition.py:28-61",
+    "pool_and_label_counts": "scripts/06_select_batch.py:54-68",
+    "files_written": "scripts/06_select_batch.py:75-81"
+  },
+  "strategy": "mofal_acquisition",
+  "inputs_of_a_replay": [
+    "predictions.csv and selection_rules.json of the iteration",
+    "the batches of the earlier iterations (frameworks already sent to DFT)",
+    "n_topo_labels of selection_rules.json (accepted labels per net at that time)"
+  ],
+  "iterations": [
+    {
+      "iteration": 0,
+      "candidates": 131,
+      "already_computed": 0,
+      "not_yet_computed": 131,
+      "not_yet_computed_recorded": 131,
+      "eligible_recorded": 131,
+      "batch_size": 11,
+      "caps": {
+        "topology": 3,
+        "metal": 2,
+        "substituent": 3
+      },
+      "constants": {
+        "kappa": 1.0,
+        "alpha": 0.3,
+        "beta": 0.5
+      },
+      "spread_column": "sigma_tree",
+      "forced": [
+        "pcu__Zn-N16__short-H",
+        "cds__Zn-N153__short-H"
+      ],
+      "labels_per_net": {},
+      "eligibility_conditions": 0,
+      "archived_batch": [
+        "pcu__Zn-N16__short-H",
+        "cds__Zn-N153__short-H",
+        "bcu__Co-N35__short-F4",
+        "nbo__Co-N317__short-F4",
+        "bcu__Fe-N350__short-F4",
+        "bcu__Fe-N350__short-NH2",
+        "cds__Cu-N409__short-Nring1",
+        "cds__Cu-N409__short-NH2",
+        "pcu__Mn-N548__short-Nring1",
+        "pcu__Mn-N548__short-H",
+        "dia__Ni-N649__short-NH2"
+      ],
+      "ties_in_archived_ranking": {
+        "rows": 131,
+        "rows_sharing_a_score": 0,
+        "smallest_difference_between_two_scores": 1.69e-06,
+        "file_sorted_by_score": true
+      },
+      "from_ranking": {
+        "eligible_rows": 131,
+        "pool_identical": true,
+        "scores_compared": 131,
+        "scores_identical": 131,
+        "score_max_abs_difference": 0.0,
+        "order_identical": true,
+        "batch_identical": true,
+        "batch_if_different": null,
+        "archived_selection_rank_is_the_batch_order": true
+      },
+      "from_predictions": {
+        "eligible_rows": 131,
+        "pool_identical": true,
+        "scores_compared": 131,
+        "scores_identical": 100,
+        "score_max_abs_difference": 4.44e-16,
+        "order_identical": true,
+        "batch_identical": true,
+        "batch_if_different": null,
+        "archived_selection_rank_is_the_batch_order": true
+      },
+      "predictions_file_against_ranking_file": {
+        "mu": 4.44e-16,
+        "sigma_tree": 1.11e-16
+      },
+      "labels_per_net_from_training_labels": null,
+      "net_cap_that_reproduces": {
+        "2": false,
+        "3": true,
+        "4": true,
+        "5": true,
+        "none": true
+      },
+      "reproduced": true,
+      "batch_rows_in_the_present_dft_table": 11
+    },
+    {
+      "iteration": 1,
+      "candidates": 131,
+      "already_computed": 11,
+      "not_yet_computed": 120,
+      "not_yet_computed_recorded": 120,
+      "eligible_recorded": 42,
+      "batch_size": 8,
+      "caps": {
+        "topology": 4,
+        "metal": 2,
+        "substituent": 4
+      },
+      "constants": {
+        "kappa": 1.0,
+        "alpha": 0.3,
+        "beta": 0.5
+      },
+      "spread_column": "sigma_tree",
+      "forced": [
+        "cds__Mn-N288__short-F4"
+      ],
+      "labels_per_net": {
+        "bcu": 3,
+        "cds": 2,
+        "pcu": 1
+      },
+      "eligibility_conditions": 4,
+      "archived_batch": [
+        "cds__Mn-N288__short-F4",
+        "cds__Fe-N355__short-F4",
+        "bcu__Fe-N350__short-H",
+        "cds__Co-N317__short-F4",
+        "bcu__Co-N35__short-Nring1",
+        "cds__Cu-N409__short-F4",
+        "pcu__Zn-N16__short-NH2",
+        "pcu__Zn-N16__long-Nring2"
+      ],
+      "ties_in_archived_ranking": {
+        "rows": 42,
+        "rows_sharing_a_score": 0,
+        "smallest_difference_between_two_scores": 0.000186,
+        "file_sorted_by_score": true
+      },
+      "from_ranking": {
+        "eligible_rows": 42,
+        "pool_identical": true,
+        "scores_compared": 42,
+        "scores_identical": 42,
+        "score_max_abs_difference": 0.0,
+        "order_identical": true,
+        "batch_identical": true,
+        "batch_if_different": null,
+        "archived_selection_rank_is_the_batch_order": true
+      },
+      "from_predictions": {
+        "eligible_rows": 42,
+        "pool_identical": true,
+        "scores_compared": 42,
+        "scores_identical": 34,
+        "score_max_abs_difference": 8.88e-16,
+        "order_identical": true,
+        "batch_identical": true,
+        "batch_if_different": null,
+        "archived_selection_rank_is_the_batch_order": true
+      },
+      "predictions_file_against_ranking_file": {
+        "mu": 4.44e-16,
+        "sigma_tree": 5.55e-17
+      },
+      "labels_per_net_from_training_labels": null,
+      "reproduced": true,
+      "batch_rows_in_the_present_dft_table": 8
+    },
+    {
+      "iteration": 2,
+      "candidates": 131,
+      "already_computed": 19,
+      "not_yet_computed": 112,
+      "not_yet_computed_recorded": 112,
+      "eligible_recorded": 26,
+      "batch_size": 8,
+      "caps": {
+        "topology": 4,
+        "metal": 2,
+        "substituent": 4
+      },
+      "constants": {
+        "kappa": 1.0,
+        "alpha": 0.3,
+        "beta": 0.5
+      },
+      "spread_column": "sigma_tree",
+      "forced": [],
+      "labels_per_net": {
+        "bcu": 4,
+        "cds": 4,
+        "pcu": 3
+      },
+      "eligibility_conditions": 6,
+      "archived_batch": [
+        "bcu__Co-N35__short-H",
+        "cds__Fe-N355__short-NH2",
+        "bcu__Co-N35__short-NH2",
+        "cds__Fe-N355__short-Nring1",
+        "cds__Cu-N409__long-Nring1",
+        "cds__Cu-N409__long-F8",
+        "pcu__Zn-N16__short-Nring1",
+        "pcu__Zn-N16__long-Nring1"
+      ],
+      "ties_in_archived_ranking": {
+        "rows": 26,
+        "rows_sharing_a_score": 0,
+        "smallest_difference_between_two_scores": 0.00367,
+        "file_sorted_by_score": true
+      },
+      "from_ranking": {
+        "eligible_rows": 26,
+        "pool_identical": true,
+        "scores_compared": 26,
+        "scores_identical": 26,
+        "score_max_abs_difference": 0.0,
+        "order_identical": true,
+        "batch_identical": true,
+        "batch_if_different": null,
+        "archived_selection_rank_is_the_batch_order": true
+      },
+      "from_predictions": {
+        "eligible_rows": 26,
+        "pool_identical": true,
+        "scores_compared": 26,
+        "scores_identical": 23,
+        "score_max_abs_difference": 1.11e-16,
+        "order_identical": true,
+        "batch_identical": true,
+        "batch_if_different": null,
+        "archived_selection_rank_is_the_batch_order": true
+      },
+      "predictions_file_against_ranking_file": {
+        "mu": 5.55e-17,
+        "sigma_tree": 8.33e-17
+      },
+      "labels_per_net_from_training_labels": null,
+      "reproduced": true,
+      "batch_rows_in_the_present_dft_table": 8
+    }
+  ],
+  "reproduced": true
+}

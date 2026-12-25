@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from mofsift.chemistry.config import ChemistryConfig
 from mofsift.filters import validate_expression
+from mofsift.select.config import SelectConfig
 
 AutoBool = bool | Literal["auto"]
 """``auto`` runs a stage when its tool is installed and skips it (with a recorded reason) when not."""
@@ -561,6 +562,7 @@ class Config(_Model):
         description="Row filters applied as an explicit step, e.g. 'qc_pass == True'. A row is "
         "exported when every filter is true for it.",
     )
+    select: SelectConfig = Field(default_factory=SelectConfig)
     export: ExportConfig = Field(default_factory=ExportConfig)
     tools: ToolsConfig = Field(default_factory=ToolsConfig)
 
