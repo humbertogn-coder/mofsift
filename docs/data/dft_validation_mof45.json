@@ -1,0 +1,679 @@
+{
+  "disagreements": [
+    {
+      "archive": 1.9997784,
+      "likely_cause": "OSZICAR and OUTCAR (the source of the table) print the magnetisation at different points of the last electronic step; they need not agree to four decimals (not verifiable here: no OUTCAR in the repository)",
+      "mofsift": 1.9999,
+      "quantity": "total_magnetization",
+      "run": "cds__Cu-N409__short-Nring1 [afm]",
+      "tolerance": 0.0001
+    },
+    {
+      "archive": 1.6753085,
+      "likely_cause": "the SCF cycle did not converge, so the magnetisation was still changing between the two prints (OSZICAR; OUTCAR, the source of the table)",
+      "mofsift": 1.8047,
+      "quantity": "total_magnetization",
+      "run": "cds__Cu-N409__long-Nring1 [fm]",
+      "tolerance": 0.0001
+    },
+    {
+      "archive": true,
+      "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+      "mofsift": false,
+      "quantity": "gap_is_direct",
+      "run": "cds__Fe-N355__short-Nring1 [fm]",
+      "tolerance": null
+    }
+  ],
+  "files_read": {
+    "by_file": {
+      "CONTCAR": {
+        "files": 41,
+        "not_read": [],
+        "read": 41
+      },
+      "EIGENVAL": {
+        "files": 23,
+        "not_read": [],
+        "read": 23
+      },
+      "OSZICAR": {
+        "files": 62,
+        "not_read": [
+          {
+            "file": "runs/iter0/pcu__Mn-N548__short-H/relax/OSZICAR",
+            "reason": "OSZICAR holds no finished ionic step"
+          },
+          {
+            "file": "runs/iter1/bcu__Fe-N350__short-H/relax/OSZICAR",
+            "reason": "OSZICAR holds no finished ionic step (the run stopped after 37 electronic steps)"
+          }
+        ],
+        "read": 60
+      },
+      "OUTCAR": {
+        "files": 0,
+        "not_read": [],
+        "read": 0
+      },
+      "vasprun.xml": {
+        "files": 0,
+        "not_read": [],
+        "read": 0
+      }
+    },
+    "other_files_not_read": [
+      "runs/pool_completion/CONTCAR_round1_cds__Co-N317__long-F8",
+      "runs/pool_completion/CONTCAR_round1_cds__Co-N317__short-H"
+    ],
+    "stage_folders_with_output": 70
+  },
+  "fragile": {
+    "not_checkable": "uniformity of the metal moments (needs OUTCAR)",
+    "primary_runs_with_a_gap_flagged": [
+      "bcu__Co-N35__short-F4",
+      "bcu__Fe-N350__short-F4",
+      "bcu__Fe-N350__short-NH2",
+      "cds__Co-N317__short-F4",
+      "cds__Cu-N409__long-Nring1",
+      "cds__Cu-N409__short-NH2",
+      "cds__Fe-N355__short-F4",
+      "cds__Fe-N355__short-Nring1"
+    ],
+    "reasons": {
+      "fractional occupations": 4,
+      "gap below the margin": 5,
+      "gap depends on the occupation rule": 5,
+      "relaxation without ionic convergence": 5
+    }
+  },
+  "inputs_written_again": {
+    "differences": [
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-NH2/relax"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-NH2/static"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-NH2__afm/static"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-NH2__afm2/static"
+      },
+      {
+        "difference": {
+          "EDIFFG": {
+            "archive": "-0.03",
+            "mofsift": "-0.05"
+          },
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          },
+          "NELM": {
+            "archive": "200",
+            "mofsift": "120"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-Nring1/relax"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-Nring1/static"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-Nring1__afm/static"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Cu-N409__short-Nring1__afm2/static"
+      },
+      {
+        "difference": {
+          "EDIFFG": {
+            "archive": "-0.03",
+            "mofsift": "-0.05"
+          },
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          },
+          "NELM": {
+            "archive": "200",
+            "mofsift": "120"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Zn-N153__short-H/relax"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/cds__Zn-N153__short-H/static"
+      },
+      {
+        "difference": {
+          "EDIFFG": {
+            "archive": "-0.03",
+            "mofsift": "-0.05"
+          },
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          },
+          "NELM": {
+            "archive": "200",
+            "mofsift": "120"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/pcu__Mn-N548__short-H/relax"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/pcu__Mn-N548__short-H/static"
+      },
+      {
+        "difference": {
+          "EDIFFG": {
+            "archive": "-0.03",
+            "mofsift": "-0.05"
+          },
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          },
+          "NELM": {
+            "archive": "200",
+            "mofsift": "120"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/pcu__Mn-N548__short-Nring1/relax"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/pcu__Mn-N548__short-Nring1/static"
+      },
+      {
+        "difference": {
+          "EDIFFG": {
+            "archive": "-0.03",
+            "mofsift": "-0.05"
+          },
+          "KPAR": {
+            "archive": "4",
+            "mofsift": null
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          },
+          "NELM": {
+            "archive": "200",
+            "mofsift": "120"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/pcu__Zn-N16__short-H/relax"
+      },
+      {
+        "difference": {
+          "archive": "2 2 2",
+          "mofsift": "1 1 1"
+        },
+        "file": "KPOINTS",
+        "run": "iter0/pcu__Zn-N16__short-H/relax"
+      },
+      {
+        "difference": {
+          "KPAR": {
+            "archive": "4",
+            "mofsift": "2"
+          },
+          "LMAXMIX": {
+            "archive": null,
+            "mofsift": "4"
+          }
+        },
+        "file": "INCAR",
+        "run": "iter0/pcu__Zn-N16__short-H/static"
+      }
+    ],
+    "files": {
+      "INCAR": {
+        "compared": 117,
+        "identical": 101
+      },
+      "KPOINTS": {
+        "compared": 117,
+        "identical": 116
+      },
+      "MAGMOM": {
+        "compared": 117,
+        "identical": 117
+      },
+      "POSCAR": {
+        "compared": 45,
+        "identical": 45
+      }
+    },
+    "incar_difference_patterns": [
+      {
+        "pattern": "KPAR: 4 in the archive, 2 from the preset; LMAXMIX: None in the archive, 4 from the preset",
+        "runs": 7
+      },
+      {
+        "pattern": "KPAR: 4 in the archive, 2 from the preset",
+        "runs": 4
+      },
+      {
+        "pattern": "EDIFFG: -0.03 in the archive, -0.05 from the preset; KPAR: 4 in the archive, 2 from the preset; LMAXMIX: None in the archive, 4 from the preset; NELM: 200 in the archive, 120 from the preset",
+        "runs": 4
+      },
+      {
+        "pattern": "EDIFFG: -0.03 in the archive, -0.05 from the preset; KPAR: 4 in the archive, None from the preset; LMAXMIX: None in the archive, 4 from the preset; NELM: 200 in the archive, 120 from the preset",
+        "runs": 1
+      }
+    ],
+    "not_compared": [],
+    "poscar_same_cell_other_orientation": {
+      "runs": [
+        "iter0/cds__Cu-N409__short-Nring1/relax",
+        "iter0/cds__Zn-N153__short-H/relax",
+        "iter0/pcu__Mn-N548__short-H/relax",
+        "iter0/pcu__Mn-N548__short-Nring1/relax"
+      ],
+      "what": "cell lengths, cell angles and fractional coordinates agree; the lattice vectors are rotated as a whole in Cartesian space, because mofsift reads a CIF with ASE (a along x) and the study read it with pymatgen (c along z). The lattice lines of the POSCAR differ, the crystal does not."
+    },
+    "runs_compared": 117,
+    "start_structures": {
+      "as assembled": 5,
+      "prerelaxed": 40
+    }
+  },
+  "labels_from_files": {
+    "decision": {
+      "agree": 21,
+      "disagree": 0,
+      "undetermined": 6
+    },
+    "disagreements": [
+      {
+        "archive": "SCF not converged (relaxation) (electronic or stability)",
+        "framework": "dia__Ni-N649__short-NH2",
+        "likely_cause": "the class of the study was given by hand (file EXCLUDED: the SCF cycle reached NELM in most ionic steps); in the files the last SCF cycle converged and the relaxation is unfinished, which the rule set calls geometry_nonconvergence or incomplete",
+        "mofsift": "interrupted (unfinished)",
+        "mofsift_reasons": "excluded: SCF did not converge (NELM reached in 5 of 8 ionic steps; 8 steps in 24 h even after CHGNet pre-relaxation); excluded for cost; the SCF cycle used all NELM steps in 5 of 8 ionic steps; static unreadable: no output file; a calculation was stopped before it ended",
+        "quantity": "class of the exclusion"
+      }
+    ],
+    "exclusion_class": {
+      "agree": 8,
+      "compared": 9
+    },
+    "frameworks": 27,
+    "label_gap": {
+      "agree": 10,
+      "compared": 10,
+      "not_checkable": 2
+    },
+    "label_run": {
+      "agree": 12,
+      "compared": 12
+    },
+    "mode": "files of the repository only",
+    "undetermined": [
+      {
+        "archive_label": true,
+        "framework": "bcu__Co-N35__short-F4",
+        "why": "the SCF cycle used all NELM steps in 1 of 240 ionic steps; not known: the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)"
+      },
+      {
+        "archive_label": true,
+        "framework": "bcu__Fe-N350__short-F4",
+        "why": "the SCF cycle used all NELM steps in 1 of 97 ionic steps; not known: the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)"
+      },
+      {
+        "archive_label": true,
+        "framework": "bcu__Fe-N350__short-NH2",
+        "why": "the SCF cycle used all NELM steps in 1 of 189 ionic steps; not known: the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)"
+      },
+      {
+        "archive_label": true,
+        "framework": "cds__Cu-N409__short-NH2",
+        "why": "not known: the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)"
+      },
+      {
+        "archive_label": true,
+        "framework": "cds__Co-N317__short-F4",
+        "why": "the SCF cycle used all NELM steps in 2 of 87 ionic steps; not known: the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)"
+      },
+      {
+        "archive_label": true,
+        "framework": "bcu__Co-N35__short-H",
+        "why": "not known: the forces of the static calculation, which decide whether the unconverged last SCF cycle of the relaxation is accepted (OUTCAR of the static stage)"
+      }
+    ]
+  },
+  "labels_with_outcar_quantities_from_the_table": {
+    "decision": {
+      "agree": 27,
+      "disagree": 0,
+      "undetermined": 0
+    },
+    "disagreements": [
+      {
+        "archive": "SCF not converged (relaxation) (electronic or stability)",
+        "framework": "dia__Ni-N649__short-NH2",
+        "likely_cause": "the class of the study was given by hand (file EXCLUDED: the SCF cycle reached NELM in most ionic steps); in the files the last SCF cycle converged and the relaxation is unfinished, which the rule set calls geometry_nonconvergence or incomplete",
+        "mofsift": "geometry_nonconvergence (unfinished)",
+        "mofsift_reasons": "excluded: SCF did not converge (NELM reached in 5 of 8 ionic steps; 8 steps in 24 h even after CHGNet pre-relaxation); excluded for cost; relaxation not converged (no ionic convergence); the SCF cycle used all NELM steps in 5 of 8 ionic steps; static unreadable: no output file; a calculation was stopped before it ended",
+        "quantity": "class of the exclusion"
+      }
+    ],
+    "exclusion_class": {
+      "agree": 8,
+      "compared": 9
+    },
+    "frameworks": 27,
+    "label_gap": {
+      "agree": 15,
+      "compared": 15,
+      "not_checkable": 3
+    },
+    "label_run": {
+      "agree": 18,
+      "compared": 18
+    },
+    "mode": "with ionic convergence, forces and ligand moments taken from the archived table",
+    "undetermined": [],
+    "values_taken_from_the_table": 79
+  },
+  "mofsift_version": "0.1.0.dev0",
+  "not_checkable": {
+    "cell_change": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables"
+    ],
+    "energy": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables",
+      "cds__Fe-N355__short-NH2 [fm]: no value in the tables",
+      "cds__Mn-N288__short-F4 [fm]: no value in the tables",
+      "cds__Zn-N153__short-H [fm]: no value in the tables",
+      "dia__Ni-N649__short-NH2 [fm]: no value in the tables",
+      "nbo__Co-N317__short-F4 [fm]: no value in the tables",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables",
+      "pcu__Mn-N548__short-Nring1 [fm]: no value in the tables"
+    ],
+    "gap": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables",
+      "cds__Co-N317__short-F4 [afmbs]: no EIGENVAL in the repository (not collected for static_bs)",
+      "cds__Cu-N409__long-F8 [afmbs]: no EIGENVAL in the repository (not collected for static_bs)",
+      "cds__Cu-N409__long-Nring1 [afmbs]: no EIGENVAL in the repository (not collected for static_bs)",
+      "cds__Cu-N409__short-F4 [afmbs]: no EIGENVAL in the repository (not collected for static_bs)",
+      "cds__Fe-N355__short-F4 [afmbs]: no EIGENVAL in the repository (not collected for static_bs)",
+      "cds__Fe-N355__short-NH2 [fm]: no value in the tables",
+      "cds__Fe-N355__short-Nring1 [afmbs]: no EIGENVAL in the repository (not collected for static_bs)",
+      "cds__Mn-N288__short-F4 [fm]: no value in the tables",
+      "cds__Zn-N153__short-H [fm]: no value in the tables",
+      "dia__Ni-N649__short-NH2 [fm]: no value in the tables",
+      "nbo__Co-N317__short-F4 [fm]: no value in the tables",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables",
+      "pcu__Mn-N548__short-Nring1 [fm]: no value in the tables"
+    ],
+    "relax_ionic_steps": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables (relaxation unreadable for the study's parser)",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables (relaxation unreadable for the study's parser)"
+    ],
+    "static_scf_converged": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables",
+      "cds__Fe-N355__short-NH2 [fm]: no value in the tables",
+      "cds__Mn-N288__short-F4 [fm]: no value in the tables",
+      "cds__Zn-N153__short-H [fm]: no value in the tables",
+      "dia__Ni-N649__short-NH2 [fm]: no value in the tables",
+      "nbo__Co-N317__short-F4 [fm]: no value in the tables",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables",
+      "pcu__Mn-N548__short-Nring1 [fm]: no value in the tables"
+    ],
+    "structure_check": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables",
+      "cds__Fe-N355__short-NH2 [fm]: no value in the tables",
+      "cds__Mn-N288__short-F4 [fm]: no value in the tables",
+      "cds__Zn-N153__short-H [fm]: no value in the tables",
+      "dia__Ni-N649__short-NH2 [fm]: no value in the tables",
+      "nbo__Co-N317__short-F4 [fm]: no value in the tables",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables",
+      "pcu__Mn-N548__short-Nring1 [fm]: no value in the tables"
+    ],
+    "total_magnetization": [
+      "bcu__Fe-N350__short-H [fm]: no value in the tables",
+      "cds__Fe-N355__short-NH2 [fm]: no value in the tables",
+      "cds__Mn-N288__short-F4 [fm]: no value in the tables",
+      "cds__Zn-N153__short-H [fm]: no value in the tables",
+      "dia__Ni-N649__short-NH2 [fm]: no value in the tables",
+      "nbo__Co-N317__short-F4 [fm]: no value in the tables",
+      "pcu__Mn-N548__short-H [fm]: no value in the tables",
+      "pcu__Mn-N548__short-Nring1 [fm]: no value in the tables"
+    ]
+  },
+  "not_checked": {
+    "outcar_and_vasprun": "no OUTCAR and no vasprun.xml is in the repository: the readers of these files, and everything read from them (ionic convergence, forces, moments per atom, wall time), are tested on synthetic fragments only",
+    "pool_completion": {
+      "frameworks": 18,
+      "rows": 33,
+      "why": "the repository holds the input files of these runs only; their outputs are in the Zenodo record"
+    },
+    "static_bs_gaps": "EIGENVAL was not collected for the broken-symmetry static runs: their gaps, and the labels that take their gap from such a run, cannot be read from the repository"
+  },
+  "quantities": {
+    "cbm": {
+      "agree": 18,
+      "compared": 18,
+      "disagree": 0
+    },
+    "energy": {
+      "agree": 29,
+      "compared": 29,
+      "disagree": 0
+    },
+    "gap": {
+      "agree": 23,
+      "compared": 23,
+      "disagree": 0
+    },
+    "gap_is_direct": {
+      "agree": 17,
+      "compared": 18,
+      "disagree": 1
+    },
+    "max_angle_change": {
+      "agree": 25,
+      "compared": 25,
+      "disagree": 0
+    },
+    "relax_ionic_steps": {
+      "agree": 25,
+      "compared": 25,
+      "disagree": 0
+    },
+    "relax_scf_converged": {
+      "agree": 25,
+      "compared": 25,
+      "disagree": 0
+    },
+    "static_scf_converged": {
+      "agree": 29,
+      "compared": 29,
+      "disagree": 0
+    },
+    "structure_check": {
+      "agree": 19,
+      "compared": 19,
+      "disagree": 0
+    },
+    "total_magnetization": {
+      "agree": 27,
+      "compared": 29,
+      "disagree": 2
+    },
+    "vbm": {
+      "agree": 18,
+      "compared": 18,
+      "disagree": 0
+    },
+    "volume_change": {
+      "agree": 25,
+      "compared": 25,
+      "disagree": 0
+    }
+  },
+  "rule_set": {
+    "name": "mofal_labels_v1",
+    "thresholds": {
+      "collapse_reference": "generated",
+      "fragile_gap_margin": 0.1,
+      "fragile_gap_shift": 0.001,
+      "max_angle_change": 10.0,
+      "max_ligand_moment": 0.3,
+      "max_volume_change": 20.0,
+      "moment_min": 0.15,
+      "moment_uniform_tolerance": 0.5,
+      "occupation_decimals": 4,
+      "occupation_threshold": 1e-08,
+      "rule_set": "mofal_labels_v1",
+      "solution_energy_margin": 0.001,
+      "static_force_limit": 0.05,
+      "stopped_max_force": 0.25
+    },
+    "version": 1
+  },
+  "runs": {
+    "primary": 27,
+    "rows_in_the_archived_tables": 70,
+    "rows_with_files_in_the_repository": 37,
+    "siblings": 10,
+    "status": {
+      "failed": 14,
+      "ok": 23
+    }
+  },
+  "schema_version": "1.0",
+  "source": {
+    "commit": "3cadf199ce85fffec705f60606786564fbcc5432",
+    "repository": "MOF_3D_Generator"
+  },
+  "tolerances": {
+    "band_edge_eV": 5e-05,
+    "energy": "one unit of the eighth significant digit of the archived value (the print of OSZICAR)",
+    "gap_eV": 0.0001,
+    "total_magnetization_muB": 0.0001,
+    "volume_change_percent_and_angle_degree": 0.051
+  }
+}

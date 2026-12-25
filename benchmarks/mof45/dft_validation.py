@@ -352,11 +352,10 @@ def compare_runs(
                 other = mine.get(column)
                 if other is not None and abs(other - float(gap)) <= GAP_TOLERANCE:
                     cause = f"the archived value is the gap {name}"
-            if not cause:
+            if not cause and abs(mine["dft_gap"] - float(gap)) <= 2.5 * GAP_TOLERANCE:
                 cause = (
-                    "EIGENVAL prints six decimals and vasprun.xml (the source of the table) four: two "
-                    "four-decimal edges can differ from the six-decimal difference by one unit of the last "
-                    "digit"
+                    "EIGENVAL prints six decimals and vasprun.xml (the source of the table) four: the "
+                    "difference of two four-decimal edges can be off by one unit of the last digit"
                 )
             cmp.check("gap", run, mine["dft_gap"], gap, GAP_TOLERANCE + 1e-9, cause)
             if own:
@@ -632,6 +631,8 @@ def regenerate_inputs(source: Path) -> dict[str, Any]:
     user, kcfg = DftIncarConfig(), DftKpointsConfig()
     cases = []
     for group in (*ITERATIONS, POOL):
+        if not (source / "runs" / group).is_dir():
+            continue
         for folder in sorted(p for p in (source / "runs" / group).iterdir() if p.is_dir()):
             suffix = folder.name.split("__")[-1] if folder.name.split("__")[-1].startswith("afm") else None
             parent = folder.name[: -len(suffix) - 2] if suffix else folder.name
@@ -663,19 +664,21 @@ def regenerate_inputs(source: Path) -> dict[str, Any]:
         if relax_poscar is None and not geometry_path.is_file():
             report["not_compared"].append(f"{run}: no POSCAR in the archive to take the cell from")
             continue
-        # the structure whose cell decides the mesh: the start for the relaxation, and for a
-        # static stage the POSCAR it ran on (the relaxed geometry) when the archive has it
-        start, kind = (None, "")
-        if relax_poscar is not None:
-            start, kind = _start_structure(source, parent, relax_poscar)
+        # The study wrote the inputs of every stage from the start structure of the relaxation
+        # (scripts/07_prepare_vasp.py), so the cell of the start decides the mesh of the static
+        # stages as well. The relaxation is written again from the archived source structure (CIF
+        # or CHGNet structure), which also tests the ordering of the atoms; the other stages from
+        # the archived relax/POSCAR, or from the POSCAR of the stage where a sibling folder has no
+        # relaxation of its own.
         if stage == "relax":
+            start, kind = _start_structure(source, parent, relax_poscar)
             if start is None:
                 report["not_compared"].append(f"{run}: {kind}")
                 continue
             atoms = inputs.sorted_structure(start)
             report["start_structures"][kind] += 1
         else:
-            used = geometry_path if geometry_path.is_file() else poscar_path
+            used = poscar_path if relax_poscar is not None else geometry_path
             atoms = inputs.sorted_structure(read(str(used), format="vasp"))
         symbols = atoms.get_chemical_symbols()
         base = magnetism.site_moments(symbols, magnetism.element_moments(preset), preset)
@@ -685,6 +688,8 @@ def regenerate_inputs(source: Path) -> dict[str, Any]:
             conf = magnetism.alternating(base)
         else:  # afm2 and afmbs: the broken-symmetry rule
             conf = magnetism.pairs(atoms, base, preset)
+        counts["MAGMOM"]["compared"] += 1
+        rule_applies = conf is not None
         if conf is None:
             report["differences"].append(
                 {
@@ -693,7 +698,7 @@ def regenerate_inputs(source: Path) -> dict[str, Any]:
                     "difference": f"the rule of {label} does not apply to this structure",
                 }
             )
-            continue
+            conf = magnetism.Configuration(label, "pairs", tuple(base), "stand-in", isym_zero=True)
         wanted_stage = "relax" if stage == "relax" else "static"
         mesh = inputs.kpoint_mesh(atoms, wanted_stage, kcfg, preset)
         incar = inputs.build_incar(
@@ -722,12 +727,13 @@ def regenerate_inputs(source: Path) -> dict[str, Any]:
             report["differences"].append({"run": run, "file": "INCAR", "difference": differing})
         else:
             counts["INCAR"]["identical"] += 1
-        counts["MAGMOM"]["compared"] += 1
         try:
             same = magnetism.parse_magmom(theirs.get("MAGMOM", "")) == [float(m) for m in conf.moments]
         except ValueError:
             same = False
-        if same:
+        if not rule_applies:
+            pass
+        elif same:
             counts["MAGMOM"]["identical"] += 1
         else:
             report["differences"].append(
