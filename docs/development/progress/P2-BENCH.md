@@ -32,7 +32,7 @@ rows in "Judge the numbers"), `CHANGELOG.md` (block `<!-- P2-BENCH -->` under `[
 |---|---|
 | `pytest -q -m "not external and not relax"` | 571 passed, 7 skipped (the `reference` tests), 21 deselected; baseline before the change 499 passed. The 72 new passes are 66 benchmark tests and 6 documentation tests of the two new pages |
 | the same with `MOFSIFT_REFERENCE_REPO=/home/claude/work/MOF_3D_Generator` and `-m reference` | 7 passed, 592 deselected |
-| `ruff check .` and `ruff format --check .` | clean (122 files) |
+| `ruff check .` and `ruff format --check .` | clean (123 files) |
 | `git -C /home/claude/work/MOF_3D_Generator status --short` | empty |
 
 Not run: Python 3.11 and 3.13, the external tier, `python -m build`.
