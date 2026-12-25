@@ -225,3 +225,43 @@ New in this version: `qc.chemistry` ([chemistry.md](chemistry.md)). It is off by
 - **A filter on a `chem_` column** passes `mofsift doctor` whether or not the checks are
   enabled, because the column is known; with the checks disabled the filter step then stops,
   since the table has no such column.
+
+## Prediction
+
+**Nothing changes unless you turn it on.** The new stage `predict` is off by default
+(`predict.enabled: false`). With it off no table is written, `filter` reads `04_score.csv` as
+before, `mofsift run` and `mofsift doctor` behave and print as before, and bundles have the same
+content.
+
+**New commands**: `mofsift train`, `mofsift predict` and `mofsift evaluate`
+([machine-learning.md](machine-learning.md)). They need scikit-learn
+(`pip install "mofsift[ml]"`); without it they say so, and everything else works.
+
+**New config section** `predict` with the keys `enabled`, `model`, `on_missing_feature`,
+`interval_level`, `applicability` and `on_version_mismatch`. Because the config has a new
+section, the config hash recorded in manifests changed; the hashes of the single stages did not,
+so no table of an existing work folder is reported as out of date.
+
+**With `predict.enabled: true`:**
+
+- A new work table `work/04a_predict.csv` (the score table plus the prediction columns) and its
+  `.meta.json`, between `04_score.csv` and `05_filter.csv`.
+- `filter` reads `04a_predict.csv` instead of `04_score.csv`, so `05_filter.csv` and the bundle
+  carry the prediction columns, and filters can use them. Run `mofsift predict` before
+  `mofsift filter`; `mofsift run` does it in order.
+- The manifest of a bundle lists the stage `predict` with the name of the model, the SHA-256 of
+  its estimator file and model card, and the checksum of its training data.
+- 21 new columns, all starting with `prediction` or `predict_`
+  ([columns.md](columns.md)). No existing column changed.
+
+**What stays as it was:** `mofsift validate` rejects model files (`*.joblib`, `*.pkl`,
+`*.pickle`) in a bundle. A trained model is never part of a bundle; the manifest names it.
+
+**A filter on a prediction column with the stage off** used to be reported when `mofsift filter`
+ran ("unknown column"). `mofsift doctor` and `mofsift run` now report it before any stage runs.
+
+**`mofsift doctor`** lists scikit-learn as used by `predict, train, evaluate` (it said
+`surrogate (deferred)`).
+
+**Loading a model runs code.** A model folder holds a joblib (pickle) file. Use only models you
+trained yourself or received from a source you trust.

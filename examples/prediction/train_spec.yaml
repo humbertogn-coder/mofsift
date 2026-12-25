@@ -1,0 +1,24 @@
+# Training spec for the SYNTHETIC example of docs/machine-learning.md.
+# The table is written by make_synthetic_table.py; nothing in it is real data.
+# Every key is validated; unknown keys are an error. Paths are relative to this file.
+
+table: synthetic_labelled.csv
+id_column: id
+target: {column: gap_synthetic, unit: eV}    # the unit is required
+
+feature_set: mofal_c            # the 64 descriptors of the reference study
+input_map: mofsift              # column names of mofsift tables: n_atoms, density, volume, pld, lcd, formula
+
+model:                          # a small ensemble, so that the example takes seconds;
+  kind: extra_trees             # the preset of the study is  model: mofal_extra_trees  (5 x 300 trees)
+  n_members: 3
+  n_estimators: 50
+name: synthetic_demo
+
+group_columns: [metal]          # recorded in the model card; used by 'mofsift evaluate --split'
+calibration:
+  fraction: 0.2                 # rows set apart for conformal intervals; 0 = no interval
+  method: split_absolute        # split_absolute | split_normalised
+applicability: [mofal_range, zscore_distance]
+seed: 1
+output: model_synthetic_demo

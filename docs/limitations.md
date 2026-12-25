@@ -120,6 +120,36 @@ Read this before using any number produced with mofsift.
 - Semi-local DFT (PBE) underestimates band gaps. A low PBE-level gap is a screening descriptor,
   not evidence of a low experimental gap.
 
+## Predictions of a surrogate model
+
+- A prediction is the output of a regression model trained on a table. It is not a calculation
+  and not a measurement, and a low predicted gap establishes nothing about conductivity.
+- mofsift ships no trained model and no training data. What a model is worth depends on the
+  table it was trained on, and that is the responsibility of whoever trains it.
+- A model trained on a database of synthesised, relaxed frameworks and applied to hypothetical,
+  as-assembled ones works outside its training distribution. Hypothetical frameworks are an
+  unlabelled set: nothing is known about them until some are computed.
+- `prediction_sigma_tree` and `prediction_sigma_seed` are spreads of an ensemble, not calibrated
+  uncertainties. On the 36 DFT labels of the reference study no relation between `sigma_tree`
+  and the absolute error could be shown.
+- A conformal interval has its nominal coverage only for rows that are exchangeable with the
+  calibration rows. For hypothetical frameworks they are not, and the coverage is unknown until
+  it is measured on labels of such frameworks.
+- `prediction_ood` flags rows that are unusual for the training set in a simple sense. A row
+  without the flag is not known to be predicted well.
+- The feature set `mofal_c` sees composition, density, cell volume and two pore diameters. It
+  does not see connectivity, spin state, defects or solvent, and its per-cell counts depend on
+  the choice of unit cell.
+- The preset `mofal_extra_trees` reproduces the method of the reference study, checked against
+  the study's code on stand-in data. The study's model has not been reproduced: its training
+  table was not available when the code was written.
+- On the labels of the reference study the surrogate had a mean absolute error of about 0.4 eV,
+  retraining with DFT labels changed that by less than 0.02 eV, and the mean DFT gap per metal
+  of the labels known at the time was the better predictor
+  ([uncertainty.md](uncertainty.md#what-the-archived-predictions-of-the-reference-study-show)).
+  These are 36 selected frameworks of four metals; no general claim rests on them.
+- A model folder holds a pickle file. Loading it runs code; load only models you trust.
+
 ## Synthetic-accessibility components
 
 - There is no accepted single metric of MOF synthesisability. mofsift reports separate, named
@@ -138,5 +168,7 @@ Read this before using any number produced with mofsift.
 
 ## Not included
 
-- No DFT automation, no models trained by mofsift (the pre-relaxation uses the pretrained CHGNet
-  model as it is), no generative models, no server-side computation.
+- No DFT automation, no generative models, no server-side computation.
+- No trained model and no training data: `mofsift train` fits a model to a table you provide
+  ([machine-learning.md](machine-learning.md)); the pre-relaxation uses the pretrained CHGNet
+  model as it is.

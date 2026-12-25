@@ -26,6 +26,8 @@ gap of such a run, and the manifest names it.
 | `manifest.json`, `frameworks.csv` | The import of tag v1.1 (commit `5c27865`); generated, committed, and compared byte for byte with a new import by a test |
 | `chgnet_validation.py` | Archived CHGNet pre-relaxation against DFT structural failure; result in `docs/data/relaxation_validation_mof45.json` |
 | `prepare_xtb_benchmark.py`, `xtb_benchmark.py` | Input and statistics of the electronic benchmark (xTB against the DFT gaps); prepared, not yet run |
+| `surrogate_evaluation.py` | Archived predictions of the study's four surrogate models against the 36 accepted DFT gaps, without retraining; result in `docs/data/surrogate_evaluation_mof45.json`, discussed in `docs/uncertainty.md`. Reads `data/al` at commit `3cadf19` and needs `mofsift[ml]` for nothing (statistics from `mofsift.predict.metrics`) |
+| `reproduce_surrogate.py` | Trains the study's surrogate again on the QMOF table and compares with the archived predictions of iteration 0. Needs `qmof.csv` (not redistributed) and scikit-learn; written and tested on synthetic stand-ins, not run on QMOF |
 | `mof45_stats.py` | Exact binomial intervals, bootstrap intervals, ROC-AUC, enrichment |
 
 Nothing here is imported by the `mofsift` package. The scripts need a mofsift environment (numpy,

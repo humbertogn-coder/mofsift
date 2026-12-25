@@ -8,6 +8,51 @@ The extension towards a discovery platform (development branch `dev/platform`), 
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### Prediction
+
+#### Added
+- Package `mofsift.predict` and three commands: `mofsift train` (a model from a labelled table,
+  written as a folder with the estimator and a model card), `mofsift predict` (the optional stage
+  of a run, or any table) and `mofsift evaluate` (a model, a preset on a split, or existing
+  predictions against labels). They need scikit-learn (`pip install "mofsift[ml]"`); everything
+  else works without it. Guide: `docs/machine-learning.md`.
+- Optional stage `predict` between `score` and `filter` (config section `predict`, off by
+  default; table `work/04a_predict.csv`). When it is on, the filters read its table and can use
+  the prediction columns.
+- Feature registry and the compatibility preset `mofal_c`: the 64 descriptors of the reference
+  study, equal bit for bit to the study's code on its 131 catalogue frameworks.
+- Model preset `mofal_extra_trees` (5 ExtraTrees members of 300 trees, seeds 42, 123, 456, 789,
+  2024), equal to the study's training code on the same rows; baselines `mean` and `ridge`;
+  ensembles of other sizes through the training spec.
+- Prediction columns: `prediction` with unit, target and model; the two spreads
+  `prediction_sigma_tree` and `prediction_sigma_seed`, never merged; split conformal intervals
+  (`prediction_lower`, `prediction_upper`) from a calibration set kept apart from training; the
+  applicability flag `prediction_ood` with its reason (presets `mofal_range`, the study's rule,
+  and `zscore_distance`); `prediction_reliability`, a category from status, applicability and
+  interval.
+- Model cards (`model_card.json`, schema 1.0.0) with feature set, target and unit, checksums and
+  row counts of the training data, hyperparameters, seeds, library versions, calibration scores,
+  applicability bounds and the SHA-256 of the estimator file. A model is loaded only after its
+  card and checksum have been checked; another scikit-learn version is refused unless accepted.
+- Splits that keep rows of one structure on one side (random, by group, leave one group out),
+  and evaluation reports with bootstrap intervals, baselines on the same rows, results per
+  group, measured interval coverage, and a refusal to compute a statistic from fewer than a
+  stated number of rows.
+- `benchmarks/mof45/surrogate_evaluation.py`: the archived predictions of the reference study
+  against its 36 accepted DFT labels, without retraining (`docs/uncertainty.md`, result in
+  `docs/data/surrogate_evaluation_mof45.json`). `benchmarks/mof45/reproduce_surrogate.py`: the
+  study's surrogate trained again on the QMOF table and compared with the archive; it needs the
+  QMOF table and has not been run.
+- `examples/prediction/`: a script that writes synthetic tables and a training spec, for trying
+  the commands without any data set.
+
+#### Changed
+- `mofsift doctor` names what scikit-learn is used for. `CONTRIBUTING.md` and
+  `docs/limitations.md` no longer say that models trained by mofsift are out of scope: the
+  training code is part of the package; trained models and training data are not shipped.
+- A filter that names a prediction column while the `predict` stage is off is reported by
+  `mofsift doctor` and before `mofsift run` starts.
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.
