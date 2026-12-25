@@ -595,8 +595,52 @@
     },
     "RelaxConfig": {
       "additionalProperties": false,
-      "description": "Pre-relaxation with a machine-learned interatomic potential (CHGNet).",
+      "description": "Pre-relaxation with an interatomic potential: CHGNet, a MACE model or a calculator of the user.",
       "properties": {
+        "allow_model_download": {
+          "default": false,
+          "description": "Allow the mace backend to download the model named by model_name. false (the default) = mofsift never downloads model weights.",
+          "title": "Allow Model Download",
+          "type": "boolean"
+        },
+        "backend": {
+          "default": "chgnet",
+          "description": "Where the ASE calculator of the relaxation comes from. chgnet = the pretrained CHGNet model of the installed chgnet package (the default); mace = a MACE model (model_path, or model_name with allow_model_download); calculator = a function of yours (calculator). The optimisation, the checks and the columns are the same for all three (docs/relax.md).",
+          "enum": [
+            "chgnet",
+            "mace",
+            "calculator"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "calculator": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][\\w.]*:[A-Za-z_]\\w*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "calculator backend: 'package.module:function', a function that returns an ASE calculator. It is imported and called in the worker process only. It is code you choose to run; mofsift does not inspect it.",
+          "title": "Calculator"
+        },
+        "calculator_kwargs": {
+          "additionalProperties": true,
+          "description": "calculator backend: keyword arguments passed to the function (values that JSON can hold). They are part of the settings a stored relaxation belongs to.",
+          "title": "Calculator Kwargs",
+          "type": "object"
+        },
+        "device": {
+          "default": "cpu",
+          "description": "mace backend: the device the model runs on (cpu, cuda, cuda:1, mps). The chgnet backend runs on the CPU; a calculator of yours chooses its own device.",
+          "pattern": "^(cpu|mps|cuda(:\\d+)?)$",
+          "title": "Device",
+          "type": "string"
+        },
         "enabled": {
           "anyOf": [
             {
@@ -608,7 +652,7 @@
             }
           ],
           "default": false,
-          "description": "false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when chgnet is installed, otherwise skip and record why.",
+          "description": "false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when the backend is installed, otherwise skip and record why.",
           "title": "Enabled"
         },
         "fmax": {
@@ -649,18 +693,70 @@
         "model": {
           "const": "chgnet",
           "default": "chgnet",
-          "description": "The potential. This version knows the pretrained CHGNet model.",
+          "description": "The potential of the chgnet backend. This version knows the pretrained CHGNet model; the other backends do not read this key.",
           "title": "Model",
           "type": "string"
         },
+        "model_name": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "mace backend, instead of model_path: the name of a MACE-MP foundation model that mace-torch fetches into its cache. Accepted only with allow_model_download: true.",
+          "title": "Model Name"
+        },
+        "model_path": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "mace backend: the file of the MACE model. calculator backend, optional: a model file whose path is passed to your function as the keyword model_path. The SHA-256 of the file is recorded with every relaxation.",
+          "title": "Model Path"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chgnet backend: which pretrained model of the installed chgnet package to load, for example '0.3.0'. null = the default model of the installed package.",
+          "title": "Model Version"
+        },
         "on_missing": {
           "default": "skip",
-          "description": "What to do when enabled is true and chgnet is not installed.",
+          "description": "What to do when enabled is true and the backend is not installed.",
           "enum": [
             "skip",
             "error"
           ],
           "title": "On Missing",
+          "type": "string"
+        },
+        "precision": {
+          "default": "float64",
+          "description": "mace backend: floating-point precision of the model.",
+          "enum": [
+            "float32",
+            "float64"
+          ],
+          "title": "Precision",
           "type": "string"
         },
         "relax_cell": {

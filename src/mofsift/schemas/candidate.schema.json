@@ -1055,6 +1055,13 @@
         "null"
       ]
     },
+    "relax_backend": {
+      "description": "Backend that supplied the calculator of the relaxation, as its stored record tells: chgnet, mace or calculator (describe.relax.backend). Empty when the record does not tell. The package and its version are in describe_relax_backend, the potential in relax_model.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "relax_converged": {
       "description": "The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell is relaxed, for the cell as well.",
       "type": [
@@ -1098,9 +1105,23 @@
       ]
     },
     "relax_model": {
-      "description": "Potential used for the relaxation, with its version.",
+      "description": "Potential used for the relaxation, with its version: 'CHGNet 0.3.0'; for the mace backend 'MACE' and the name of the model file; for a calculator of the user the class of the calculator.",
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "relax_model_checksum": {
+      "description": "SHA-256 of the model file the relaxation used, as recorded when it was computed; empty when the backend has no model file or the checksum was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relax_n_metal_coordination_changed": {
+      "description": "Number of metal atoms whose count of bonded neighbours differs between the structure as built and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is not part of relax_pass and not a validated criterion, and it depends on the bond factor (docs/relaxation-validation.md). Empty without metal atoms.",
+      "type": [
+        "integer",
         "null"
       ]
     },

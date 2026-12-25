@@ -327,16 +327,69 @@ class XtbConfig(_Model):
 
 
 class RelaxConfig(_Model):
-    """Pre-relaxation with a machine-learned interatomic potential (CHGNet)."""
+    """Pre-relaxation with an interatomic potential: CHGNet, a MACE model or a calculator of the user."""
 
     enabled: AutoBool = Field(
         False,
         description="false = never run (the default: a relaxation takes minutes per structure and "
         "changes the structure the descriptors are computed on); true = the relaxation is wanted "
-        "(see on_missing); auto = run when chgnet is installed, otherwise skip and record why.",
+        "(see on_missing); auto = run when the backend is installed, otherwise skip and record why.",
+    )
+    backend: Literal["chgnet", "mace", "calculator"] = Field(
+        "chgnet",
+        description="Where the ASE calculator of the relaxation comes from. chgnet = the pretrained "
+        "CHGNet model of the installed chgnet package (the default); mace = a MACE model (model_path, "
+        "or model_name with allow_model_download); calculator = a function of yours (calculator). The "
+        "optimisation, the checks and the columns are the same for all three (docs/relax.md).",
     )
     model: Literal["chgnet"] = Field(
-        "chgnet", description="The potential. This version knows the pretrained CHGNet model."
+        "chgnet",
+        description="The potential of the chgnet backend. This version knows the pretrained CHGNet "
+        "model; the other backends do not read this key.",
+    )
+    model_version: str | None = Field(
+        None,
+        min_length=1,
+        description="chgnet backend: which pretrained model of the installed chgnet package to load, "
+        "for example '0.3.0'. null = the default model of the installed package.",
+    )
+    model_path: Path | None = Field(
+        None,
+        description="mace backend: the file of the MACE model. calculator backend, optional: a model "
+        "file whose path is passed to your function as the keyword model_path. The SHA-256 of the "
+        "file is recorded with every relaxation.",
+    )
+    model_name: str | None = Field(
+        None,
+        min_length=1,
+        description="mace backend, instead of model_path: the name of a MACE-MP foundation model that "
+        "mace-torch fetches into its cache. Accepted only with allow_model_download: true.",
+    )
+    allow_model_download: bool = Field(
+        False,
+        description="Allow the mace backend to download the model named by model_name. false (the "
+        "default) = mofsift never downloads model weights.",
+    )
+    device: str = Field(
+        "cpu",
+        pattern=r"^(cpu|mps|cuda(:\d+)?)$",
+        description="mace backend: the device the model runs on (cpu, cuda, cuda:1, mps). The chgnet "
+        "backend runs on the CPU; a calculator of yours chooses its own device.",
+    )
+    precision: Literal["float32", "float64"] = Field(
+        "float64", description="mace backend: floating-point precision of the model."
+    )
+    calculator: str | None = Field(
+        None,
+        pattern=r"^[A-Za-z_][\w.]*:[A-Za-z_]\w*$",
+        description="calculator backend: 'package.module:function', a function that returns an ASE "
+        "calculator. It is imported and called in the worker process only. It is code you choose to "
+        "run; mofsift does not inspect it.",
+    )
+    calculator_kwargs: dict[str, Any] = Field(
+        default_factory=dict,
+        description="calculator backend: keyword arguments passed to the function (values that JSON "
+        "can hold). They are part of the settings a stored relaxation belongs to.",
     )
     fmax: float = Field(
         0.05,
@@ -375,8 +428,53 @@ class RelaxConfig(_Model):
         None, gt=0, description="Stop a structure that takes longer than this and record it as failed."
     )
     on_missing: Literal["skip", "error"] = Field(
-        "skip", description="What to do when enabled is true and chgnet is not installed."
+        "skip", description="What to do when enabled is true and the backend is not installed."
     )
+
+    @field_validator("calculator_kwargs")
+    @classmethod
+    def _kwargs_are_json(cls, v: dict[str, Any]) -> dict[str, Any]:
+        try:
+            json.dumps(v, allow_nan=False)
+        except (TypeError, ValueError) as err:
+            raise ValueError(f"the keyword arguments must be values that JSON can hold ({err})") from None
+        return v
+
+    @model_validator(mode="after")
+    def _keys_fit_the_backend(self) -> RelaxConfig:
+        """A key that the chosen backend does not read is an error, not a setting silently ignored."""
+        given = {
+            "model_version": self.model_version is not None,
+            "model_path": self.model_path is not None,
+            "model_name": self.model_name is not None,
+            "allow_model_download": self.allow_model_download,
+            "device": self.device != "cpu",
+            "precision": self.precision != "float64",
+            "calculator": self.calculator is not None,
+            "calculator_kwargs": bool(self.calculator_kwargs),
+        }
+        read_by = {
+            "chgnet": {"model_version"},
+            "mace": {"model_path", "model_name", "allow_model_download", "device", "precision"},
+            "calculator": {"calculator", "calculator_kwargs", "model_path"},
+        }
+        unread = [key for key, is_set in given.items() if is_set and key not in read_by[self.backend]]
+        if unread:
+            raise ValueError(f"backend: {self.backend} does not read {', '.join(unread)}")
+        if self.backend == "mace":
+            if given["model_path"] and given["model_name"]:
+                raise ValueError("backend: mace takes model_path or model_name, not both")
+            if not given["model_path"] and not given["model_name"]:
+                raise ValueError("backend: mace needs model_path, the file of a MACE model")
+            if given["model_name"] and not self.allow_model_download:
+                raise ValueError(
+                    f"model_name: {self.model_name} names a model that would have to be downloaded, and "
+                    "mofsift does not download model weights unless the config allows it: give the file "
+                    "with model_path, or set allow_model_download: true"
+                )
+        if self.backend == "calculator" and not given["calculator"]:
+            raise ValueError("backend: calculator needs calculator, as 'package.module:function'")
+        return self
 
 
 StoredResultPolicy = Literal["recompute", "keep", "reject"]

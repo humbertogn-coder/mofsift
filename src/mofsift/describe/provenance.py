@@ -65,12 +65,17 @@ def installed_backends(cfg: Config) -> dict[str, dict[str, Any] | None]:
 
     An entry holds ``name`` and ``version`` (None when the backend does not tell its
     version, as the Zeo++ binary), and for the relaxation ``models``: the pretrained models
-    of the installed package with the checksum of their files.
+    of the installed chgnet package with the checksum of their files, or, for another
+    backend, the model file the config names (``relax_backends.installed``).
     """
-    from mofsift.describe import relax
+    from mofsift.describe import relax, relax_backends
 
     found: dict[str, dict[str, Any] | None] = {"relax": None, "geometry": None, "xtb": None}
-    if _has_module("chgnet"):
+    if cfg.describe.relax.backend != relax_backends.CHGNET:
+        # The package of the mace backend, or of the module of a user calculator. The model the
+        # config names is added by the stage, which knows the folder of the config file.
+        found["relax"] = relax_backends.installed(relax_backends.spec_of(cfg.describe.relax))
+    elif _has_module("chgnet"):
         # The checkpoint files are read only when a relaxation can be asked for or compared.
         wanted = cfg.describe.relax.enabled is not False
         found["relax"] = {

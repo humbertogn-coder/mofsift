@@ -60,9 +60,18 @@ describe:
   only_qc_passed: true       # relaxation, pore geometry and xTB only for structures that passed qc
   only_relax_passed: true    # no pore geometry or xTB for structures with relax_pass false
   composition: true          # composition statistics (always available)
-  relax:                     # pre-relaxation with a machine-learned potential (CHGNet)
+  relax:                     # pre-relaxation with an interatomic potential (CHGNet by default)
     enabled: false           # false | true | auto. Minutes per structure; needs mofsift[relax]
-    model: chgnet
+    backend: chgnet          # chgnet | mace (a MACE model file) | calculator (a function of yours)
+    model: chgnet            # the potential of the chgnet backend
+    # model_version: null    # chgnet: a pretrained model of the installed package, e.g. "0.3.0"
+    # model_path: null       # mace: the model file (its SHA-256 is recorded); optional for calculator
+    # model_name: null       # mace: a named foundation model; only with allow_model_download: true
+    # allow_model_download: false   # mofsift never downloads model weights unless this is true
+    # device: cpu            # mace: cpu | cuda | cuda:1 | mps
+    # precision: float64     # mace: float32 | float64
+    # calculator: null       # calculator: "package.module:function" returning an ASE calculator
+    # calculator_kwargs: {}  # calculator: keyword arguments of that function
     fmax: 0.05               # eV/angstrom: stop when the largest force is below this
     max_steps: 1500          # more steps needed -> relax_converged is false
     relax_cell: true         # false = atoms only, fixed cell
@@ -71,7 +80,7 @@ describe:
     max_angle_change: 10.0   # degrees; above it relax_pass is false
     use_for_descriptors: true   # pore geometry and xTB read the relaxed structure when it passed
     timeout_minutes: null    # per structure
-    on_missing: skip         # used when enabled: true and chgnet is missing: skip | error
+    on_missing: skip         # used when enabled: true and the backend is missing: skip | error
   geometry:                  # pore diameters, accessible surface and volume from Zeo++
     enabled: auto            # auto = run if the tool is installed, else skip and say so
     tool: pyzeo              # pyzeo (pip) | zeopp (the 'network' binary)

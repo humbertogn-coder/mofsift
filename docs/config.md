@@ -114,12 +114,21 @@ Descriptors added to every candidate: composition, pore geometry and xTB proxies
 
 ## `describe.relax`
 
-Pre-relaxation with a machine-learned interatomic potential (CHGNet).
+Pre-relaxation with an interatomic potential: CHGNet, a MACE model or a calculator of the user.
 
 | Key | Accepts | Default | Meaning |
 |---|---|---|---|
-| `describe.relax.enabled` | true / false \| `auto` | `false` | false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when chgnet is installed, otherwise skip and record why. |
-| `describe.relax.model` | `chgnet` | `chgnet` | The potential. This version knows the pretrained CHGNet model. |
+| `describe.relax.enabled` | true / false \| `auto` | `false` | false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when the backend is installed, otherwise skip and record why. |
+| `describe.relax.backend` | `chgnet` \| `mace` \| `calculator` | `chgnet` | Where the ASE calculator of the relaxation comes from. chgnet = the pretrained CHGNet model of the installed chgnet package (the default); mace = a MACE model (model_path, or model_name with allow_model_download); calculator = a function of yours (calculator). The optimisation, the checks and the columns are the same for all three (docs/relax.md). |
+| `describe.relax.model` | `chgnet` | `chgnet` | The potential of the chgnet backend. This version knows the pretrained CHGNet model; the other backends do not read this key. |
+| `describe.relax.model_version` | text \| `null` | `null` | chgnet backend: which pretrained model of the installed chgnet package to load, for example '0.3.0'. null = the default model of the installed package. |
+| `describe.relax.model_path` | path \| `null` | `null` | mace backend: the file of the MACE model. calculator backend, optional: a model file whose path is passed to your function as the keyword model_path. The SHA-256 of the file is recorded with every relaxation. |
+| `describe.relax.model_name` | text \| `null` | `null` | mace backend, instead of model_path: the name of a MACE-MP foundation model that mace-torch fetches into its cache. Accepted only with allow_model_download: true. |
+| `describe.relax.allow_model_download` | true / false | `false` | Allow the mace backend to download the model named by model_name. false (the default) = mofsift never downloads model weights. |
+| `describe.relax.device` | text | `cpu` | mace backend: the device the model runs on (cpu, cuda, cuda:1, mps). The chgnet backend runs on the CPU; a calculator of yours chooses its own device. |
+| `describe.relax.precision` | `float32` \| `float64` | `float64` | mace backend: floating-point precision of the model. |
+| `describe.relax.calculator` | text \| `null` | `null` | calculator backend: 'package.module:function', a function that returns an ASE calculator. It is imported and called in the worker process only. It is code you choose to run; mofsift does not inspect it. |
+| `describe.relax.calculator_kwargs` | mapping of text to Any | `{}` | calculator backend: keyword arguments passed to the function (values that JSON can hold). They are part of the settings a stored relaxation belongs to. |
 | `describe.relax.fmax` | number (> 0) | `0.05` | Stop when the largest force is below this (eV/angstrom). With relax_cell the stress on the cell counts as a force too. |
 | `describe.relax.max_steps` | whole number (>= 1) | `1500` | Largest number of optimiser steps. A run that needs more is recorded with relax_converged false. |
 | `describe.relax.relax_cell` | true / false | `true` | Relax the cell together with the atoms. false = atoms only, fixed cell. |
@@ -128,7 +137,7 @@ Pre-relaxation with a machine-learned interatomic potential (CHGNet).
 | `describe.relax.max_angle_change` | number (> 0) | `10.0` | Largest accepted change of a cell angle, in degrees. Above it the row gets relax_pass false. |
 | `describe.relax.use_for_descriptors` | true / false | `true` | Compute pore geometry and xTB on the relaxed structure where it has relax_pass true. false = always use the structure as built; the relaxation is then a screen only. |
 | `describe.relax.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
-| `describe.relax.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and chgnet is not installed. |
+| `describe.relax.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and the backend is not installed. |
 
 ## `describe.geometry`
 

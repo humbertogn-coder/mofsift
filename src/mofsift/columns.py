@@ -233,7 +233,11 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     **_status("describe.composition", "the composition descriptors were computed"),
     **_failure("describe.composition"),
     # ------------------------------------------------------- describe.relax
-    "relax_model": ColumnInfo("describe.relax", "Potential used for the relaxation, with its version."),
+    "relax_model": ColumnInfo(
+        "describe.relax",
+        "Potential used for the relaxation, with its version: 'CHGNet 0.3.0'; for the mace backend "
+        "'MACE' and the name of the model file; for a calculator of the user the class of the calculator.",
+    ),
     "relax_converged": ColumnInfo(
         "describe.relax",
         "The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell "
@@ -268,6 +272,24 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     "descriptor_structure": ColumnInfo(
         "describe.relax",
         "Structure that pore geometry and xTB read, and that an export carries: relaxed or generated.",
+    ),
+    "relax_backend": ColumnInfo(
+        "describe.relax",
+        "Backend that supplied the calculator of the relaxation, as its stored record tells: chgnet, "
+        "mace or calculator (describe.relax.backend). Empty when the record does not tell. The "
+        "package and its version are in describe_relax_backend, the potential in relax_model.",
+    ),
+    "relax_model_checksum": ColumnInfo(
+        "describe.relax",
+        "SHA-256 of the model file the relaxation used, as recorded when it was computed; empty when "
+        "the backend has no model file or the checksum was not recorded.",
+    ),
+    "relax_n_metal_coordination_changed": ColumnInfo(
+        "describe.relax",
+        "Number of metal atoms whose count of bonded neighbours differs between the structure as built "
+        "and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is "
+        "not part of relax_pass and not a validated criterion, and it depends on the bond factor "
+        "(docs/relaxation-validation.md). Empty without metal atoms.",
     ),
     **_status("describe.relax", "the relaxation ran"),
     **_stored("describe.relax"),

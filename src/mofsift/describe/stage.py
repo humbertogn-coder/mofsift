@@ -3,7 +3,8 @@
 Four sub-stages, each with its own status columns:
 
 * ``describe.composition``  from the formula; no optional tool;
-* ``describe.relax``        relaxation with a machine-learned potential (CHGNet); off by default;
+* ``describe.relax``        relaxation with an interatomic potential (CHGNet by default, a MACE
+                            model or a calculator of the user); off by default;
 * ``describe.geometry``     Zeo++ (pyzeo or the ``network`` binary);
 * ``describe.xtb``          periodic GFN-xTB (tblite).
 
@@ -38,7 +39,17 @@ import pandas as pd
 
 from mofsift.chem import count_symbols, parse_formula
 from mofsift.config import Config
-from mofsift.describe import cache, composition, failures, geometry, provenance, relax, reuse, xtb
+from mofsift.describe import (
+    cache,
+    composition,
+    failures,
+    geometry,
+    provenance,
+    relax,
+    relax_backends,
+    reuse,
+    xtb,
+)
 from mofsift.describe.isolate import WorkerError
 from mofsift.io.structures import StructureError, read_structure
 from mofsift.io.tables import register_columns, sha256_file
@@ -80,7 +91,7 @@ def declared_columns(name: str, module: Any) -> dict[str, str]:
 
 VALUE_COLUMNS = {
     "composition": composition.COLUMNS,
-    "relax": {**COMPUTED_COLUMNS["relax"], **relax.DERIVED},
+    "relax": {**COMPUTED_COLUMNS["relax"], **relax.DERIVED, **relax.RECORDED, **relax.REPORTED},
     "geometry": COMPUTED_COLUMNS["geometry"],
     "xtb": COMPUTED_COLUMNS["xtb"],
 }
@@ -202,15 +213,25 @@ def parse_block(value: str | None) -> tuple[int, int] | None:
     return index, total
 
 
-def default_backends(cfg: Config) -> dict[str, Backend]:
+def default_backends(cfg: Config, config_dir: str | Path | None = None) -> dict[str, Backend]:
+    """The backend of each stored sub-stage as the config asks for it.
+
+    ``config_dir`` is the folder of the config file, against which ``describe.relax.model_path``
+    is resolved (default: the current folder).
+    """
     geo = cfg.describe.geometry
     if geo.tool == "zeopp":
         executable = str(cfg.tools.zeopp) if cfg.tools.zeopp is not None else "network"
         geometry_backend: Backend = partial(geometry.compute_zeopp, executable=executable)
     else:
         geometry_backend = geometry.compute_pyzeo
+    rlx = cfg.describe.relax
+    if rlx.backend == relax_backends.CHGNET:
+        relax_backend: Backend = relax.compute_chgnet
+    else:
+        relax_backend = partial(relax.compute, spec=relax_backends.spec_of(rlx, config_dir))
     return {
-        "relax": relax.compute_chgnet,
+        "relax": relax_backend,
         "geometry": geometry.with_fallback(geometry_backend),
         "xtb": xtb.compute_tblite,
     }
@@ -608,12 +629,14 @@ def _slow_substage(
     columns: Mapping[str, str] | None = None,
     artifact: Callable[[str], Path] | None = None,
     choice: _Choice | None = None,
+    recorded: Callable[[Mapping[str, Any]], dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], SubstageReport, set[str]]:
     """One slow sub-stage over the table: reuse what is stored, compute what this call may.
 
     ``columns`` are the values one calculation returns (default: those of ``method``). With
     ``artifact`` the calculation also writes a file per record, and a stored result counts only
-    while that file is unchanged. ``choice`` says which structure to read. ``method``,
+    while that file is unchanged. ``choice`` says which structure to read. ``recorded`` gives
+    columns that are read from the stored record itself (its provenance). ``method``,
     ``installed``, ``own_backend`` and ``retry`` are described with ``_Stored``; ``counted``
     shares the atom counts read from structure files within a call.
 
@@ -739,6 +762,8 @@ def _slow_substage(
         out[o_col] = found.origin
         info = record.get("provenance") if isinstance(record.get("provenance"), dict) else {}
         out[b_col] = provenance.backend_label(info.get("backend")) or pd.NA
+        if recorded is not None:
+            out.update(recorded(record))
         call.used.append((found.origin, record))
         if progress is not None:
             if kind is not None:
@@ -814,6 +839,32 @@ def _relax_reasons(cfg: Config, workdir: Path, rid: str, row: pd.Series) -> list
         return [f"the relaxed structure cannot be read: {err}"]
 
 
+def _metal_coordination_changed(cfg: Config, workdir: Path, rid: str, row: pd.Series) -> int | None:
+    """``relax_n_metal_coordination_changed`` of a relaxed row (``relax.metal_coordination_change``).
+
+    Stored on its own like the reasons of ``relax_pass``, and worked out again when one of the
+    two structures or ``qc.bond_factor`` has changed. None when the structure holds no metal
+    atom or one of the two files cannot be read; the second case is named in ``relax_reasons``.
+    """
+    relaxed = relax.relaxed_path(workdir, rid)
+    built = workdir / row["cif_path"]
+    try:
+        inputs = {"version": 1, "built": sha256_file(built), "bond_factor": cfg.qc.bond_factor}
+        path = cache.cache_path(workdir, "relax_coordination", rid)
+        key = cache.cache_key("relax_coordination", inputs, sha256_file(relaxed))
+        stored = cache.load(path, key)
+        if stored is not None and "n_changed" in stored["values"]:
+            changed = stored["values"]["n_changed"]
+            return changed if isinstance(changed, int) and not isinstance(changed, bool) else None
+        changed = relax.metal_coordination_change(
+            read_structure(built), read_structure(relaxed), cfg.qc.bond_factor
+        )
+        cache.store(path, key, STATUS_OK, {"n_changed": changed})
+        return changed
+    except (OSError, StructureError, ValueError):
+        return None
+
+
 def _relax(
     table: pd.DataFrame, cfg: Config, workdir: Path, **kwargs: Any
 ) -> tuple[list[dict[str, Any]], SubstageReport, _Choice]:
@@ -828,6 +879,7 @@ def _relax(
         columns=COMPUTED_COLUMNS["relax"],
         artifact=partial(relax.relaxed_path, workdir),
         max_atoms=settings.max_atoms,
+        recorded=relax.recorded_columns,
         **kwargs,
     )
     choice = _Choice(waiting=frozenset(pending) if settings.use_for_descriptors else frozenset())
@@ -839,6 +891,8 @@ def _relax(
             reasons = _relax_reasons(cfg, workdir, rid, row)
             out["relax_pass"] = not reasons
             out["relax_reasons"] = "; ".join(reasons) if reasons else pd.NA
+            changed = _metal_coordination_changed(cfg, workdir, rid, row)
+            out["relax_n_metal_coordination_changed"] = pd.NA if changed is None else changed
             if reasons:
                 rejected.add(rid)
             elif settings.use_for_descriptors:
@@ -870,6 +924,7 @@ def run(
     retry: Retry | None = None,
     installed: Mapping[str, Mapping[str, Any] | None] | None = None,
     modules: Mapping[str, Any] | None = None,
+    config_dir: str | Path | None = None,
 ) -> DescribeResult:
     """Add the descriptor columns.
 
@@ -882,16 +937,23 @@ def run(
     ``installed`` replaces, per sub-stage, what ``provenance.installed_backends`` finds on
     this machine (None: the backend is not installed), and ``modules`` the module that
     declares the method of a sub-stage (``MODULES``). Both exist for tests and for callers
-    that bring their own backend.
+    that bring their own backend. ``config_dir`` is the folder of the config file, against
+    which a path written in the config is resolved (default: the current folder).
     """
     workdir = Path(workdir)
     if "cif_path" not in table.columns and "formula" not in table.columns:
         raise ValueError("the describe stage needs a 'cif_path' or a 'formula' column")
     supplied = set(backends or {})
-    backends = {**default_backends(cfg), **(backends or {})}
+    backends = {**default_backends(cfg, config_dir), **(backends or {})}
     modules = {**MODULES, **(modules or {})}
-    installed = {**provenance.installed_backends(cfg), **(installed or {})}
+    found = provenance.installed_backends(cfg)
     desc = cfg.describe
+    if found["relax"] is not None and desc.relax.backend != relax_backends.CHGNET:
+        # the model file the config names, as it is on this machine, for the comparison with
+        # the model a stored relaxation names
+        spec = relax_backends.spec_of(desc.relax, config_dir)
+        found["relax"] = {**found["relax"], "models": relax_backends.configured_models(spec)}
+    installed = {**found, **(installed or {})}
     reports: dict[str, SubstageReport] = {}
     counted: dict[str, int | StructureError] = {}
 
@@ -918,7 +980,7 @@ def run(
         out,
         cfg,
         workdir,
-        options=relax.settings(rlx.model, rlx.fmax, rlx.max_steps, rlx.relax_cell),
+        options=relax.settings_of(rlx),
         timeout=rlx.timeout_minutes * 60 if rlx.timeout_minutes else None,
         **common("relax"),
     )

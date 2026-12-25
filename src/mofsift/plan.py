@@ -63,15 +63,7 @@ def plan_stages(cfg: Config, available: Mapping[str, bool]) -> list[StagePlan]:
         plans.append(StagePlan("describe.composition", "run"))
     else:
         plans.append(StagePlan("describe.composition", "skip", "disabled in the config"))
-    plans.append(
-        _optional(
-            "describe.relax",
-            cfg.describe.relax,
-            "chgnet",
-            available.get("chgnet", False),
-            "pip install 'mofsift[relax]'",
-        )
-    )
+    plans.append(_relax_plan(cfg.describe.relax, available))
     geo = cfg.describe.geometry
     if geo.tool == "pyzeo":
         geo_tool, geo_hint = "pyzeo", "pip install 'mofsift[zeo]'"
@@ -107,6 +99,14 @@ def plan_stages(cfg: Config, available: Mapping[str, bool]) -> list[StagePlan]:
         parts += ["structure files"] if cfg.export.include_cifs else []
         plans.append(StagePlan("export", "run", ", ".join(parts)))
     return plans
+
+
+def _relax_plan(block: RelaxConfig, available: Mapping[str, bool]) -> StagePlan:
+    """The relaxation needs the package of its backend (``describe.relax.backend``)."""
+    from mofsift.describe.relax_backends import requirement  # here: mofsift.describe imports this module
+
+    tool, found, hint = requirement(block, available)
+    return _optional("describe.relax", block, tool, found, hint)
 
 
 def _filter_plan(cfg: Config) -> StagePlan:

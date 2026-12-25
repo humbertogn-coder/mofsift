@@ -164,7 +164,7 @@ Guide: [relax.md](relax.md).
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `relax_model` | string |  | Potential used for the relaxation, with its version. |
+| `relax_model` | string |  | Potential used for the relaxation, with its version: 'CHGNet 0.3.0'; for the mace backend 'MACE' and the name of the model file; for a calculator of the user the class of the calculator. |
 | `relax_converged` | boolean |  | The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell is relaxed, for the cell as well. |
 | `relax_n_steps` | integer |  | Optimiser steps taken. |
 | `relax_fmax_initial` | number | eV/angstrom | Largest force on an atom in the structure as built. |
@@ -177,6 +177,9 @@ Guide: [relax.md](relax.md).
 | `relax_pass` | boolean |  | The cell changed less than the limits of the config and the relaxed structure passes the structural checks. A screen with a machine-learned potential, not a proof of stability. |
 | `relax_reasons` | string |  | Why relax_pass is false, separated by ; . |
 | `descriptor_structure` | string |  | Structure that pore geometry and xTB read, and that an export carries: relaxed or generated. |
+| `relax_backend` | string |  | Backend that supplied the calculator of the relaxation, as its stored record tells: chgnet, mace or calculator (describe.relax.backend). Empty when the record does not tell. The package and its version are in describe_relax_backend, the potential in relax_model. |
+| `relax_model_checksum` | string |  | SHA-256 of the model file the relaxation used, as recorded when it was computed; empty when the backend has no model file or the checksum was not recorded. |
+| `relax_n_metal_coordination_changed` | integer |  | Number of metal atoms whose count of bonded neighbours differs between the structure as built and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is not part of relax_pass and not a validated criterion, and it depends on the bond factor (docs/relaxation-validation.md). Empty without metal atoms. |
 | `describe_relax_status` | string |  | Whether the relaxation ran: ok, skipped or failed. |
 | `describe_relax_skip_reason` | string |  | Why, when the status is not ok. |
 | `describe_relax_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |

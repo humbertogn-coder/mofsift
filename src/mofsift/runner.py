@@ -264,6 +264,7 @@ def run_describe(
             progress=progress,
             backends=backends,
             retry=retry,
+            config_dir=run.config_dir,
         )
     except (TableError, ValueError) as err:
         raise RunnerError(f"{source}: {err}") from err
