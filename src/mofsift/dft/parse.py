@@ -94,6 +94,8 @@ class StageFacts:
     done: bool = False
     stopped: bool = False
     fatal_message: str | None = None
+    cut_in_first_scf: bool = False
+    """The OSZICAR ends inside its first SCF cycle: no ionic step was finished."""
 
     @property
     def converged_electronic(self) -> bool | None:
@@ -103,7 +105,7 @@ class StageFacts:
 
     @property
     def interrupted(self) -> bool:
-        cut = self.outcar is not None and not self.outcar.finished
+        cut = self.cut_in_first_scf or (self.outcar is not None and not self.outcar.finished)
         return cut or (self.oszicar is not None and self.oszicar.unfinished_electronic_steps > 0)
 
 
@@ -148,6 +150,7 @@ def read_stage(folder: Path, name: str, *, final_stage: bool, poscar_sha256: str
             return None
 
     facts.oszicar = attempt(lambda: outputs.parse_oszicar(folder / "OSZICAR"))
+    facts.cut_in_first_scf = any("the run stopped after" in problem for problem in facts.problems)
     if final_stage:
         facts.eigenval = attempt(lambda: outputs.parse_eigenval(folder / "EIGENVAL"))
     if present["OUTCAR"]:

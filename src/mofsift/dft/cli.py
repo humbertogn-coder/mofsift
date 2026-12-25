@@ -214,6 +214,9 @@ def compare(
     ids: str = typer.Option(None, "--ids", help="Only these record IDs, comma separated."),
 ) -> None:
     """Print the magnetic solutions found for each record, from work/dft/results.csv."""
+    import numpy as np
+    import pandas as pd
+
     from mofsift.dft import results
 
     cfg, workdir = _load(config)
@@ -233,7 +236,12 @@ def compare(
         table = table[table["id"].isin(wanted)]
 
     def cell(value, fmt: str) -> str:
-        return "-" if value is None or value != value or str(value) == "<NA>" else format(value, fmt)
+        if pd.isna(value):
+            return "-"
+        return ("yes" if value else "no") if isinstance(value, (bool, np.bool_)) else format(value, fmt)
+
+    def yes(value) -> bool:
+        return not pd.isna(value) and bool(value)
 
     typer.echo(
         "Solutions found from the starts that were run. The lowest one found is not known to be the "
@@ -247,11 +255,10 @@ def compare(
         )
         typer.echo(header)
         for row in runs.itertuples(index=False):
-            lowest = " lowest found" if row.dft_lowest_found is True else ""
-            label = " gives the label" if row.dft_gives_label is True else ""
+            lowest = " lowest found" if yes(row.dft_lowest_found) else ""
+            label = " gives the label" if yes(row.dft_gives_label) else ""
             typer.echo(
-                f"  "
-                f"{row.run:<14}{cell(row.dft_configuration, ''):<12}"
+                f"  {row.run:<14}{cell(row.dft_configuration, ''):<12}"
                 f"{cell(row.dft_relative_energy, '.4f'):>10}"
                 f"{cell(row.dft_gap, '.4f'):>10}{cell(row.dft_total_magnetization, '.3f'):>10}"
                 f"{cell(row.dft_abs_magnetization, '.3f'):>14}"
