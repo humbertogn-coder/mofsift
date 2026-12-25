@@ -1,0 +1,61 @@
+{
+ "artifact_sha256": "f6aa0afef6342efa88a7fa1421381f413f6241a88758bf8583135864425a6cfa",
+ "computed_because": "first calculation",
+ "key": "f464ab4924a36afa9f569fef8e9fa8890df5541b20aeeca3864e13b2046b52ea",
+ "provenance": {
+  "algorithm_version": 1,
+  "backend": {
+   "name": "chgnet",
+   "version": "0.4.2"
+  },
+  "cpus_available": 2,
+  "device": "cpu",
+  "finished_utc": "2026-12-25T04:22:33Z",
+  "libraries": {
+   "ase": "3.30.0",
+   "numpy": "2.5.5",
+   "torch": "2.16.0"
+  },
+  "machine": "x86_64",
+  "model": {
+   "checksum": "d14ab7c0f093efe64b60a7bcd540bca10e74fb7f46c86108a079af60524659d1",
+   "checksum_of": "checkpoint file",
+   "file": "0.3.0/chgnet_0.3.0_e29f68s314m37.pth.tar",
+   "name": "CHGNet",
+   "version": "0.3.0"
+  },
+  "mofsift_version": "0.1.0.dev0",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "started_utc": "2026-12-25T04:22:21Z",
+  "threads": {
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "record_sha256": "f3f0c5edf2d30049f2636ec99b2760036535c7875713e189825aada4aab07cc0",
+ "record_version": 2,
+ "seconds": 12.3,
+ "settings": {
+  "fmax": 0.05,
+  "max_steps": 200,
+  "model": "chgnet",
+  "optimizer": "FIRE",
+  "relax_cell": false
+ },
+ "status": "ok",
+ "structure_sha256": "494c8080007c2a956aa216638b1d8f63f577d1668c2fca6da0db08d523f6b069",
+ "substage": "relax",
+ "time_limit_seconds": null,
+ "values": {
+  "relax_converged": true,
+  "relax_density": 0.02664,
+  "relax_energy_change": -0.03958,
+  "relax_fmax_final": 0.0368,
+  "relax_fmax_initial": 2.7488,
+  "relax_max_angle_change": 0.0,
+  "relax_model": "CHGNet 0.3.0",
+  "relax_n_steps": 28,
+  "relax_volume": 1000.0,
+  "relax_volume_change": 0.0
+ }
+}

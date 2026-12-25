@@ -191,7 +191,7 @@ def requirement(relax_cfg: Any, available: Mapping[str, bool]) -> tuple[str, boo
     """
     if relax_cfg.backend == MACE:
         found = available["mace"] if "mace" in available else module_found("mace")
-        return "mace", bool(found), "pip install 'mofsift[mace]'"
+        return "mace", bool(found), "pip install mace-torch, with a PyTorch it supports; docs/relax.md"
     if relax_cfg.backend == CALCULATOR:
         module = str(relax_cfg.calculator).split(":", 1)[0]
         hint = "it must be installed, or on PYTHONPATH, for the Python that runs mofsift"
@@ -282,8 +282,8 @@ def mace_model_file(model_path: str | None, model_name: str | None, allow_model_
         )
     try:
         from mace.calculators import foundations_models
-    except ImportError as err:
-        raise BackendError(f"mace cannot be imported: {err}", failures.MISSING_DEPENDENCY) from err
+    except Exception as err:  # see load_mace
+        raise BackendError(_cannot_import_mace(err), failures.MISSING_DEPENDENCY) from err
     known = getattr(foundations_models, "mace_mp_urls", {})
     if model_name not in known:
         raise BackendError(
@@ -301,6 +301,12 @@ def mace_model_file(model_path: str | None, model_name: str | None, allow_model_
         ) from err
 
 
+def _cannot_import_mace(err: BaseException) -> str:
+    text = " ".join(str(err).split())[:200]
+    named = text if isinstance(err, ImportError) else f"{type(err).__name__}: {text}"
+    return f"mace cannot be imported: {named} (mace-torch must be installed with a PyTorch it supports)"
+
+
 def load_mace(
     model_path: str | None = None,
     model_name: str | None = None,
@@ -312,8 +318,10 @@ def load_mace(
     file = mace_model_file(model_path, model_name, allow_model_download)
     try:
         from mace.calculators import MACECalculator
-    except ImportError as err:
-        raise BackendError(f"mace cannot be imported: {err}", failures.MISSING_DEPENDENCY) from err
+    except Exception as err:
+        # Not only ImportError: mace-torch 0.3.17 with PyTorch 2.16.0 stops on import with an
+        # AttributeError (torch.jit.script). Either way the backend is not usable as installed.
+        raise BackendError(_cannot_import_mace(err), failures.MISSING_DEPENDENCY) from err
     identity = model_file_identity(file) or {"name": MACE_MODEL_NAME, "file": file.name}
     if model_name and not model_path:
         identity["version"] = model_name

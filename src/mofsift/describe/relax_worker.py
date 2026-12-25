@@ -74,11 +74,9 @@ def main(argv: list[str]) -> int:
         emit(failure("the relaxation failed: the structure is no longer finite", GEOMETRY_NONCONVERGENCE))
         return 0
     if not all(np.isfinite(x) for x in (energy_start, energy_end, fmax_start, fmax_end)):
+        # the structure is finite, the numbers of the calculator are not: a failure of the backend
         emit(
-            failure(
-                "the relaxation failed: the calculator returned an energy or a force that is not finite",
-                GEOMETRY_NONCONVERGENCE,
-            )
+            failure("the relaxation failed: the calculator returned an energy or a force that is not finite")
         )
         return 0
     # Without the calculator, and with no more digits than a relaxation to fmax can give.
