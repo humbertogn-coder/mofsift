@@ -13,6 +13,9 @@ from typing import Any
 
 import pandas as pd
 
+from mofsift.chemistry.columns import COLUMN_SPECS as _CHEMISTRY_COLUMNS
+from mofsift.chemistry.columns import GROUP as _CHEMISTRY_GROUP
+
 ID_DESCRIPTION = (
     "Record ID; the key of the table. It depends only on what defines the candidate: it identifies "
     "the design (topology and building blocks, or the text of a file), not the geometry."
@@ -197,6 +200,11 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "qc", "Why the comparison of this row was limited (too many atoms, too large a group) or failed."
     ),
     **_status("qc", "the checks ran"),
+    # -------------------------------------------- qc.chemistry (optional; mofsift.chemistry.columns)
+    **{
+        name: ColumnInfo(_CHEMISTRY_GROUP, description, unit)
+        for name, (_, unit, description) in _CHEMISTRY_COLUMNS.items()
+    },
     # ------------------------------------------------- describe.composition
     "primary_metal": ColumnInfo("describe.composition", "Most abundant metal (ties: alphabetical)."),
     "metals": ColumnInfo("describe.composition", "All metals present, + between them."),

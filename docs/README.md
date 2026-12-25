@@ -21,6 +21,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 |---|---|
 | [generate-and-qc.md](generate-and-qc.md) | Building structures from PORMAKE blocks or SMILES linkers, or reading your own CIFs; the structural checks |
 | [dimensionality.md](dimensionality.md) | In how many directions the bonded network is periodic (molecule, chain, sheet, framework), guests and interpenetration; the geometry hash and the search for duplicate structures |
+| [chemistry.md](chemistry.md) | Optional chemistry checks in qc: charge balance, oxidation states, coordination, carboxylate groups, each with a category and a reason |
 | [describe.md](describe.md) | Composition, pore geometry (Zeo++) and xTB proxies; stored results and cluster job arrays |
 | [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |

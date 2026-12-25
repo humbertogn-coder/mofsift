@@ -203,4 +203,9 @@ def run(table: pd.DataFrame, cfg: Config, workdir: Path) -> pd.DataFrame:
             out["conformation_group"] = _none_to_na(same.conformation_group)
             out["duplicate_note"] = "; ".join(same.notes) if same.notes else pd.NA
     added = pd.DataFrame(rows, columns=list(COLUMNS), index=table.index).astype(COLUMNS)
-    return pd.concat([table, added], axis=1)
+    checked = pd.concat([table, added], axis=1)
+    if cfg.qc.chemistry.enabled:  # optional chemistry checks: the chem_ columns (docs/chemistry.md)
+        from mofsift.chemistry.stage import add_columns
+
+        checked = add_columns(checked, cfg, workdir)
+    return checked

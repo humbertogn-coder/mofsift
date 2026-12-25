@@ -88,6 +88,20 @@ Optional search for rows that hold the same periodic structure (pymatgen Structu
 | `qc.duplicates.max_atoms` | whole number (> 0) | `500` | Structures with more atoms are compared by geometry_hash only; duplicate_note says so. |
 | `qc.duplicates.max_group_size` | whole number (> 1) | `100` | Largest number of different structures of one reduced composition that are compared with each other (the number of comparisons grows with its square). A larger group is compared by geometry_hash only; duplicate_note says so. |
 
+## `qc.chemistry`
+
+Optional chemical-consistency checks of the qc stage (charges, oxidation states, coordination, carboxylate groups, metal-ligand distances). Off by default. The checks are heuristics on the bond graph; they grade a structure and by default do not change qc_pass.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `qc.chemistry.enabled` | true / false | `false` | Run the chemistry checks and write the chem_ columns. false = nothing is computed and no column is added. |
+| `qc.chemistry.oxidation_states` | mapping of text to whole number | `{}` | Oxidation state of every atom of a metal element, e.g. {Cu: 2, Zn: 2}. A value given here is used instead of any estimate and is reported as user-specified. |
+| `qc.chemistry.formal_charges` | mapping of text to whole number | `{}` | Formal charge of an atom of a non-metal element that is bonded to no other non-metal atom (a monatomic ligand or ion), e.g. {O: -1} when the oxygen atoms of a node stand for hydroxide groups whose hydrogen is not in the structure. Replaces the built-in values (O -2, S -2, Se -2, N -3, F, Cl, Br, I and H -1) and is reported as user-specified. |
+| `qc.chemistry.max_csm` | number (> 0, <= 100) | `10.0` | Largest continuous symmetry measure (0 to 100, from pymatgen ChemEnv) between the environment of a metal and the closest reference polyhedron; above it the geometry is reported as a warning. The default is the cutoff ChemEnv itself uses. |
+| `qc.chemistry.short_bond_ratio` | number (> 0, < 1) | `0.8` | A metal-ligand bond shorter than this fraction of the sum of the two covalent radii is reported as a warning. The default is that of qc.nonbonded_factor. |
+| `qc.chemistry.near_contact_factor` | number (> 1, <= 2) | `1.4` | Metal-ligand contacts between qc.bond_factor and this multiple of the sum of the covalent radii are not bonds but are counted and reported as a warning, because the coordination numbers depend on them. A value at or below qc.bond_factor turns this off. |
+| `qc.chemistry.affects_qc_pass` | mapping of `charge_balance` \| `oxidation_states` \| `coordination_number` \| `coordination_geometry` \| `node_linker` \| `functional_groups` \| `carboxylates` \| `carboxylate_count` \| `protonation` \| `metal_ligand_distances` \| `composition` to `fail` \| `warning` | `{}` | Checks that count for qc_pass, with the level from which they count, e.g. {charge_balance: fail, carboxylates: warning}. 'fail' = qc_pass is false when the check is fail; 'warning' = also when it is warning. The reason is added to qc_reasons. Empty (the default) = the chemistry checks never change qc_pass. indeterminate and not_applicable never count. |
+
 ## `describe`
 
 Descriptors added to every candidate: composition, pore geometry and xTB proxies.

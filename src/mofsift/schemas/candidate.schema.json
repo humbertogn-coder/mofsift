@@ -88,6 +88,328 @@
         "null"
       ]
     },
+    "chem_bond_valence_states": {
+      "description": "Most probable oxidation state of each metal element from the bond-valence sums, with its mean probability, as Zn:2(0.98). An estimate from a heuristic, not established chemistry. The probability is relative to the states for which pymatgen has ICSD statistics, so it is 1 for an element with a single such state.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_bond_valence_sums": {
+      "description": "Mean and range of pymatgen's bond-valence sum of the atoms of each metal element, as Zn:1.56(1.55-1.57). Compare it with pymatgen's ICSD mean for the species, not with the oxidation state itself. Unit: valence unit.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylate_count": {
+      "description": "Whether the number of carboxylate groups is the one linker_smiles and the formula imply. fail when groups are missing or duplicated, not_applicable without linker_smiles: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylate_count_reason": {
+      "description": "Why chem_carboxylate_count has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylates": {
+      "description": "Whether every carboxylate group is bonded to a metal. warning for groups that are dangling or over-bound: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylates_reason": {
+      "description": "Why chem_carboxylates has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_charge_balance": {
+      "description": "Whether the cell can be neutral: the oxidation states of the metals against the formal charges of the recognised ligand groups. fail only with user-specified oxidation states: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_charge_balance_reason": {
+      "description": "Why chem_charge_balance has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_cn_max": {
+      "description": "Largest coordination number of a metal atom.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_cn_min": {
+      "description": "Smallest coordination number of a metal atom.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_composition": {
+      "description": "Whether the formula equals the sum of the building blocks, from qc_composition_ok. not_applicable when the building blocks are not known: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_composition_reason": {
+      "description": "Why chem_composition has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_geometries": {
+      "description": "Closest ChemEnv reference polyhedron per metal element with the number of atoms, as Cu:Square plane x12.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_geometry": {
+      "description": "Whether the donor atoms of every metal atom resemble a reference polyhedron of pymatgen ChemEnv (continuous symmetry measure up to qc.chemistry.max_csm): pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_geometry_reason": {
+      "description": "Why chem_coordination_geometry has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_number": {
+      "description": "Whether the coordination number of every metal atom lies in the range for which Shannon tabulates an ionic radius. fail for a metal atom without any donor atom: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_number_reason": {
+      "description": "Why chem_coordination_number has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_numbers": {
+      "description": "Coordination numbers per metal element with the number of atoms, as Zn:4x3,6x1. Donor atoms are bonded non-metal atoms (covalent radii times qc.bond_factor); metal-metal contacts do not count.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_csm_max": {
+      "description": "Largest continuous symmetry measure (0 to 100) between a metal environment and its closest reference polyhedron.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chem_donor_groups": {
+      "description": "Kinds of the donor atoms of the metals with the number of metal-donor bonds, as carboxylate O x12;oxo x4.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_functional_groups": {
+      "description": "Whether the atoms of the organic part have the neighbours that linker_smiles implies. not_applicable without linker_smiles: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_functional_groups_reason": {
+      "description": "Why chem_functional_groups has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_ligand_charge": {
+      "description": "Sum of the formal charges of the recognised ligand groups in the cell. Empty when a group is not recognised. Unit: e.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_metal_ligand_distances": {
+      "description": "Whether the metal-ligand distances are usual relative to the sum of the covalent radii: none below qc.chemistry.short_bond_ratio, no contact just outside the bond cutoff: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_metal_ligand_distances_reason": {
+      "description": "Why chem_metal_ligand_distances has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_metal_oxidation_states": {
+      "description": "Oxidation state the checks use for each metal element, as Cu:2;Zn:2. Given by the user or estimated; chem_oxidation_state_source says which. An estimate from a heuristic, not established chemistry unless the source is user.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_method": {
+      "description": "Version of the chemistry checks and of the libraries whose tables they read.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_ml_ratio_max": {
+      "description": "Largest metal-ligand bond length divided by the sum of the two covalent radii. Never above qc.bond_factor, which defines a bond.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chem_ml_ratio_min": {
+      "description": "Smallest metal-ligand bond length divided by the sum of the two covalent radii.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates": {
+      "description": "Carboxylate groups in the cell: carbon atoms with two oxygen neighbours and one carbon neighbour.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_bound": {
+      "description": "Carboxylate groups bonded to at least one metal atom.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_dangling": {
+      "description": "Carboxylate groups that are neither bonded to a metal nor protonated.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_expected": {
+      "description": "Carboxylate groups implied by linker_smiles and the formula. Empty when the table does not carry that information.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_overbound": {
+      "description": "Carboxylate groups with an oxygen bonded to more than two metals, to a metal and a hydrogen, or to a second non-metal atom, or with both oxygens protonated.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_protonated": {
+      "description": "Carboxylate groups that carry a hydrogen (free acid).",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_near_contacts": {
+      "description": "Metal-ligand contacts between qc.bond_factor and qc.chemistry.near_contact_factor times the sum of the covalent radii. They are not counted as bonds.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_net_charge": {
+      "description": "Metal oxidation states plus chem_ligand_charge for the cell. Empty when either is unknown. It is zero by construction for states found by charge counting. Unit: e.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_node_linker": {
+      "description": "Whether the metals are bound through atoms that can act as donors, by the kind of group each donor atom belongs to. fail for a bond to an atom whose valence is already full: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_node_linker_reason": {
+      "description": "Why chem_node_linker has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_overall": {
+      "description": "The most severe category of the chemistry checks, in the order fail, warning, indeterminate, pass, not_applicable: pass, warning, fail, indeterminate or not_applicable. A plausibility grade, not a statement about synthesis.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_overall_reason": {
+      "description": "The checks that give chem_overall its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_oxidation_state_source": {
+      "description": "Where each oxidation state comes from, as Cu:user;Zn:charge_counting. user = given in the config; charge_counting = the state that makes the cell neutral (an estimate); bond_valence = most probable state from pymatgen's bond-valence analysis (an estimate).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_oxidation_states": {
+      "description": "Whether the oxidation states in chem_metal_oxidation_states are plausible: frequent for the element in the ICSD, and compatible with the bond-valence sums: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_oxidation_states_reason": {
+      "description": "Why chem_oxidation_states has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_protonation": {
+      "description": "Whether the hydrogen atoms sit where they are expected: no carboxylic acid group, hydride, ammonium, hydronium or free hydroxide: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_protonation_reason": {
+      "description": "Why chem_protonation has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "cif_path": {
       "description": "Path of the structure file, relative to the folder that holds the table.",
       "pattern": "^structures/[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\\.cif$",
@@ -552,6 +874,22 @@
       "type": [
         "string",
         "null"
+      ]
+    },
+    "qc_chemistry_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qc_chemistry_status": {
+      "description": "Whether the chemistry checks ran: ok, skipped or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
       ]
     },
     "qc_composition_ok": {

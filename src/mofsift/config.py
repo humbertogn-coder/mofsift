@@ -22,6 +22,7 @@ from typing import Any, Literal, get_args
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from mofsift.chemistry.config import ChemistryConfig
 from mofsift.filters import validate_expression
 
 AutoBool = bool | Literal["auto"]
@@ -244,6 +245,7 @@ class QCConfig(_Model):
     )
     dimensionality: DimensionalityConfig = Field(default_factory=DimensionalityConfig)
     duplicates: DuplicatesConfig = Field(default_factory=DuplicatesConfig)
+    chemistry: ChemistryConfig = Field(default_factory=ChemistryConfig)
 
     def fragment_rule(self) -> Literal["single", "policies", "none"]:
         """Which rule decides on components next to the main network.

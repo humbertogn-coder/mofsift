@@ -17,6 +17,7 @@ def test_descriptions_are_complete():
     groups = {
         "generate",
         "qc",
+        "qc.chemistry",
         "describe.composition",
         "describe.relax",
         "describe.geometry",

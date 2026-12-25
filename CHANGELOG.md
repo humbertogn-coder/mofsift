@@ -107,6 +107,23 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - A CIF without atoms is reported as `the file contains no atoms` instead of `StopIteration`.
 <!-- /P1-STRUCT -->
 
+<!-- P1-CHEM -->
+### Added
+- Optional chemistry checks in the qc stage, the new package `mofsift.chemistry` and the config
+  section `qc.chemistry` (off by default): charge balance, plausibility of oxidation states,
+  coordination numbers, coordination geometry, donor atoms, connectivity of the linker,
+  carboxylate groups and their number, protonation, metal-ligand distances and composition.
+  Each check gives `pass`, `warning`, `fail`, `indeterminate` or `not_applicable` with a reason
+  (columns `chem_<check>` and `chem_<check>_reason`, summary in `chem_overall`). Oxidation
+  states can be given per metal element (`oxidation_states`) and are otherwise estimated by
+  charge counting or from pymatgen's bond-valence statistics, and labelled as estimates
+  (`chem_metal_oxidation_states`, `chem_oxidation_state_source`). The checks do not change
+  `qc_pass` unless `qc.chemistry.affects_qc_pass` names them; `indeterminate` never rejects a
+  structure. New status columns `qc_chemistry_status` and `qc_chemistry_skip_reason`.
+- `docs/chemistry.md`, `docs/migration.md`, and `scripts/check_chemistry_catalogue.py`, which runs
+  the checks over the frameworks of the reference catalogue.
+<!-- /P1-CHEM -->
+
 ### Added
 - Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
   relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns

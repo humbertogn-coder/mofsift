@@ -43,6 +43,10 @@ qc:                          # built-in structural checks; distances in angstrom
     angle_tol: 2.0           # tolerance on cell angles (degrees)
     max_atoms: 500           # larger structures are compared by geometry_hash only
     max_group_size: 100      # more structures of one composition are compared by geometry_hash only
+  # chemistry:               # optional chemistry checks (docs/chemistry.md); they grade, and
+  #   enabled: true          # do not change qc_pass unless affects_qc_pass names a check
+  #   oxidation_states: {Zn: 2}        # per metal element; otherwise estimated and labelled so
+  #   affects_qc_pass: {charge_balance: fail}
 
 describe:
   only_qc_passed: true       # relaxation, pore geometry and xTB only for structures that passed qc
