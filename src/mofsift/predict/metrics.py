@@ -90,6 +90,34 @@ STATISTICS: dict[str, Callable[[np.ndarray, np.ndarray], float | None]] = {
 
 
 # ---------------------------------------------------------------- bootstrap
+def _rows_pearson(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    dx, dy = x - x.mean(axis=1, keepdims=True), y - y.mean(axis=1, keepdims=True)
+    den = np.sqrt((dx**2).sum(axis=1) * (dy**2).sum(axis=1))
+    constant = (np.ptp(x, axis=1) == 0) | (np.ptp(y, axis=1) == 0) | (den == 0)
+    out = np.full(x.shape[0], np.nan)
+    out[~constant] = (dx * dy).sum(axis=1)[~constant] / den[~constant]
+    return out
+
+
+def _rows_r2(p: np.ndarray, r: np.ndarray) -> np.ndarray:
+    total = ((r - r.mean(axis=1, keepdims=True)) ** 2).sum(axis=1)
+    out = np.full(p.shape[0], np.nan)
+    out[total > 0] = 1.0 - ((r - p) ** 2).sum(axis=1)[total > 0] / total[total > 0]
+    return out
+
+
+_ROWWISE: dict[Callable[..., float | None], Callable[[np.ndarray, np.ndarray], np.ndarray]] = {
+    mae: lambda p, r: np.abs(p - r).mean(axis=1),
+    rmse: lambda p, r: np.sqrt(((p - r) ** 2).mean(axis=1)),
+    signed_error: lambda p, r: (p - r).mean(axis=1),
+    r2: _rows_r2,
+    pearson: _rows_pearson,
+    spearman: lambda x, y: _rows_pearson(rankdata(x, axis=1), rankdata(y, axis=1)),
+}
+"""The statistics above for many resamples at once (one resample per row; NaN where not defined)."""
+_CHUNK_CELLS = 2_000_000
+
+
 def bootstrap_interval(
     statistic: Callable[[np.ndarray, np.ndarray], float | None],
     x: Sequence[float],
@@ -103,7 +131,9 @@ def bootstrap_interval(
     """Percentile interval of ``statistic(x, y)`` over rows resampled with replacement.
 
     The pairs are resampled together. Resamples in which the statistic is not defined are left
-    out; when fewer than ``min_defined`` of them are defined, no interval is returned.
+    out; when fewer than ``min_defined`` of them are defined, no interval is returned. The
+    statistics of this module are evaluated for many resamples at once; any other function is
+    called once per resample.
     """
     a, b = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
     if len(a) != len(b):
@@ -111,9 +141,18 @@ def bootstrap_interval(
     if len(a) < 2 or n_resamples < 1:
         return None
     rng = np.random.default_rng(seed)
-    draws = rng.integers(0, len(a), size=(n_resamples, len(a)))
-    values = [statistic(a[i], b[i]) for i in draws]
-    defined = np.array([v for v in values if v is not None and math.isfinite(v)], dtype=float)
+    rowwise = _ROWWISE.get(statistic)
+    step = max(1, _CHUNK_CELLS // len(a))
+    parts = []
+    for start in range(0, n_resamples, step):
+        draws = rng.integers(0, len(a), size=(min(step, n_resamples - start), len(a)))
+        if rowwise is not None:
+            parts.append(rowwise(a[draws], b[draws]))
+        else:
+            values = [statistic(a[i], b[i]) for i in draws]
+            parts.append(np.array([np.nan if v is None else v for v in values], dtype=float))
+    found = np.concatenate(parts)
+    defined = found[np.isfinite(found)]
     if len(defined) < min_defined * n_resamples:
         return None
     alpha = 1.0 - level
@@ -215,7 +254,8 @@ def paired_error_difference(
         out["refused"] = _refusal(n, min_rows)
         return out
     difference = np.abs(p[usable] - r[usable]) - np.abs(o[usable] - r[usable])
-    record = _with_interval(lambda d, _unused: float(np.mean(d)), difference, difference, n_resamples, seed)
+    # the mean of the differences is the signed error of the differences against zero
+    record = _with_interval(signed_error, difference, np.zeros(n), n_resamples, seed)
     low, high = record["ci_low"], record["ci_high"]
     out.update(record)
     out["interval_excludes_zero"] = None if low is None or high is None else bool(low > 0 or high < 0)

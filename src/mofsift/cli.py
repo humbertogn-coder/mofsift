@@ -610,7 +610,8 @@ def evaluate(
     """Compare predictions with labels: errors with intervals, baselines, groups, coverage.
 
     Every number comes with its number of rows; below --min-rows a statistic is refused. The report
-    describes the rows evaluated and nothing else.
+    describes the rows evaluated and nothing else. With --model: a model folder holds a joblib (pickle)
+    file, and loading it RUNS CODE; use only a model from a source you trust.
     """
     from mofsift.predict import commands
 

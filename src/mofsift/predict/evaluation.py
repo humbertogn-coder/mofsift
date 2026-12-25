@@ -291,6 +291,7 @@ def cross_validate(
     rule is fitted on each training side. Baselines are fitted on the same training rows.
     """
     model_spec = get_model_spec(spec) if isinstance(spec, str) else spec
+    baselines = [name for name in baselines if name != spec]  # a model is not its own baseline
     rows = np.flatnonzero(dataset.usable)
     if len(rows) < 2:
         raise EvaluationError("the table has fewer than 2 rows with a label and every feature")

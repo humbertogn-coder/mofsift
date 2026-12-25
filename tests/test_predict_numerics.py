@@ -296,6 +296,21 @@ def test_the_bootstrap_is_reproducible_and_contains_the_value():
     assert 0.3 < first["mae"]["value"] < 0.5  # E|N(0, 0.5)| = 0.5 * sqrt(2 / pi) = 0.399
 
 
+def test_the_vectorised_bootstrap_equals_the_statistic_applied_to_each_resample():
+    """The six statistics are computed for all resamples at once; a wrapped copy goes one by one."""
+    rng = np.random.default_rng(1)
+    y = np.round(rng.normal(size=25), 1)  # rounded: ties, so that average ranks matter
+    p = np.round(y + rng.normal(scale=0.5, size=25), 1)
+    for name, statistic in metrics.STATISTICS.items():
+        fast = metrics.bootstrap_interval(statistic, p, y, n_resamples=300, seed=3)
+        slow = metrics.bootstrap_interval(lambda a, b, f=statistic: f(a, b), p, y, n_resamples=300, seed=3)
+        assert fast == pytest.approx(slow, rel=1e-12, abs=1e-12), name
+    # resamples in which a statistic is not defined are left out; too many of them: no interval
+    constant = np.array([1.0, 1.0, 1.0, 2.0])
+    assert metrics.bootstrap_interval(metrics.pearson, constant, constant, n_resamples=200) is None
+    assert metrics.bootstrap_interval(metrics.mae, [1.0], [2.0]) is None
+
+
 def test_comparison_with_a_baseline_on_the_same_rows():
     reference = np.arange(12.0)
     model = reference + 0.1
