@@ -83,6 +83,12 @@ def test_the_acquisition_score_does_not_read_a_missing_value_as_zero():
         {},
     )
     assert np.isnan(out).all()  # no flag, no group, no mean, no spread
+    # text is not a flag: "False" would count as true
+    with pytest.raises(ValueError, match="must be true or false, not 'False'"):
+        s.mofal_acquisition([0.7], [0.2], ["pcu"], ["False"], {})
+    assert s.mofal_acquisition([0.7, 0.7], [0.2, 0.2], ["pcu", "pcu"], [1, 0], {}) == pytest.approx(
+        [0.7, 0.2]
+    )
 
 
 def test_standardise():

@@ -125,6 +125,8 @@ def mofal_acquisition(
         if not pd.isna(group):
             novelty[i] = 1.0 / max(1, int(labels_per_group.get(str(group), 0)))
         if not pd.isna(outside):
+            if not isinstance(outside, (bool, np.bool_)) and outside not in (0, 1):
+                raise ValueError(f"the out-of-domain flag must be true or false, not {outside!r}")
             flag[i] = float(bool(outside))
     return mean - kappa * spread - alpha * novelty + beta * flag
 

@@ -417,6 +417,9 @@ def test_a_named_column_that_is_absent_is_a_clear_error(table):
         select_table(table, _settings(cost={"source": "column", "column": "core_h", "unit": "core_h"}))
     with pytest.raises(SelectError, match="does not hold numbers"):
         select_table(table, _settings(column="metal"))
+    flags = table.assign(prediction_sigma_tree=0.1, prediction_ood="no")
+    with pytest.raises(SelectError, match="the out-of-domain flag must be true or false, not 'no'"):
+        select_table(flags, _settings(strategy="mofal_acquisition"))
     with pytest.raises(SelectError, match="negative cost"):
         select_table(
             table.assign(c=-1.0), _settings(cost={"source": "column", "column": "c", "unit": "core_h"})
