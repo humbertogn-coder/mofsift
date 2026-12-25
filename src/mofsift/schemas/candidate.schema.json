@@ -1169,6 +1169,92 @@
         null
       ]
     },
+    "select_batch": {
+      "description": "Label of the batch (select.batch), for the rows in it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_batch_position": {
+      "description": "Order in which the rows of the batch were taken: forced rows first, then by rank under the constraints. Empty for rows outside the batch.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "select_cost": {
+      "description": "Cost of computing the row, from the source named in select.cost, in the unit of select_cost_unit. Empty when the source has no value for the row.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "select_cost_unit": {
+      "description": "Unit of select_cost (select.cost.unit).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_eligible": {
+      "description": "The row could be chosen: it passed the filters (unless select.require_filter_pass is false) and every condition of select.eligible.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "select_rank": {
+      "description": "Position of the row among the eligible rows that have a score, 1 for the best. Ties are broken by select.tie_break and then by the record ID.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "select_reason": {
+      "description": "Why the row is in the batch (its rank, or forced) or is not: not eligible and the condition, a missing value and the column, a cap that was reached and which, the budget, or the batch was full.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_score": {
+      "description": "Score of the strategy for the row, in the unit of the columns it is computed from. Whether smaller or larger is better depends on the strategy (docs/candidate-selection.md). Empty for a row that is not eligible or lacks a value the strategy needs.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "select_selected": {
+      "description": "The row is in the batch. false for a row that was considered and not chosen, and for a row that was not eligible; empty when the selection did not run.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "select_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_status": {
+      "description": "Whether the row took part in the selection: ok (ranked or forced), skipped (not eligible, or a value the strategy needs is missing) or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
+    "select_strategy": {
+      "description": "The strategy that produced the score (select.strategy).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "source": {
       "description": "Where the structure comes from: pormake or cifs.",
       "type": [

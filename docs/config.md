@@ -205,6 +205,68 @@ Optional rank-based summary of the score components. It is not a probability.
 | `score.aggregate.enabled` | true / false | `false` | Write the column score_aggregate. |
 | `score.aggregate.weights` | mapping of text to number | `{}` | Positive weight per component, e.g. {linker_sc: 1, precedent_linker: 1}. Only listed components count; precedent_node cannot be weighted. |
 
+## `select`
+
+Optional stage after filter: choose a batch among the eligible rows under a strategy and constraints. No row is removed; the choice and its reason are columns. Off by default.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.enabled` | true / false | `false` | true = 'mofsift run' runs the stage after filter and the export carries its columns; false = nothing changes. |
+| `select.strategy` | `greedy` \| `random` \| `lcb` \| `ucb` \| `maxmin` \| `pareto` \| `weighted_sum` \| `per_cost` \| `mofal_acquisition` | `greedy` | How the eligible rows are ranked: greedy (one column), random (seeded), lcb (mean - kappa \* spread, minimised), ucb (mean + kappa \* spread, maximised), maxmin (diversity in feature space), pareto (non-dominated sorting), weighted_sum (scalarised objectives), per_cost (benefit per unit cost, maximised), mofal_acquisition (the rule of the reference study). See docs/candidate-selection.md. |
+| `select.batch_size` | whole number \| `null` (>= 1) | `null` | Number of rows to choose. Required when enabled is true. |
+| `select.batch` | text | `batch-1` | Label of the batch, written to the column select_batch. |
+| `select.column` | text | `prediction` | The column greedy ranks by, and the benefit of per_cost (which must not be negative). |
+| `select.direction` | `minimise` \| `maximise` | `minimise` | For greedy: whether a smaller or a larger value of column is better. |
+| `select.mean_column` | text | `prediction` | Predicted value used by lcb, ucb and mofal_acquisition. |
+| `select.spread_column` | text \| `null` | `null` | Spread of the prediction used by lcb, ucb and mofal_acquisition. null = prediction_uncertainty for lcb and ucb, prediction_sigma_tree for mofal_acquisition. |
+| `select.ood_column` | text | `prediction_ood` | True/false column of mofal_acquisition: the row lies outside the applicability domain. |
+| `select.kappa` | number (>= 0) | `1.0` | Weight of the spread in lcb, ucb and mofal_acquisition. |
+| `select.seed` | whole number \| `null` (>= 0) | `null` | Seed of the strategy random. null = the seed at the top of the config. |
+| `select.normalisation` | `zscore` \| `range` \| `none` | `range` | How weighted_sum puts the objectives on one scale, over the ranked rows: range = (x - best) / (worst - best); zscore = (x - mean) / population standard deviation; none = as they are. |
+| `select.features` | list of text | `[]` | Numeric columns that span the feature space of maxmin. |
+| `select.standardisation` | `zscore` \| `range` \| `none` | `zscore` | How maxmin scales each feature before Euclidean distances are taken, over the ranked rows: zscore, range or none. A constant feature contributes nothing. |
+| `select.caps` | mapping of text to whole number | `{}` | Largest number of rows of the batch per value of a column, for any number of columns, e.g. {topology: 4, primary_metal: 2}. |
+| `select.forced` | list of text | `[]` | Record IDs taken first, in this order. They count toward the batch size, the caps and the budget and are not tested against the caps or the budget. |
+| `select.forced_not_eligible` | `error` \| `skip` | `error` | A forced row that is not eligible: error = stop and name it; skip = leave it out and say so in select_reason. |
+| `select.eligible` | list of text | `[]` | Conditions a row must satisfy to be considered, in the language of the filters, e.g. 'n_atoms &lt;= 160'. A row for which a condition is undecided is not eligible. |
+| `select.require_filter_pass` | true / false | `true` | Rows with filter_pass false are not eligible. false = the filters do not decide eligibility. |
+| `select.tie_break` | list of text | `[]` | Columns compared in ascending order when two rows have the same score. The record ID is always the last key, so the order is total. |
+
+## `select.objectives`
+
+One objective of the strategies pareto and weighted_sum.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.objectives.column` | text | **required** | A numeric column of the table. |
+| `select.objectives.direction` | `minimise` \| `maximise` | `minimise` | Whether a smaller or a larger value is better. |
+| `select.objectives.weight` | number (> 0) | `1.0` | Weight in weighted_sum (relative to the other objectives); unused by pareto. |
+
+## `select.acquisition`
+
+Settings of the strategy mofal_acquisition, the acquisition rule of the reference study: score = mean - kappa \* spread - alpha / max(1, N_group) + beta \* I_ood, lower is better.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.acquisition.alpha` | number (>= 0) | `0.3` | Bonus for groups with few labels, in the unit of the mean column. 0.3 in the study. |
+| `select.acquisition.beta` | number (>= 0) | `0.5` | Penalty for rows flagged as outside the applicability domain, in the unit of the mean column. 0.5 in the study. |
+| `select.acquisition.group_column` | text | `topology` | Column whose label counts enter the bonus (the net). |
+| `select.acquisition.labels_per_group` | mapping of text to whole number | `{}` | N_group: accepted labels already held per value of group_column, e.g. {pcu: 3, cds: 4}. A group that is not listed has none. The counts are fixed while a batch is chosen; 0 and 1 give the same bonus. |
+
+## `select.cost`
+
+Cost of computing one row (for example core-hours of a DFT calculation), and a budget.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.cost.source` | `none` \| `column` \| `power_law` | `none` | none = no cost; column = read it from a column of the table; power_law = coefficient \* size_column \*\* exponent with the coefficients given here. There are no default coefficients: a cost model has to be fitted to your own compute logs. |
+| `select.cost.column` | text \| `null` | `null` | The cost column (source: column). Missing stays missing. |
+| `select.cost.unit` | text \| `null` | `null` | Unit of the cost, e.g. core_h. Required when source is not none. |
+| `select.cost.coefficient` | number \| `null` (> 0) | `null` | Prefactor of the power law, in the cost unit (source: power_law). |
+| `select.cost.exponent` | number \| `null` | `null` | Exponent of the power law (source: power_law). |
+| `select.cost.size_column` | text | `n_atoms` | Column the power law is applied to (source: power_law). |
+| `select.cost.budget` | number \| `null` (> 0) | `null` | Largest summed cost of the batch, in the cost unit. A row that does not fit is passed over and the walk goes on; forced rows count and are not tested. null = no budget. |
+
 ## `export`
 
 The bundle written by the export: table, records for a viewer, structures, manifest.

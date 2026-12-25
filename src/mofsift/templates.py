@@ -120,6 +120,46 @@ filter:                      # a row is exported when every filter is true for i
   # - "topology in ['pcu', 'dia']"
   # - "lcd != None"          # == None / != None test for a value that was not computed
 
+# select:                    # optional: choose a batch among the rows that passed the filters
+#   enabled: true            # (docs/candidate-selection.md); no row is removed, the choice is a column
+#   strategy: lcb            # greedy | random | lcb | ucb | maxmin | pareto | weighted_sum | per_cost
+#                            # | mofal_acquisition (the rule of the reference study)
+#   batch_size: 8            # rows to choose
+#   batch: batch-1           # label written to select_batch
+#   column: prediction       # greedy: the column to rank by; per_cost: the benefit (never negative)
+#   direction: minimise      # greedy: minimise | maximise
+#   mean_column: prediction  # lcb, ucb, mofal_acquisition: the predicted value
+#   spread_column: null      # its spread; null = prediction_uncertainty (mofal_acquisition: prediction_sigma_tree)
+#   ood_column: prediction_ood    # mofal_acquisition: true/false, outside the applicability domain
+#   kappa: 1.0               # weight of the spread
+#   seed: null               # random: null = the seed at the top of this file
+#   objectives:              # pareto (two or more) and weighted_sum
+#     - column: prediction
+#       direction: minimise
+#       weight: 1.0          # weighted_sum only
+#   normalisation: range     # weighted_sum: range | zscore | none
+#   features: [density, lcd] # maxmin: the columns that span the feature space
+#   standardisation: zscore  # maxmin: zscore | range | none
+#   acquisition:             # mofal_acquisition: mean - kappa*spread - alpha/max(1, N_group) + beta*I_ood
+#     alpha: 0.3
+#     beta: 0.5
+#     group_column: topology
+#     labels_per_group: {}   # accepted labels already held per group, e.g. {pcu: 3, cds: 4}
+#   caps: {topology: 4, primary_metal: 2}   # most rows of the batch per value of a column
+#   forced: []               # record IDs taken first; they count toward the caps and are not tested
+#   forced_not_eligible: error    # error | skip
+#   eligible: ["n_atoms <= 160"]  # conditions in the language of the filters
+#   require_filter_pass: true     # rows with filter_pass false are not eligible
+#   tie_break: []            # columns compared when scores are equal; the record ID is always last
+#   cost:                    # cost of computing a row, and a budget for the batch
+#     source: none           # none | column | power_law (coefficient * size_column ** exponent)
+#     column: null           # source: column
+#     unit: core_h           # required with a source
+#     coefficient: null      # source: power_law; fit it to your own compute logs, there is no default
+#     exponent: null
+#     size_column: n_atoms
+#     budget: null           # largest summed cost of the batch
+
 export:                      # the bundle: table + records for a viewer + structures + manifest
   # out_dir: export/demo_irmof   # default: export/<project>, next to this file
   viewer_bundle: true        # write candidates.json (the rows as JSON records)

@@ -257,3 +257,22 @@ Guide: [export.md](export.md).
 | `filter_rejected_by` | string |  | The filters the row did not satisfy, with the missing columns when undecided. |
 | `filter_status` | string |  | Whether the filters were applied: ok, skipped or failed. |
 | `filter_skip_reason` | string |  | Why, when the status is not ok. |
+
+## select: candidate selection (optional)
+
+Guide: [candidate-selection.md](candidate-selection.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `select_selected` | boolean |  | The row is in the batch. false for a row that was considered and not chosen, and for a row that was not eligible; empty when the selection did not run. |
+| `select_eligible` | boolean |  | The row could be chosen: it passed the filters (unless select.require_filter_pass is false) and every condition of select.eligible. |
+| `select_score` | number |  | Score of the strategy for the row, in the unit of the columns it is computed from. Whether smaller or larger is better depends on the strategy (docs/candidate-selection.md). Empty for a row that is not eligible or lacks a value the strategy needs. |
+| `select_rank` | integer |  | Position of the row among the eligible rows that have a score, 1 for the best. Ties are broken by select.tie_break and then by the record ID. |
+| `select_batch_position` | integer |  | Order in which the rows of the batch were taken: forced rows first, then by rank under the constraints. Empty for rows outside the batch. |
+| `select_strategy` | string |  | The strategy that produced the score (select.strategy). |
+| `select_batch` | string |  | Label of the batch (select.batch), for the rows in it. |
+| `select_reason` | string |  | Why the row is in the batch (its rank, or forced) or is not: not eligible and the condition, a missing value and the column, a cap that was reached and which, the budget, or the batch was full. |
+| `select_cost` | number |  | Cost of computing the row, from the source named in select.cost, in the unit of select_cost_unit. Empty when the source has no value for the row. |
+| `select_cost_unit` | string |  | Unit of select_cost (select.cost.unit). |
+| `select_status` | string |  | Whether the row took part in the selection: ok (ranked or forced), skipped (not eligible, or a value the strategy needs is missing) or failed. |
+| `select_skip_reason` | string |  | Why, when the status is not ok. |

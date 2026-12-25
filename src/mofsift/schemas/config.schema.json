@@ -1,5 +1,42 @@
 {
   "$defs": {
+    "AcquisitionConfig": {
+      "additionalProperties": false,
+      "description": "Settings of the strategy mofal_acquisition, the acquisition rule of the reference study:\nscore = mean - kappa * spread - alpha / max(1, N_group) + beta * I_ood, lower is better.",
+      "properties": {
+        "alpha": {
+          "default": 0.3,
+          "description": "Bonus for groups with few labels, in the unit of the mean column. 0.3 in the study.",
+          "minimum": 0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "beta": {
+          "default": 0.5,
+          "description": "Penalty for rows flagged as outside the applicability domain, in the unit of the mean column. 0.5 in the study.",
+          "minimum": 0,
+          "title": "Beta",
+          "type": "number"
+        },
+        "group_column": {
+          "default": "topology",
+          "description": "Column whose label counts enter the bonus (the net).",
+          "minLength": 1,
+          "title": "Group Column",
+          "type": "string"
+        },
+        "labels_per_group": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "N_group: accepted labels already held per value of group_column, e.g. {pcu: 3, cds: 4}. A group that is not listed has none. The counts are fixed while a batch is chosen; 0 and 1 give the same bonus.",
+          "title": "Labels Per Group",
+          "type": "object"
+        }
+      },
+      "title": "AcquisitionConfig",
+      "type": "object"
+    },
     "AggregateConfig": {
       "additionalProperties": false,
       "description": "Optional rank-based summary of the score components. It is not a probability.",
@@ -101,6 +138,99 @@
         }
       },
       "title": "ChemistryConfig",
+      "type": "object"
+    },
+    "CostConfig": {
+      "additionalProperties": false,
+      "description": "Cost of computing one row (for example core-hours of a DFT calculation), and a budget.",
+      "properties": {
+        "budget": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Largest summed cost of the batch, in the cost unit. A row that does not fit is passed over and the walk goes on; forced rows count and are not tested. null = no budget.",
+          "title": "Budget"
+        },
+        "coefficient": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Prefactor of the power law, in the cost unit (source: power_law).",
+          "title": "Coefficient"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The cost column (source: column). Missing stays missing.",
+          "title": "Column"
+        },
+        "exponent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exponent of the power law (source: power_law).",
+          "title": "Exponent"
+        },
+        "size_column": {
+          "default": "n_atoms",
+          "description": "Column the power law is applied to (source: power_law).",
+          "minLength": 1,
+          "title": "Size Column",
+          "type": "string"
+        },
+        "source": {
+          "default": "none",
+          "description": "none = no cost; column = read it from a column of the table; power_law = coefficient * size_column ** exponent with the coefficients given here. There are no default coefficients: a cost model has to be fitted to your own compute logs.",
+          "enum": [
+            "none",
+            "column",
+            "power_law"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unit of the cost, e.g. core_h. Required when source is not none.",
+          "title": "Unit"
+        }
+      },
+      "title": "CostConfig",
       "type": "object"
     },
     "DescribeConfig": {
@@ -509,6 +639,40 @@
       "title": "LinkersConfig",
       "type": "object"
     },
+    "ObjectiveConfig": {
+      "additionalProperties": false,
+      "description": "One objective of the strategies pareto and weighted_sum.",
+      "properties": {
+        "column": {
+          "description": "A numeric column of the table.",
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "direction": {
+          "default": "minimise",
+          "description": "Whether a smaller or a larger value is better.",
+          "enum": [
+            "minimise",
+            "maximise"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "weight": {
+          "default": 1.0,
+          "description": "Weight in weighted_sum (relative to the other objectives); unused by pareto.",
+          "exclusiveMinimum": 0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column"
+      ],
+      "title": "ObjectiveConfig",
+      "type": "object"
+    },
     "QCConfig": {
       "additionalProperties": false,
       "description": "Thresholds of the built-in structural checks (distances in angstrom).",
@@ -802,6 +966,215 @@
       "title": "ScoreConfig",
       "type": "object"
     },
+    "SelectConfig": {
+      "additionalProperties": false,
+      "description": "Optional stage after filter: choose a batch among the eligible rows under a strategy and\nconstraints. No row is removed; the choice and its reason are columns. Off by default.",
+      "properties": {
+        "acquisition": {
+          "$ref": "#/$defs/AcquisitionConfig"
+        },
+        "batch": {
+          "default": "batch-1",
+          "description": "Label of the batch, written to the column select_batch.",
+          "minLength": 1,
+          "title": "Batch",
+          "type": "string"
+        },
+        "batch_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of rows to choose. Required when enabled is true.",
+          "title": "Batch Size"
+        },
+        "caps": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Largest number of rows of the batch per value of a column, for any number of columns, e.g. {topology: 4, primary_metal: 2}.",
+          "title": "Caps",
+          "type": "object"
+        },
+        "column": {
+          "default": "prediction",
+          "description": "The column greedy ranks by, and the benefit of per_cost (which must not be negative).",
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "cost": {
+          "$ref": "#/$defs/CostConfig"
+        },
+        "direction": {
+          "default": "minimise",
+          "description": "For greedy: whether a smaller or a larger value of column is better.",
+          "enum": [
+            "minimise",
+            "maximise"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "eligible": {
+          "description": "Conditions a row must satisfy to be considered, in the language of the filters, e.g. 'n_atoms <= 160'. A row for which a condition is undecided is not eligible.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Eligible",
+          "type": "array"
+        },
+        "enabled": {
+          "default": false,
+          "description": "true = 'mofsift run' runs the stage after filter and the export carries its columns; false = nothing changes.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "features": {
+          "description": "Numeric columns that span the feature space of maxmin.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "forced": {
+          "description": "Record IDs taken first, in this order. They count toward the batch size, the caps and the budget and are not tested against the caps or the budget.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Forced",
+          "type": "array"
+        },
+        "forced_not_eligible": {
+          "default": "error",
+          "description": "A forced row that is not eligible: error = stop and name it; skip = leave it out and say so in select_reason.",
+          "enum": [
+            "error",
+            "skip"
+          ],
+          "title": "Forced Not Eligible",
+          "type": "string"
+        },
+        "kappa": {
+          "default": 1.0,
+          "description": "Weight of the spread in lcb, ucb and mofal_acquisition.",
+          "minimum": 0,
+          "title": "Kappa",
+          "type": "number"
+        },
+        "mean_column": {
+          "default": "prediction",
+          "description": "Predicted value used by lcb, ucb and mofal_acquisition.",
+          "minLength": 1,
+          "title": "Mean Column",
+          "type": "string"
+        },
+        "normalisation": {
+          "default": "range",
+          "description": "How weighted_sum puts the objectives on one scale, over the ranked rows: range = (x - best) / (worst - best); zscore = (x - mean) / population standard deviation; none = as they are.",
+          "enum": [
+            "zscore",
+            "range",
+            "none"
+          ],
+          "title": "Normalisation",
+          "type": "string"
+        },
+        "objectives": {
+          "description": "The objectives of pareto (two or more) and weighted_sum.",
+          "items": {
+            "$ref": "#/$defs/ObjectiveConfig"
+          },
+          "title": "Objectives",
+          "type": "array"
+        },
+        "ood_column": {
+          "default": "prediction_ood",
+          "description": "True/false column of mofal_acquisition: the row lies outside the applicability domain.",
+          "minLength": 1,
+          "title": "Ood Column",
+          "type": "string"
+        },
+        "require_filter_pass": {
+          "default": true,
+          "description": "Rows with filter_pass false are not eligible. false = the filters do not decide eligibility.",
+          "title": "Require Filter Pass",
+          "type": "boolean"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seed of the strategy random. null = the seed at the top of the config.",
+          "title": "Seed"
+        },
+        "spread_column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spread of the prediction used by lcb, ucb and mofal_acquisition. null = prediction_uncertainty for lcb and ucb, prediction_sigma_tree for mofal_acquisition.",
+          "title": "Spread Column"
+        },
+        "standardisation": {
+          "default": "zscore",
+          "description": "How maxmin scales each feature before Euclidean distances are taken, over the ranked rows: zscore, range or none. A constant feature contributes nothing.",
+          "enum": [
+            "zscore",
+            "range",
+            "none"
+          ],
+          "title": "Standardisation",
+          "type": "string"
+        },
+        "strategy": {
+          "default": "greedy",
+          "description": "How the eligible rows are ranked: greedy (one column), random (seeded), lcb (mean - kappa * spread, minimised), ucb (mean + kappa * spread, maximised), maxmin (diversity in feature space), pareto (non-dominated sorting), weighted_sum (scalarised objectives), per_cost (benefit per unit cost, maximised), mofal_acquisition (the rule of the reference study). See docs/candidate-selection.md.",
+          "enum": [
+            "greedy",
+            "random",
+            "lcb",
+            "ucb",
+            "maxmin",
+            "pareto",
+            "weighted_sum",
+            "per_cost",
+            "mofal_acquisition"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        },
+        "tie_break": {
+          "description": "Columns compared in ascending order when two rows have the same score. The record ID is always the last key, so the order is total.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Tie Break",
+          "type": "array"
+        }
+      },
+      "title": "SelectConfig",
+      "type": "object"
+    },
     "StrainConfig": {
       "additionalProperties": false,
       "description": "Linker strain. Reserved: not available in this version.",
@@ -985,6 +1358,9 @@
       "minimum": 0,
       "title": "Seed",
       "type": "integer"
+    },
+    "select": {
+      "$ref": "#/$defs/SelectConfig"
     },
     "tools": {
       "$ref": "#/$defs/ToolsConfig"

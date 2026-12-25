@@ -1,7 +1,7 @@
 """Command-line interface.
 
 ``init`` and ``doctor``; one command per stage (``generate``, ``qc``, ``describe``, ``score``,
-``filter``, ``export``) and ``run`` for all of them; ``validate`` and ``merge`` for bundles.
+``filter``, ``select``, ``export``) and ``run`` for all of them; ``validate`` and ``merge`` for bundles.
 
 Exit codes: 0 = done; 1 = a stage could not run, or a bundle is not valid; 2 = the config
 is invalid or names something that does not exist.
@@ -27,6 +27,7 @@ from mofsift.plan import StagePlan, plan_stages
 from mofsift.runner import (
     ExportOutcome,
     InvalidFilterError,
+    InvalidSelectionError,
     Run,
     RunnerError,
     StageOutcome,
@@ -38,6 +39,8 @@ from mofsift.runner import (
     run_generate,
     run_qc,
     run_score,
+    run_select,
+    selection_lines,
 )
 from mofsift.templates import EXAMPLE_CONFIG
 from mofsift.tools import ToolStatus, default_tools
@@ -440,6 +443,37 @@ def filter_command(config: Path = _CONFIG_ARG) -> None:
     _do_filter(_load_run(config))
 
 
+def _do_select(run_: Run) -> StageOutcome:
+    try:
+        outcome = run_select(run_)
+    except (InvalidFilterError, InvalidSelectionError) as err:
+        typer.echo(f"{run_.config_path}: {err}", err=True)
+        raise typer.Exit(code=2) from err
+    except RunnerError as err:
+        typer.echo(f"select cannot run: {err}", err=True)
+        raise typer.Exit(code=1) from err
+    n, details = len(outcome.table), outcome.details
+    if not details.get("enabled"):
+        typer.echo(f"select: disabled in the config (select.enabled: false); no row of {n} was chosen")
+    else:
+        typer.echo(
+            f"select: {n} row(s): {details['selected']} of {details['batch_size']} selected "
+            f"for {details['batch']}"
+        )
+        for line in selection_lines(details):
+            typer.echo(f"    {line}")
+    typer.echo(f"  table: {outcome.path}")
+    for warning in outcome.warnings:
+        typer.echo(f"WARNING: {warning}", err=True)
+    return outcome
+
+
+@app.command(name="select")
+def select_command(config: Path = _CONFIG_ARG) -> None:
+    """Choose a batch among the rows that passed the filters (no row is removed)."""
+    _do_select(_load_run(config))
+
+
 def _do_export(run_: Run, out: Path | None, force: bool) -> ExportOutcome:
     try:
         outcome = run_export(run_, out, force=force)
@@ -558,7 +592,7 @@ def merge(
 
 @app.command(name="run")
 def run_all(config: Path = _CONFIG_ARG, force: bool = _FORCE_OPT, quiet: bool = _QUIET_OPT) -> None:
-    """Run every stage in order: generate, qc, describe, score, filter, export."""
+    """Run every stage in order: generate, qc, describe, score, filter, export (and select, if enabled)."""
     run_ = _load_run(config)
     # A filter that names an unknown column, or an export that cannot be written, would only
     # show after the long stages; check both before starting.
@@ -572,6 +606,8 @@ def run_all(config: Path = _CONFIG_ARG, force: bool = _FORCE_OPT, quiet: bool = 
     _do_describe(run_, SUBSTAGES, None, False, quiet)
     _do_score(run_)
     _do_filter(run_)
+    if run_.cfg.select.enabled:
+        _do_select(run_)
     _do_export(run_, None, False)
 
 
