@@ -15,6 +15,8 @@ import pandas as pd
 
 from mofsift.chemistry.columns import COLUMN_SPECS as _CHEMISTRY_COLUMNS
 from mofsift.chemistry.columns import GROUP as _CHEMISTRY_GROUP
+from mofsift.predict.columns import COLUMN_SPECS as _PREDICT_COLUMNS
+from mofsift.predict.columns import GROUP as _PREDICT_GROUP
 
 ID_DESCRIPTION = (
     "Record ID; the key of the table. It depends only on what defines the candidate: it identifies "
@@ -400,6 +402,11 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     ),
     "score_notes": ColumnInfo("score", "Why a component is empty for this row."),
     **_status("score", "at least one component was computed"),
+    # ------------------------------------------ predict (optional; mofsift.predict.columns)
+    **{
+        name: ColumnInfo(_PREDICT_GROUP, description, unit)
+        for name, (_, unit, description) in _PREDICT_COLUMNS.items()
+    },
     # -------------------------------------------------------------- filter
     "filter_pass": ColumnInfo(
         "filter", "The row satisfies every filter of the config. Empty when there are no filters."

@@ -23,6 +23,7 @@ def test_descriptions_are_complete():
         "describe.geometry",
         "describe.xtb",
         "score",
+        "predict",
         "filter",
     }
     for name, info in COLUMN_INFO.items():

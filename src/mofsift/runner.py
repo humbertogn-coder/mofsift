@@ -28,21 +28,31 @@ from mofsift.describe.xtb import table_notices as xtb_table_notices
 from mofsift.filters import FilterError
 from mofsift.io.tables import TableError, read_table, sha256_file, stage_table_path, write_table
 from mofsift.plan import plan_stages
+from mofsift.predict import stage as predict_stage
 from mofsift.stages import status_counts
 
 IMPLEMENTED = ("generate", "qc", "describe", "score", "filter", "export")
 """Stages that this version can run, in order."""
 TABLE_STAGES = ("generate", "qc", "describe", "score", "filter")
-"""The stages that write a working table, in order: each one reads the table before it."""
+"""The stages that always write a working table, in order: each one reads the table before it."""
 RUN_LOG = "run.log"
 _STAGE_SECTIONS: dict[str, str] = {
     "generate": "'seed' or 'generate'",
     "qc": "'qc'",
     "describe": "'describe' (or tools.zeopp)",
     "score": "'score'",
+    "predict": "'predict'",
     "filter": "'filter'",
 }
 """The part of the config each stage reads, as it is named in a warning."""
+
+
+def table_stages(cfg: Config) -> tuple[str, ...]:
+    """The table stages of a config, in order: ``predict`` stands between score and filter when it is on."""
+    if not cfg.predict.enabled:
+        return TABLE_STAGES
+    at = TABLE_STAGES.index(score.STAGE) + 1
+    return (*TABLE_STAGES[:at], predict_stage.STAGE, *TABLE_STAGES[at:])
 
 
 class RunnerError(RuntimeError):
@@ -396,12 +406,61 @@ def run_score(run: Run) -> StageOutcome:
     return outcome
 
 
-def run_filter(run: Run) -> StageOutcome:
-    """Mark the rows that satisfy the filters of the config. No row is removed."""
+def run_predict(run: Run, *, loaded: Any = None) -> StageOutcome:
+    """Add the predictions of the model of the config to the score table (``predict.enabled``)."""
     source = stage_table_path(run.workdir, score.STAGE)
+    if not run.cfg.predict.enabled:
+        raise RunnerError(
+            "predict is disabled in the config; set predict.enabled: true and predict.model to use it"
+        )
     if not source.exists():
         raise RunnerError(
             f"{source} does not exist; run 'mofsift score {run.config_path}' first "
+            "(or 'mofsift run' for all stages)"
+        )
+    try:
+        result = predict_stage.run(
+            read_table(source), run.cfg, run.workdir, config_dir=run.config_dir, loaded=loaded
+        )
+    except predict_stage.PredictStageError as err:
+        raise RunnerError(str(err)) from err
+    except (TableError, ValueError) as err:
+        raise RunnerError(f"{source}: {err}") from err
+    path = write_table(result.table, stage_table_path(run.workdir, predict_stage.STAGE))
+    outcome = StageOutcome(
+        stage=predict_stage.STAGE,
+        table=result.table,
+        path=path,
+        counts=status_counts(result.table, predict_stage.STAGE),
+        notes=result.notes,
+        details={**result.details, "input_sha256": sha256_file(source)},
+    )
+    libraries = result.details["model"]["libraries"]  # what wrote the model, and what applied it
+    tools = {"scikit-learn": _version("scikit-learn"), "numpy": _version("numpy")}
+    outcome.details["model"]["applied_with"] = dict(tools)
+    _write_meta(run, outcome, tools if libraries.get("scikit-learn") else {})
+    model = result.details["model"]
+    log_event(
+        run,
+        f"predict: {len(result.table)} rows, {_counts_text(outcome.counts)}; model {model['label']} "
+        f"({model['target']}, {model['unit']}); {result.details['out_of_domain']} out of domain",
+    )
+    for note in result.notes:
+        log_event(run, f"predict: note: {note}")
+    return outcome
+
+
+def run_filter(run: Run) -> StageOutcome:
+    """Mark the rows that satisfy the filters of the config. No row is removed.
+
+    The filters read the predict table when ``predict.enabled`` is true (so that they can use
+    the prediction columns) and the score table otherwise.
+    """
+    before = predict_stage.STAGE if run.cfg.predict.enabled else score.STAGE
+    source = stage_table_path(run.workdir, before)
+    if not source.exists():
+        raise RunnerError(
+            f"{source} does not exist; run 'mofsift {before} {run.config_path}' first "
             "(or 'mofsift run' for all stages)"
         )
     try:
@@ -454,7 +513,7 @@ class ExportOutcome:
 def read_stage_metas(run: Run) -> dict[str, dict[str, Any]]:
     """The ``.meta.json`` record of every table stage that has one."""
     metas: dict[str, dict[str, Any]] = {}
-    for stage in TABLE_STAGES:
+    for stage in table_stages(run.cfg):
         path = stage_table_path(run.workdir, stage).with_suffix(".meta.json")
         try:
             meta = json.loads(path.read_text(encoding="utf-8"))
@@ -469,7 +528,7 @@ def chain_warnings(run: Run, metas: dict[str, dict[str, Any]]) -> list[str]:
     """What is out of step in the work folder: a table older than its input or than the config."""
     warnings: list[str] = []
     previous: Path | None = None
-    for stage in TABLE_STAGES:
+    for stage in table_stages(run.cfg):
         table = stage_table_path(run.workdir, stage)
         meta = metas.get(stage)
         if not table.exists():
@@ -492,7 +551,8 @@ def chain_warnings(run: Run, metas: dict[str, dict[str, Any]]) -> list[str]:
                     "and the stages after it again"
                 )
         previous = table
-    return warnings
+    changed_model = predict_stage.model_warning(run.cfg, run.config_dir, metas.get(predict_stage.STAGE))
+    return [*warnings, changed_model] if changed_model else warnings
 
 
 def _stays_inside(relative: str) -> bool:
@@ -566,7 +626,7 @@ def run_export(run: Run, out_dir: str | Path | None = None, *, force: bool = Fal
             config=cfg.model_dump(mode="json"),
             config_hash=cfg.config_hash(),
             filters=reports,
-            stages=[metas[s] for s in TABLE_STAGES if s in metas],
+            stages=[metas[s] for s in table_stages(cfg) if s in metas],
             tools=tools,
             third_party=third_party,
             warnings=warnings,
