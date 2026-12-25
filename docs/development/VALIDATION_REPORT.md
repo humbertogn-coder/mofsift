@@ -38,4 +38,20 @@ data. A feature can be the first without the second. Details are on the pages na
 - The `mace` backend: no model was ever loaded.
 - Everything on Windows, macOS, WSL and a cluster; the Zeo++ binary; the CI workflow of this branch.
 
-TESTS_PLACEHOLDER
+## Tests
+
+Linux, 2026-12-25, after the last change of code. "Core" runs without any optional tool.
+
+| Tier | Environment | Result |
+|---|---|---|
+| Core | Python 3.12 with PORMAKE, pyzeo, tblite, scikit-learn | 1358 passed, 16 skipped |
+| Core, installed as in CI (`.[dev]`) | Python 3.11, 3.12, 3.13 | 1298 passed, 34 skipped, each |
+| Core | Python 3.12, pandas 2.2.3, scikit-learn | 1357 passed, 17 skipped |
+| External tools (PORMAKE, pyzeo, tblite) | Python 3.12 | 31 passed |
+| `relax` (chgnet 0.4.2, CPU) | Python 3.12 | 5 passed, 5 skipped (files that need scikit-learn) |
+| `reference` (checkout of the study) | Python 3.12 | 15 passed, 1 skipped (needs `qmof.csv`) |
+| The same with `qmof.csv` (`tests/test_bench_reproduce.py`) | Python 3.12 | passed |
+| `ruff check`, `ruff format --check` | ruff 0.17.8 | clean |
+| Build | hatchling 1.27.0 | wheel and sdist, `twine check` passed |
+
+Skipped tests need a package or a data set that the environment does not have; the reasons are printed.
