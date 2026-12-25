@@ -103,6 +103,13 @@
         "null"
       ]
     },
+    "describe_composition_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "describe_composition_skip_reason": {
       "description": "Why, when the status is not ok.",
       "type": [
@@ -117,6 +124,27 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "describe_geometry_backend": {
+      "description": "Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_geometry_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_geometry_origin": {
+      "description": "Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it.",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "describe_geometry_skip_reason": {
@@ -135,6 +163,27 @@
         null
       ]
     },
+    "describe_relax_backend": {
+      "description": "Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_relax_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_relax_origin": {
+      "description": "Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "describe_relax_skip_reason": {
       "description": "Why, when the status is not ok.",
       "type": [
@@ -149,6 +198,27 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "describe_xtb_backend": {
+      "description": "Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_xtb_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_xtb_origin": {
+      "description": "Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it.",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "describe_xtb_skip_reason": {

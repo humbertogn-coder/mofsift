@@ -65,6 +65,38 @@ and in the `_skip_reason` column. The usual ones:
 | `no structure` | The structure was not built; look at `generate_skip_reason` |
 | the tool is not installed | Install it, or compute that stage on another machine ([running.md](running.md)) |
 
+**A row says `failed`.** The reason is in `describe_<sub-stage>_skip_reason` and its kind in
+`describe_<sub-stage>_failure_category` ([describe.md](describe.md#failures-and-retries)). A
+failure is stored and not repeated by itself. What to do, by category:
+
+| Category | What to do |
+|---|---|
+| `timeout` | Raise `timeout_minutes` of the sub-stage and run `mofsift describe` again: failures stopped by a shorter limit are then computed again |
+| `memory_error` | Give the job more memory, then `mofsift describe config.yaml --retry-reason memory_error` |
+| `missing_dependency` | Repair the installation (`mofsift doctor`), then `--retry-reason missing_dependency` |
+| `electronic_nonconvergence` | Raise `describe.xtb.max_iterations` or the electronic temperature; a changed setting is a new calculation |
+| `interrupted` | Nothing: the next `mofsift describe` computes it |
+| `invalid_structure` | Look at the structure file; `generate_skip_reason` and `qc_reasons` may already say what is wrong |
+| `backend_failure`, `geometry_nonconvergence`, `unknown` | Read the reason. `--retry-failed` tries again, up to `describe.retry.max_attempts` times per structure |
+
+**`not retried: describe.retry.max_attempts (3) is reached`** The structure has failed that
+often with these settings, so `--retry-failed` and `--retry-reason` leave it alone. Raise
+`describe.retry.max_attempts`, or use `--force`.
+
+**`the stored result cannot be used: ...`** A file in `work/describe/` is damaged or was edited:
+it is not valid JSON, a value has the wrong type, or its checksum no longer agrees. The row is
+`failed` where the result cannot be computed again; where it can, `mofsift describe` computes it
+again by itself. Do not edit these files by hand.
+
+**`WARNING: describe.xtb: ... row(s) come from stored results without provenance`** The work
+folder was written by an earlier version of mofsift. The results are used and marked
+`no_provenance`; nothing needs to be done ([migration.md](migration.md)).
+
+**`WARNING: ... the values come from 2 backends or backend versions`** Part of the table was
+computed with another version of a tool. The column `describe_<sub-stage>_backend` says which
+rows. To have one version throughout, compute the old rows again with
+`describe.reuse.backend_changed: recompute` ([reproducibility.md](reproducibility.md)).
+
 **Few or no rows are exported.** Look at `filter_rejected_by` in `work/05_filter.csv` before you
 conclude that nothing qualifies. A filter that needs a value which was not computed is
 *undecided* and the row does not pass; the cell then ends with `[missing: ...]` and names the

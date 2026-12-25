@@ -273,6 +273,58 @@ class RelaxConfig(_Model):
     )
 
 
+StoredResultPolicy = Literal["recompute", "keep", "reject"]
+"""What is done with a stored result that the present method would not produce in the same way.
+
+``keep`` uses it as an archived result, marked as such; ``recompute`` computes it again when the
+call can (tool installed, sub-stage asked for) and uses the archived result until then;
+``reject`` never uses it."""
+
+
+class ReuseConfig(_Model):
+    """Which stored results of relaxation, pore geometry and xTB are reused (see docs/reproducibility.md)."""
+
+    algorithm_changed: StoredResultPolicy = Field(
+        "recompute",
+        description="A result made by an older algorithm version of the sub-stage. recompute = compute "
+        "it again when the tool is installed and the sub-stage is asked for, and show the archived "
+        "result until then; keep = always show the archived result; reject = never show it.",
+    )
+    backend_changed: StoredResultPolicy = Field(
+        "keep",
+        description="A result made by another backend, or another version of it, than the one "
+        "installed here. keep = use it (the column describe_<sub-stage>_backend and the manifest say "
+        "what produced it); recompute and reject as for algorithm_changed.",
+    )
+    model_changed: StoredResultPolicy = Field(
+        "recompute",
+        description="A relaxation made with a model that the installed package does not hold (another "
+        "version or another checksum of the weights). Values as for algorithm_changed.",
+    )
+    no_provenance: StoredResultPolicy = Field(
+        "keep",
+        description="A result stored by a version of mofsift that recorded no provenance. keep = use "
+        "it, marked no_provenance; recompute and reject as for algorithm_changed.",
+    )
+    backend_missing: Literal["keep", "reject"] = Field(
+        "keep",
+        description="A result whose backend is not installed on this machine, so that nothing can be "
+        "compared. keep = use it (tables can be assembled without the tools); reject = do not.",
+    )
+
+
+class RetryConfig(_Model):
+    """Limits of 'mofsift describe --retry-failed' and '--retry-reason'."""
+
+    max_attempts: int = Field(
+        3,
+        ge=1,
+        description="Largest number of failed attempts per structure, sub-stage and settings, the "
+        "first one included. When it is reached, --retry-failed and --retry-reason leave the failure "
+        "as it is and say so; --force computes it again all the same. Interrupted attempts do not count.",
+    )
+
+
 class DescribeConfig(_Model):
     """Descriptors added to every candidate: composition, pore geometry and xTB proxies."""
 
@@ -290,6 +342,8 @@ class DescribeConfig(_Model):
     relax: RelaxConfig = Field(default_factory=RelaxConfig)
     geometry: GeometryConfig = Field(default_factory=GeometryConfig)
     xtb: XtbConfig = Field(default_factory=XtbConfig)
+    reuse: ReuseConfig = Field(default_factory=ReuseConfig)
+    retry: RetryConfig = Field(default_factory=RetryConfig)
 
 
 class StrainConfig(_Model):

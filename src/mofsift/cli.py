@@ -18,7 +18,7 @@ import typer
 
 from mofsift import __version__
 from mofsift.config import Config, ConfigError, load_config, valid_project_name
-from mofsift.describe import SUBSTAGES, parse_block, parse_only
+from mofsift.describe import FAILURE_CATEGORIES, SUBSTAGES, Retry, parse_block, parse_categories, parse_only
 from mofsift.export import BundleError, MergeError, merge_bundles, validate_bundle
 from mofsift.generate import GenerateError
 from mofsift.generate import preview as preview_generate
@@ -31,6 +31,7 @@ from mofsift.runner import (
     RunnerError,
     StageOutcome,
     relax_summary_text,
+    reuse_lines,
     run_describe,
     run_export,
     run_filter,
@@ -267,11 +268,24 @@ def _describe_progress(quiet: bool):
     return show
 
 
-def _do_describe(run_: Run, only: tuple[str, ...], block: tuple[int, int] | None, force: bool, quiet: bool):
+def _do_describe(
+    run_: Run,
+    only: tuple[str, ...],
+    block: tuple[int, int] | None,
+    force: bool,
+    quiet: bool,
+    retry: Retry | None = None,
+):
     available = {t.name: t.check()[0] for t in default_tools(run_.cfg.tools)}
     try:
         outcome = run_describe(
-            run_, available, only=only, block=block, force=force, progress=_describe_progress(quiet)
+            run_,
+            available,
+            only=only,
+            block=block,
+            force=force,
+            progress=_describe_progress(quiet),
+            retry=retry,
         )
     except RunnerError as err:
         typer.echo(f"describe cannot run: {err}", err=True)
@@ -285,6 +299,8 @@ def _do_describe(run_: Run, only: tuple[str, ...], block: tuple[int, int] | None
         typer.echo(line)
         if rep.get("summary"):
             typer.echo(f"    {relax_summary_text(rep['summary'])}")
+        for extra in reuse_lines(rep):
+            typer.echo(f"    {extra}")
         for reason, count in rep["reasons"].items():
             typer.echo(f"    {count} x {reason}")
     if outcome.written:
@@ -297,7 +313,9 @@ def _do_describe(run_: Run, only: tuple[str, ...], block: tuple[int, int] | None
     for warning in outcome.warnings:
         typer.echo("", err=True)
         typer.echo(f"WARNING: {warning}", err=True)
-        if warning.startswith("describe.relax "):
+        if " did not run: " not in warning:
+            typer.echo("         See docs/reproducibility.md.", err=True)
+        elif warning.startswith("describe.relax "):
             typer.echo(
                 "         No structure was relaxed, so pore geometry and xTB used the structures as\n"
                 "         built (descriptor_structure says so). See docs/relax.md.",
@@ -341,15 +359,28 @@ def describe_command(
         help="I/N: compute only block I of N (for cluster job arrays). The table is not written.",
     ),
     force: bool = typer.Option(False, "--force", help="Compute again instead of reusing stored results."),
+    retry_failed: bool = typer.Option(
+        False,
+        "--retry-failed",
+        help="Compute the stored failures again (not the successful results), within "
+        "describe.retry.max_attempts. Applies to the sub-stages of --only and the rows of --block.",
+    ),
+    retry_reason: list[str] = typer.Option(
+        None,
+        "--retry-reason",
+        help="Like --retry-failed, for failures of these categories only; comma separated or "
+        f"repeated: {', '.join(FAILURE_CATEGORIES)}.",
+    ),
     quiet: bool = _QUIET_OPT,
 ) -> None:
     """Add composition, pore geometry (Zeo++) and xTB descriptors; relax first if the config says so."""
     try:
         chosen, part = parse_only(only), parse_block(block)
+        retry = Retry(failed=retry_failed, categories=parse_categories(retry_reason))
     except ValueError as err:
         typer.echo(str(err), err=True)
         raise typer.Exit(code=2) from err
-    _do_describe(_load_run(config), chosen, part, force, quiet)
+    _do_describe(_load_run(config), chosen, part, force, quiet, retry=retry)
 
 
 def _do_score(run_: Run) -> StageOutcome:

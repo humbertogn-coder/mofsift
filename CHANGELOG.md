@@ -4,6 +4,54 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
+<!-- P1-STORE -->
+### Added
+- Stored results of relaxation, pore geometry and xTB carry their provenance: checksum of the
+  structure file, settings, algorithm version of the sub-stage, backend and backend version as
+  installed where the calculation ran, the CHGNet model with the checksum of its checkpoint
+  file, library versions, mofsift and Python version, platform, thread settings, time and
+  duration, and a checksum of the record itself. `docs/reproducibility.md` describes the record.
+- The key of a stored result now holds the algorithm version of its sub-stage
+  (`ALGORITHM_VERSION` in `describe/relax.py`, `geometry.py` and `xtb.py`).
+- A stored result is validated when it is read (structure, required values, types, finite
+  numbers, checksum). An invalid one is computed again where possible and is a `failed` row
+  otherwise; it is never shown as `ok`.
+- Reuse policy, config section `describe.reuse` (`algorithm_changed`, `backend_changed`,
+  `model_changed`, `no_provenance`, `backend_missing`; values `recompute`, `keep`, `reject`). A
+  result that the present method would not produce in the same way is computed again or shown
+  as an archived result with its original provenance, never as a result of the present method.
+- New columns `describe_<sub-stage>_origin` (`current`, `archived`, `no_provenance`) and
+  `describe_<sub-stage>_backend` for `relax`, `geometry` and `xtb`.
+- Failure categories: new columns `describe_<sub-stage>_failure_category` (also for
+  `composition`) with one of `timeout`, `memory_error`, `missing_dependency`,
+  `invalid_structure`, `electronic_nonconvergence`, `geometry_nonconvergence`,
+  `backend_failure`, `interrupted`, `unknown`. The free-text reason is unchanged.
+- The attempts made for a structure are kept in its record (`history`), also after a later
+  attempt succeeded.
+- `mofsift describe --retry-failed` and `--retry-reason CATEGORY[,CATEGORY]`; config key
+  `describe.retry.max_attempts` (default 3). An interrupted attempt, and a time-limit failure
+  after the limit was raised, are computed again without being asked.
+- A sub-stage module can declare `COMPATIBLE_ALGORITHM_VERSIONS`, `upgrade_stored` and
+  `OPTIONAL_COLUMNS`; a backend can return `stored_extra`, which is kept with the record.
+- `docs/migration.md`.
+
+### Changed
+- `tools` in `03_describe.meta.json` and in the manifest lists the versions that computed the
+  values, read from the stored results, with a warning when a table holds several versions of
+  one tool. It no longer lists what is installed on the machine that writes the table, and
+  nothing for a sub-stage that is disabled.
+- Work folders written by 0.1.0.dev0 keep working: their results are used, not computed again,
+  and marked `no_provenance`.
+
+### Fixed
+- `relax_pass` compared the limits with values rounded to 0.01, so a volume change of 20.004 %
+  passed a limit of 20 %. The limits are now applied to the exact change of the cell.
+- `describe.<sub-stage>.max_atoms` was ignored when the table had no `n_atoms` column. The atoms
+  of the structure file are counted then.
+- One stored file with text in a numeric value stopped the whole describe stage. It now costs
+  one row.
+<!-- /P1-STORE -->
+
 ### Added
 - Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
   relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns

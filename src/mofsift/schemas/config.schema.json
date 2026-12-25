@@ -50,6 +50,12 @@
         "relax": {
           "$ref": "#/$defs/RelaxConfig"
         },
+        "retry": {
+          "$ref": "#/$defs/RetryConfig"
+        },
+        "reuse": {
+          "$ref": "#/$defs/ReuseConfig"
+        },
         "xtb": {
           "$ref": "#/$defs/XtbConfig"
         }
@@ -494,6 +500,83 @@
         }
       },
       "title": "RelaxConfig",
+      "type": "object"
+    },
+    "RetryConfig": {
+      "additionalProperties": false,
+      "description": "Limits of 'mofsift describe --retry-failed' and '--retry-reason'.",
+      "properties": {
+        "max_attempts": {
+          "default": 3,
+          "description": "Largest number of failed attempts per structure, sub-stage and settings, the first one included. When it is reached, --retry-failed and --retry-reason leave the failure as it is and say so; --force computes it again all the same. Interrupted attempts do not count.",
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        }
+      },
+      "title": "RetryConfig",
+      "type": "object"
+    },
+    "ReuseConfig": {
+      "additionalProperties": false,
+      "description": "Which stored results of relaxation, pore geometry and xTB are reused (see docs/reproducibility.md).",
+      "properties": {
+        "algorithm_changed": {
+          "default": "recompute",
+          "description": "A result made by an older algorithm version of the sub-stage. recompute = compute it again when the tool is installed and the sub-stage is asked for, and show the archived result until then; keep = always show the archived result; reject = never show it.",
+          "enum": [
+            "recompute",
+            "keep",
+            "reject"
+          ],
+          "title": "Algorithm Changed",
+          "type": "string"
+        },
+        "backend_changed": {
+          "default": "keep",
+          "description": "A result made by another backend, or another version of it, than the one installed here. keep = use it (the column describe_<sub-stage>_backend and the manifest say what produced it); recompute and reject as for algorithm_changed.",
+          "enum": [
+            "recompute",
+            "keep",
+            "reject"
+          ],
+          "title": "Backend Changed",
+          "type": "string"
+        },
+        "backend_missing": {
+          "default": "keep",
+          "description": "A result whose backend is not installed on this machine, so that nothing can be compared. keep = use it (tables can be assembled without the tools); reject = do not.",
+          "enum": [
+            "keep",
+            "reject"
+          ],
+          "title": "Backend Missing",
+          "type": "string"
+        },
+        "model_changed": {
+          "default": "recompute",
+          "description": "A relaxation made with a model that the installed package does not hold (another version or another checksum of the weights). Values as for algorithm_changed.",
+          "enum": [
+            "recompute",
+            "keep",
+            "reject"
+          ],
+          "title": "Model Changed",
+          "type": "string"
+        },
+        "no_provenance": {
+          "default": "keep",
+          "description": "A result stored by a version of mofsift that recorded no provenance. keep = use it, marked no_provenance; recompute and reject as for algorithm_changed.",
+          "enum": [
+            "recompute",
+            "keep",
+            "reject"
+          ],
+          "title": "No Provenance",
+          "type": "string"
+        }
+      },
+      "title": "ReuseConfig",
       "type": "object"
     },
     "ScoreConfig": {

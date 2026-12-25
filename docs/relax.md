@@ -104,7 +104,9 @@ Otherwise it is false and `relax_reasons` says why, for example
 
 The first two limits follow the rule the study mofsift comes from used to reject relaxations in
 which the framework collapsed. Changing a limit does not relax anything again: `relax_pass` is
-worked out from the stored numbers each time the table is written.
+worked out from the two structure files each time the table is written. The limits are applied
+to the exact change of the cell, not to the values of the table, which are rounded to 0.01: a
+change of 20.004 % is beyond a limit of 20 %.
 
 `relax_converged` is separate on purpose. A relaxation that ran out of steps says something about
 the optimiser, not about the framework. When the cell is relaxed, the stress on the cell counts
@@ -193,7 +195,10 @@ relaxation has run, pore geometry and xTB skip it with the reason
 `the relaxation of this structure has not run yet`.
 
 A stored relaxation is reused while its settings (`model`, `fmax`, `max_steps`, `relax_cell`),
-the structure as built and the relaxed file are unchanged.
+the structure as built and the relaxed file are unchanged. Its record names the CHGNet model
+with the checksum of its checkpoint file; a relaxation made with a model that the installed
+chgnet no longer holds is computed again (`describe.reuse.model_changed`,
+[reproducibility.md](reproducibility.md)).
 
 ## What it does not tell you
 

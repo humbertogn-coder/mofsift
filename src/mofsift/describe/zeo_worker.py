@@ -10,8 +10,9 @@ from pathlib import Path
 def main(argv: list[str]) -> int:
     from ase.io import write
 
+    from mofsift.describe.failures import MISSING_DEPENDENCY
     from mofsift.describe.geometry import parse_res, parse_surface, parse_volume
-    from mofsift.describe.isolate import worker_io
+    from mofsift.describe.isolate import failure, worker_io
     from mofsift.io.structures import read_structure
 
     payload, emit = worker_io(argv)
@@ -20,7 +21,7 @@ def main(argv: list[str]) -> int:
         from pyzeo.high_accuracy import high_accuracy_atomnet
         from pyzeo.netstorage import AtomNetwork
     except ImportError as err:
-        emit({"error": f"pyzeo cannot be imported: {err}"})
+        emit(failure(f"pyzeo cannot be imported: {err}", MISSING_DEPENDENCY))
         return 0
 
     probe = float(payload["probe_radius"])

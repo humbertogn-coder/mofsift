@@ -10,7 +10,8 @@ import warnings
 def main(argv: list[str]) -> int:
     import numpy as np
 
-    from mofsift.describe.isolate import worker_io
+    from mofsift.describe.failures import GEOMETRY_NONCONVERGENCE, MISSING_DEPENDENCY
+    from mofsift.describe.isolate import failure, worker_io
     from mofsift.describe.relax import cell_change, density
     from mofsift.io.structures import read_structure
 
@@ -23,7 +24,7 @@ def main(argv: list[str]) -> int:
         from chgnet.model import CHGNet
         from chgnet.model.dynamics import CHGNetCalculator
     except ImportError as err:
-        emit({"error": f"chgnet cannot be imported: {err}"})
+        emit(failure(f"chgnet cannot be imported: {err}", MISSING_DEPENDENCY))
         return 0
 
     start = read_structure(payload["cif"])
@@ -41,11 +42,11 @@ def main(argv: list[str]) -> int:
         n_steps = int(optimizer.nsteps)
     except Exception as err:  # the model and the optimiser report problems in many ways
         text = " ".join(str(err).split())
-        emit({"error": f"the relaxation failed: {text[:200] or type(err).__name__}"})
+        emit(failure(f"the relaxation failed: {text[:200] or type(err).__name__}", error=err))
         return 0
 
     if not np.isfinite(atoms.positions).all() or not np.isfinite(atoms.cell.array).all():
-        emit({"error": "the relaxation failed: the structure is no longer finite"})
+        emit(failure("the relaxation failed: the structure is no longer finite", GEOMETRY_NONCONVERGENCE))
         return 0
     # Without the calculator, and with no more digits than a relaxation to fmax can give.
     relaxed = start.copy()
