@@ -23,6 +23,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from mofsift.chemistry.config import ChemistryConfig
+from mofsift.dft.config import DftConfig
 from mofsift.filters import validate_expression
 
 AutoBool = bool | Literal["auto"]
@@ -562,6 +563,7 @@ class Config(_Model):
         "exported when every filter is true for it.",
     )
     export: ExportConfig = Field(default_factory=ExportConfig)
+    dft: DftConfig = Field(default_factory=DftConfig)
     tools: ToolsConfig = Field(default_factory=ToolsConfig)
 
     @field_validator("project")
