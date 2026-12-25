@@ -242,7 +242,7 @@ Guide: [score.md](score.md).
 | `precedent_node` | integer |  | Distinct synthesised MOFs in the reference with this primary metal. Information only: it does not separate synthesised from hypothetical MOFs. |
 | `precedent_linker` | integer |  | Distinct synthesised MOFs in the reference with this linker. Larger is better. |
 | `precedent_pair` | integer |  | Distinct synthesised MOFs in the reference with this linker and metal. Larger is better. |
-| `score_aggregate` | number |  | Weighted mean rank of the chosen components within one table, 0 (worst) to 1 (best). Not a probability, and not comparable between tables. |
+| `score_aggregate` | number |  | Weighted mean rank of the chosen components within one table: 1 for the best row, and no lower than 1 divided by the number of rows. Not a probability, and not comparable between tables. |
 | `score_notes` | string |  | Why a component is empty for this row. |
 | `score_status` | string |  | Whether at least one component was computed: ok, skipped or failed. |
 | `score_skip_reason` | string |  | Why, when the status is not ok. |

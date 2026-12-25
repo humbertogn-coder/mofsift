@@ -394,7 +394,8 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     ),
     "score_aggregate": ColumnInfo(
         "score",
-        "Weighted mean rank of the chosen components within one table, 0 (worst) to 1 (best). "
+        "Weighted mean rank of the chosen components within one table: 1 for the best row, and no lower "
+        "than 1 divided by the number of rows. "
         "Not a probability, and not comparable between tables.",
     ),
     "score_notes": ColumnInfo("score", "Why a component is empty for this row."),

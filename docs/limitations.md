@@ -56,7 +56,8 @@ Read this before using any number produced with mofsift.
   block is.
 - The coordinates RDKit produces can differ in the last digits between RDKit versions and
   platforms. Record IDs do not: they depend on the SMILES, the seed and the conversion settings.
-- `linker_smiles` is known only for linkers given as SMILES, not for PORMAKE's bundled edges.
+- `linker_smiles` is known for linkers given as SMILES and for PORMAKE's bundled blocks without a
+  metal, whose SMILES is derived from the block; it is empty for a block that holds a metal.
 - Every edge type of a topology receives the same edge block. Mixed-linker frameworks cannot be
   declared yet.
 - The orientation of a linear linker about its own axis is not determined by the topology. PORMAKE

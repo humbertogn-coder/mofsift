@@ -112,7 +112,7 @@ def score_row(
 
 
 def aggregate(table: pd.DataFrame, weights: dict[str, float]) -> pd.Series:
-    """Weighted mean of the rank of each component within this table: 0 (worst) to 1 (best).
+    """Weighted mean of the rank of each component within this table: 1 is best, 1/n the lowest value.
 
     A rank-based indicator: it orders the candidates of one table and means nothing across
     tables. It is missing for a row that lacks any of the weighted components.

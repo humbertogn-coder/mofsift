@@ -70,8 +70,9 @@ score:
     weights: {linker_sc: 1, precedent_linker: 1}
 ```
 
-`score_aggregate` is the weighted mean of each weighted component's rank within the table, from 0
-(worst) to 1 (best). It is a **synthetic accessibility indicator** for ordering the candidates of
+`score_aggregate` is the weighted mean of each weighted component's rank within the table, as a
+fraction of the number of rows: 1 for a row that is best in every component, and never below
+1 / (number of rows). It is a **synthetic accessibility indicator** for ordering the candidates of
 one table: it depends on which candidates are in the table, means nothing across tables, and is
 not a probability. It is empty for a row that lacks any weighted component. The weights are
 echoed in `work/04_score.meta.json`.

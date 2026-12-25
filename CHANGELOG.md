@@ -4,8 +4,28 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
-<!-- P1-STORE -->
-### Added
+The extension towards a discovery platform (development branch `dev/platform`), by topic, and
+below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
+an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
+
+### Release readiness
+
+- The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.
+- `scipy` is declared as a dependency (it was imported directly and arrived only through ASE).
+- `docs/development/` (audit, plan, progress pages) is not part of the sdist.
+- The packaged config schema is compared with the generated one in full; a test checks that every
+  config key has a line in the template of `mofsift init` (`generate.linkers.connection_distance`,
+  `conformers`, `qc.require_single_framework` and four keys of `qc.chemistry` were missing).
+- Two tests with the real tools no longer encode the orientation PORMAKE gives a phenyl ring: the
+  cavity diameter of the reference framework is bounded for every orientation, and a structure on
+  which Zeo++ stops is found by what happened in the run instead of being named in the test.
+- Statements corrected: `score_aggregate` lies between 1/n and 1, not 0 and 1; `linker_smiles` is
+  also known for PORMAKE's metal-free blocks; the relaxation stops on forces and, with
+  `relax_cell`, on the cell stress; a record ID names a design, not a framework.
+
+### Stored results, failures and retry
+
+#### Added
 - Stored results of relaxation, pore geometry and xTB carry their provenance: checksum of the
   structure file, settings, algorithm version of the sub-stage, backend and backend version as
   installed where the calculation ran, the CHGNet model with the checksum of its checkpoint
@@ -35,7 +55,7 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
   `OPTIONAL_COLUMNS`; a backend can return `stored_extra`, which is kept with the record.
 - `docs/migration.md`.
 
-### Changed
+#### Changed
 - `tools` in `03_describe.meta.json` and in the manifest lists the versions that computed the
   values, read from the stored results, with a warning when a table holds several versions of
   one tool. It no longer lists what is installed on the machine that writes the table, and
@@ -43,16 +63,16 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - Work folders written by 0.1.0.dev0 keep working: their results are used, not computed again,
   and marked `no_provenance`.
 
-### Fixed
+#### Fixed
 - `relax_pass` compared the limits with values rounded to 0.01, so a volume change of 20.004 %
   passed a limit of 20 %. The limits are now applied to the exact change of the cell.
 - `describe.<sub-stage>.max_atoms` was ignored when the table had no `n_atoms` column. The atoms
   of the structure file are counted then.
 - One stored file with text in a numeric value stopped the whole describe stage. It now costs
   one row.
-<!-- /P1-STORE -->
 
-<!-- P1-XTB -->
+### xTB descriptors
+
 - xTB frontier descriptors from occupation classes (filled, singly occupied, fractional, empty;
   tolerance 0.05 electron). New columns `xtb_gap_closed_shell`, `xtb_frontier_separation`,
   `xtb_filled_to_singly_separation`, `xtb_singly_to_empty_separation`,
@@ -73,10 +93,10 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - A calculation with non-finite orbital energies or occupations fails with that reason.
 - `docs/electronic-descriptors.md` (definitions, decision table, sensitivity study) and
   `docs/migration.md`.
-<!-- /P1-XTB -->
 
-<!-- P1-STRUCT -->
-### Added
+### Structural checks: dimensionality, identity, duplicates
+
+#### Added
 - Periodic dimensionality in the qc stage (`qc.dimensionality`, on by default): the rank of the
   lattice translations that connect an atom to its own periodic images, for every connected
   component of the bonds, computed with integer arithmetic. New columns `qc_dimensionality`,
@@ -95,7 +115,7 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
   partly occupied sites.
 - `docs/dimensionality.md` and `docs/migration.md`.
 
-### Changed
+#### Changed
 - **`qc_pass` depends on the dimensionality.** With the default config a molecule in a box and a
   chain now fail, and stacked sheets and interpenetrated frameworks now pass; a framework with a
   detached fragment fails as before, with another reason. `qc.dimensionality.enabled: false`
@@ -105,10 +125,10 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - The valence check no longer fails a carbon between a non-metal and a metal (cyanide, carbonyl)
   or a hydrogen with a metal farther than the sum of the covalent radii.
 - A CIF without atoms is reported as `the file contains no atoms` instead of `StopIteration`.
-<!-- /P1-STRUCT -->
 
-<!-- P1-CHEM -->
-### Added
+### Chemistry checks (optional)
+
+#### Added
 - Optional chemistry checks in the qc stage, the new package `mofsift.chemistry` and the config
   section `qc.chemistry` (off by default): charge balance, plausibility of oxidation states,
   coordination numbers, coordination geometry, donor atoms, connectivity of the linker,
@@ -122,9 +142,9 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
   structure. New status columns `qc_chemistry_status` and `qc_chemistry_skip_reason`.
 - `docs/chemistry.md`, `docs/migration.md`, and `scripts/check_chemistry_catalogue.py`, which runs
   the checks over the frameworks of the reference catalogue.
-<!-- /P1-CHEM -->
 
-<!-- P2-BENCH -->
+### Reference benchmark
+
 - Reference benchmark MOF45 (provisional name) in `benchmarks/mof45/`, outside the package: the 45
   frameworks, 36 accepted DFT labels, 9 frameworks without a label and 25 spin-sensitivity runs of
   the study mofsift comes from. `import_mof45.py` reads one commit of a checkout of
@@ -143,7 +163,9 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - `docs/benchmarks.md`; pytest marker `reference` for the tests that need a checkout of the
   reference repository (`MOFSIFT_REFERENCE_REPO`); `benchmarks/` is part of the sdist.
 
-### Added
+### The pipeline (milestones 1 to 8)
+
+#### Added
 - Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
   relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns
   `relax_model`, `relax_converged`, `relax_n_steps`, `relax_fmax_initial`, `relax_fmax_final`,
@@ -248,7 +270,7 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - Docs: `docs/generate-and-qc.md`; three example configs under `examples/`.
 - CI: a job that installs PORMAKE and runs the tests marked `external`.
 
-### Changed
+#### Changed
 - The notice about `xtb_gap` in a manifest names the column `descriptor_structure` instead of
   saying that the geometry is unrelaxed, since that now depends on the row.
 - The Slurm templates ask for `--only relax,geometry,xtb`, so one array task relaxes (when the
@@ -263,7 +285,7 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 - `describe.geometry.high_accuracy` takes `OCC` (default), `DEF` or `false` instead of true/false.
 - `generate.edges` may be empty.
 
-### Fixed
+#### Fixed
 - `score_aggregate` was wrong with pandas 2 when a weighted component that holds whole numbers
   (`precedent_*`, `linker_size`, `linker_rotatable_bonds`) had a missing value: pandas 2 gave the
   missing value a rank. The ranks are now computed the same way on pandas 2 and 3; results with
@@ -272,7 +294,7 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
   (PORMAKE creates it on import). PORMAKE is now imported without that side effect and without
   its console output.
 
-### Added in the first skeleton
+#### Added in the first skeleton
 - Package skeleton with `src/` layout, MIT licence and three-author metadata.
 - Config model (pydantic) with YAML loading, strict validation (unknown keys are errors, with
   suggestions), deterministic config hash and a published JSON Schema.

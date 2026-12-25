@@ -1,6 +1,7 @@
 """The stage contract.
 
-Every stage is a function ``run(table, cfg, workdir) -> table`` that
+Every stage has a function ``run`` that takes the table of the stage before it, the config and
+the work folder (some take more, and return a result object that holds the table) and that
 
 * only adds columns (it never drops, reorders or relabels rows, and never changes a
   value written by an earlier stage), and

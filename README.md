@@ -23,9 +23,12 @@ deserves a DFT calculation, not for replacing one.
 
 > **Status: pre-alpha, no release yet** (version `0.1.0.dev0`). Every stage of the pipeline runs:
 > `generate`, `qc`, `describe` (composition, pore geometry, xTB, and an optional pre-relaxation),
-> `score` (synthetic-accessibility components), `filter` and `export`. The tests run on Linux with every tool, and on Windows for
-> the parts that need none of the optional tools (PORMAKE, Zeo++, xTB). What is still to be
-> checked before a first release is listed in [docs/releasing.md](docs/releasing.md).
+> `score` (synthetic-accessibility components), `filter` and `export`. The automated tests cover
+> Linux (Python 3.11 to 3.13; with PORMAKE, pyzeo and tblite on 3.12) and, for the parts that need
+> none of the optional tools, Windows. What has not been run anywhere yet (a cluster job array,
+> WSL, the Zeo++ binary, the CI job with CHGNet) is listed in [docs/releasing.md](docs/releasing.md).
+> The branch `dev/platform` extends the package towards a discovery platform; its state is in
+> [docs/development/PROGRESS.md](docs/development/PROGRESS.md).
 
 **Start with the [tutorial](docs/tutorial.md)**: nine candidates from config to bundle in about
 two minutes of computing. All the documentation: [docs/](docs/README.md).
@@ -37,9 +40,12 @@ two minutes of computing. All the documentation: [docs/](docs/README.md).
 - The optional pre-relaxation is a **screen** with a machine-learned potential. A framework that
   keeps its shape in it is not thereby stable.
 - A low band gap is **not** electrical conductivity.
-- xTB band gaps are **proxies**. How well they follow DFT gaps depends on the chemistry; for
-  open-shell transition-metal frameworks, which are often the low-gap candidates, treat them as
-  unvalidated.
+- xTB band gaps are **proxies**, and they have not been validated against DFT here. For cells with
+  unpaired electrons the legacy column `xtb_gap` is not a gap at all: use the columns that say
+  which levels they separate ([docs/electronic-descriptors.md](docs/electronic-descriptors.md)).
+  `high_spin` and `low_spin` fix a number of unpaired electrons; they are not magnetic states.
+- The structural and chemistry checks grade a geometry. Oxidation states are **estimates**, and
+  a structure that passes every check is not thereby synthesisable.
 - The synthetic-accessibility components are reported separately. An optional rank-based
   summary exists; it is an indicator, never a probability.
 
@@ -50,7 +56,7 @@ More in [docs/limitations.md](docs/limitations.md).
 Python 3.11–3.13. On Linux, macOS or WSL, install everything:
 
 ```bash
-pip install -e ".[all]"          # PORMAKE, pyzeo (Zeo++), tblite (xTB), scikit-learn, pyarrow
+pip install -e ".[all]"          # PORMAKE, pyzeo (Zeo++), tblite (xTB), pyarrow, and the ml extra
 ```
 
 Pore geometry (Zeo++) and the xTB electronic proxies are the descriptors this package exists
@@ -109,6 +115,14 @@ work/
   blocks/<name>.xyz      building blocks made from SMILES linkers, in PORMAKE's format
 ```
 
+`qc` also says in how many directions each bonded network is periodic (a molecule in a box and
+a chain fail by default; sheets and frameworks pass; guests and interpenetration are reported),
+gives every structure a `geometry_hash`, and can search for rows that hold the same structure
+(`qc.duplicates`): [docs/dimensionality.md](docs/dimensionality.md). Optional chemistry checks
+(charge balance, coordination, carboxylates, protonation, metal-ligand distances) grade each
+structure as `pass`, `warning`, `fail`, `indeterminate` or `not_applicable` without changing
+`qc_pass` unless asked to: [docs/chemistry.md](docs/chemistry.md).
+
 Stages can also be run one at a time (`mofsift generate`, `qc`, `describe`, `score`, `filter`,
 `export`). Structures and descriptor results that already exist in the work folder are reused;
 `--force` computes them again.
@@ -121,6 +135,13 @@ qc get the last two. Every result is stored per structure, so an interrupted run
 a table can be split over cluster jobs (`--block 3/20`) and assembled afterwards, even on a
 machine without the tools. If pyzeo or tblite is missing the stage is skipped with a warning.
 Columns, settings and what the xTB numbers mean: [docs/describe.md](docs/describe.md).
+
+Each stored result records what produced it (tool and version, algorithm version, settings,
+checksum of the structure), is validated when it is read, and is reused, shown as an archived
+result or computed again according to `describe.reuse`. A failure has a category (`timeout`,
+`memory_error`, `electronic_nonconvergence`, ...) and a history, and
+`mofsift describe CONFIG --retry-failed` or `--retry-reason timeout` computes failures again
+without touching what succeeded: [docs/reproducibility.md](docs/reproducibility.md).
 
 Optionally, the structures are **relaxed first** with a machine-learned potential (CHGNet). The
 relaxation marks the frameworks that do not keep their shape (`relax_pass`), and pore geometry
@@ -142,7 +163,7 @@ How well each one separates synthesised from hypothetical MOFs is measured and r
 ```yaml
 filter:
   - "qc_pass == True"
-  - "xtb_gap < 1.5 and xtb_unpaired_electrons == 0"
+  - "xtb_gap_closed_shell < 1.5"      # empty, and so not passed, where the gap is not a HOMO-LUMO gap
 ```
 
 A row is exported when every filter is true for it. A filter that cannot be decided because a
@@ -205,7 +226,9 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
   Stages never drop rows; filtering is a separate, explicit step.
 - **No silent fallbacks.** A value that was not computed is missing, never a default number.
 - **Deterministic.** The same config and seed give the same record IDs everywhere, and the same
-  tables in the same software environment (see the note on coordinates in
+  tables in the same software environment. A record ID names a design (topology and building
+  blocks, or the text of a file); the same framework reached by two designs has two IDs, which
+  `geometry_hash` and `qc.duplicates` bring together (see the note on coordinates in
   [docs/generate-and-qc.md](docs/generate-and-qc.md#reruns)).
 - **Unknown config keys are errors**, with a suggestion when the key looks like a typo.
 - **Filters cannot run code.** Only comparisons, `and`/`or`/`not`, arithmetic and `in` are allowed.
@@ -224,7 +247,10 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 | 6 | Viewer for bundles: the Bundles section of [MOF Discovery Studio](https://github.com/humbertogn-coder/MOF_Discovery_Studio) | done |
 | 7 | Tutorial, reference pages, contribution guide, release checklist | done |
 | 8 | Optional pre-relaxation with a machine-learned potential (CHGNet) | done |
-| 9 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
+| 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | on `dev/platform` |
+| 10 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
+| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | import and CHGNet analysis on `dev/platform`; xTB benchmark prepared, not run |
+| 12 | Prediction, candidate selection, DFT preparation and parsing, campaigns | planned ([docs/development/IMPLEMENTATION_PLAN.md](docs/development/IMPLEMENTATION_PLAN.md)) |
 
 ## Development
 
@@ -246,8 +272,11 @@ How to report a problem, the rules of the code and what a change needs:
 
 The general-purpose parts of this package derive from the research code
 [MOF_3D_Generator](https://github.com/humbertogn-coder/MOF_3D_Generator)
-(C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena; MIT). No study-specific catalogue, DFT
-result, prediction or trained model is included here.
+(C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena; MIT). The package itself (`src/mofsift`)
+holds no study-specific catalogue, DFT result, prediction or trained model. The folder
+[benchmarks/mof45/](benchmarks/mof45/README.md), which is not part of the installed package,
+holds a manifest and one table derived from the study's published data (CC BY 4.0, with
+attribution), and the scripts that rebuild them from a checkout of that repository.
 
 MIT licence; see [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
 

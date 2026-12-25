@@ -68,8 +68,8 @@ describe:
 
 The pretrained CHGNet model (Deng et al., *Nature Machine Intelligence* 5, 1031, 2023), on the
 CPU, with the FIRE optimiser of ASE. With `relax_cell: true` the cell is relaxed together with
-the atoms. The run stops when the largest force on an atom is below `fmax`, or after `max_steps`
-steps. These are the settings of the pre-relaxation step of the study mofsift comes from.
+the atoms. The run stops when the largest force is below `fmax`, or after `max_steps` steps; with
+`relax_cell` the stress on the cell counts as a force in that test (see below). These are the settings of the pre-relaxation step of the study mofsift comes from.
 
 The relaxed structure is written to `work/describe/relax/<id>.cif`, with the atoms in the same
 order as in the structure as built. The structure as built is not changed.

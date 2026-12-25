@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 
+import pandas as pd
 import pytest
 
 from mofsift import describe, generate, qc
@@ -39,9 +40,14 @@ def test_mof5_descriptors(tmp_path):
     result = _describe(_cfg(), tmp_path)
     row = result.table.iloc[0]
     assert row["describe_geometry_status"] == row["describe_xtb_status"] == "ok"
-    # Zn4O(BDC)3 as assembled by PORMAKE (cell 13.246 A): a large open pore. The cavity size depends
-    # on how PORMAKE turns the phenyl rings about their axis, which varies with its numerical libraries.
-    assert 12.5 < row["lcd"] < 13.5 and row["pld"] == pytest.approx(9.94, abs=0.1)
+    # Zn4O(BDC)3 as assembled by PORMAKE (cell 13.246 A): a large open pore. How PORMAKE turns the
+    # phenyl rings about their axis varies with its numerical libraries, and the cavity varies with
+    # it. The bounds cover every orientation: the centre of the pore is 9.37 A from the axis of a
+    # linker (half the face diagonal); a ring hydrogen sits 2.15 A off that axis and has a radius of
+    # 1.09 A in Zeo++, which leaves a sphere of 12.3 A when the rings point into the pore and 13.8 A
+    # when they lie in the cell faces. Which accuracy setting gave the numbers is recorded.
+    assert 12.0 < row["lcd"] < 14.0 and row["pld"] == pytest.approx(9.94, abs=0.1)
+    assert row["zeo_high_accuracy"] in ("OCC", "DEF", "off")
     assert row["lcd"] >= row["lcd_free_path"] >= row["pld"]
     assert 3000 < row["accessible_surface_m2_g"] < 4500 and 0.3 < row["accessible_volume_fraction"] < 0.5
     # periodic GFN1-xTB, closed shell
@@ -78,7 +84,10 @@ def test_xtb_settings_reach_the_calculation(tmp_path):
 
 
 def test_a_zeopp_crash_costs_one_row_not_the_run(tmp_path):
-    # With the OCC setting Zeo++ ends the process on this structure. It must be one failed row.
+    # With the OCC setting Zeo++ ends the process on some structures; which ones depends on the
+    # orientation PORMAKE gives the rings, and so on its numerical libraries. Whichever they are
+    # here, each must cost one row and never the run.
+    names = ("pcu__N16__E14", "pcu__N16__ndc")
     cfg = parse_config(
         {
             "project": "t",
@@ -93,24 +102,27 @@ def test_a_zeopp_crash_costs_one_row_not_the_run(tmp_path):
             "describe": {"xtb": {"enabled": False}},
         }
     )
+    assert cfg.describe.geometry.high_accuracy == "OCC" and list(cfg.describe.geometry.fallback)
     table = _describe(cfg, tmp_path).table.set_index("name")
-    assert table.loc["pcu__N16__E14", "describe_geometry_status"] == "ok"
-    assert table.loc["pcu__N16__E14", "zeo_high_accuracy"] == "OCC"
-    # with the default fallback the structure is retried and the setting that worked is recorded
-    assert table.loc["pcu__N16__ndc", "describe_geometry_status"] == "ok"
-    assert table.loc["pcu__N16__ndc", "zeo_high_accuracy"] in ("OCC", "DEF", "off")
+    # with the default fallback every structure gets its numbers, and the setting that gave them is recorded
+    for name in names:
+        assert table.loc[name, "describe_geometry_status"] == "ok", name
+        assert table.loc[name, "zeo_high_accuracy"] in ("OCC", "DEF", "off"), name
     assert table.loc["pcu__N16__ndc", "lcd"] > 10
-    # without a fallback it is one failed row
+    first = table["zeo_high_accuracy"].to_dict()
+    # without a fallback, a structure on which OCC had stopped is one failed row; the others are unchanged
     cfg = parse_config(
         {**cfg.model_dump(mode="json"), "describe": {"xtb": {"enabled": False}, "geometry": {"fallback": []}}}
     )
-    table = _describe(cfg, tmp_path).table.set_index("name")
-    status = table.loc["pcu__N16__ndc", "describe_geometry_status"]
-    assert status in ("ok", "failed")  # depends on the Zeo++ build; either way the run finished
-    if status == "failed":
-        assert table.loc["pcu__N16__ndc", "describe_geometry_skip_reason"].startswith(
-            "the calculation stopped"
-        )
+    strict = _describe(cfg, tmp_path).table.set_index("name")
+    for name in names:
+        status = strict.loc[name, "describe_geometry_status"]
+        if first[name] == "OCC":
+            assert status == "ok" and strict.loc[name, "lcd"] == table.loc[name, "lcd"], name
+        else:
+            assert status == "failed", name
+            assert strict.loc[name, "describe_geometry_skip_reason"].startswith("the calculation stopped")
+            assert pd.isna(strict.loc[name, "lcd"])  # no number from a calculation that stopped
 
 
 def test_command_line_blocks_give_the_same_table_as_one_run(tmp_path):

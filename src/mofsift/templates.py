@@ -19,6 +19,8 @@ generate:
   #     bdc: "OC(=O)c1ccc(cc1)C(=O)O"     # carboxylic acids are found automatically
   #     core: "[*]c1ccc([*])cc1"          # or mark the connection points with [*]
   #   smiles_file: linkers.smi            # one "SMILES name" per line
+  #   connection_distance: 0.75           # angstrom from the anchor atom to the connection point
+  #   conformers: 10                      # conformers embedded per linker; the lowest in energy is kept
   max_atoms: 400             # skip larger structures; null = no limit
   # building_block_dir: my_blocks/   # extra blocks in PORMAKE .xyz format
   # cif_dir: my_cifs/                # required when source: cifs
@@ -31,6 +33,8 @@ qc:                          # built-in structural checks; distances in angstrom
   check_valence: true
   check_composition: true    # formula = sum of the building blocks (PORMAKE structures only)
   max_node_rmsd: 0.30        # node-to-vertex misfit reported by PORMAKE; null = do not check
+  # require_single_framework: true   # the rule of earlier versions (exactly one connected piece);
+  #                                  # leave it out and dimensionality below decides (docs/migration.md)
   dimensionality:            # in how many directions the bonded network is periodic
     enabled: true
     accepted_dimensions: [2, 3]    # 0 molecules | 1 chains | 2 sheets | 3 frameworks
@@ -46,6 +50,10 @@ qc:                          # built-in structural checks; distances in angstrom
   # chemistry:               # optional chemistry checks (docs/chemistry.md); they grade, and
   #   enabled: true          # do not change qc_pass unless affects_qc_pass names a check
   #   oxidation_states: {Zn: 2}        # per metal element; otherwise estimated and labelled so
+  #   formal_charges: {O: -1}          # e.g. node oxygens that stand for hydroxide (default O: -2)
+  #   max_csm: 10.0                    # coordination geometry: largest symmetry measure that passes
+  #   short_bond_ratio: 0.8            # metal-ligand bond below this fraction of the covalent radii: warning
+  #   near_contact_factor: 1.4         # contacts between bond_factor and this multiple: warning
   #   affects_qc_pass: {charge_balance: fail}
 
 describe:
