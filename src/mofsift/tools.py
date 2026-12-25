@@ -1,9 +1,9 @@
 """Detection of the optional tools behind each stage.
 
 Every external dependency sits behind a small adapter with ``available()`` and
-``version()``. Stage-specific adapters (added with each stage) subclass these and
-implement ``run``. A missing optional tool is never an error here: it is reported, and
-the stage that needs it is skipped with a recorded reason.
+``version()``; the calculations themselves live with their stages. A missing optional
+tool is never an error here: it is reported, and the stage that needs it is skipped with
+a recorded reason.
 """
 
 from __future__ import annotations
@@ -184,7 +184,7 @@ def default_tools(cfg: ToolsConfig | None = None) -> list[Tool]:
         PythonTool("numpy", "numpy", "numpy", "core", "all stages", core),
         PythonTool("pandas", "pandas", "pandas", "core", "all stages", core),
         PythonTool("ase", "ase", "ase", "core", "structure I/O, qc", core),
-        PythonTool("pymatgen", "pymatgen", "pymatgen", "core", "structure I/O", core),
+        PythonTool("pymatgen", "pymatgen", "pymatgen", "core", "element data, structure matching", core),
         PythonTool("rdkit", "rdkit", "rdkit", "core", "score (linker)", core),
         PormakeTool(
             "pormake", "pormake", "pormake", "generate", "generate", "pip install 'mofsift[generate]'"
@@ -218,7 +218,7 @@ def default_tools(cfg: ToolsConfig | None = None) -> list[Tool]:
             "sklearn",
             "scikit-learn",
             "ml",
-            "surrogate (deferred)",
+            "predict, train, evaluate",
             "pip install 'mofsift[ml]'",
         ),
         PythonTool(

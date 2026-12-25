@@ -17,7 +17,7 @@ Guide: [generate-and-qc.md](generate-and-qc.md).
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `id` | string | | Record ID; the key of the table. It depends only on what defines the candidate. |
+| `id` | string | | Record ID; the key of the table. It depends only on what defines the candidate: it identifies the design (topology and building blocks, or the text of a file), not the geometry. |
 | `name` | string |  | Readable label: topology__nodes__edges, or the file name. |
 | `source` | string |  | Where the structure comes from: pormake or cifs. |
 | `topology` | string |  | Net the structure was assembled on; empty for existing CIFs. |
@@ -53,15 +53,85 @@ Guide: [generate-and-qc.md](generate-and-qc.md).
 | `qc_n_nonbonded_contacts` | integer |  | Non-bonded pairs closer than allowed. |
 | `qc_n_components` | integer |  | Connected components of the bond network. |
 | `qc_n_isolated_atoms` | integer |  | Atoms without any bond. |
-| `qc_n_bad_h` | integer |  | H atoms that do not have exactly one neighbour. |
-| `qc_n_bad_c` | integer |  | C atoms with fewer than 2 or more than 4 non-metal neighbours. |
+| `qc_n_bad_h` | integer |  | H atoms that do not have exactly one neighbour. A metal next to an H that has its one non-metal neighbour counts only when it is closer than the sum of the covalent radii. |
+| `qc_n_bad_c` | integer |  | C atoms with fewer than 2 or more than 4 non-metal neighbours. A C with one non-metal neighbour that also binds a metal (cyanide, carbonyl) is not counted. |
 | `qc_n_short_bonds` | integer |  | Compressed covalent bonds (reported, not a check). |
 | `qc_composition_ok` | boolean |  | The formula equals the sum of the building blocks. |
 | `qc_node_rmsd_ok` | boolean |  | The node misfit is within qc.max_node_rmsd. |
+| `qc_dimensionality` | string |  | Periodic ranks of all bonded components, lowest first: 3D for one or more frameworks, 0D+3D for a framework with finite fragments or guests, 2D for sheets, 0D for molecules. |
+| `qc_periodic_rank` | integer |  | Highest periodic rank of a bonded component: the number of independent lattice directions (0 to 3) along which an atom is bonded to its own periodic images. |
+| `qc_n_periodic_networks` | integer |  | Separate bonded networks of rank 1 to 3 per unit cell. For rank 3 the number does not depend on the cell that describes the crystal. |
+| `qc_n_finite_components` | integer |  | Bonded components of rank 0 per unit cell: molecules, clusters and single atoms. |
+| `qc_interpenetration_candidate` | boolean |  | Two separate periodic networks have translations that together span three dimensions, so each runs through the other without end. Stacked sheets and parallel chains are not flagged. Follows from the bond graph only; says nothing on catenation or its degree. |
+| `qc_dimensionality_pass` | boolean |  | The structure is accepted by qc.dimensionality (accepted_dimensions, allow_interpenetration, guest_policy). Part of qc_pass. |
+| `qc_dimensionality_reason` | string |  | Why qc_dimensionality_pass is false, separated by ; . An entry that starts with note: is reported without failing the structure (guest_policy: report). |
 | `qc_pass` | boolean |  | No enabled structural check failed. Not a statement about stability or synthesis. |
 | `qc_reasons` | string |  | The failed checks, separated by ; . |
+| `qc_structure_notes` | string |  | What the reader decided to obtain one ordered structure from the file: several data blocks, sites shared by elements, partial occupancy. Empty when there was nothing to decide. |
+| `geometry_hash` | string |  | Hash of the cell parameters and of the atoms in the cell, rounded to 2^-20. Equal for the same atoms in another order or moved by lattice vectors; any other change gives another hash. |
+| `structure_id` | string |  | Smallest record ID of the rows that hold the same periodic structure as this one, within the tolerances of qc.duplicates. Empty unless qc.duplicates.enabled. |
+| `duplicate_of` | string |  | structure_id, for every row of a structure group except the one that names it. A filter duplicate_of == None keeps one row per structure. |
+| `duplicate_kind` | string |  | Relation to the row named in duplicate_of: exact (same geometry_hash), same_cell (matches, same cell parameters), other_cell (matches, another unit cell with as many atoms) or supercell (matches after reduction to primitive cells). |
+| `composition_group` | string |  | Smallest record ID of the rows with the same reduced composition, when they hold more than one structure: potential polymorphs or conformations of one framework. Not a verdict. |
+| `conformation_group` | string |  | Smallest record ID of the rows of one composition group that were assembled on the same net from the same nodes and have the same bonds around every atom, in more than one structure. |
+| `duplicate_note` | string |  | Why the comparison of this row was limited (too many atoms, too large a group) or failed. |
 | `qc_status` | string |  | Whether the checks ran: ok, skipped or failed. |
 | `qc_skip_reason` | string |  | Why, when the status is not ok. |
+
+## qc: chemistry checks (optional)
+
+Guide: [chemistry.md](chemistry.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `chem_overall` | string |  | The most severe category of the chemistry checks, in the order fail, warning, indeterminate, pass, not_applicable: pass, warning, fail, indeterminate or not_applicable. A plausibility grade, not a statement about synthesis. |
+| `chem_overall_reason` | string |  | The checks that give chem_overall its category. |
+| `chem_charge_balance` | string |  | Whether the cell can be neutral: the oxidation states of the metals against the formal charges of the recognised ligand groups. fail only with user-specified oxidation states: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_charge_balance_reason` | string |  | Why chem_charge_balance has its category. |
+| `chem_oxidation_states` | string |  | Whether the oxidation states in chem_metal_oxidation_states are plausible: frequent for the element in the ICSD, and compatible with the bond-valence sums: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_oxidation_states_reason` | string |  | Why chem_oxidation_states has its category. |
+| `chem_coordination_number` | string |  | Whether the coordination number of every metal atom lies in the range for which Shannon tabulates an ionic radius. fail for a metal atom without any donor atom: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_coordination_number_reason` | string |  | Why chem_coordination_number has its category. |
+| `chem_coordination_geometry` | string |  | Whether the donor atoms of every metal atom resemble a reference polyhedron of pymatgen ChemEnv (continuous symmetry measure up to qc.chemistry.max_csm): pass, warning, fail, indeterminate or not_applicable. |
+| `chem_coordination_geometry_reason` | string |  | Why chem_coordination_geometry has its category. |
+| `chem_node_linker` | string |  | Whether the metals are bound through atoms that can act as donors, by the kind of group each donor atom belongs to. fail for a bond to an atom whose valence is already full: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_node_linker_reason` | string |  | Why chem_node_linker has its category. |
+| `chem_functional_groups` | string |  | Whether the atoms of the organic part have the neighbours that linker_smiles implies. not_applicable without linker_smiles: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_functional_groups_reason` | string |  | Why chem_functional_groups has its category. |
+| `chem_carboxylates` | string |  | Whether every carboxylate group is bonded to a metal. warning for groups that are dangling or over-bound: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_carboxylates_reason` | string |  | Why chem_carboxylates has its category. |
+| `chem_carboxylate_count` | string |  | Whether the number of carboxylate groups is the one linker_smiles and the formula imply. fail when groups are missing or duplicated, not_applicable without linker_smiles: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_carboxylate_count_reason` | string |  | Why chem_carboxylate_count has its category. |
+| `chem_protonation` | string |  | Whether the hydrogen atoms sit where they are expected: no carboxylic acid group, hydride, ammonium, hydronium or free hydroxide: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_protonation_reason` | string |  | Why chem_protonation has its category. |
+| `chem_metal_ligand_distances` | string |  | Whether the metal-ligand distances are usual relative to the sum of the covalent radii: none below qc.chemistry.short_bond_ratio, no contact just outside the bond cutoff: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_metal_ligand_distances_reason` | string |  | Why chem_metal_ligand_distances has its category. |
+| `chem_composition` | string |  | Whether the formula equals the sum of the building blocks, from qc_composition_ok. not_applicable when the building blocks are not known: pass, warning, fail, indeterminate or not_applicable. |
+| `chem_composition_reason` | string |  | Why chem_composition has its category. |
+| `chem_metal_oxidation_states` | string |  | Oxidation state the checks use for each metal element, as Cu:2;Zn:2. Given by the user or estimated; chem_oxidation_state_source says which. An estimate from a heuristic, not established chemistry unless the source is user. |
+| `chem_oxidation_state_source` | string |  | Where each oxidation state comes from, as Cu:user;Zn:charge_counting. user = given in the config; charge_counting = the state that makes the cell neutral (an estimate); bond_valence = most probable state from pymatgen's bond-valence analysis (an estimate). |
+| `chem_bond_valence_sums` | string | valence unit | Mean and range of pymatgen's bond-valence sum of the atoms of each metal element, as Zn:1.56(1.55-1.57). Compare it with pymatgen's ICSD mean for the species, not with the oxidation state itself. |
+| `chem_bond_valence_states` | string |  | Most probable oxidation state of each metal element from the bond-valence sums, with its mean probability, as Zn:2(0.98). An estimate from a heuristic, not established chemistry. The probability is relative to the states for which pymatgen has ICSD statistics, so it is 1 for an element with a single such state. |
+| `chem_ligand_charge` | integer | e | Sum of the formal charges of the recognised ligand groups in the cell. Empty when a group is not recognised. |
+| `chem_net_charge` | integer | e | Metal oxidation states plus chem_ligand_charge for the cell. Empty when either is unknown. It is zero by construction for states found by charge counting. |
+| `chem_coordination_numbers` | string |  | Coordination numbers per metal element with the number of atoms, as Zn:4x3,6x1. Donor atoms are bonded non-metal atoms (covalent radii times qc.bond_factor); metal-metal contacts do not count. |
+| `chem_cn_min` | integer |  | Smallest coordination number of a metal atom. |
+| `chem_cn_max` | integer |  | Largest coordination number of a metal atom. |
+| `chem_coordination_geometries` | string |  | Closest ChemEnv reference polyhedron per metal element with the number of atoms, as Cu:Square plane x12. |
+| `chem_csm_max` | number |  | Largest continuous symmetry measure (0 to 100) between a metal environment and its closest reference polyhedron. |
+| `chem_donor_groups` | string |  | Kinds of the donor atoms of the metals with the number of metal-donor bonds, as carboxylate O x12;oxo x4. |
+| `chem_n_carboxylates` | integer |  | Carboxylate groups in the cell: carbon atoms with two oxygen neighbours and one carbon neighbour. |
+| `chem_n_carboxylates_bound` | integer |  | Carboxylate groups bonded to at least one metal atom. |
+| `chem_n_carboxylates_protonated` | integer |  | Carboxylate groups that carry a hydrogen (free acid). |
+| `chem_n_carboxylates_dangling` | integer |  | Carboxylate groups that are neither bonded to a metal nor protonated. |
+| `chem_n_carboxylates_overbound` | integer |  | Carboxylate groups with an oxygen bonded to more than two metals, to a metal and a hydrogen, or to a second non-metal atom, or with both oxygens protonated. |
+| `chem_n_carboxylates_expected` | integer |  | Carboxylate groups implied by linker_smiles and the formula. Empty when the table does not carry that information. |
+| `chem_ml_ratio_min` | number |  | Smallest metal-ligand bond length divided by the sum of the two covalent radii. |
+| `chem_ml_ratio_max` | number |  | Largest metal-ligand bond length divided by the sum of the two covalent radii. Never above qc.bond_factor, which defines a bond. |
+| `chem_n_near_contacts` | integer |  | Metal-ligand contacts between qc.bond_factor and qc.chemistry.near_contact_factor times the sum of the covalent radii. They are not counted as bonds. |
+| `chem_method` | string |  | Version of the chemistry checks and of the libraries whose tables they read. |
+| `qc_chemistry_status` | string |  | Whether the chemistry checks ran: ok, skipped or failed. |
+| `qc_chemistry_skip_reason` | string |  | Why, when the status is not ok. |
 
 ## describe: composition
 
@@ -86,6 +156,7 @@ Guide: [describe.md](describe.md).
 | `std_electronegativity` | number |  | Spread of the Pauling electronegativity over all atoms. |
 | `describe_composition_status` | string |  | Whether the composition descriptors were computed: ok, skipped or failed. |
 | `describe_composition_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_composition_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
 
 ## describe: pre-relaxation (CHGNet)
 
@@ -93,7 +164,7 @@ Guide: [relax.md](relax.md).
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `relax_model` | string |  | Potential used for the relaxation, with its version. |
+| `relax_model` | string |  | Potential used for the relaxation, with its version: 'CHGNet 0.3.0'; for the mace backend 'MACE' and the name of the model file; for a calculator of the user the class of the calculator. |
 | `relax_converged` | boolean |  | The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell is relaxed, for the cell as well. |
 | `relax_n_steps` | integer |  | Optimiser steps taken. |
 | `relax_fmax_initial` | number | eV/angstrom | Largest force on an atom in the structure as built. |
@@ -106,8 +177,14 @@ Guide: [relax.md](relax.md).
 | `relax_pass` | boolean |  | The cell changed less than the limits of the config and the relaxed structure passes the structural checks. A screen with a machine-learned potential, not a proof of stability. |
 | `relax_reasons` | string |  | Why relax_pass is false, separated by ; . |
 | `descriptor_structure` | string |  | Structure that pore geometry and xTB read, and that an export carries: relaxed or generated. |
+| `relax_backend` | string |  | Backend that supplied the calculator of the relaxation, as its stored record tells: chgnet, mace or calculator (describe.relax.backend). Empty when the record does not tell. The package and its version are in describe_relax_backend, the potential in relax_model. |
+| `relax_model_checksum` | string |  | SHA-256 of the model file the relaxation used, as recorded when it was computed; empty when the backend has no model file or the checksum was not recorded. |
+| `relax_n_metal_coordination_changed` | integer |  | Number of metal atoms whose count of bonded neighbours differs between the structure as built and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is not part of relax_pass and not a validated criterion, and it depends on the bond factor (docs/relaxation-validation.md). Empty without metal atoms. |
 | `describe_relax_status` | string |  | Whether the relaxation ran: ok, skipped or failed. |
 | `describe_relax_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_relax_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
+| `describe_relax_origin` | string |  | Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it. |
+| `describe_relax_backend` | string |  | Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded. |
 
 ## describe: pore geometry (Zeo++)
 
@@ -125,6 +202,9 @@ Guide: [describe.md](describe.md).
 | `accessible_volume_cm3_g` | number | cm3/g | Volume accessible to the centre of the probe. |
 | `describe_geometry_status` | string |  | Whether the pore geometry was computed: ok, skipped or failed. |
 | `describe_geometry_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_geometry_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
+| `describe_geometry_origin` | string |  | Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it. |
+| `describe_geometry_backend` | string |  | Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded. |
 
 ## describe: xTB
 
@@ -132,12 +212,54 @@ Guide: [describe.md](describe.md).
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `xtb_gap` | number | eV | xtb_lumo minus xtb_homo from periodic GFN-xTB. A proxy, not a DFT or measured band gap; comparable between rows only when xtb_unpaired_electrons is 0. |
-| `xtb_homo` | number | eV | Highest doubly occupied level. |
-| `xtb_lumo` | number | eV | Lowest level that is not doubly occupied. |
-| `xtb_unpaired_electrons` | integer |  | Unpaired electrons used in the calculation (a rule of thumb, not computed). |
+| `xtb_gap` | number | eV | Legacy quantity: xtb_lumo minus xtb_homo from periodic GFN-xTB. A proxy, not a DFT or measured band gap. It is the HOMO-LUMO gap only when xtb_unpaired_electrons is 0 and no level is partially occupied (then see xtb_gap_closed_shell); with unpaired electrons it is a spacing between two levels picked by occupation noise, not a gap. |
+| `xtb_homo` | number | eV | Legacy quantity: highest level whose occupation is above half the largest occupation. The highest doubly occupied level only in closed-shell rows. Not an ionisation energy. |
+| `xtb_lumo` | number | eV | Legacy quantity: lowest level whose occupation is not above half the largest occupation. The lowest empty level only in closed-shell rows. Not an electron affinity. |
+| `xtb_unpaired_electrons` | integer |  | Unpaired electrons imposed on the calculation (a rule of thumb, not computed; see xtb_spin_assumption). Not a magnetic configuration. |
+| `xtb_gap_closed_shell` | number | eV | xtb_lumo minus xtb_homo for rows without unpaired electrons in which every level is filled or empty within 0.05 electron: the HOMO-LUMO gap of the calculation. Empty for every other row. A proxy of orbital energies; a small value is not conductivity. |
+| `xtb_frontier_separation` | number | eV | Lowest empty level minus highest filled level (occupation within 0.05 of 0 and of 2); every partially occupied level lies in between. Equal to xtb_gap_closed_shell in closed-shell rows; in any other row it is not a band gap. |
+| `xtb_filled_to_singly_separation` | number | eV | Lowest singly occupied level minus highest filled level, for rows whose partially occupied levels all hold one electron within 0.05. A separation of spin-restricted orbital energies, not a band gap. |
+| `xtb_singly_to_empty_separation` | number | eV | Lowest empty level minus highest singly occupied level, for the same rows. A separation of spin-restricted orbital energies, not a band gap. |
+| `xtb_fractional_occupation_flag` | boolean |  | True when some level is neither filled, singly occupied nor empty within 0.05 electron; the frontier levels then depend on the electronic temperature. |
+| `xtb_occupation_sensitivity` | number | eV | How far xtb_gap moves when its occupation threshold is moved by 0.05 electron, up or down. Zero when no occupation lies that close to the threshold. |
+| `xtb_spin_assumption` | string |  | Rule that fixed xtb_unpaired_electrons: high_spin or low_spin, followed by the transition and f-block metals for which the high_spin rule has no entry. A constraint on a spin-restricted calculation, not a magnetic configuration. |
+| `xtb_reliability` | string |  | How well the frontier levels of the calculation are defined: ok (closed shell), limited (open shell with integer occupations, or thermally populated frontier levels), unreliable (fractional occupations, or occupations that contradict the imposed unpaired electrons), not_assessed (stored by an earlier version). Not a statement about agreement with DFT or experiment. |
+| `xtb_reliability_reason` | string |  | What xtb_reliability rests on, separated by ; . |
+| `xtb_orbital_analysis` | string |  | State of the orbital-character analysis of the row: ok (computed; a level set whose precondition is not met is still empty), off (describe.xtb.orbital_character: false), not_available (the calculation does not give what the analysis needs) or failed (one of its checks did not hold). Empty for a result stored before the analysis existed. |
+| `xtb_orbital_analysis_reason` | string |  | Why xtb_orbital_analysis is not ok; empty when it is ok. |
+| `xtb_filled_n_averaged` | integer |  | Number of levels averaged in the level set 'filled': the filled levels within 0.05 eV below the highest filled level. The other columns of the set are means over them. |
+| `xtb_filled_metal_fraction` | number |  | Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_filled_metal_d_fraction` | number |  | Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_filled_carbon_fraction` | number |  | Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_filled_nitrogen_fraction` | number |  | Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_filled_oxygen_fraction` | number |  | Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_filled_other_fraction` | number |  | Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_filled_dominant_element` | string |  | Element with the largest summed Mulliken population in the level set 'filled'. |
+| `xtb_filled_ipr` | number |  | Inverse participation ratio of the level set 'filled' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell. |
+| `xtb_empty_n_averaged` | integer |  | Number of levels averaged in the level set 'empty': the empty levels within 0.05 eV above the lowest empty level. The other columns of the set are means over them. |
+| `xtb_empty_metal_fraction` | number |  | Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_empty_metal_d_fraction` | number |  | Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_empty_carbon_fraction` | number |  | Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_empty_nitrogen_fraction` | number |  | Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_empty_oxygen_fraction` | number |  | Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_empty_other_fraction` | number |  | Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_empty_dominant_element` | string |  | Element with the largest summed Mulliken population in the level set 'empty'. |
+| `xtb_empty_ipr` | number |  | Inverse participation ratio of the level set 'empty' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell. |
+| `xtb_singly_n_averaged` | integer |  | Number of levels averaged in the level set 'singly': all singly occupied levels (only when every partially occupied level is singly occupied). The other columns of the set are means over them. |
+| `xtb_singly_metal_fraction` | number |  | Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_singly_metal_d_fraction` | number |  | Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_singly_carbon_fraction` | number |  | Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_singly_nitrogen_fraction` | number |  | Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_singly_oxygen_fraction` | number |  | Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_singly_other_fraction` | number |  | Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable. |
+| `xtb_singly_dominant_element` | string |  | Element with the largest summed Mulliken population in the level set 'singly'. |
+| `xtb_singly_ipr` | number |  | Inverse participation ratio of the level set 'singly' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell. |
+| `xtb_orbital_negative_population` | number |  | Largest sum of negative atomic Mulliken populations among the level sets of the row, as a positive number; 0 when no atom has a negative population. Mulliken populations are not probabilities: a value far from 0 means the fractions of that row are not shares of a density. |
 | `describe_xtb_status` | string |  | Whether the xTB calculation ran: ok, skipped or failed. |
 | `describe_xtb_skip_reason` | string |  | Why, when the status is not ok. |
+| `describe_xtb_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |
+| `describe_xtb_origin` | string |  | Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it. |
+| `describe_xtb_backend` | string |  | Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded. |
 
 ## score
 
@@ -153,10 +275,51 @@ Guide: [score.md](score.md).
 | `precedent_node` | integer |  | Distinct synthesised MOFs in the reference with this primary metal. Information only: it does not separate synthesised from hypothetical MOFs. |
 | `precedent_linker` | integer |  | Distinct synthesised MOFs in the reference with this linker. Larger is better. |
 | `precedent_pair` | integer |  | Distinct synthesised MOFs in the reference with this linker and metal. Larger is better. |
-| `score_aggregate` | number |  | Weighted mean rank of the chosen components within one table, 0 (worst) to 1 (best). Not a probability, and not comparable between tables. |
+| `score_aggregate` | number |  | Weighted mean rank of the chosen components within one table: 1 for the best row, and no lower than 1 divided by the number of rows. Not a probability, and not comparable between tables. |
 | `score_notes` | string |  | Why a component is empty for this row. |
+| `sbu_family` | string |  | Families of the secondary building units, separated by ; : metals, bridging atoms, binding groups, coordination numbers and connectivity, e.g. Zn4(mu4-O)(O2C)6 CN4,4,4,4 6-c. From bonds by covalent radii; a description, not an identification of a known SBU. |
+| `sbu_n_families` | integer |  | Number of different families in the structure. |
+| `sbu_n_units` | integer |  | Inorganic units per cell. |
+| `sbu_nuclearity_max` | integer |  | Metal atoms of the largest finite unit. |
+| `sbu_connectivity_max` | integer |  | Binding groups of linkers, most connected finite unit. |
+| `sbu_infinite` | boolean |  | An inorganic unit is a rod, a layer or a framework itself. |
+| `sbu_reason` | string |  | Why sbu_ values are empty or not defined for this row. |
+| `linker_strain` | number | kJ/mol | Largest strain of a linker in the cell: MMFF94s energy with the heavy atoms where the structure has them minus the lowest energy found for the free linker. Mostly an artefact of the assembly for a structure that was not relaxed. |
+| `linker_strain_mean` | number | kJ/mol | Mean of the same over the linkers of the cell. |
+| `linker_strain_n` | integer |  | Linkers evaluated. |
+| `linker_strain_category` | string |  | ok or indeterminate. Never a reason to fail a row. |
+| `linker_strain_reason` | string |  | Why the strain could not be determined. |
+| `linker_strain_structure` | string |  | The linkers were cut from the generated or the relaxed one. |
 | `score_status` | string |  | Whether at least one component was computed: ok, skipped or failed. |
 | `score_skip_reason` | string |  | Why, when the status is not ok. |
+
+## predict (optional)
+
+Guide: [machine-learning.md](machine-learning.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `prediction` | number |  | Value predicted by the surrogate model named in prediction_model: for an ensemble the mean of the member means. In the unit named in prediction_unit. A model output, not a calculation or a measurement. |
+| `prediction_unit` | string |  | Unit of the prediction, its spreads and its interval, from the model card. |
+| `prediction_target` | string |  | Name of the quantity the model was trained to predict, from the model card. |
+| `prediction_model` | string |  | Name of the model and the first 12 characters of the SHA-256 of its estimator file. |
+| `prediction_feature_set` | string |  | Feature set and version the model reads, as name@version. |
+| `prediction_input_structure` | string |  | Structure the input descriptors of the row describe: generated or relaxed (from descriptor_structure). Empty when the table does not say. |
+| `prediction_imputed_features` | string |  | Features that were missing and were replaced by the training median, separated by ; . Filled only with predict.on_missing_feature: impute. |
+| `prediction_uncertainty` | number |  | The spread a decision rule may use; what it is stands in prediction_uncertainty_kind. In the unit named in prediction_unit. Not a calibrated uncertainty. |
+| `prediction_uncertainty_kind` | string |  | What prediction_uncertainty is: tree_spread = prediction_sigma_tree. Empty when the model has no spread. |
+| `prediction_sigma_tree` | number |  | Standard deviation of the predictions of all trees of all ensemble members pooled; it mixes trees and seeds. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty. |
+| `prediction_sigma_seed` | number |  | Standard deviation of the mean predictions of the ensemble members, which differ by their seed. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty. |
+| `prediction_lower` | number |  | Lower bound of the split conformal interval. In the unit named in prediction_unit. Empty without a calibration that is large enough. Its coverage holds only for rows exchangeable with the calibration rows. |
+| `prediction_upper` | number |  | Upper bound of the split conformal interval. In the unit named in prediction_unit. |
+| `prediction_interval_level` | number |  | Nominal coverage of the interval (predict.interval_level), for rows exchangeable with the calibration rows. Not a probability for a single row. |
+| `prediction_interval_method` | string |  | How the interval was made: split_absolute (absolute residuals of a calibration set) or split_normalised (residuals divided by the tree spread). |
+| `prediction_ood` | boolean |  | The row lies outside the applicability domain fitted on the training rows of the model. A flag, never a rejection. Empty when no rule was applied or the rule could not be assessed. |
+| `prediction_ood_reason` | string |  | Rule and the descriptors that put the row outside the domain (mofal_range: density&lt;0.58;...), or why the flag could not be assessed. |
+| `prediction_reliability` | string |  | Category from status, applicability and interval, first that applies: not_predicted, imputed_inputs, out_of_domain, domain_not_assessed, in_domain_no_interval, in_domain_with_interval. Says what is known about the row, not how accurate the prediction is. |
+| `prediction_reliability_reason` | string |  | What prediction_reliability rests on. |
+| `predict_status` | string |  | Whether the row was predicted: ok, skipped or failed. |
+| `predict_skip_reason` | string |  | Why, when the status is not ok. |
 
 ## filter
 
@@ -168,3 +331,22 @@ Guide: [export.md](export.md).
 | `filter_rejected_by` | string |  | The filters the row did not satisfy, with the missing columns when undecided. |
 | `filter_status` | string |  | Whether the filters were applied: ok, skipped or failed. |
 | `filter_skip_reason` | string |  | Why, when the status is not ok. |
+
+## select: candidate selection (optional)
+
+Guide: [candidate-selection.md](candidate-selection.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `select_selected` | boolean |  | The row is in the batch. false for a row that was considered and not chosen, and for a row that was not eligible; empty when the selection did not run. |
+| `select_eligible` | boolean |  | The row could be chosen: it passed the filters (unless select.require_filter_pass is false) and every condition of select.eligible. |
+| `select_score` | number |  | Score of the strategy for the row, in the unit of the columns it is computed from. Whether smaller or larger is better depends on the strategy (docs/candidate-selection.md). Empty for a row that is not eligible or lacks a value the strategy needs. |
+| `select_rank` | integer |  | Position of the row among the eligible rows that have a score, 1 for the best. Ties are broken by select.tie_break and then by the record ID. |
+| `select_batch_position` | integer |  | Order in which the rows of the batch were taken: forced rows first, then by rank under the constraints. Empty for rows outside the batch. |
+| `select_strategy` | string |  | The strategy that produced the score (select.strategy). |
+| `select_batch` | string |  | Label of the batch (select.batch), for the rows in it. |
+| `select_reason` | string |  | Why the row is in the batch (its rank, or forced) or is not: not eligible and the condition, a missing value and the column, a cap that was reached and which, the budget, or the batch was full. |
+| `select_cost` | number |  | Cost of computing the row, from the source named in select.cost, in the unit of select_cost_unit. Empty when the source has no value for the row. |
+| `select_cost_unit` | string |  | Unit of select_cost (select.cost.unit). |
+| `select_status` | string |  | Whether the row took part in the selection: ok (ranked or forced), skipped (not eligible, or a value the strategy needs is missing) or failed. |
+| `select_skip_reason` | string |  | Why, when the status is not ok. |

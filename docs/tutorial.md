@@ -130,7 +130,8 @@ Nine candidates went in and six came out, and the output says what happened to t
 - **One was never built.** `dia__N409__E34` would have 432 atoms and the config allows 400.
 - **Two were built and failed the checks.** The square paddlewheel does not fit the tetrahedral
   vertex of `dia`. The table gives the reason for `dia__N409__E14`:
-  `24 connected components; node misfit 0.527 A above 0.3 A`.
+  `0D: 24 finite component(s) and no periodic network; accepted: 2D, 3D; node misfit 0.527 A
+  above 0.3 A`: the blocks do not join into a network at all.
 - **One passed but has no xTB result.** `nbo__N409__E34` has 324 atoms and the xTB stage stops
   at 300 by default. It keeps its other values and stays in the result.
 
@@ -163,10 +164,13 @@ How to read it:
 - **The zinc frameworks are closed-shell** (`xtb_unpaired_electrons` is 0), so their `xtb_gap` is
   an ordinary HOMO-LUMO gap and the three can be compared with each other. In this table the
   longer linker and the amino group both give a smaller gap than BDC.
-- **The copper frameworks are not comparable with them.** The calculation used 12 unpaired
-  electrons (one per copper), and for such a structure `xtb_gap` is the distance from the doubly
-  occupied to the singly occupied levels. It is small by construction and is not a band gap in
-  the usual sense. Do not read 0.02 eV as "almost a metal".
+- **The copper frameworks are not comparable with them.** The calculation imposed 12 unpaired
+  electrons (one per copper), and for such a structure `xtb_gap` is a spacing between two of the
+  singly occupied levels, picked by occupation noise. It is not a HOMO-LUMO gap and not a band
+  gap. Do not read 0.02 eV as "almost a metal". The columns `xtb_reliability` and
+  `xtb_frontier_separation` say what is defined for these rows
+  ([electronic-descriptors.md](electronic-descriptors.md)), and `mofsift describe` prints a note
+  about them.
 - **`precedent_linker`** counts the distinct synthesised MOFs with that linker in a reference
   derived from the QMOF database: 355 with BDC, 67 with BPDC, 15 with the amino linker. It is an
   indication of how familiar the linker is, not a probability that the framework can be made.

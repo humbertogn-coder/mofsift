@@ -59,10 +59,48 @@ Thresholds of the built-in structural checks (distances in angstrom).
 | `qc.min_distance_heavy` | number (> 0) | `1.0` | No heavy-heavy or H-H pair may be closer than this. |
 | `qc.nonbonded_factor` | number (> 0) | `0.8` | Non-bonded contacts must exceed this fraction of the covalent-radius sum. |
 | `qc.bond_factor` | number (> 0) | `1.2` | Multiplier on covalent radii used to detect bonds. |
-| `qc.require_single_framework` | true / false | `true` | Reject isolated atoms and extra fragments. |
-| `qc.check_valence` | true / false | `true` | H needs one neighbour; C needs two to four. |
+| `qc.require_single_framework` | true / false \| `null` | `null` | Kept for configs of earlier versions. true = more than one connected component, or an atom without a bond, fails (the previous default). false = no number of components fails, whatever dimensionality.guest_policy and dimensionality.allow_interpenetration say. null = those two keys decide; with dimensionality.enabled false, null means true. |
+| `qc.check_valence` | true / false | `true` | H needs exactly one non-metal neighbour (metals count only when closer than the sum of the covalent radii), or one metal and nothing else; C needs two to four non-metal neighbours, or one next to a metal (cyanide, carbonyl). |
 | `qc.check_composition` | true / false | `true` | Formula must equal the sum of the building blocks (when they are known). |
 | `qc.max_node_rmsd` | number \| `null` (> 0) | `0.3` | Largest accepted misfit (angstrom) between a node and its vertex in the topology, as reported by PORMAKE. null = do not check. |
+
+## `qc.dimensionality`
+
+Periodic dimensionality of the bonded network, and which structures are accepted for it.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `qc.dimensionality.enabled` | true / false | `true` | Work out in how many directions each bonded network is periodic and apply the three policies below. false = not computed: the qc_dimensionality columns stay empty and the rule of the previous version applies (see require_single_framework). |
+| `qc.dimensionality.accepted_dimensions` | list of `0` \| `1` \| `2` \| `3` | `[2, 3]` | Accepted periodic ranks: 0 = molecules and clusters, 1 = chains, 2 = sheets, 3 = frameworks. Every periodic network of the structure must have one of them. [3] accepts frameworks only. |
+| `qc.dimensionality.allow_interpenetration` | true / false | `true` | Accept structures with qc_interpenetration_candidate true (two periodic networks that necessarily pass through each other). false = they fail. |
+| `qc.dimensionality.guest_policy` | `fail` \| `report` \| `ignore` | `fail` | Finite components (guest molecules, detached fragments, single atoms) next to a periodic network: fail = the structure fails (right for assembled structures, where a detached fragment is an assembly error); report = accepted, with a note in qc_dimensionality_reason (for experimental CIFs with solvent); ignore = accepted without a note. They are counted in qc_n_finite_components in every case. |
+
+## `qc.duplicates`
+
+Optional search for rows that hold the same periodic structure (pymatgen StructureMatcher).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `qc.duplicates.enabled` | true / false | `false` | Compare the structures of the table with each other and write structure_id, duplicate_of, duplicate_kind, composition_group and conformation_group. Nothing is merged or removed. false = only geometry_hash is written. |
+| `qc.duplicates.ltol` | number (> 0) | `0.05` | Fractional tolerance on the cell lengths (pymatgen ltol; its own default is 0.2). |
+| `qc.duplicates.stol` | number (> 0) | `0.1` | Largest accepted displacement of an atom, in units of (volume / atoms)^(1/3) (pymatgen stol; its own default is 0.3). |
+| `qc.duplicates.angle_tol` | number (> 0) | `2.0` | Tolerance on the cell angles, in degrees (pymatgen angle_tol; its own default is 5). |
+| `qc.duplicates.max_atoms` | whole number (> 0) | `500` | Structures with more atoms are compared by geometry_hash only; duplicate_note says so. |
+| `qc.duplicates.max_group_size` | whole number (> 1) | `100` | Largest number of different structures of one reduced composition that are compared with each other (the number of comparisons grows with its square). A larger group is compared by geometry_hash only; duplicate_note says so. |
+
+## `qc.chemistry`
+
+Optional chemical-consistency checks of the qc stage (charges, oxidation states, coordination, carboxylate groups, metal-ligand distances). Off by default. The checks are heuristics on the bond graph; they grade a structure and by default do not change qc_pass.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `qc.chemistry.enabled` | true / false | `false` | Run the chemistry checks and write the chem_ columns. false = nothing is computed and no column is added. |
+| `qc.chemistry.oxidation_states` | mapping of text to whole number | `{}` | Oxidation state of every atom of a metal element, e.g. {Cu: 2, Zn: 2}. A value given here is used instead of any estimate and is reported as user-specified. |
+| `qc.chemistry.formal_charges` | mapping of text to whole number | `{}` | Formal charge of an atom of a non-metal element that is bonded to no other non-metal atom (a monatomic ligand or ion), e.g. {O: -1} when the oxygen atoms of a node stand for hydroxide groups whose hydrogen is not in the structure. Replaces the built-in values (O -2, S -2, Se -2, N -3, F, Cl, Br, I and H -1) and is reported as user-specified. |
+| `qc.chemistry.max_csm` | number (> 0, <= 100) | `10.0` | Largest continuous symmetry measure (0 to 100, from pymatgen ChemEnv) between the environment of a metal and the closest reference polyhedron; above it the geometry is reported as a warning. The default is the cutoff ChemEnv itself uses. |
+| `qc.chemistry.short_bond_ratio` | number (> 0, < 1) | `0.8` | A metal-ligand bond shorter than this fraction of the sum of the two covalent radii is reported as a warning. The default is that of qc.nonbonded_factor. |
+| `qc.chemistry.near_contact_factor` | number (> 1, <= 2) | `1.4` | Metal-ligand contacts between qc.bond_factor and this multiple of the sum of the covalent radii are not bonds but are counted and reported as a warning, because the coordination numbers depend on them. A value at or below qc.bond_factor turns this off. |
+| `qc.chemistry.affects_qc_pass` | mapping of `charge_balance` \| `oxidation_states` \| `coordination_number` \| `coordination_geometry` \| `node_linker` \| `functional_groups` \| `carboxylates` \| `carboxylate_count` \| `protonation` \| `metal_ligand_distances` \| `composition` to `fail` \| `warning` | `{}` | Checks that count for qc_pass, with the level from which they count, e.g. {charge_balance: fail, carboxylates: warning}. 'fail' = qc_pass is false when the check is fail; 'warning' = also when it is warning. The reason is added to qc_reasons. Empty (the default) = the chemistry checks never change qc_pass. indeterminate and not_applicable never count. |
 
 ## `describe`
 
@@ -76,12 +114,21 @@ Descriptors added to every candidate: composition, pore geometry and xTB proxies
 
 ## `describe.relax`
 
-Pre-relaxation with a machine-learned interatomic potential (CHGNet).
+Pre-relaxation with an interatomic potential: CHGNet, a MACE model or a calculator of the user.
 
 | Key | Accepts | Default | Meaning |
 |---|---|---|---|
-| `describe.relax.enabled` | true / false \| `auto` | `false` | false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when chgnet is installed, otherwise skip and record why. |
-| `describe.relax.model` | `chgnet` | `chgnet` | The potential. This version knows the pretrained CHGNet model. |
+| `describe.relax.enabled` | true / false \| `auto` | `false` | false = never run (the default: a relaxation takes minutes per structure and changes the structure the descriptors are computed on); true = the relaxation is wanted (see on_missing); auto = run when the backend is installed, otherwise skip and record why. |
+| `describe.relax.backend` | `chgnet` \| `mace` \| `calculator` | `chgnet` | Where the ASE calculator of the relaxation comes from. chgnet = the pretrained CHGNet model of the installed chgnet package (the default); mace = a MACE model (model_path, or model_name with allow_model_download); calculator = a function of yours (calculator). The optimisation, the checks and the columns are the same for all three (docs/relax.md). |
+| `describe.relax.model` | `chgnet` | `chgnet` | The potential of the chgnet backend. This version knows the pretrained CHGNet model; the other backends do not read this key. |
+| `describe.relax.model_version` | text \| `null` | `null` | chgnet backend: which pretrained model of the installed chgnet package to load, for example '0.3.0'. null = the default model of the installed package. |
+| `describe.relax.model_path` | path \| `null` | `null` | mace backend: the file of the MACE model. calculator backend, optional: a model file whose path is passed to your function as the keyword model_path. The SHA-256 of the file is recorded with every relaxation. |
+| `describe.relax.model_name` | text \| `null` | `null` | mace backend, instead of model_path: the name of a MACE-MP foundation model that mace-torch fetches into its cache. Accepted only with allow_model_download: true. |
+| `describe.relax.allow_model_download` | true / false | `false` | Allow the mace backend to download the model named by model_name. false (the default) = mofsift never downloads model weights. |
+| `describe.relax.device` | text | `cpu` | mace backend: the device the model runs on (cpu, cuda, cuda:1, mps). The chgnet backend runs on the CPU; a calculator of yours chooses its own device. |
+| `describe.relax.precision` | `float32` \| `float64` | `float64` | mace backend: floating-point precision of the model. |
+| `describe.relax.calculator` | text \| `null` | `null` | calculator backend: 'package.module:function', a function that returns an ASE calculator. It is imported and called in the worker process only. It is code you choose to run; mofsift does not inspect it. |
+| `describe.relax.calculator_kwargs` | mapping of text to Any | `{}` | calculator backend: keyword arguments passed to the function (values that JSON can hold). They are part of the settings a stored relaxation belongs to. |
 | `describe.relax.fmax` | number (> 0) | `0.05` | Stop when the largest force is below this (eV/angstrom). With relax_cell the stress on the cell counts as a force too. |
 | `describe.relax.max_steps` | whole number (>= 1) | `1500` | Largest number of optimiser steps. A run that needs more is recorded with relax_converged false. |
 | `describe.relax.relax_cell` | true / false | `true` | Relax the cell together with the atoms. false = atoms only, fixed cell. |
@@ -90,7 +137,7 @@ Pre-relaxation with a machine-learned interatomic potential (CHGNet).
 | `describe.relax.max_angle_change` | number (> 0) | `10.0` | Largest accepted change of a cell angle, in degrees. Above it the row gets relax_pass false. |
 | `describe.relax.use_for_descriptors` | true / false | `true` | Compute pore geometry and xTB on the relaxed structure where it has relax_pass true. false = always use the structure as built; the relaxation is then a screen only. |
 | `describe.relax.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
-| `describe.relax.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and chgnet is not installed. |
+| `describe.relax.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and the backend is not installed. |
 
 ## `describe.geometry`
 
@@ -116,11 +163,32 @@ Semi-empirical electronic proxies (band gap, band edges) from tblite.
 | `describe.xtb.method` | `GFN1-xTB` \| `GFN2-xTB` | `GFN1-xTB` | The xTB Hamiltonian. |
 | `describe.xtb.periodic` | true / false | `true` | Keep true for frameworks: a finite cluster is a different system. |
 | `describe.xtb.max_atoms` | whole number (> 0) | `300` | Structures above this size are skipped, not truncated. |
-| `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu). low_spin: none, or one when the electron count is odd. |
+| `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons imposed on the spin-restricted calculation. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu; zero for every other element). low_spin: none, or one when the electron count is odd. Neither is a magnetic configuration: the method has no spin polarisation (docs/electronic-descriptors.md). |
 | `describe.xtb.electronic_temperature` | number (> 0) | `500.0` | Electronic temperature in kelvin. |
 | `describe.xtb.max_iterations` | whole number (>= 1) | `500` | Maximum number of SCF iterations. |
+| `describe.xtb.orbital_character` | true / false | `true` | Also report where the frontier levels sit (Mulliken populations on metal atoms, element classes and metal d shells; the xtb_filled_, xtb_empty_ and xtb_singly_ columns). It uses the orbital coefficients and the overlap matrix of the same calculation and adds no measurable time. false = leave these columns empty. |
 | `describe.xtb.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
 | `describe.xtb.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and tblite is not installed. |
+
+## `describe.reuse`
+
+Which stored results of relaxation, pore geometry and xTB are reused (see docs/reproducibility.md).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `describe.reuse.algorithm_changed` | `recompute` \| `keep` \| `reject` | `keep` | A result made by an older algorithm version that the sub-stage still reads: its values are computed as they are today, and columns added since then are empty. keep = show the archived result (describe_&lt;sub-stage&gt;_origin says so; no calculation is repeated unasked); recompute = compute it again when the tool is installed and the sub-stage is asked for, and show the archived result until then; reject = never show it. A result of a version the sub-stage can no longer read is computed again whatever this says. |
+| `describe.reuse.backend_changed` | `recompute` \| `keep` \| `reject` | `keep` | A result made by another backend, or another version of it, than the one installed here. keep = use it (the column describe_&lt;sub-stage&gt;_backend and the manifest say what produced it); recompute and reject as for algorithm_changed. |
+| `describe.reuse.model_changed` | `recompute` \| `keep` \| `reject` | `recompute` | A relaxation made with a model that the installed package does not hold (another version or another checksum of the weights). Values as for algorithm_changed. |
+| `describe.reuse.no_provenance` | `recompute` \| `keep` \| `reject` | `keep` | A result stored by a version of mofsift that recorded no provenance. keep = use it, marked no_provenance; recompute and reject as for algorithm_changed. |
+| `describe.reuse.backend_missing` | `keep` \| `reject` | `keep` | A result whose backend is not installed on this machine, so that nothing can be compared. keep = use it (tables can be assembled without the tools); reject = do not. |
+
+## `describe.retry`
+
+Limits of 'mofsift describe --retry-failed' and '--retry-reason'.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `describe.retry.max_attempts` | whole number (>= 1) | `3` | Largest number of failed attempts per structure, sub-stage and settings, the first one included. When it is reached, --retry-failed and --retry-reason leave the failure as it is and say so; --force computes it again all the same. Interrupted attempts do not count. |
 
 ## `score`
 
@@ -132,11 +200,19 @@ Synthetic-accessibility components, reported separately.
 
 ## `score.strain`
 
-Linker strain. Reserved: not available in this version.
+Strain of the linker in the structure (MMFF94s). Reported on its own, never part of the aggregate.
 
 | Key | Accepts | Default | Meaning |
 |---|---|---|---|
-| `score.strain.enabled` | true / false | `false` | Must stay false; the component does not exist yet. |
+| `score.strain.enabled` | true / false | `false` | Write linker_strain and its status columns. The value of a structure that was not relaxed is mostly an artefact of the assembly. |
+
+## `score.sbu`
+
+Families of secondary building units: nuclearity, coordination, bridges, connectivity.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `score.sbu.enabled` | true / false | `false` | Write the sbu_ columns. |
 
 ## `score.aggregate`
 
@@ -146,6 +222,81 @@ Optional rank-based summary of the score components. It is not a probability.
 |---|---|---|---|
 | `score.aggregate.enabled` | true / false | `false` | Write the column score_aggregate. |
 | `score.aggregate.weights` | mapping of text to number | `{}` | Positive weight per component, e.g. {linker_sc: 1, precedent_linker: 1}. Only listed components count; precedent_node cannot be weighted. |
+
+## `predict`
+
+Prediction of a property with a trained surrogate model (optional stage, off by default).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `predict.enabled` | true / false | `false` | Run the predict stage between score and filter: it writes work/04a_predict.csv and the filters can then use the prediction columns. |
+| `predict.model` | path \| `null` | `null` | Folder of a model written by 'mofsift train' (model.joblib and model_card.json). Required when enabled. Loading a model file runs code: use only a model from a source you trust. |
+| `predict.on_missing_feature` | `skip` \| `fail` \| `impute` | `skip` | A row lacks a feature the model reads: skip = not predicted, with the reason; fail = the same with status failed; impute = replaced by the training median and recorded in prediction_imputed_features. |
+| `predict.interval_level` | number \| `null` (> 0, < 1) | `0.9` | Nominal coverage of the split conformal interval (prediction_lower, prediction_upper); null = no interval. Needs a model trained with a calibration set. |
+| `predict.applicability` | `auto` \| `none` \| `mofal_range` \| `zscore_distance` | `auto` | Applicability rule behind prediction_ood: auto = the first rule stored in the model card; none = not assessed; or a rule by name, which the model card must hold. |
+| `predict.on_version_mismatch` | `error` \| `warn` | `error` | The model was written with another scikit-learn version than the installed one: error = do not load it; warn = load it and report the difference. |
+
+## `select`
+
+Optional stage after filter: choose a batch among the eligible rows under a strategy and constraints. No row is removed; the choice and its reason are columns. Off by default.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.enabled` | true / false | `false` | true = 'mofsift run' runs the stage after filter and the export carries its columns; false = nothing changes. |
+| `select.strategy` | `greedy` \| `random` \| `lcb` \| `ucb` \| `maxmin` \| `pareto` \| `weighted_sum` \| `per_cost` \| `mofal_acquisition` | `greedy` | How the eligible rows are ranked: greedy (one column), random (seeded), lcb (mean - kappa \* spread, minimised), ucb (mean + kappa \* spread, maximised), maxmin (diversity in feature space), pareto (non-dominated sorting), weighted_sum (scalarised objectives), per_cost (benefit per unit cost, maximised), mofal_acquisition (the rule of the reference study). See docs/candidate-selection.md. |
+| `select.batch_size` | whole number \| `null` (>= 1) | `null` | Number of rows to choose. Required when enabled is true. |
+| `select.batch` | text | `batch-1` | Label of the batch, written to the column select_batch. |
+| `select.column` | text | `prediction` | The column greedy ranks by, and the benefit of per_cost (which must not be negative). |
+| `select.direction` | `minimise` \| `maximise` | `minimise` | For greedy: whether a smaller or a larger value of column is better. |
+| `select.mean_column` | text | `prediction` | Predicted value used by lcb, ucb and mofal_acquisition. |
+| `select.spread_column` | text \| `null` | `null` | Spread of the prediction used by lcb, ucb and mofal_acquisition. null = prediction_uncertainty for lcb and ucb, prediction_sigma_tree for mofal_acquisition. |
+| `select.ood_column` | text | `prediction_ood` | True/false column of mofal_acquisition: the row lies outside the applicability domain. |
+| `select.kappa` | number (>= 0) | `1.0` | Weight of the spread in lcb, ucb and mofal_acquisition. |
+| `select.seed` | whole number \| `null` (>= 0) | `null` | Seed of the strategy random. null = the seed at the top of the config. |
+| `select.normalisation` | `zscore` \| `range` \| `none` | `range` | How weighted_sum puts the objectives on one scale, over the ranked rows: range = (x - best) / (worst - best); zscore = (x - mean) / population standard deviation; none = as they are. |
+| `select.features` | list of text | `[]` | Numeric columns that span the feature space of maxmin. |
+| `select.standardisation` | `zscore` \| `range` \| `none` | `zscore` | How maxmin scales each feature before Euclidean distances are taken, over the ranked rows: zscore, range or none. A constant feature contributes nothing. |
+| `select.caps` | mapping of text to whole number | `{}` | Largest number of rows of the batch per value of a column, for any number of columns, e.g. {topology: 4, primary_metal: 2}. |
+| `select.forced` | list of text | `[]` | Record IDs taken first, in this order. They count toward the batch size, the caps and the budget and are not tested against the caps or the budget. |
+| `select.forced_not_eligible` | `error` \| `skip` | `error` | A forced row that is not eligible: error = stop and name it; skip = leave it out and say so in select_reason. |
+| `select.eligible` | list of text | `[]` | Conditions a row must satisfy to be considered, in the language of the filters, e.g. 'n_atoms &lt;= 160'. A row for which a condition is undecided is not eligible. |
+| `select.require_filter_pass` | true / false | `true` | Rows with filter_pass false are not eligible. false = the filters do not decide eligibility. |
+| `select.tie_break` | list of text | `[]` | Columns compared in ascending order when two rows have the same score. The record ID is always the last key, so the order is total. |
+
+## `select.objectives`
+
+One objective of the strategies pareto and weighted_sum.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.objectives.column` | text | **required** | A numeric column of the table. |
+| `select.objectives.direction` | `minimise` \| `maximise` | `minimise` | Whether a smaller or a larger value is better. |
+| `select.objectives.weight` | number (> 0) | `1.0` | Weight in weighted_sum (relative to the other objectives); unused by pareto. |
+
+## `select.acquisition`
+
+Settings of the strategy mofal_acquisition, the acquisition rule of the reference study: score = mean - kappa \* spread - alpha / max(1, N_group) + beta \* I_ood, lower is better.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.acquisition.alpha` | number (>= 0) | `0.3` | Bonus for groups with few labels, in the unit of the mean column. 0.3 in the study. |
+| `select.acquisition.beta` | number (>= 0) | `0.5` | Penalty for rows flagged as outside the applicability domain, in the unit of the mean column. 0.5 in the study. |
+| `select.acquisition.group_column` | text | `topology` | Column whose label counts enter the bonus (the net). |
+| `select.acquisition.labels_per_group` | mapping of text to whole number | `{}` | N_group: accepted labels already held per value of group_column, e.g. {pcu: 3, cds: 4}. A group that is not listed has none. The counts are fixed while a batch is chosen; 0 and 1 give the same bonus. |
+
+## `select.cost`
+
+Cost of computing one row (for example core-hours of a DFT calculation), and a budget.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `select.cost.source` | `none` \| `column` \| `power_law` | `none` | none = no cost; column = read it from a column of the table; power_law = coefficient \* size_column \*\* exponent with the coefficients given here. There are no default coefficients: a cost model has to be fitted to your own compute logs. |
+| `select.cost.column` | text \| `null` | `null` | The cost column (source: column). Missing stays missing. |
+| `select.cost.unit` | text \| `null` | `null` | Unit of the cost, e.g. core_h. Required when source is not none. |
+| `select.cost.coefficient` | number \| `null` (> 0) | `null` | Prefactor of the power law, in the cost unit (source: power_law). |
+| `select.cost.exponent` | number \| `null` | `null` | Exponent of the power law (source: power_law). |
+| `select.cost.size_column` | text | `n_atoms` | Column the power law is applied to (source: power_law). |
+| `select.cost.budget` | number \| `null` (> 0) | `null` | Largest summed cost of the batch, in the cost unit. A row that does not fit is passed over and the walk goes on; forced rows count and are not tested. null = no budget. |
 
 ## `export`
 
@@ -157,6 +308,97 @@ The bundle written by the export: table, records for a viewer, structures, manif
 | `export.viewer_bundle` | true / false | `true` | Also write the rows as JSON records (candidates.json). |
 | `export.include_cifs` | true / false | `true` | Copy the structure file of every exported row. |
 | `export.table_format` | `csv` \| `parquet` | `csv` | Format of the exported table. parquet needs pyarrow. |
+
+## `dft`
+
+Optional interface to VASP: input folders, magnetic configurations, parsing, acceptance. Used only by the ``mofsift dft`` commands. No POTCAR is written and no job is submitted.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.preset` | `mofal_v2` | `mofal_v2` | Named settings. mofal_v2 reproduces the inputs of the reference study (MOF_3D_Generator, protocol v2): PBE-D3(BJ), 520 eV, spin-polarised; see docs/dft.md. |
+| `dft.out_dir` | path | `dft` | Folder of the run folders and result tables, inside the work folder. |
+| `dft.structure` | `descriptor` \| `generated` \| `relaxed` | `descriptor` | The geometry a run starts from: descriptor = the rule of the describe stage (the relaxed structure where descriptor_structure says so, else the generated one); generated = always as built; relaxed = the pre-relaxed structure, and a row without one is skipped. |
+| `dft.stages` | list of `relax` \| `static` | `[relax, static]` | Stages of the reference run, in order: relax (cell and atoms), static (fixed geometry; gives the gap). The study ran both. |
+
+## `dft.incar`
+
+INCAR tags set by the user, on top of the preset. A tag set to null is left out of the file.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.incar.all` | mapping of text to true / false \| whole number \| number \| text \| `null` | `{}` | Tags for every stage, as TAG: value. null removes a tag of the preset, which leaves it to the default of VASP. SYSTEM and MAGMOM cannot be set. |
+| `dft.incar.relax` | mapping of text to true / false \| whole number \| number \| text \| `null` | `{}` | Tags for the relaxation only; they win over 'all'. |
+| `dft.incar.static` | mapping of text to true / false \| whole number \| number \| text \| `null` | `{}` | Tags for the static calculation only; they win over 'all'. IBRION and NSW cannot be set here. |
+| `dft.incar.allow_unknown_tags` | list of text | `[]` | Tags that 'mofsift dft prepare' accepts although the tag list of pymatgen does not know them. Any other unknown tag is refused, because VASP ignores a misspelt tag. |
+
+## `dft.kpoints`
+
+The k-point mesh. Always centred on Gamma.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.kpoints.mode` | `preset` \| `gamma` \| `density` | `preset` | preset: the rule of the preset. gamma: the Gamma point only, in every stage. density: n_i = max(1, round(length / a_i)) along each lattice vector of length a_i, in every stage. |
+| `dft.kpoints.length` | number \| `null` (> 0, <= 1000) | `null` | The length of the density rule, in angstrom. Required with mode: density; not allowed otherwise. |
+
+## `dft.potcar`
+
+Which pseudopotential dataset is named for each element in POTCAR.spec.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.potcar.datasets` | mapping of text to text | `{}` | Dataset per element, for example {V: V_sv}. Wins over the preset. An element that neither the preset nor this key names stops the preparation of its structure. |
+| `dft.potcar.library` | text \| `null` | `null` | Name of the PAW library the datasets are meant from, written into POTCAR.spec as a comment (for example potpaw_PBE.54). null = the library the preset names. |
+
+## `dft.magnetism`
+
+Initial magnetic moments and the configurations a run is prepared for.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.magnetism.initial_moments` | mapping of text to number | `{}` | Initial moment per element in Bohr magnetons, for example {V: 3.0}. Wins over the preset. A metal that neither names stops the preparation of its structure. |
+| `dft.magnetism.configurations` | list of text | `[ferro]` | Configurations to prepare, the first one being the reference run: ferro (all moments parallel), alternating (signs alternate over the magnetic sites in POSCAR order), pairs (+m and -m on the two metals of every isolated pair), enumerate (flipped subsets within dft.magnetism.enumerate), or a label defined under 'explicit'. |
+| `dft.magnetism.explicit` | mapping of text to list of number | `{}` | Configurations given by hand, as label: [moments of the magnetic sites in POSCAR order, in Bohr magnetons]. A structure with another number of magnetic sites is reported and skipped for that label. |
+| `dft.magnetism.sibling_stages` | `static` \| `all` | `static` | What the configurations after the first one run: static = one static calculation at the relaxed geometry of the reference run; all = the same stages as the reference run, from the same start structure. |
+
+## `dft.magnetism.enumerate`
+
+The budget of the enumeration of collinear configurations (configuration 'enumerate').
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.magnetism.enumerate.max_configurations` | whole number (>= 1, <= 64) | `4` | Hard cap on the configurations kept, the ferromagnetic one included. The command says so when the cap cuts the list. |
+| `dft.magnetism.enumerate.remove_symmetry_equivalent` | true / false | `false` | Also remove configurations that a symmetry operation of the structure maps onto one already kept. |
+| `dft.magnetism.enumerate.symmetry_tolerance` | number (> 0, <= 1) | `0.01` | Distance tolerance (angstrom) of the symmetry search and of the matching of sites, used with remove_symmetry_equivalent. |
+
+## `dft.job`
+
+The job script written into every run folder. mofsift never submits it.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.job.template` | path \| `null` | `null` | A job-script template of your own, with {{name}} placeholders. null = the generic Slurm template of the package. |
+| `dft.job.variables` | mapping of text to text | `{}` | Values for the placeholders of the template, for example {time: '12:00:00', ntasks: '48'}. A placeholder without a value is written as EDIT_&lt;NAME&gt;, and the script refuses to run while one is left. Account names do not belong here: give the account on the sbatch command line. |
+
+## `dft.acceptance`
+
+Thresholds of the acceptance rule set and of the flag for fragile results.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `dft.acceptance.rule_set` | `mofal_labels_v1` | `mofal_labels_v1` | The named rule set; mofal_labels_v1 reproduces the rules of the reference study (docs/dft.md lists them). |
+| `dft.acceptance.max_volume_change` | number (> 0) | `20.0` | A cell volume that changed by more than this, in percent, excludes the run. |
+| `dft.acceptance.max_angle_change` | number (> 0) | `10.0` | A cell angle that changed by more than this, in degrees, excludes the run. |
+| `dft.acceptance.collapse_reference` | `generated` \| `poscar` | `generated` | The structure the final cell is compared with: generated = the structure as assembled (the rule of the study); poscar = the first POSCAR of the run. |
+| `dft.acceptance.stopped_max_force` | number (> 0) | `0.25` | A relaxation stopped by hand counts as finished when its last largest force is at most this, in eV/angstrom. |
+| `dft.acceptance.static_force_limit` | number (> 0) | `0.05` | A relaxation whose last SCF cycle did not converge is accepted when the converged static calculation on its geometry has no force above this, in eV/angstrom. |
+| `dft.acceptance.max_ligand_moment` | number (> 0) | `0.3` | A magnetic moment above this on a non-metal atom, in Bohr magnetons, excludes the run. |
+| `dft.acceptance.solution_energy_margin` | number (>= 0) | `0.001` | Another magnetic solution replaces that of the reference run only when its energy is lower by more than this, in eV per cell. |
+| `dft.acceptance.occupation_threshold` | number (> 0, < 1) | `1e-08` | A state counts as occupied when its occupation is above this. |
+| `dft.acceptance.occupation_decimals` | whole number \| `null` (>= 1, <= 12) | `4` | Occupations are rounded to this many decimals before the threshold is applied (4 is the precision of vasprun.xml, which the study read). null = as printed in EIGENVAL. |
+| `dft.acceptance.fragile_gap_margin` | number (>= 0) | `0.1` | A gap below this, in eV, is flagged as close to zero. A choice of mofsift, not of the study. |
+| `dft.acceptance.fragile_gap_shift` | number (>= 0) | `0.001` | A gap that moves by more than this, in eV, between the occupation rules is flagged (1 meV is the criterion of the occupation check of the study). |
+| `dft.acceptance.moment_uniform_tolerance` | number (> 0) | `0.5` | Metal atoms of one element whose moments differ in magnitude by this or more, in Bohr magnetons, are flagged as a non-uniform spin state. |
+| `dft.acceptance.moment_min` | number (> 0) | `0.15` | A site with a moment below this, in Bohr magnetons, counts as non-magnetic when final moments are compared with the start. |
 
 ## `tools`
 

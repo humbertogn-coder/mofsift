@@ -1,0 +1,84 @@
+{
+ "computed_because": "first calculation",
+ "key": "4cdd4fa9cdf2f6ff0a16fbb88fdd072740795498896e9b4f4781fcf104a57755",
+ "provenance": {
+  "algorithm_version": 2,
+  "backend": {
+   "name": "tblite",
+   "version": "0.8.0"
+  },
+  "cpus_available": 2,
+  "finished_utc": "2026-12-25T04:22:34Z",
+  "libraries": {
+   "ase": "3.30.0",
+   "numpy": "2.5.5"
+  },
+  "machine": "x86_64",
+  "mofsift_version": "0.1.0.dev0",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "started_utc": "2026-12-25T04:22:33Z",
+  "threads": {
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "record_sha256": "2995387d934aaf2e217ddf5902ba9433389dfcb62cf20e16168c350083dc17da",
+ "record_version": 2,
+ "seconds": 1.0,
+ "settings": {
+  "electronic_temperature": 500.0,
+  "max_iterations": 500,
+  "method": "GFN1-xTB",
+  "periodic": true,
+  "spin": "high_spin"
+ },
+ "status": "ok",
+ "stored_extra": {
+  "algorithm_version": 2,
+  "energies_ev": [
+   -17.0158,
+   -13.9349,
+   -13.9325,
+   -13.9325,
+   -3.9485,
+   -1.623,
+   -1.6193,
+   -1.6193
+  ],
+  "max_occupation": 2.0,
+  "metals_without_spin_rule": [],
+  "n_electrons": 8.0,
+  "n_levels": 12,
+  "occupation_tolerance": 0.05,
+  "occupations": [
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "spin": "high_spin",
+  "window_start": 0
+ },
+ "structure_sha256": "f6aa0afef6342efa88a7fa1421381f413f6241a88758bf8583135864425a6cfa",
+ "substage": "xtb",
+ "time_limit_seconds": null,
+ "values": {
+  "xtb_filled_to_singly_separation": null,
+  "xtb_fractional_occupation_flag": false,
+  "xtb_frontier_separation": 9.984,
+  "xtb_gap": 9.984,
+  "xtb_gap_closed_shell": 9.984,
+  "xtb_homo": -13.9325,
+  "xtb_lumo": -3.9485,
+  "xtb_occupation_sensitivity": 0.0,
+  "xtb_reliability": "ok",
+  "xtb_reliability_reason": "closed shell: no unpaired electrons, every level filled or empty within 0.05 electron",
+  "xtb_singly_to_empty_separation": null,
+  "xtb_spin_assumption": "high_spin",
+  "xtb_unpaired_electrons": 0
+ }
+}

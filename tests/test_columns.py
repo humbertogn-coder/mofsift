@@ -17,12 +17,15 @@ def test_descriptions_are_complete():
     groups = {
         "generate",
         "qc",
+        "qc.chemistry",
         "describe.composition",
         "describe.relax",
         "describe.geometry",
         "describe.xtb",
         "score",
+        "predict",
         "filter",
+        "select",
     }
     for name, info in COLUMN_INFO.items():
         assert info.group in groups, name

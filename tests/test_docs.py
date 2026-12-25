@@ -121,10 +121,19 @@ def test_commands_and_options_shown_exist(page):
         if first in ("--version", "--help") or _PLACEHOLDER.match(first):
             continue
         assert first in _OPTIONS, f"{page.name}: 'mofsift {first}' is not a command"
-        for token in tokens[1:]:
+        options, rest = _OPTIONS[first], tokens[1:]
+        group = _CLICK.commands[first]
+        if hasattr(group, "commands"):  # a command group such as 'mofsift dft': the next word is the command
+            sub = rest[0].rstrip(",.)`") if rest else "..."
+            if _PLACEHOLDER.match(sub) or sub == "...":  # the group itself, or 'mofsift dft COMMAND'
+                continue
+            assert sub in group.commands, f"{page.name}: 'mofsift {first} {sub}' is not a command"
+            options = {opt for param in group.commands[sub].params for opt in param.opts} | {"--help"}
+            first, rest = f"{first} {sub}", rest[1:]
+        for token in rest:
             option = token.split("=")[0].rstrip(",.)`")
             if option.startswith("--") and not _PLACEHOLDER.match(option.lstrip("-")):
-                assert option in _OPTIONS[first], f"{page.name}: 'mofsift {first}' has no option {option}"
+                assert option in options, f"{page.name}: 'mofsift {first}' has no option {option}"
 
 
 def test_the_command_check_sees_the_commands():
@@ -135,6 +144,7 @@ def test_the_command_check_sees_the_commands():
     invented = "```bash\nconda activate mofsift\ncd x && /opt/bin/mofsift frobnicate x.yaml --fast\n```\n"
     assert _mofsift_calls(invented) == [["frobnicate", "x.yaml", "--fast"]]
     assert "--out" in _OPTIONS["export"] and "--fast" not in _OPTIONS["run"]
+    assert hasattr(_CLICK.commands["dft"], "commands") and "prepare" in _CLICK.commands["dft"].commands
 
 
 # ----------------------------------------------------------- config snippets
@@ -264,3 +274,15 @@ def test_output_blocks_are_compared_line_by_line_in_order():
     )  # a whole line, not a part
     out_of_order = "generate: 2 row(s): 2 ok\n  [1/2] a: ok (… s)"
     assert missing_output_line(out_of_order, printed) == "  [1/2] a: ok (… s)"
+
+
+def test_the_numbers_of_the_qmof_evaluation_are_those_of_the_result_file():
+    import json
+
+    result = json.loads((DOCS / "data" / "evaluation_qmof.json").read_text(encoding="utf-8"))
+    page = (DOCS / "machine-learning.md").read_text(encoding="utf-8")
+    for split, name in (("random", "| random |"), ("group:primary_metal", "| whole metals held out")):
+        line = next(text for text in page.splitlines() if text.startswith(name))
+        mae, coverage = result[split]["overall"]["mae"], result[split]["coverage"]["value"]
+        assert f"{mae['value']:.3f} [{mae['ci_low']:.3f}, {mae['ci_high']:.3f}]" in line
+        assert f"{100 * coverage:.1f} %" in line

@@ -38,12 +38,15 @@ _TYPE_WORDS = {str: "text", int: "whole number", float: "number", bool: "true / 
 _GROUP_TITLES = {
     "generate": ("generate", "generate-and-qc.md"),
     "qc": ("qc", "generate-and-qc.md"),
+    "qc.chemistry": ("qc: chemistry checks (optional)", "chemistry.md"),
     "describe.composition": ("describe: composition", "describe.md"),
     "describe.relax": ("describe: pre-relaxation (CHGNet)", "relax.md"),
     "describe.geometry": ("describe: pore geometry (Zeo++)", "describe.md"),
     "describe.xtb": ("describe: xTB", "describe.md"),
     "score": ("score", "score.md"),
+    "predict": ("predict (optional)", "machine-learning.md"),
     "filter": ("filter", "export.md"),
+    "select": ("select: candidate selection (optional)", "candidate-selection.md"),
 }
 
 

@@ -36,6 +36,17 @@ def methane(center=(5.0, 5.0, 5.0), cell=10.0):
 
 METHANE_BONDS = [[0, 1], [0, 2], [0, 3], [0, 4]]
 
+MOLECULE_QC = {"require_single_framework": True, "dimensionality": {"accepted_dimensions": [0]}}
+"""The ``qc`` settings of the tests whose stand-in structure is the methane above.
+
+A molecule in a box is periodic in no direction, and the default config accepts sheets and
+frameworks only (``qc.dimensionality.accepted_dimensions: [2, 3]``). The tests that use the
+molecule to exercise the other checks, the stages and the command line therefore accept
+dimension 0 explicitly, and keep the rule on fragments that was the default when they were
+written (exactly one connected component). The default behaviour is tested on periodic
+structures in ``test_dimensionality.py``.
+"""
+
 
 def write_cif(path, atoms):
     from ase.io import write

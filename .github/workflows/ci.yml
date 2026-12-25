@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Mondays, 06:17 UTC: the jobs install the newest versions of every dependency, so a
+    # scheduled run shows a break that comes from outside the repository.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,6 +40,9 @@ jobs:
         include:
           # Core tier on Windows (no pyzeo / tblite wheels there).
           - os: windows-latest
+            python-version: "3.12"
+          # Core tier on macOS, which docs/install.md lists as supported.
+          - os: macos-latest
             python-version: "3.12"
     steps:
       - uses: actions/checkout@v5
@@ -101,8 +109,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install build
+      - run: pip install build twine
       - run: python -m build
+      - run: python -m twine check dist/*
+      - name: The sdist holds the benchmark and not the working notes of the development
+        run: |
+          tar -tzf dist/*.tar.gz > /tmp/sdist.txt
+          grep -q "/benchmarks/mof45/manifest.json$" /tmp/sdist.txt
+          ! grep -q "/docs/development/" /tmp/sdist.txt
       - name: Install the wheel in a clean environment and run it
         run: |
           python -m venv /tmp/wheel-env
@@ -110,4 +124,5 @@ jobs:
           cd /tmp && /tmp/wheel-env/bin/mofsift init wheel-example.yaml && /tmp/wheel-env/bin/mofsift doctor --json
           /tmp/wheel-env/bin/python -c "from mofsift.export.validate import packaged_schema as s; s('manifest'); s('candidate')"
 
-# Added later: a job with the Zeo++ binary from conda-forge, and a docs build.
+# Not covered yet: the Zeo++ binary (conda-forge), WSL, and the tests marked `reference`, which
+# need a checkout of MOF_3D_Generator (see docs/benchmarks.md).

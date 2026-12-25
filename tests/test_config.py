@@ -98,10 +98,12 @@ def test_invalid_values_are_rejected(minimal_dict, path, value):
         parse_config(minimal_dict)
 
 
-def test_strain_cannot_be_enabled_yet(minimal_dict):
-    minimal_dict["score"] = {"strain": {"enabled": True}}
-    with pytest.raises(ConfigError, match="not available in this version"):
-        parse_config(minimal_dict)
+def test_the_components_read_from_the_structure_are_off_by_default(minimal_dict):
+    cfg = parse_config(minimal_dict)
+    assert not cfg.score.strain.enabled and not cfg.score.sbu.enabled
+    minimal_dict["score"] = {"strain": {"enabled": True}, "sbu": {"enabled": True}}
+    cfg = parse_config(minimal_dict)
+    assert cfg.score.strain.enabled and cfg.score.sbu.enabled
 
 
 def test_aggregate_rules(minimal_dict):
@@ -210,3 +212,34 @@ def test_export_folder_defaults_to_the_project_name(tmp_path, minimal_dict):
         export_dir(cfg_file, parse_config(minimal_dict))
         == (tmp_path / "runs" / "shared" / "bundle").resolve()
     )
+
+
+def _leaf_keys(model, prefix=""):
+    """Dotted names of the keys of a config model that are not sections themselves."""
+    import typing
+
+    from pydantic import BaseModel
+
+    for name, field in model.model_fields.items():
+        candidates = [field.annotation, *typing.get_args(field.annotation)]
+        section = next((a for a in candidates if isinstance(a, type) and issubclass(a, BaseModel)), None)
+        if section is not None:
+            yield from _leaf_keys(section, f"{prefix}{name}.")
+        else:
+            yield f"{prefix}{name}"
+
+
+def test_every_config_key_has_a_line_in_the_template_of_init():
+    """The rule of CONTRIBUTING.md: a key a user can set is shown by `mofsift init`, if only as a comment."""
+    import re
+
+    from mofsift.config import Config
+
+    keys = list(_leaf_keys(Config))
+    assert len(keys) > 80 and "describe.xtb.spin" in keys and "qc.dimensionality.guest_policy" in keys
+    missing = [
+        key
+        for key in keys
+        if not re.search(rf"^\s*#?\s*{re.escape(key.rsplit('.', 1)[-1])}:", EXAMPLE_CONFIG, re.M)
+    ]
+    assert missing == []

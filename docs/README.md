@@ -8,22 +8,31 @@ minutes of computing, with every output shown.
 | Page | What it covers |
 |---|---|
 | [tutorial.md](tutorial.md) | A first screening from start to finish, and the variation that starts from your own CIF files |
+| [examples.md](examples.md) | Ten worked examples, from a first screening to the replay of a campaign, and which of them were run |
 | [install.md](install.md) | Installing mofsift and its tools on Linux, macOS, Windows, WSL and a Slurm cluster |
 | [running.md](running.md) | The commands for a Windows laptop and for a cluster, in order |
 
 ## The stages
 
 ```
-config.yaml -> generate -> qc -> describe -> score -> filter -> export
+config.yaml -> generate -> qc -> describe -> score -> (predict) -> filter -> (select) -> export
 ```
 
 | Page | Stage |
 |---|---|
 | [generate-and-qc.md](generate-and-qc.md) | Building structures from PORMAKE blocks or SMILES linkers, or reading your own CIFs; the structural checks |
+| [dimensionality.md](dimensionality.md) | In how many directions the bonded network is periodic (molecule, chain, sheet, framework), guests and interpenetration; the geometry hash and the search for duplicate structures |
+| [chemistry.md](chemistry.md) | Optional chemistry checks in qc: charge balance, oxidation states, coordination, carboxylate groups, each with a category and a reason |
 | [describe.md](describe.md) | Composition, pore geometry (Zeo++) and xTB proxies; stored results and cluster job arrays |
 | [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |
+| [machine-learning.md](machine-learning.md) | Optional prediction with a surrogate model: feature sets, model presets, `train`, `predict` and `evaluate`, model folders, the `predict` stage, a worked example on synthetic data |
 | [export.md](export.md) | Filters, the bundle, `validate` and `merge`, and the JSON Schemas |
+| [candidate-selection.md](candidate-selection.md) | Optional stage `select`: choosing a batch under a strategy, caps, forced rows and a budget, with a reason for every row; the acquisition rule of the reference study, the replay of its three batches and what a comparison of rules on its completed pool shows |
+| [dft.md](dft.md) | Optional, outside the pipeline: VASP input folders for chosen rows (no POTCAR, no submission), reading finished runs, acceptance rules, validation against archived runs |
+| [campaigns.md](campaigns.md) | Optional: rounds of select, compute outside, ingest and retrain, with frozen snapshots, a journal and a replay |
+| [magnetism.md](magnetism.md) | Initial magnetic moments, collinear configurations and their enumeration, comparison of the solutions found, and how to word what they show |
+| [reproducibility.md](reproducibility.md) | Stored results: what a record holds, when it is reused, archived or computed again, where a value came from, moving a work folder between machines |
 
 ## Reference
 
@@ -39,13 +48,18 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | Page | Content |
 |---|---|
 | [limitations.md](limitations.md) | What the structures, the descriptors and the scores do not tell you. Read it before using a number |
+| [electronic-descriptors.md](electronic-descriptors.md) | The xTB columns: definitions, which column answers which question, the spin assumption, and the measurements behind them |
+| [uncertainty.md](uncertainty.md) | What stands next to a prediction: the two spreads of an ensemble, conformal intervals, the applicability flag, and what none of them is; the archived predictions of the reference study against its 36 DFT labels |
 | [score-validation.md](score-validation.md) | How well each score component separates synthesised from hypothetical MOFs, and how much that depends on the comparison set |
+| [relaxation-validation.md](relaxation-validation.md) | Whether the CHGNet pre-relaxation would have flagged the frameworks that collapsed in DFT, on the 45 frameworks of the reference study |
+| [benchmarks.md](benchmarks.md) | The MOF45 reference benchmark: what it holds, how to import it, the analyses built on it, licence and citation |
 
 ## Help and project
 
 | Page | Content |
 |---|---|
 | [troubleshooting.md](troubleshooting.md) | Common messages and what to do about them |
+| [migration.md](migration.md) | What a user of an earlier version must know |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Reporting a problem, setting up for development, the rules of the code |
 | [releasing.md](releasing.md) | The steps of a release, for maintainers |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed |

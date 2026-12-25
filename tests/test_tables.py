@@ -83,3 +83,24 @@ def test_stage_table_paths(tmp_path):
     assert stage_table_path(tmp_path, "score").name == "04_score.csv"
     with pytest.raises(TableError):
         stage_table_path(tmp_path, "nope")
+
+
+def test_every_float_is_read_as_it_was_written(tmp_path):
+    """The default parser of pandas 2 changes last digits, which would change checksums and replays."""
+    import numpy as np
+
+    values = np.random.default_rng(0).normal(size=2000) * 10.0 ** np.random.default_rng(1).integers(
+        -8, 8, 2000
+    )
+    index = pd.Index([f"r{i}" for i in range(2000)], name="id")
+    table = pd.DataFrame({"density": pd.array(values, dtype="Float64"), "own_column": values}, index=index)
+    table.iloc[0, 0] = pd.NA
+    path = tmp_path / "t.csv"
+    write_table(table, path)
+    again = read_table(path)
+    assert again["density"].isna().tolist() == [True] + [False] * 1999
+    assert (again["density"].to_numpy(dtype=float, na_value=0.0)[1:] == values[1:]).all()
+    assert (again["own_column"].to_numpy() == values).all()
+    first = path.read_bytes()
+    write_table(again, path)
+    assert path.read_bytes() == first

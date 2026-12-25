@@ -27,6 +27,9 @@ def test_packaged_schema_matches_the_model():
         "run: python -m mofsift.config > src/mofsift/schemas/config.schema.json"
     )
     assert packaged["required"] == generated["required"] == ["project", "generate"]
+    # The whole file, descriptions and defaults included. If only this line fails after an update
+    # of pydantic, the generator's output changed: regenerate with the command above.
+    assert packaged == generated, "run: python -m mofsift.config > src/mofsift/schemas/config.schema.json"
 
 
 def test_packaged_schema_is_a_valid_schema_and_accepts_the_example(example_dict):

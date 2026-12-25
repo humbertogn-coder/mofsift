@@ -1,4 +1,11 @@
-"""Worker process for CHGNet: ``python -m mofsift.describe.relax_worker in.json out.jsonl``."""
+"""Worker process of the relaxation: ``python -m mofsift.describe.relax_worker in.json out.jsonl``.
+
+One procedure for every backend (``relax_backends``): the backend gives an ASE calculator,
+and the optimisation, the checks and the output are the same for all of them. The input
+holds the settings of the calculation; ``backend`` (default: the chgnet backend with the
+default model of the installed package) holds what the backend needs; with
+``report_provenance`` the worker also reports what the backend says about itself.
+"""
 
 from __future__ import annotations
 
@@ -10,30 +17,49 @@ import warnings
 def main(argv: list[str]) -> int:
     import numpy as np
 
-    from mofsift.describe.isolate import worker_io
+    from mofsift.describe.failures import GEOMETRY_NONCONVERGENCE, MISSING_DEPENDENCY
+    from mofsift.describe.isolate import failure, worker_io
     from mofsift.describe.relax import cell_change, density
+    from mofsift.describe.relax_backends import CHGNET, BackendError, load
     from mofsift.io.structures import read_structure
 
     payload, emit = worker_io(argv)
     warnings.simplefilter("ignore")
+    spec = dict(payload.get("backend") or {"backend": CHGNET})
     try:
         from ase.filters import FrechetCellFilter
         from ase.io import write
         from ase.optimize import FIRE
-        from chgnet.model import CHGNet
-        from chgnet.model.dynamics import CHGNetCalculator
     except ImportError as err:
-        emit({"error": f"chgnet cannot be imported: {err}"})
+        emit(failure(f"ase cannot be imported: {err}", MISSING_DEPENDENCY))
         return 0
 
     start = read_structure(payload["cif"])
     atoms = start.copy()
     try:
-        model = CHGNet.load(verbose=False, use_device="cpu")
-        atoms.calc = CHGNetCalculator(model=model, use_device="cpu")
+        loaded = load(spec)
+    except BackendError as err:  # no calculator: the reason says what is missing and how to provide it
+        emit(failure(err.reason, err.category))
+        return 0
+    except Exception as err:  # a model that the backend cannot load reports it in many ways
+        text = " ".join(str(err).split())
+        emit(failure(f"the relaxation failed: {text[:200] or type(err).__name__}", error=err))
+        return 0
+    relax_cell = bool(payload["relax_cell"])
+    properties = getattr(loaded.calculator, "implemented_properties", None)
+    if relax_cell and isinstance(properties, (list, tuple)) and "stress" not in properties:
+        emit(
+            failure(
+                f"the relaxation failed: the calculator {loaded.relax_model} gives no stress, which "
+                "relax_cell: true needs; set describe.relax.relax_cell: false"
+            )
+        )
+        return 0
+    try:
+        atoms.calc = loaded.calculator
         energy_start = float(atoms.get_potential_energy())
         fmax_start = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
-        moved = FrechetCellFilter(atoms) if payload["relax_cell"] else atoms
+        moved = FrechetCellFilter(atoms) if relax_cell else atoms
         optimizer = FIRE(moved, logfile=None)
         converged = bool(optimizer.run(fmax=float(payload["fmax"]), steps=int(payload["max_steps"])))
         energy_end = float(atoms.get_potential_energy())
@@ -41,11 +67,17 @@ def main(argv: list[str]) -> int:
         n_steps = int(optimizer.nsteps)
     except Exception as err:  # the model and the optimiser report problems in many ways
         text = " ".join(str(err).split())
-        emit({"error": f"the relaxation failed: {text[:200] or type(err).__name__}"})
+        emit(failure(f"the relaxation failed: {text[:200] or type(err).__name__}", error=err))
         return 0
 
     if not np.isfinite(atoms.positions).all() or not np.isfinite(atoms.cell.array).all():
-        emit({"error": "the relaxation failed: the structure is no longer finite"})
+        emit(failure("the relaxation failed: the structure is no longer finite", GEOMETRY_NONCONVERGENCE))
+        return 0
+    if not all(np.isfinite(x) for x in (energy_start, energy_end, fmax_start, fmax_end)):
+        # the structure is finite, the numbers of the calculator are not: a failure of the backend
+        emit(
+            failure("the relaxation failed: the calculator returned an energy or a force that is not finite")
+        )
         return 0
     # Without the calculator, and with no more digits than a relaxation to fmax can give.
     relaxed = start.copy()
@@ -60,7 +92,7 @@ def main(argv: list[str]) -> int:
     volume_change, angle_change = cell_change(start, relaxed)
     emit(
         {
-            "relax_model": f"CHGNet {model.version}",
+            "relax_model": loaded.relax_model,
             "relax_converged": converged,
             "relax_n_steps": n_steps,
             "relax_fmax_initial": round(fmax_start, 4),
@@ -72,6 +104,8 @@ def main(argv: list[str]) -> int:
             "relax_max_angle_change": round(angle_change, 2),
         }
     )
+    if payload.get("report_provenance"):
+        emit({"provenance": loaded.provenance})
     emit({"done": True})
     return 0
 

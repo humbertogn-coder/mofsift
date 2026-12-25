@@ -1,0 +1,17 @@
+project: stored_f18e8aa
+generate:
+  source: cifs
+  cif_dir: cifs
+qc:
+  require_single_framework: true
+  dimensionality:
+    accepted_dimensions: [0]
+describe:
+  relax:
+    enabled: true
+    relax_cell: false
+    max_steps: 200
+  geometry:
+    enabled: false
+  xtb:
+    enabled: true

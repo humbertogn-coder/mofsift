@@ -1,5 +1,6 @@
 [build-system]
-requires = ["hatchling>=1.24"]
+# 1.27 is the first hatchling that reads the licence fields below (PEP 639).
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -35,6 +36,7 @@ dependencies = [
   "pydantic>=2.6",
   "jsonschema>=4.20",
   "typer>=0.12",
+  "scipy>=1.11",
   "ase>=3.23",
   "pymatgen>=2024.5.1",
   "rdkit>=2023.9.1",
@@ -48,8 +50,12 @@ zeo = ["pyzeo>=0.2.0; sys_platform != 'win32'"]
 xtb = ["tblite>=0.4.0; sys_platform != 'win32'"]
 # The relaxation is not part of 'all': chgnet brings PyTorch, which is several GB.
 relax = ["chgnet>=0.4"]
-ml = ["scikit-learn>=1.4", "shap>=0.45"]
+ml = ["scikit-learn>=1.4"]
 parquet = ["pyarrow>=15"]
+# The DFT interface (mofsift dft ...) needs nothing beyond the core: pymatgen and ASE read and
+# write the VASP files. The group exists so that "mofsift[dft]" can be asked for; VASP itself and
+# its pseudopotentials are licensed software that mofsift neither installs nor ships.
+dft = []
 all = ["mofsift[generate,zeo,xtb,ml,parquet]"]
 dev = ["pytest>=8", "ruff>=0.6", "build>=1.2"]
 
@@ -70,9 +76,11 @@ packages = ["src/mofsift"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "src", "tests", "docs", "examples", "scripts",
+  "src", "tests", "docs", "examples", "scripts", "benchmarks",
   "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "environment*.yml",
 ]
+# Working notes of the development (audit, plan, progress) stay in the repository only.
+exclude = ["docs/development"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -80,6 +88,7 @@ addopts = "-ra --strict-markers"
 markers = [
   "external: needs a real optional tool (pormake, pyzeo, tblite, ...); skipped when it is absent",
   "relax: needs chgnet and runs real relaxations (minutes); skipped when it is absent",
+  "reference: needs a checkout of MOF_3D_Generator in MOFSIFT_REFERENCE_REPO; skipped when it is not set",
 ]
 filterwarnings = [
   # raised inside ASE and PORMAKE with recent NumPy; not ours to fix

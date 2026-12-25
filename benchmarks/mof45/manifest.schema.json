@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/humbertogn-coder/mofsift/blob/main/benchmarks/mof45/manifest.schema.json",
+  "title": "MOF45 benchmark manifest",
+  "description": "Written by benchmarks/mof45/import_mof45.py from one commit of MOF_3D_Generator. A value that the source does not give is null, never zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark", "source", "attribution", "counts", "cost_totals", "files", "frameworks"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "name_status", "description", "generated_by"],
+      "properties": {
+        "name": {"type": "string"},
+        "name_status": {"enum": ["provisional", "final"]},
+        "description": {"type": "string"},
+        "generated_by": {"type": "string"}
+      }
+    },
+    "source": {"$ref": "#/$defs/source"},
+    "attribution": {
+      "type": "object",
+      "description": "What a user of the benchmark has to cite, and under which licence the source releases its files.",
+      "additionalProperties": false,
+      "required": [
+        "title", "authors", "citation_request", "repository", "raw_outputs_doi", "licence_of_data",
+        "folders_under_cc_by", "licence_of_code", "folders_not_named_in_licence_file", "changes"
+      ],
+      "properties": {
+        "title": {"type": ["string", "null"], "description": "Title in CITATION.cff of the source."},
+        "authors": {"type": "array", "items": {"type": "string"}},
+        "citation_request": {"type": ["string", "null"], "description": "The message of CITATION.cff."},
+        "repository": {"type": "string"},
+        "raw_outputs_doi": {
+          "type": ["string", "null"],
+          "description": "DOI that the README of the source gives for the raw VASP outputs; null when the README of the commit does not name it."
+        },
+        "licence_of_data": {"const": "CC-BY-4.0"},
+        "folders_under_cc_by": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The data folders the licence file of the source releases under CC BY 4.0, as it names them."
+        },
+        "licence_of_code": {"const": "MIT"},
+        "folders_not_named_in_licence_file": {"type": "array", "items": {"type": "string"}},
+        "changes": {"type": "string", "description": "What was changed with respect to the source tables (CC BY 4.0 asks for this)."}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_frameworks", "accepted_labels", "primary_without_label", "spin_sensitivity_runs",
+        "labels_from_sibling_run", "split_sizes", "accepted_by_split", "spin_runs_by_split",
+        "frameworks_with_spin_runs", "failure_classes", "dft_started_from", "with_prerelaxed_structure",
+        "with_final_dft_structure"
+      ],
+      "properties": {
+        "primary_frameworks": {"$ref": "#/$defs/count"},
+        "accepted_labels": {"$ref": "#/$defs/count"},
+        "primary_without_label": {"$ref": "#/$defs/count"},
+        "spin_sensitivity_runs": {
+          "$ref": "#/$defs/count",
+          "description": "Additional electronic solutions of primary frameworks. They are never independent observations."
+        },
+        "labels_from_sibling_run": {
+          "$ref": "#/$defs/count",
+          "description": "Accepted labels whose gap is the gap of a spin-sensitivity run."
+        },
+        "split_sizes": {"$ref": "#/$defs/by_split"},
+        "accepted_by_split": {"$ref": "#/$defs/by_split"},
+        "spin_runs_by_split": {"$ref": "#/$defs/by_split"},
+        "frameworks_with_spin_runs": {"$ref": "#/$defs/count"},
+        "failure_classes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["structural", "electronic", "walltime_or_budget", "other"],
+          "properties": {
+            "structural": {"$ref": "#/$defs/count"},
+            "electronic": {"$ref": "#/$defs/count"},
+            "walltime_or_budget": {"$ref": "#/$defs/count"},
+            "other": {"$ref": "#/$defs/count"}
+          }
+        },
+        "dft_started_from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["as_assembled", "prerelaxed", "undetermined"],
+          "properties": {
+            "as_assembled": {"$ref": "#/$defs/count"},
+            "prerelaxed": {"$ref": "#/$defs/count"},
+            "undetermined": {"$ref": "#/$defs/count"}
+          }
+        },
+        "with_prerelaxed_structure": {"$ref": "#/$defs/count"},
+        "with_final_dft_structure": {"$ref": "#/$defs/count"}
+      }
+    },
+    "cost_totals": {
+      "type": "object",
+      "description": "Sums of core-hours over every job of the compute logs, failed and cancelled jobs included.",
+      "additionalProperties": false,
+      "required": ["unit", "all_frameworks", "frameworks_with_label", "frameworks_without_label", "by_split", "by_failure_class"],
+      "properties": {
+        "unit": {"const": "core-hours"},
+        "all_frameworks": {"type": "number"},
+        "frameworks_with_label": {"type": "number"},
+        "frameworks_without_label": {"type": "number"},
+        "by_split": {"type": "object", "additionalProperties": {"type": "number"}},
+        "by_failure_class": {"type": "object", "additionalProperties": {"type": "number"}}
+      }
+    },
+    "files": {
+      "type": "array",
+      "description": "The tables of the source whose content was read, with their checksums. Structure files are listed per framework.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "licence", "bytes"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "licence": {"$ref": "#/$defs/licence"},
+          "bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "frameworks": {"type": "array", "items": {"$ref": "#/$defs/framework"}}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "licence": {"enum": ["CC-BY-4.0", "MIT", "not named in the licence file"]},
+    "number_or_null": {"type": ["number", "null"]},
+    "boolean_or_null": {"type": ["boolean", "null"]},
+    "by_split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iteration_0", "iteration_1", "iteration_2", "pool_completion"],
+      "properties": {
+        "iteration_0": {"$ref": "#/$defs/count"},
+        "iteration_1": {"$ref": "#/$defs/count"},
+        "iteration_2": {"$ref": "#/$defs/count"},
+        "pool_completion": {"$ref": "#/$defs/count"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "commit", "read_from", "files_match_commit"],
+      "properties": {
+        "repository": {"type": "string"},
+        "commit": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{40,64}$",
+          "description": "Full SHA of the commit that was read; null when a folder without git history was read."
+        },
+        "read_from": {"enum": ["git archive", "working tree"]},
+        "files_match_commit": {
+          "type": ["boolean", "null"],
+          "description": "Every file read is byte-identical to its blob in the commit; null when that could not be checked."
+        }
+      }
+    },
+    "file_reference": {
+      "type": "object",
+      "description": "A file of the source, by path and checksum. The file itself is not part of the benchmark files.",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "licence"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "licence": {"$ref": "#/$defs/licence"}
+      }
+    },
+    "start_class": {
+      "enum": ["as_assembled", "prerelaxed", "undetermined"],
+      "description": "as_assembled: the CIF built by PORMAKE; prerelaxed: the structure relaxed with CHGNet."
+    },
+    "framework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "split", "iteration", "batch_position", "selection_rank", "topology", "metal",
+        "metal_oxidation_state_declared", "open_shell_metal", "node_block", "node_family", "linker",
+        "linker_block", "linker_family", "substituent", "n_rings", "formula", "n_atoms", "source_table",
+        "geometry", "label", "convergence", "magnetic_solutions", "spin", "failure", "cost"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Original name: <topology>__<metal>-<node block>__<linker>. Never ends in __afm, __afm2 or __afmbs."
+        },
+        "split": {"enum": ["iteration_0", "iteration_1", "iteration_2", "pool_completion"]},
+        "iteration": {
+          "type": "integer",
+          "description": "Value of the column `iteration` of the source: 0, 1, 2 for the selection iterations; 3 marks the completion of the pool of iteration 2, which is not an iteration."
+        },
+        "batch_position": {"type": "integer", "minimum": 1, "description": "Position in the original batch file."},
+        "selection_rank": {
+          "type": ["integer", "null"],
+          "description": "Rank in the selection, for the three iterations; null for the pool completion, which is not a ranked selection."
+        },
+        "topology": {"type": "string"},
+        "metal": {"type": "string"},
+        "metal_oxidation_state_declared": {
+          "type": ["integer", "null"],
+          "description": "Declared by the catalogue of the source; not computed."
+        },
+        "open_shell_metal": {
+          "$ref": "#/$defs/boolean_or_null",
+          "description": "The metal is one of Ti to Cu. A flag on the composition, not a computed spin state."
+        },
+        "node_block": {"type": "string", "description": "PORMAKE node building block."},
+        "node_family": {"type": "string"},
+        "linker": {"type": "string", "description": "Linker label of the source, <length>-<substituent>."},
+        "linker_block": {"type": "string", "description": "PORMAKE edge building block."},
+        "linker_family": {"type": ["string", "null"]},
+        "substituent": {"type": ["string", "null"]},
+        "n_rings": {"type": ["integer", "null"]},
+        "formula": {"type": ["string", "null"], "description": "Formula of the as-assembled cell."},
+        "n_atoms": {"type": ["integer", "null"], "description": "Atoms in the as-assembled cell."},
+        "source_table": {"type": "string", "description": "DFT table of the source that holds the row of this framework."},
+        "geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["as_assembled", "prerelaxed", "dft_start", "dft_earlier_attempts", "dft_final", "change_recorded_in_source"],
+          "properties": {
+            "as_assembled": {"$ref": "#/$defs/file_reference", "description": "The initial geometry: the CIF built by PORMAKE."},
+            "prerelaxed": {
+              "oneOf": [{"$ref": "#/$defs/file_reference"}, {"type": "null"}],
+              "description": "Archived CHGNet pre-relaxation of the as-assembled CIF; null when there is none."
+            },
+            "dft_start": {
+              "type": "object",
+              "description": "Input geometry of the DFT relaxation that gave the result of this framework.",
+              "additionalProperties": false,
+              "required": ["path", "sha256", "licence", "started_from", "evidence"],
+              "properties": {
+                "path": {"type": "string"},
+                "sha256": {"$ref": "#/$defs/sha256"},
+                "licence": {"$ref": "#/$defs/licence"},
+                "started_from": {"$ref": "#/$defs/start_class"},
+                "evidence": {"type": ["string", "null"], "description": "How the class was established."}
+              }
+            },
+            "dft_earlier_attempts": {
+              "type": "array",
+              "description": "Inputs of earlier DFT relaxations of the same framework that were given up (their cost is in `cost`).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "sha256", "licence", "started_from"],
+                "properties": {
+                  "path": {"type": "string"},
+                  "sha256": {"$ref": "#/$defs/sha256"},
+                  "licence": {"$ref": "#/$defs/licence"},
+                  "started_from": {"$ref": "#/$defs/start_class"}
+                }
+              }
+            },
+            "dft_final": {
+              "oneOf": [{"$ref": "#/$defs/file_reference"}, {"type": "null"}],
+              "description": "Last geometry of the DFT relaxation in the repository (for a framework without a label: the last one reached); null when it is only in the archive of raw outputs."
+            },
+            "change_recorded_in_source": {
+              "type": "object",
+              "description": "Volume and cell-angle change of the final DFT geometry as the DFT table of the source records it. Changes computed from the structure files are written to geometry_changes.json.",
+              "additionalProperties": false,
+              "required": ["reference", "volume_change_pct", "max_angle_change_deg"],
+              "properties": {
+                "reference": {"const": "as-assembled CIF"},
+                "volume_change_pct": {"$ref": "#/$defs/number_or_null"},
+                "max_angle_change_deg": {"$ref": "#/$defs/number_or_null"}
+              }
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "description": "The accepted DFT band gap. Every value except `accepted`, `unit`, `reasons` and `rejected_gap_eV` is null when there is no accepted label.",
+          "additionalProperties": false,
+          "required": [
+            "accepted", "gap_eV", "unit", "run_id", "run_kind", "start", "is_direct", "vbm_eV", "cbm_eV",
+            "energy_eV", "total_magnetization_muB", "mag_sum_abs_metal_muB", "reasons", "rejected_gap_eV"
+          ],
+          "properties": {
+            "accepted": {"type": "boolean"},
+            "gap_eV": {"$ref": "#/$defs/number_or_null", "description": "PBE-D3(BJ) gap of the accepted run."},
+            "unit": {"const": "eV"},
+            "run_id": {
+              "type": ["string", "null"],
+              "description": "Row of the DFT tables the gap comes from: the framework itself, or one of its spin-sensitivity runs."
+            },
+            "run_kind": {"enum": ["primary", "sibling", null]},
+            "start": {
+              "type": ["string", "null"],
+              "description": "Spin start of the accepted run as the source names it (fm-start, afm2-start, afmbs-start); null when the framework has one run only."
+            },
+            "is_direct": {"$ref": "#/$defs/boolean_or_null"},
+            "vbm_eV": {"$ref": "#/$defs/number_or_null"},
+            "cbm_eV": {"$ref": "#/$defs/number_or_null"},
+            "energy_eV": {"$ref": "#/$defs/number_or_null", "description": "Energy of the cell."},
+            "total_magnetization_muB": {"$ref": "#/$defs/number_or_null"},
+            "mag_sum_abs_metal_muB": {"$ref": "#/$defs/number_or_null", "description": "Sum of the absolute moments on the metal atoms."},
+            "reasons": {"type": ["string", "null"], "description": "`label_reasons` of the source, verbatim; null for an accepted label."},
+            "rejected_gap_eV": {
+              "$ref": "#/$defs/number_or_null",
+              "description": "Gap the source tabulates for a run that is not accepted. Not a label."
+            }
+          }
+        },
+        "convergence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status", "relaxation_converged_ionic", "relaxation_converged_electronic",
+            "relaxation_stopped_by_hand", "relaxation_ionic_steps", "relaxation_fmax_final_eV_per_A",
+            "relaxation_scf_checked_by_static", "static_converged_electronic", "static_fmax_eV_per_A",
+            "final_structure_qc_passed"
+          ],
+          "properties": {
+            "status": {"enum": ["accepted", "no_label"]},
+            "relaxation_converged_ionic": {"$ref": "#/$defs/boolean_or_null"},
+            "relaxation_converged_electronic": {"$ref": "#/$defs/boolean_or_null"},
+            "relaxation_stopped_by_hand": {"$ref": "#/$defs/boolean_or_null"},
+            "relaxation_ionic_steps": {"type": ["integer", "null"]},
+            "relaxation_fmax_final_eV_per_A": {"$ref": "#/$defs/number_or_null"},
+            "relaxation_scf_checked_by_static": {"$ref": "#/$defs/boolean_or_null"},
+            "static_converged_electronic": {"$ref": "#/$defs/boolean_or_null"},
+            "static_fmax_eV_per_A": {"$ref": "#/$defs/number_or_null"},
+            "final_structure_qc_passed": {"$ref": "#/$defs/boolean_or_null"}
+          }
+        },
+        "magnetic_solutions": {
+          "type": "array",
+          "description": "Every electronic solution computed at the final geometry, as the spin tables give them; empty when the framework has one run only. The solutions other than fm-start are the spin-sensitivity runs: siblings of this framework, not further observations.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start", "run_id", "energy_eV", "gap_eV", "mag_sum_abs_metal_muB", "total_magnetization_muB",
+              "scf_converged", "accepted", "energy_minus_fm_start_eV"
+            ],
+            "properties": {
+              "start": {"type": "string"},
+              "run_id": {"type": "string"},
+              "energy_eV": {"$ref": "#/$defs/number_or_null"},
+              "gap_eV": {"$ref": "#/$defs/number_or_null"},
+              "mag_sum_abs_metal_muB": {"$ref": "#/$defs/number_or_null"},
+              "total_magnetization_muB": {"$ref": "#/$defs/number_or_null"},
+              "scf_converged": {"$ref": "#/$defs/boolean_or_null"},
+              "accepted": {"type": "boolean", "description": "This solution gives the accepted gap."},
+              "energy_minus_fm_start_eV": {
+                "$ref": "#/$defs/number_or_null",
+                "description": "Computed here; null unless both solutions are converged."
+              }
+            }
+          }
+        },
+        "spin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_spin_solution", "n_solutions", "n_converged", "unconverged_starts", "gap_min_eV",
+            "gap_max_eV", "gap_range_eV", "gap_fm_start_eV", "energy_accepted_minus_fm_start_eV"
+          ],
+          "properties": {
+            "source_spin_solution": {"type": ["string", "null"], "description": "`spin_solution` of the source, verbatim."},
+            "n_solutions": {"$ref": "#/$defs/count"},
+            "n_converged": {"$ref": "#/$defs/count"},
+            "unconverged_starts": {"type": "array", "items": {"type": "string"}},
+            "gap_min_eV": {"$ref": "#/$defs/number_or_null", "description": "Smallest gap among the converged solutions."},
+            "gap_max_eV": {"$ref": "#/$defs/number_or_null"},
+            "gap_range_eV": {"$ref": "#/$defs/number_or_null", "description": "gap_max_eV minus gap_min_eV."},
+            "gap_fm_start_eV": {"$ref": "#/$defs/number_or_null"},
+            "energy_accepted_minus_fm_start_eV": {"$ref": "#/$defs/number_or_null", "description": "`spin_solutions_dE_eV` of the source."}
+          }
+        },
+        "failure": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "description": "Why a primary framework has no accepted label.",
+              "additionalProperties": false,
+              "required": ["class", "source_outcome", "reason", "cost_exclusion_noted"],
+              "properties": {
+                "class": {
+                  "enum": ["structural", "electronic", "walltime_or_budget", "other"],
+                  "description": "structural: collapse or shear of the framework; electronic: SCF or stability failure; walltime_or_budget: the relaxation was not finished in the time given; other: anything else the source records."
+                },
+                "source_outcome": {"type": ["string", "null"], "description": "Outcome category of results/final/table_excluded.csv, verbatim."},
+                "reason": {"type": ["string", "null"], "description": "`label_reasons` of the source, verbatim."},
+                "cost_exclusion_noted": {"type": "boolean", "description": "The recorded reason also says \"excluded for cost\"."}
+              }
+            }
+          ]
+        },
+        "cost": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "description": "Every job of the framework in the compute logs, whatever its end state, including the jobs of its spin-run folders.",
+              "additionalProperties": false,
+              "required": ["unit", "core_h", "wall_h", "n_jobs", "jobs_by_state", "clusters", "core_h_in_spin_run_folders"],
+              "properties": {
+                "unit": {"type": "string"},
+                "core_h": {"type": "number"},
+                "wall_h": {"type": "number"},
+                "n_jobs": {"type": "integer", "minimum": 1},
+                "jobs_by_state": {"type": "object", "additionalProperties": {"type": "integer"}},
+                "clusters": {"type": "array", "items": {"type": "string"}},
+                "core_h_in_spin_run_folders": {"type": "number"}
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

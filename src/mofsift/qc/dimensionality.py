@@ -1,0 +1,274 @@
+"""Periodic dimensionality of the bonded network of a crystal structure.
+
+A connected component of the bond graph of one unit cell says nothing on dimensionality: a
+molecule in a box, a polymer chain, a sheet and a framework are all "one component". What
+tells them apart is whether an atom is bonded, along some path, to its own periodic images,
+and in how many independent directions.
+
+Method. Bonds are those of the qc stage (covalent radii times ``qc.bond_factor``); each one
+carries the integer cell offset ``S`` of its second atom, so that the bond vector is
+``r_j - r_i + S . cell``. Within one connected component a breadth-first search gives every
+atom the cell offset ``t`` at which it is first reached from the root (``t = 0``). Every bond
+``(i, j, S)`` then closes a path from an atom to an image of itself displaced by
+
+    c = t_i + S - t_j        (an integer vector; zero for the bonds of the search tree).
+
+The vectors ``c`` generate a lattice ``L``, a subgroup of Z^3: the set of all lattice
+translations that map the infinite bonded network onto itself. Its rank (0 to 3) is the
+periodic dimensionality of the component: 0 for a molecule or cluster, 1 for a chain, 2 for a
+sheet, 3 for a framework. The rank is computed with integer row operations only, so there is
+no tolerance and no rounding.
+
+One component of the cell can stand for several separate networks of the crystal. This
+happens when ``L`` does not hold every lattice translation of its own directions, for example
+two interpenetrated nets related by a centring translation, described in the primitive cell.
+The number of networks per cell that a component stands for is the index of ``L`` in its
+saturation, the lattice of all integer vectors in the span of ``L``; it is the greatest common
+divisor of the r x r minors of a basis of ``L`` (r = rank), and the absolute determinant for
+r = 3. With it the number of networks does not depend on the cell that describes the crystal.
+
+The same definition of the rank is used by the rank determination algorithm of Larsen et al.,
+Phys. Rev. Materials 3, 034003 (2019), implemented in ASE (``ase.geometry.dimensionality``)
+and in pymatgen (``pymatgen.analysis.dimensionality.get_dimensionality_larsen``); the tests
+compare the three on the same bonds. See docs/dimensionality.md for where they differ.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from math import gcd
+
+import numpy as np
+from ase import Atoms
+from ase.neighborlist import natural_cutoffs, neighbor_list
+
+from mofsift.config import DimensionalityConfig
+
+Vector = tuple[int, int, int]
+
+KIND = {1: "chain", 2: "sheet", 3: "framework"}
+"""What a bonded network of each periodic rank is called in messages."""
+
+
+@dataclass(frozen=True)
+class Component:
+    """One connected component of the bond graph of the unit cell."""
+
+    atoms: tuple[int, ...]  # indices of its atoms, ascending
+    rank: int  # periodic dimensionality, 0 to 3
+    multiplicity: int  # separate networks of the crystal, per cell, that the component stands for
+    basis: tuple[Vector, ...]  # Hermite normal form of the translations that map it onto itself
+
+
+@dataclass(frozen=True)
+class Dimensionality:
+    """Periodic dimensionality of every bonded network of one structure."""
+
+    components: tuple[Component, ...]  # ordered by their first atom
+    periodic_rank: int  # the highest rank of a component
+    label: str  # every rank that occurs, for example "3D" or "0D+3D"
+    n_periodic_networks: int  # networks of rank 1 to 3 per cell, with their multiplicity
+    n_finite_components: int  # components of rank 0 per cell (molecules, clusters, single atoms)
+    interpenetration_candidate: bool  # two networks whose translations together span three dimensions
+
+
+def periodic_bonds(atoms: Atoms, bond_factor: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Bonds of a periodic structure as ``(i, j, distance, S)``, each pair in both directions.
+
+    Two atoms are bonded when their distance is below ``bond_factor`` times the sum of their
+    covalent radii (ASE's table). ``S`` is the integer cell offset of atom ``j``:
+    ``r_j - r_i + S . cell`` is the bond vector. An atom can be bonded to its own image.
+    """
+    i, j, d, offsets = neighbor_list("ijdS", atoms, cutoff=natural_cutoffs(atoms, mult=bond_factor))
+    return i, j, d, offsets
+
+
+def _extended_gcd(a: int, b: int) -> tuple[int, int, int]:
+    """``(g, x, y)`` with ``g = gcd(a, b) > 0`` and ``x a + y b = g``."""
+    old_r, r, old_x, x, old_y, y = a, b, 1, 0, 0, 1
+    while r:
+        q = old_r // r
+        old_r, r = r, old_r - q * r
+        old_x, x = x, old_x - q * x
+        old_y, y = y, old_y - q * y
+    return (old_r, old_x, old_y) if old_r > 0 else (-old_r, -old_x, -old_y)
+
+
+def lattice_basis(vectors: Iterable[Sequence[int]]) -> tuple[Vector, ...]:
+    """Basis of the lattice generated by integer vectors, in (row) Hermite normal form.
+
+    The result is the same for every set of generators of one lattice. Only integer
+    additions and multiplications are used (Python integers do not overflow).
+    """
+    rows: list[list[int] | None] = [None, None, None]  # rows[k]: the row whose first non-zero entry is k
+    for vector in vectors:
+        v = [int(x) for x in vector]
+        if len(v) != 3:
+            raise ValueError("lattice vectors must have three integer components")
+        for k in range(3):
+            if v[k] == 0:
+                continue
+            pivot = rows[k]
+            if pivot is None:
+                rows[k] = v if v[k] > 0 else [-x for x in v]
+                break
+            # A unimodular combination of the two rows: one gets gcd at column k, the other zero.
+            g, x, y = _extended_gcd(pivot[k], v[k])
+            fp, fv = pivot[k] // g, v[k] // g
+            rows[k] = [x * a + y * b for a, b in zip(pivot, v, strict=True)]
+            v = [fp * b - fv * a for a, b in zip(pivot, v, strict=True)]
+    # Reduce the entries above each pivot into [0, pivot): this makes the basis unique.
+    for k in (1, 2):
+        pivot = rows[k]
+        if pivot is None:
+            continue
+        for upper in rows[:k]:
+            if upper is not None and upper[k] // pivot[k]:
+                q = upper[k] // pivot[k]
+                upper[:] = [a - q * b for a, b in zip(upper, pivot, strict=True)]
+    return tuple((r[0], r[1], r[2]) for r in rows if r is not None)
+
+
+def saturation_index(basis: Sequence[Vector]) -> int:
+    """Index of the lattice spanned by ``basis`` in the lattice of all integer vectors of its span.
+
+    1 means that every lattice translation along the directions of the network maps the
+    network onto itself; n > 1 means that the cell holds n separate copies of it.
+    """
+    rank = len(basis)
+    if rank == 0:
+        return 1
+    if rank == 1:
+        return gcd(*basis[0])
+    a, b = basis[0], basis[1]
+    cross = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    if rank == 2:
+        return gcd(*cross)
+    c = basis[2]
+    return abs(cross[0] * c[0] + cross[1] * c[1] + cross[2] * c[2])
+
+
+def _pass_through_each_other(periodic: Sequence[Component]) -> bool:
+    """True when two separate networks have translations that together span three dimensions."""
+    count: dict[tuple[Vector, ...], int] = {}
+    for component in periodic:
+        count[component.basis] = count.get(component.basis, 0) + component.multiplicity
+    bases = sorted(count)
+    for position, first in enumerate(bases):
+        if len(first) == 3 and count[first] > 1:
+            return True
+        for second in bases[position + 1 :]:
+            if len(lattice_basis([*first, *second])) == 3:
+                return True
+    return False
+
+
+def analyse(
+    n_atoms: int, first: Sequence[int], second: Sequence[int], offsets: Sequence[Sequence[int]]
+) -> Dimensionality:
+    """Periodic dimensionality from a bond list with cell offsets.
+
+    ``first[k]``, ``second[k]`` and ``offsets[k]`` describe bond ``k``: atom ``second[k]``, moved
+    by ``offsets[k]`` cells, is bonded to atom ``first[k]``. A bond may be listed once or in both
+    directions. The result does not depend on the order of the atoms or of the bonds.
+    """
+    if n_atoms < 1:
+        raise ValueError("a structure needs at least one atom")
+    neighbours: list[list[tuple[int, Vector]]] = [[] for _ in range(n_atoms)]
+    for a, b, s in zip(
+        np.asarray(first).tolist(), np.asarray(second).tolist(), np.asarray(offsets).tolist(), strict=True
+    ):
+        if not (0 <= a < n_atoms and 0 <= b < n_atoms):
+            raise ValueError(f"bond between atoms {a} and {b}: the structure has {n_atoms} atoms")
+        neighbours[a].append((b, (s[0], s[1], s[2])))
+        neighbours[b].append((a, (-s[0], -s[1], -s[2])))
+
+    reached: list[Vector | None] = [None] * n_atoms  # cell offset at which the search first met the atom
+    components: list[Component] = []
+    for root in range(n_atoms):
+        if reached[root] is not None:
+            continue
+        reached[root] = (0, 0, 0)
+        members = [root]
+        closures: set[Vector] = set()
+        queue = deque([root])
+        while queue:
+            a = queue.popleft()
+            ta = reached[a]
+            for b, s in neighbours[a]:
+                image = (ta[0] + s[0], ta[1] + s[1], ta[2] + s[2])
+                tb = reached[b]
+                if tb is None:
+                    reached[b] = image
+                    members.append(b)
+                    queue.append(b)
+                elif tb != image:  # the same atom, met again in another cell
+                    closures.add((image[0] - tb[0], image[1] - tb[1], image[2] - tb[2]))
+        basis = lattice_basis(sorted(closures))
+        components.append(Component(tuple(sorted(members)), len(basis), saturation_index(basis), basis))
+
+    periodic = [c for c in components if c.rank > 0]
+    return Dimensionality(
+        components=tuple(components),
+        periodic_rank=max(c.rank for c in components),
+        label="+".join(f"{rank}D" for rank in sorted({c.rank for c in components})),
+        n_periodic_networks=sum(c.multiplicity for c in periodic),
+        n_finite_components=len(components) - len(periodic),
+        interpenetration_candidate=_pass_through_each_other(periodic),
+    )
+
+
+def analyse_atoms(atoms: Atoms, bond_factor: float = 1.2) -> Dimensionality:
+    """Periodic dimensionality of an ASE structure, with the bonds of the qc stage."""
+    i, j, _, offsets = periodic_bonds(atoms, bond_factor)
+    return analyse(len(atoms), i, j, offsets)
+
+
+def _dimensions(values: Iterable[int]) -> str:
+    return ", ".join(f"{v}D" for v in sorted(values))
+
+
+def assess(
+    result: Dimensionality, cfg: DimensionalityConfig, *, fragments: bool = True
+) -> tuple[list[str], list[str]]:
+    """Apply the policies of ``qc.dimensionality``: ``(reasons that fail the structure, notes)``.
+
+    With ``fragments`` false only ``accepted_dimensions`` is applied to the network of the
+    highest rank: the caller decides on additional components by another rule
+    (``qc.require_single_framework``).
+    """
+    accepted = set(cfg.accepted_dimensions)
+    reasons: list[str] = []
+    notes: list[str] = []
+    top = result.periodic_rank
+    if top not in accepted:
+        what = (
+            f"{top}D bonded network ({KIND[top]})"
+            if top
+            else f"0D: {result.n_finite_components} finite component(s) and no periodic network"
+        )
+        reasons.append(f"{what}; accepted: {_dimensions(accepted)}")
+    if not fragments:
+        return reasons, notes
+    for rank in (1, 2):
+        extra = sum(c.multiplicity for c in result.components if c.rank == rank)
+        if extra and rank < top and rank not in accepted:
+            reasons.append(
+                f"{extra} {rank}D network(s) next to the {top}D network; accepted: {_dimensions(accepted)}"
+            )
+    if result.interpenetration_candidate and not cfg.allow_interpenetration:
+        reasons.append(
+            f"interpenetration candidate: {result.n_periodic_networks} periodic networks ({result.label})"
+        )
+    if top > 0 and result.n_finite_components and cfg.guest_policy != "ignore":
+        text = (
+            f"{result.n_finite_components} finite component(s) next to the periodic network "
+            "(guest molecules or detached fragments)"
+        )
+        if cfg.guest_policy == "fail":
+            reasons.append(text)
+        else:
+            notes.append(f"note: {text}")
+    return reasons, notes

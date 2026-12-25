@@ -1,0 +1,5513 @@
+{
+  "schema_version": "1.0",
+  "benchmark": {
+    "name": "MOF45",
+    "name_status": "provisional",
+    "description": "DFT (PBE-D3(BJ)) calculations of 45 hypothetical metal-organic frameworks, selected in three iterations and in the completion of the pool of the third; 36 accepted labels.",
+    "generated_by": "benchmarks/mof45/import_mof45.py"
+  },
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "5c27865be4b548d89ea48546e67f584bdf86c728",
+    "read_from": "git archive",
+    "files_match_commit": true
+  },
+  "attribution": {
+    "title": "Active learning for low-band-gap 3D metal-organic frameworks (code and data)",
+    "authors": [
+      "C. H. Guerrero Navarro",
+      "Maryam Ghotbi",
+      "Perla B. Balbuena"
+    ],
+    "citation_request": "If you use this code or data, please cite the article and this repository.",
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "raw_outputs_doi": "10.5281/zenodo.25217915",
+    "licence_of_data": "CC-BY-4.0",
+    "folders_under_cc_by": [
+      "data/catalogue",
+      "data/al",
+      "data/dft",
+      "results"
+    ],
+    "licence_of_code": "MIT",
+    "folders_not_named_in_licence_file": [
+      "data/prerelaxed",
+      "data/xtb",
+      "data/pormake_audit",
+      "runs"
+    ],
+    "changes": "Values were selected from the tables listed in `files`, renamed, rounded and joined per framework. Added: the failure class, the relation between a label and the run it comes from, energy differences between spin solutions, gap ranges, sums of core-hours, and which geometry a DFT relaxation started from. Files in folders that the licence file does not name are referenced by path and SHA-256 only."
+  },
+  "counts": {
+    "primary_frameworks": 45,
+    "accepted_labels": 36,
+    "primary_without_label": 9,
+    "spin_sensitivity_runs": 25,
+    "labels_from_sibling_run": 13,
+    "split_sizes": {
+      "iteration_0": 11,
+      "iteration_1": 8,
+      "iteration_2": 8,
+      "pool_completion": 18
+    },
+    "accepted_by_split": {
+      "iteration_0": 6,
+      "iteration_1": 6,
+      "iteration_2": 6,
+      "pool_completion": 18
+    },
+    "spin_runs_by_split": {
+      "iteration_0": 4,
+      "iteration_1": 3,
+      "iteration_2": 3,
+      "pool_completion": 15
+    },
+    "frameworks_with_spin_runs": 23,
+    "failure_classes": {
+      "structural": 5,
+      "electronic": 3,
+      "walltime_or_budget": 1,
+      "other": 0
+    },
+    "dft_started_from": {
+      "as_assembled": 5,
+      "prerelaxed": 40,
+      "undetermined": 0
+    },
+    "with_prerelaxed_structure": 44,
+    "with_final_dft_structure": 27
+  },
+  "cost_totals": {
+    "unit": "core-hours",
+    "all_frameworks": 38004.1,
+    "frameworks_with_label": 26110.1,
+    "frameworks_without_label": 11894.0,
+    "by_split": {
+      "iteration_0": 16081.0,
+      "iteration_1": 4782.0,
+      "iteration_2": 3741.0,
+      "pool_completion": 13400.1
+    },
+    "by_failure_class": {
+      "structural": 5760.0,
+      "electronic": 5366.0,
+      "walltime_or_budget": 768.0,
+      "other": 0.0
+    }
+  },
+  "files": [
+    {
+      "path": "CITATION.cff",
+      "sha256": "a3550414287ba31a3ed7d9678c4a1848fb734f0772f73123e13f8ece6e2128ce",
+      "licence": "MIT",
+      "bytes": 528
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "e2495a2f8356474fde60602f8989145b7923dff8b8a78b4541d144d4b46215b7",
+      "licence": "MIT",
+      "bytes": 1325
+    },
+    {
+      "path": "data/al/iter0/selected_batch.csv",
+      "sha256": "6724a94e17d262b9d914f02d78d7bdc07d7ead560fd94e72705e98e89244c474",
+      "licence": "CC-BY-4.0",
+      "bytes": 2647
+    },
+    {
+      "path": "data/al/iter1/selected_batch.csv",
+      "sha256": "2325a0db4e01d5c63228110cd8de3d979b994013369ae4c28254b91faf226c99",
+      "licence": "CC-BY-4.0",
+      "bytes": 1984
+    },
+    {
+      "path": "data/al/iter2/acquisition_ranking.csv",
+      "sha256": "f9edba635d898555980f19c2cfb31d08eca0d07d7bec227cf2fdb74bb720f0f5",
+      "licence": "CC-BY-4.0",
+      "bytes": 6310
+    },
+    {
+      "path": "data/al/iter2/selected_batch.csv",
+      "sha256": "c5d48cd25cbf93b77c3b0086ac7dda2a97e92dd4e773c4dd2d34138b9fcd9c5d",
+      "licence": "CC-BY-4.0",
+      "bytes": 2054
+    },
+    {
+      "path": "data/al/pool_completion/selected_batch.csv",
+      "sha256": "99ce4d40415f8707a92b02d84cdc00e94e7bfb34a0a23bb39cdaf6150baebe47",
+      "licence": "CC-BY-4.0",
+      "bytes": 4546
+    },
+    {
+      "path": "data/catalogue/passed.csv",
+      "sha256": "85c788b56f81318d979fc41a7e8be791a16f8938ec81a7e240ed00cade3c9741",
+      "licence": "CC-BY-4.0",
+      "bytes": 28637
+    },
+    {
+      "path": "data/dft/compute_log.csv",
+      "sha256": "44ecea9c3e0629bc74ab2e5ab5eed0624d00c24370aad1c1dc50b61ed4a763fa",
+      "licence": "CC-BY-4.0",
+      "bytes": 4250
+    },
+    {
+      "path": "data/dft/dft_results.csv",
+      "sha256": "76156b2726c13c3bf2158728a61f1af089376490f2fb1f38b4a28394b75b7fb4",
+      "licence": "CC-BY-4.0",
+      "bytes": 9831
+    },
+    {
+      "path": "data/dft/pool_completion_compute_log.csv",
+      "sha256": "8f890d0c3de548a3519d61c526a7bb8ca549bdb1cca10e9553ae2da31019b4b9",
+      "licence": "CC-BY-4.0",
+      "bytes": 2693
+    },
+    {
+      "path": "data/dft/pool_completion_results.csv",
+      "sha256": "6ec35e07c66f1a65b436fae896e8df7fb62de494169feac29af286ab2da90d25",
+      "licence": "CC-BY-4.0",
+      "bytes": 8535
+    },
+    {
+      "path": "data/dft/pool_completion_spin_solutions.csv",
+      "sha256": "5e79ee8a3668f5877954d9a878e79ad7c86b75fb7b7e3419875951e450be4ae3",
+      "licence": "CC-BY-4.0",
+      "bytes": 2748
+    },
+    {
+      "path": "data/dft/spin_solutions.csv",
+      "sha256": "2c770e538c55362f0988e2a27edf91e59390da01e02ee8185dd33ebdd3c9dd28",
+      "licence": "CC-BY-4.0",
+      "bytes": 1651
+    },
+    {
+      "path": "data/prerelaxed/prerelax_log.csv",
+      "sha256": "37bd39e823cf6effe2d9460cd0dcf846273c0606b96ac7a15f9c63e169368bb2",
+      "licence": "not named in the licence file",
+      "bytes": 9050
+    },
+    {
+      "path": "results/final/table_excluded.csv",
+      "sha256": "4c4a917ef502983933e64dc4e4ad8cc7136849ef95a7842ff3a08cdb4424e278",
+      "licence": "CC-BY-4.0",
+      "bytes": 2758
+    }
+  ],
+  "frameworks": [
+    {
+      "id": "pcu__Zn-N16__short-H",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 1,
+      "selection_rank": 1,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C24H12O13Zn4",
+      "n_atoms": 53,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__short-H.cif",
+          "sha256": "1475055d773f47a4dd9f4383e41790e384cf1b58df316ca97eadccb5d54f9a1e",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__short-H.vasp",
+          "sha256": "ffa476b72413e220c4bbfbbc16d34c1adaaf427aaf35f682ba7c0478442bb2b6",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/pcu__Zn-N16__short-H/relax/POSCAR",
+          "sha256": "667f8da0e01d81b09b56eaaf0a5e9e68aea8a92075396ae8f0d5163b90b22bde",
+          "licence": "not named in the licence file",
+          "started_from": "as_assembled",
+          "evidence": "cell and fractional coordinates of the start file equal the as-assembled CIF"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter0/pcu__Zn-N16__short-H/relax/CONTCAR",
+          "sha256": "ebee19befbcd83ff05efbb27964461f2a32a2b3281185191d3dd9badb095d2fd",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -5.8,
+          "max_angle_change_deg": 0.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 3.5179,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__short-H",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -4.9958,
+        "cbm_eV": -1.4779,
+        "energy_eV": -362.35999577,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.027,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.027,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 191.0,
+        "wall_h": 3.98,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Zn-N153__short-H",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 2,
+      "selection_rank": 2,
+      "topology": "cds",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N153",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C32H16O16Zn4",
+      "n_atoms": 68,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Zn-N153__short-H.cif",
+          "sha256": "6502a4af91074702ac88cd265d383e7fc79d2bed48985222e5cbaab2c465a729",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Zn-N153__short-H.vasp",
+          "sha256": "a67ee5be6c50fff9efb08bb612682579a849c911c4cf1f95cb5470471f3643ac",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/cds__Zn-N153__short-H/relax/POSCAR",
+          "sha256": "7d90588af460d5e489cbb53c25decd2e7e604b2b66c28a817bb9d01244daee02",
+          "licence": "not named in the licence file",
+          "started_from": "as_assembled",
+          "evidence": "cell and fractional coordinates of the start file equal the as-assembled CIF"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter0/cds__Zn-N153__short-H/relax/CONTCAR",
+          "sha256": "5055bfcaf07997b39e3a534b58afe7d12dcd6b56281dfcefcde614485a4ffead",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -14.8,
+          "max_angle_change_deg": 24.8
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: framework shear in DFT relaxation (volume -15 %, cell angle change 25 deg);relaxation not converged;static unreadable: FileNotFoundError;framework collapse/shear (dV -15 %, dangle 25 deg)",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 22,
+        "relaxation_fmax_final_eV_per_A": 0.047,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "structural",
+        "source_outcome": "collapse/shear",
+        "reason": "excluded: framework shear in DFT relaxation (volume -15 %, cell angle change 25 deg);relaxation not converged;static unreadable: FileNotFoundError;framework collapse/shear (dV -15 %, dangle 25 deg)",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1152.0,
+        "wall_h": 24.0,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Co-N35__short-F4",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 3,
+      "selection_rank": 3,
+      "topology": "bcu",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N35",
+      "node_family": "M4(CO2)8",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C64Co8F32O32",
+      "n_atoms": 136,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Co-N35__short-F4.cif",
+          "sha256": "1376dd53d1fe55dca48abb41fabeeaf0d8ff6be9480f5049f2f6fd3d3c9823b1",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Co-N35__short-F4.vasp",
+          "sha256": "14259adbd2052740678f8fdf520271d935718ba8721e9b6910eeb57781ebca85",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/bcu__Co-N35__short-F4/relax/POSCAR",
+          "sha256": "14259adbd2052740678f8fdf520271d935718ba8721e9b6910eeb57781ebca85",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [
+          {
+            "path": "runs/iter0/bcu__Co-N35__short-F4/attempt1/relax/POSCAR",
+            "sha256": "5c8dc8e5dd870121212dc206766dd1898dcae6c9ed9c4aaf637a589a894e6155",
+            "licence": "not named in the licence file",
+            "started_from": "as_assembled"
+          }
+        ],
+        "dft_final": {
+          "path": "runs/iter0/bcu__Co-N35__short-F4/relax/CONTCAR",
+          "sha256": "1788de09b344f8ded96e67f355a46bd75a57ae2a345152c87cc2bacb98a2c730",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -8.5,
+          "max_angle_change_deg": 4.9
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.5334,
+        "unit": "eV",
+        "run_id": "bcu__Co-N35__short-F4",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -1.6595,
+        "cbm_eV": -1.1261,
+        "energy_eV": -975.01545203,
+        "total_magnetization_muB": 21.9999999,
+        "mag_sum_abs_metal_muB": 18.888,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 240,
+        "relaxation_fmax_final_eV_per_A": 0.128,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.125,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1815.0,
+        "wall_h": 37.38,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "COMPLETED": 2,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "FASTER",
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "nbo__Co-N317__short-F4",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 4,
+      "selection_rank": 4,
+      "topology": "nbo",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C96Co12F48O48",
+      "n_atoms": 204,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/nbo__Co-N317__short-F4.cif",
+          "sha256": "b273a88959d8c45112124c190d45eb47ff9799bccd65b702cb50e188d39bcd72",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/nbo__Co-N317__short-F4.vasp",
+          "sha256": "ce2959abe6c7f8885ac0ec2c8e7b7febb44bdca7e15bf69263c1a77b24e68410",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/nbo__Co-N317__short-F4/relax/POSCAR",
+          "sha256": "ce2959abe6c7f8885ac0ec2c8e7b7febb44bdca7e15bf69263c1a77b24e68410",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [
+          {
+            "path": "runs/iter0/nbo__Co-N317__short-F4/attempt1/relax/POSCAR",
+            "sha256": "abee4fec8cc9b83ab490b131382389668bc42aadc22fd8ac321b7f4b632ca368",
+            "licence": "not named in the licence file",
+            "started_from": "as_assembled"
+          }
+        ],
+        "dft_final": {
+          "path": "runs/iter0/nbo__Co-N317__short-F4/relax/CONTCAR",
+          "sha256": "8d2920f45068bd510007580c3030efc1baf788c6dbe1c53528ed83f35f677a8b",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 0.7,
+          "max_angle_change_deg": 0.1
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: unstable relaxation (ZBRENT fatal error after 27 steps in 22 h; total moment 34 -> 12 muB; Fmax 2.6 eV/A at restart); excluded for cost;relaxation not converged;static unreadable: FileNotFoundError",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": false,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 2.569,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "electronic",
+        "source_outcome": "unstable relaxation",
+        "reason": "excluded: unstable relaxation (ZBRENT fatal error after 27 steps in 22 h; total moment 34 -> 12 muB; Fmax 2.6 eV/A at restart); excluded for cost;relaxation not converged;static unreadable: FileNotFoundError",
+        "cost_exclusion_noted": true
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 2304.0,
+        "wall_h": 48.0,
+        "n_jobs": 2,
+        "jobs_by_state": {
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Fe-N350__short-F4",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 5,
+      "selection_rank": 5,
+      "topology": "bcu",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N350",
+      "node_family": "M4(CO2)8",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C64F32Fe8O32",
+      "n_atoms": 136,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Fe-N350__short-F4.cif",
+          "sha256": "bea2e58b21f97e76202a32c7580f937dd4c590a516c5f8543f317bb419ab7d8f",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Fe-N350__short-F4.vasp",
+          "sha256": "9218321cad1049da2f81346d94d5256f4dc6cb044c54dfda01214695402aaaec",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/bcu__Fe-N350__short-F4/relax/POSCAR",
+          "sha256": "9218321cad1049da2f81346d94d5256f4dc6cb044c54dfda01214695402aaaec",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [
+          {
+            "path": "runs/iter0/bcu__Fe-N350__short-F4/attempt1/relax/POSCAR",
+            "sha256": "024d21dc92ed1669bcf2f8ad0799e200fc94b8c7094da41a43fe46b9c5a65f34",
+            "licence": "not named in the licence file",
+            "started_from": "as_assembled"
+          }
+        ],
+        "dft_final": {
+          "path": "runs/iter0/bcu__Fe-N350__short-F4/relax/CONTCAR",
+          "sha256": "78d502d4bb6da4782855249e8735b08b42d1ee48816d707ece35043e78567099",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 1.4,
+          "max_angle_change_deg": 1.0
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.0142,
+        "unit": "eV",
+        "run_id": "bcu__Fe-N350__short-F4",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -1.6398,
+        "cbm_eV": -1.6256,
+        "energy_eV": -987.30693264,
+        "total_magnetization_muB": 31.9999992,
+        "mag_sum_abs_metal_muB": 28.358,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 97,
+        "relaxation_fmax_final_eV_per_A": 0.224,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.249,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1849.0,
+        "wall_h": 37.89,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "COMPLETED": 2,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "FASTER",
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Fe-N350__short-NH2",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 6,
+      "selection_rank": 6,
+      "topology": "bcu",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N350",
+      "node_family": "M4(CO2)8",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C64H40Fe8N8O32",
+      "n_atoms": 152,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Fe-N350__short-NH2.cif",
+          "sha256": "7cd69839bca04f7b6924c7a516b4918b7bd650d20536196994a57516767d74a5",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Fe-N350__short-NH2.vasp",
+          "sha256": "c8e1a45f23c413623119dbac0b59977cf23cc85f755e0d7e401da2f10666525f",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/bcu__Fe-N350__short-NH2/relax/POSCAR",
+          "sha256": "c8e1a45f23c413623119dbac0b59977cf23cc85f755e0d7e401da2f10666525f",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [
+          {
+            "path": "runs/iter0/bcu__Fe-N350__short-NH2/attempt1/relax/POSCAR",
+            "sha256": "231a97943e19e298193e45e89951e75f383b4a743708ebbba9692cc151eaab22",
+            "licence": "not named in the licence file",
+            "started_from": "as_assembled"
+          }
+        ],
+        "dft_final": {
+          "path": "runs/iter0/bcu__Fe-N350__short-NH2/relax/CONTCAR",
+          "sha256": "dcfc59ed91942115beb23dd4f738fa0e7aa5c2e7cc648df8907e3b4e4524cf09",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -7.3,
+          "max_angle_change_deg": 4.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.0647,
+        "unit": "eV",
+        "run_id": "bcu__Fe-N350__short-NH2",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -1.5312,
+        "cbm_eV": -1.4665,
+        "energy_eV": -1087.70821828,
+        "total_magnetization_muB": 31.9999996,
+        "mag_sum_abs_metal_muB": 28.416,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 189,
+        "relaxation_fmax_final_eV_per_A": 0.172,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.178,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1775.0,
+        "wall_h": 36.74,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "COMPLETED": 2,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "FASTER",
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__short-Nring1",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 7,
+      "selection_rank": 7,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-Nring1",
+      "linker_block": "E166",
+      "linker_family": "BDC",
+      "substituent": "Nring1",
+      "n_rings": 1,
+      "formula": "C28H12Cu4N4O16",
+      "n_atoms": 64,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__short-Nring1.cif",
+          "sha256": "6cb56fccbb24a7854399749f403d1bb56572953084a8d9cac62677b46e65227d",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": null,
+        "dft_start": {
+          "path": "runs/iter0/cds__Cu-N409__short-Nring1/relax/POSCAR",
+          "sha256": "bdf4c8e78e8cd251db45b3807e12564b9c746cd4927234d8b6c75febff8d6e42",
+          "licence": "not named in the licence file",
+          "started_from": "as_assembled",
+          "evidence": "cell and fractional coordinates of the start file equal the as-assembled CIF"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter0/cds__Cu-N409__short-Nring1/relax/CONTCAR",
+          "sha256": "e42955011315061297132aa6ff8f028e06338330591222119473d0aa583fedb8",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 3.3,
+          "max_angle_change_deg": 3.7
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.904,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__short-Nring1__afm2",
+        "run_kind": "sibling",
+        "start": "afm2-start",
+        "is_direct": true,
+        "vbm_eV": -4.0401,
+        "cbm_eV": -3.1361,
+        "energy_eV": -453.89672665,
+        "total_magnetization_muB": 4e-07,
+        "mag_sum_abs_metal_muB": 2.12,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.028,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.272,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__short-Nring1",
+          "energy_eV": -453.48196731,
+          "gap_eV": 0.2568,
+          "mag_sum_abs_metal_muB": 0.004,
+          "total_magnetization_muB": -0.0001384,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afm-start",
+          "run_id": "cds__Cu-N409__short-Nring1__afm",
+          "energy_eV": -453.79795227,
+          "gap_eV": 0.5274,
+          "mag_sum_abs_metal_muB": 2.212,
+          "total_magnetization_muB": 1.9997784,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": -0.315985
+        },
+        {
+          "start": "afm2-start",
+          "run_id": "cds__Cu-N409__short-Nring1__afm2",
+          "energy_eV": -453.89672665,
+          "gap_eV": 0.904,
+          "mag_sum_abs_metal_muB": 2.12,
+          "total_magnetization_muB": 4e-07,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.414759
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afm2-start",
+        "n_solutions": 3,
+        "n_converged": 3,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.2568,
+        "gap_max_eV": 0.904,
+        "gap_range_eV": 0.6472,
+        "gap_fm_start_eV": 0.2568,
+        "energy_accepted_minus_fm_start_eV": -0.4148
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 613.0,
+        "wall_h": 12.74,
+        "n_jobs": 3,
+        "jobs_by_state": {
+          "COMPLETED": 3
+        },
+        "clusters": [
+          "FASTER",
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 54.0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__short-NH2",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 8,
+      "selection_rank": 8,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C32H20Cu4N4O16",
+      "n_atoms": 76,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__short-NH2.cif",
+          "sha256": "287042935bb35abcf1048476033d4797b8a0a1a66f03ae2a1667ff572b9fa9f8",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__short-NH2.vasp",
+          "sha256": "aef946bd8c030df5844e40afdb50d1aded11925ee7407f591911ca33925251ab",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/cds__Cu-N409__short-NH2/relax/POSCAR",
+          "sha256": "aef946bd8c030df5844e40afdb50d1aded11925ee7407f591911ca33925251ab",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [
+          {
+            "path": "runs/iter0/cds__Cu-N409__short-NH2/attempt1/relax/POSCAR",
+            "sha256": "bb35fafe833bba74ca8c622a095b24dd83f51dfdb7584ecbaafe359cf9725273",
+            "licence": "not named in the licence file",
+            "started_from": "as_assembled"
+          }
+        ],
+        "dft_final": {
+          "path": "runs/iter0/cds__Cu-N409__short-NH2/relax/CONTCAR",
+          "sha256": "042bb4f631da8ef8963f61f23aeceeb4d3738bed025b73a0b092fdac09b0c96d",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 0.7,
+          "max_angle_change_deg": 5.6
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.6866,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__short-NH2__afm2",
+        "run_kind": "sibling",
+        "start": "afm2-start",
+        "is_direct": false,
+        "vbm_eV": -3.4346,
+        "cbm_eV": -2.748,
+        "energy_eV": -523.07224883,
+        "total_magnetization_muB": 1.3e-06,
+        "mag_sum_abs_metal_muB": 2.123,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 183,
+        "relaxation_fmax_final_eV_per_A": 0.082,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.069,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__short-NH2",
+          "energy_eV": -522.64069256,
+          "gap_eV": 0.2264,
+          "mag_sum_abs_metal_muB": 0.0,
+          "total_magnetization_muB": -0.0003973,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afm-start",
+          "run_id": "cds__Cu-N409__short-NH2__afm",
+          "energy_eV": -522.6406925,
+          "gap_eV": 0.2263,
+          "mag_sum_abs_metal_muB": 0.0,
+          "total_magnetization_muB": -0.0001049,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afm2-start",
+          "run_id": "cds__Cu-N409__short-NH2__afm2",
+          "energy_eV": -523.07224883,
+          "gap_eV": 0.6866,
+          "mag_sum_abs_metal_muB": 2.123,
+          "total_magnetization_muB": 1.3e-06,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.431556
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afm2-start",
+        "n_solutions": 3,
+        "n_converged": 3,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.2263,
+        "gap_max_eV": 0.6866,
+        "gap_range_eV": 0.4603,
+        "gap_fm_start_eV": 0.2264,
+        "energy_accepted_minus_fm_start_eV": -0.4316
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1774.0,
+        "wall_h": 36.91,
+        "n_jobs": 5,
+        "jobs_by_state": {
+          "COMPLETED": 3,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "FASTER",
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 33.0
+      }
+    },
+    {
+      "id": "pcu__Mn-N548__short-Nring1",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 9,
+      "selection_rank": 9,
+      "topology": "pcu",
+      "metal": "Mn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N548",
+      "node_family": "M3(CO2)6",
+      "linker": "short-Nring1",
+      "linker_block": "E166",
+      "linker_family": "BDC",
+      "substituent": "Nring1",
+      "n_rings": 1,
+      "formula": "C21H9Mn3N3O12",
+      "n_atoms": 48,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Mn-N548__short-Nring1.cif",
+          "sha256": "77368e87abc0fc3107c004f6af3c85669e2c68eaaa38906f66da6cf7c0ad2641",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Mn-N548__short-Nring1.vasp",
+          "sha256": "d3e29947854625c12b92528ab50d0a9f6db146f1eeab047dd761d0e0ef23d7b4",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/pcu__Mn-N548__short-Nring1/relax/POSCAR",
+          "sha256": "1e8658ac9c6c4297d39bdbca82891a2792495566ca27bd884210e5a8f90c9016",
+          "licence": "not named in the licence file",
+          "started_from": "as_assembled",
+          "evidence": "cell and fractional coordinates of the start file equal the as-assembled CIF"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter0/pcu__Mn-N548__short-Nring1/relax/CONTCAR",
+          "sha256": "48356e6332ee77206c5fe1687a3919df1053d7fd1b7be1700a4b31073c55d69a",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -49.0,
+          "max_angle_change_deg": 22.6
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: framework collapse in DFT relaxation (volume -49 %, cell angle change 23 deg);relaxation not converged;static unreadable: FileNotFoundError;framework collapse/shear (dV -49 %, dangle 23 deg)",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 25,
+        "relaxation_fmax_final_eV_per_A": 0.034,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "structural",
+        "source_outcome": "collapse/shear",
+        "reason": "excluded: framework collapse in DFT relaxation (volume -49 %, cell angle change 23 deg);relaxation not converged;static unreadable: FileNotFoundError;framework collapse/shear (dV -49 %, dangle 23 deg)",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1152.0,
+        "wall_h": 24.0,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Mn-N548__short-H",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 10,
+      "selection_rank": 10,
+      "topology": "pcu",
+      "metal": "Mn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N548",
+      "node_family": "M3(CO2)6",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C24H12Mn3O12",
+      "n_atoms": 51,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Mn-N548__short-H.cif",
+          "sha256": "372de7f4a833bd10d91661848c580274001fbfc3015184728847cb53c40c0c7a",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Mn-N548__short-H.vasp",
+          "sha256": "323bc9b5e01420e4028371fc2777c621c861fd05378af96c79ba73a900ea9fff",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/pcu__Mn-N548__short-H/relax/POSCAR",
+          "sha256": "d6ab0402aa0acda4cff0c1a5249203eb313793b813c2bb29dc88fd735d2192a2",
+          "licence": "not named in the licence file",
+          "started_from": "as_assembled",
+          "evidence": "cell and fractional coordinates of the start file equal the as-assembled CIF"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter0/pcu__Mn-N548__short-H/relax/CONTCAR",
+          "sha256": "1e9735162ecba87c24fb84ac20cb185a5d030acbf2f9b44825d88ab3ecb64092",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": null,
+          "max_angle_change_deg": null
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: framework collapse in DFT relaxation (volume -51 %, cell angle change 24 deg);relax unreadable: IndexError;static unreadable: FileNotFoundError",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": null,
+        "relaxation_converged_electronic": null,
+        "relaxation_stopped_by_hand": null,
+        "relaxation_ionic_steps": null,
+        "relaxation_fmax_final_eV_per_A": null,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "structural",
+        "source_outcome": "collapse/shear",
+        "reason": "excluded: framework collapse in DFT relaxation (volume -51 %, cell angle change 24 deg);relax unreadable: IndexError;static unreadable: FileNotFoundError",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1152.0,
+        "wall_h": 24.0,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "dia__Ni-N649__short-NH2",
+      "split": "iteration_0",
+      "iteration": 0,
+      "batch_position": 11,
+      "selection_rank": 11,
+      "topology": "dia",
+      "metal": "Ni",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N649",
+      "node_family": "M2(CO2)4-tetrahedral",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C128H80N16Ni16O64",
+      "n_atoms": 304,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/dia__Ni-N649__short-NH2.cif",
+          "sha256": "f8afd5bf4119a5edaf041c940f82dffc3b4856bf195292c83b1072844c61eb54",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/dia__Ni-N649__short-NH2.vasp",
+          "sha256": "f4263cf986d40a0bfb360bfe3f7b0b87e4d8a3188960b4ca3847e176b6c2cb11",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter0/dia__Ni-N649__short-NH2/relax/POSCAR",
+          "sha256": "f4263cf986d40a0bfb360bfe3f7b0b87e4d8a3188960b4ca3847e176b6c2cb11",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [
+          {
+            "path": "runs/iter0/dia__Ni-N649__short-NH2/attempt1/relax/POSCAR",
+            "sha256": "59084772de4d8a98f299451f4d917afdf5d8761569876ba1e69846bbf1b7f5fd",
+            "licence": "not named in the licence file",
+            "started_from": "as_assembled"
+          }
+        ],
+        "dft_final": {
+          "path": "runs/iter0/dia__Ni-N649__short-NH2/relax/CONTCAR",
+          "sha256": "f594a6cc2ffcdb7bbd6aef1aac65dfea4c1b50e0c5cb3252e269d6ef76653d42",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 1.2,
+          "max_angle_change_deg": 0.1
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: SCF did not converge (NELM reached in 5 of 8 ionic steps; 8 steps in 24 h even after CHGNet pre-relaxation); excluded for cost;relaxation not converged;static unreadable: FileNotFoundError",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 8,
+        "relaxation_fmax_final_eV_per_A": 1.427,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "electronic",
+        "source_outcome": "SCF not converged (relaxation)",
+        "reason": "excluded: SCF did not converge (NELM reached in 5 of 8 ionic steps; 8 steps in 24 h even after CHGNet pre-relaxation); excluded for cost;relaxation not converged;static unreadable: FileNotFoundError",
+        "cost_exclusion_noted": true
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 2304.0,
+        "wall_h": 48.0,
+        "n_jobs": 2,
+        "jobs_by_state": {
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Mn-N288__short-F4",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 1,
+      "selection_rank": 1,
+      "topology": "cds",
+      "metal": "Mn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N288",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C32F16Mn4O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Mn-N288__short-F4.cif",
+          "sha256": "3e12cad5f6bcdb003eea2ea9cee464344c692e69629a8349fe8655f84ae4da0c",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Mn-N288__short-F4.vasp",
+          "sha256": "47335689434a3085613c6f7832e1aee13a24221b21acc85e6808ae99110f95e0",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/cds__Mn-N288__short-F4/relax/POSCAR",
+          "sha256": "47335689434a3085613c6f7832e1aee13a24221b21acc85e6808ae99110f95e0",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/cds__Mn-N288__short-F4/relax/CONTCAR",
+          "sha256": "07483c3d87fc6259df21ae99edd6c4f4af3adaceec6df6bc47402db9cd2a202f",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -20.9,
+          "max_angle_change_deg": 8.7
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: framework collapse in DFT relaxation (volume -21 % and still decreasing after 126 ionic steps; gap drifting 1.5-1.8 eV);relaxation not converged;static unreadable: FileNotFoundError;framework collapse/shear (dV -21 %, dangle 9 deg)",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 126,
+        "relaxation_fmax_final_eV_per_A": 0.206,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "structural",
+        "source_outcome": "collapse/shear",
+        "reason": "excluded: framework collapse in DFT relaxation (volume -21 % and still decreasing after 126 ionic steps; gap drifting 1.5-1.8 eV);relaxation not converged;static unreadable: FileNotFoundError;framework collapse/shear (dV -21 %, dangle 9 deg)",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 768.0,
+        "wall_h": 12.0,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__short-F4",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 2,
+      "selection_rank": 2,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C32F16Fe4O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__short-F4.cif",
+          "sha256": "16c8f199c2e68c2d5cd3e283f08a29632ab207ca527390f92c27f1f279b206da",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__short-F4.vasp",
+          "sha256": "55f4ebd307e84777ef2e9e4e9c93720999db4ea4960c066f3b9eec2a4a8a809b",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/cds__Fe-N355__short-F4/relax/POSCAR",
+          "sha256": "55f4ebd307e84777ef2e9e4e9c93720999db4ea4960c066f3b9eec2a4a8a809b",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/cds__Fe-N355__short-F4/relax/CONTCAR",
+          "sha256": "e3144674b20fb2853f1d5dc57928e85fcc2cc96fbe9f7d44490ad6e00f5eb279",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 5.8,
+          "max_angle_change_deg": 0.2
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.0457,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__short-F4",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": true,
+        "vbm_eV": -2.8699,
+        "cbm_eV": -2.8242,
+        "energy_eV": -493.63945279,
+        "total_magnetization_muB": 16.0000003,
+        "mag_sum_abs_metal_muB": 14.238,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.049,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.047,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__short-F4",
+          "energy_eV": -493.63945279,
+          "gap_eV": 0.0457,
+          "mag_sum_abs_metal_muB": 14.238,
+          "total_magnetization_muB": 16.0000003,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__short-F4__afmbs",
+          "energy_eV": -492.79964906,
+          "gap_eV": 0.078,
+          "mag_sum_abs_metal_muB": 14.012,
+          "total_magnetization_muB": 0.0030937,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.839804
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.0457,
+        "gap_max_eV": 0.078,
+        "gap_range_eV": 0.0323,
+        "gap_fm_start_eV": 0.0457,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 294.0,
+        "wall_h": 4.59,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Fe-N350__short-H",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 3,
+      "selection_rank": 3,
+      "topology": "bcu",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N350",
+      "node_family": "M4(CO2)8",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C64H32Fe8O32",
+      "n_atoms": 136,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Fe-N350__short-H.cif",
+          "sha256": "3e6c30553dd3f390bab48d243d64cfa753045f42903326a72848000d2b2b5bfa",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Fe-N350__short-H.vasp",
+          "sha256": "d39c742af8aabe3454403b538aa38638aa7b2fa521add09f819c0327e9bf3f81",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/bcu__Fe-N350__short-H/relax/POSCAR",
+          "sha256": "d39c742af8aabe3454403b538aa38638aa7b2fa521add09f819c0327e9bf3f81",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/bcu__Fe-N350__short-H/relax/CONTCAR",
+          "sha256": "b214c2ace189cf079b96d0109618937b6a599c4e99febafd08818ec6a354a9d1",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": null,
+          "max_angle_change_deg": null
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "excluded: framework collapse in DFT relaxation (volume -25 % after 600 ionic steps; CONTCAR);relax unreadable: IndexError;static unreadable: FileNotFoundError",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": null,
+        "relaxation_converged_electronic": null,
+        "relaxation_stopped_by_hand": null,
+        "relaxation_ionic_steps": null,
+        "relaxation_fmax_final_eV_per_A": null,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "structural",
+        "source_outcome": "collapse/shear",
+        "reason": "excluded: framework collapse in DFT relaxation (volume -25 % after 600 ionic steps; CONTCAR);relax unreadable: IndexError;static unreadable: FileNotFoundError",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1536.0,
+        "wall_h": 24.0,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__short-F4",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 4,
+      "selection_rank": 4,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C32Co4F16O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__short-F4.cif",
+          "sha256": "1a76fb6d9d7e4d09d702c2e43c8dbefd4aa988014d81275f7396a1ae86e4435c",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__short-F4.vasp",
+          "sha256": "4c4a07c0d496e1a427ea685fec93fb4a6cdb6b003995f78248ba47dfae83663c",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/cds__Co-N317__short-F4/relax/POSCAR",
+          "sha256": "4c4a07c0d496e1a427ea685fec93fb4a6cdb6b003995f78248ba47dfae83663c",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/cds__Co-N317__short-F4/relax/CONTCAR",
+          "sha256": "977dfddec59774a5342e1a153fc0a29284d14929ff96796a84aff39ece56611c",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -0.3,
+          "max_angle_change_deg": 2.5
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.668,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__short-F4__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -3.147,
+        "cbm_eV": -2.479,
+        "energy_eV": -488.68685488,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.028,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 87,
+        "relaxation_fmax_final_eV_per_A": 0.105,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.593,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__short-F4",
+          "energy_eV": -488.42575957,
+          "gap_eV": 0.1416,
+          "mag_sum_abs_metal_muB": 3.945,
+          "total_magnetization_muB": 4.0,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__short-F4__afmbs",
+          "energy_eV": -488.68685488,
+          "gap_eV": 0.668,
+          "mag_sum_abs_metal_muB": 0.028,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.261095
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.1416,
+        "gap_max_eV": 0.668,
+        "gap_range_eV": 0.5264,
+        "gap_fm_start_eV": 0.1416,
+        "energy_accepted_minus_fm_start_eV": -0.2611
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 816.0,
+        "wall_h": 12.74,
+        "n_jobs": 2,
+        "jobs_by_state": {
+          "COMPLETED": 1,
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Co-N35__short-Nring1",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 5,
+      "selection_rank": 5,
+      "topology": "bcu",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N35",
+      "node_family": "M4(CO2)8",
+      "linker": "short-Nring1",
+      "linker_block": "E166",
+      "linker_family": "BDC",
+      "substituent": "Nring1",
+      "n_rings": 1,
+      "formula": "C56H24Co8N8O32",
+      "n_atoms": 128,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Co-N35__short-Nring1.cif",
+          "sha256": "3bc15ddb96ca3baf79f1dab312649c44d33b011ceaedb9cff9af916bc80e816e",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Co-N35__short-Nring1.vasp",
+          "sha256": "a8d20c617e7f5e24e128ffa15e012a3cd2aefcf4c58e4bf182fba7731c94b965",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/bcu__Co-N35__short-Nring1/relax/POSCAR",
+          "sha256": "a8d20c617e7f5e24e128ffa15e012a3cd2aefcf4c58e4bf182fba7731c94b965",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/bcu__Co-N35__short-Nring1/relax/CONTCAR",
+          "sha256": "b116e0e0be0729dbfa46cd5a715c2cc57241ec16663b6c667c02e929317f0dc3",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -14.5,
+          "max_angle_change_deg": 7.9
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.3718,
+        "unit": "eV",
+        "run_id": "bcu__Co-N35__short-Nring1",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -1.6391,
+        "cbm_eV": -1.2673,
+        "energy_eV": -937.15736022,
+        "total_magnetization_muB": 24.0000004,
+        "mag_sum_abs_metal_muB": 20.511,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 29,
+        "relaxation_fmax_final_eV_per_A": 0.043,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.049,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 634.0,
+        "wall_h": 9.91,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__short-F4",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 6,
+      "selection_rank": 6,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C32Cu4F16O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__short-F4.cif",
+          "sha256": "79d276449b319b8bc486b6f3b37aaa09292938e533b7697a0188a97557f2f8b7",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__short-F4.vasp",
+          "sha256": "a2833944b47c433c216244f50c8de4125f37e0501bbb5da2216fd1f61be52dc2",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/cds__Cu-N409__short-F4/relax/POSCAR",
+          "sha256": "a2833944b47c433c216244f50c8de4125f37e0501bbb5da2216fd1f61be52dc2",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/cds__Cu-N409__short-F4/relax/CONTCAR",
+          "sha256": "286962c5532dc7cb420dff70f943d29f5c6a6677a752fbda2e77622e609361e4",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -0.3,
+          "max_angle_change_deg": 2.8
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.339,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__short-F4__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -3.7324,
+        "cbm_eV": -3.3934,
+        "energy_eV": -473.42473769,
+        "total_magnetization_muB": -1e-07,
+        "mag_sum_abs_metal_muB": 1.076,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 9,
+        "relaxation_fmax_final_eV_per_A": 0.029,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.263,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__short-F4",
+          "energy_eV": -473.40928511,
+          "gap_eV": 0.2724,
+          "mag_sum_abs_metal_muB": 1.074,
+          "total_magnetization_muB": -0.0001025,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Cu-N409__short-F4__afmbs",
+          "energy_eV": -473.42473769,
+          "gap_eV": 0.339,
+          "mag_sum_abs_metal_muB": 1.076,
+          "total_magnetization_muB": -1e-07,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.015453
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.2724,
+        "gap_max_eV": 0.339,
+        "gap_range_eV": 0.0666,
+        "gap_fm_start_eV": 0.2724,
+        "energy_accepted_minus_fm_start_eV": -0.0155
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 616.0,
+        "wall_h": 9.62,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__short-NH2",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 7,
+      "selection_rank": 7,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C24H15N3O13Zn4",
+      "n_atoms": 59,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__short-NH2.cif",
+          "sha256": "9bf4761659df70992030ad90465e4531fec7f8e25008d7a4b58327ee3721ec4f",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__short-NH2.vasp",
+          "sha256": "cde6a7c1eb6258bd1675da67fdded873fb26d391e9b464e72f879820d1fadc08",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/pcu__Zn-N16__short-NH2/relax/POSCAR",
+          "sha256": "cde6a7c1eb6258bd1675da67fdded873fb26d391e9b464e72f879820d1fadc08",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/pcu__Zn-N16__short-NH2/relax/CONTCAR",
+          "sha256": "abf24aaa2566f24a732754a107b11a77d296cc8a067a3dfdf5060f9f6b096df6",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 4.1,
+          "max_angle_change_deg": 1.0
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 2.5138,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__short-NH2",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -3.71,
+        "cbm_eV": -1.1962,
+        "energy_eV": -399.46361431,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.048,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.048,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 24.0,
+        "wall_h": 0.37,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__long-Nring2",
+      "split": "iteration_1",
+      "iteration": 1,
+      "batch_position": 8,
+      "selection_rank": 8,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "long-Nring2",
+      "linker_block": "E35",
+      "linker_family": "BPDC",
+      "substituent": "Nring2",
+      "n_rings": 2,
+      "formula": "C36H18N6O13Zn4",
+      "n_atoms": 77,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__long-Nring2.cif",
+          "sha256": "222f17cf703a3b648b916133533283aaacdc01300502329746439edfc4563784",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__long-Nring2.vasp",
+          "sha256": "21af75919ab5d7e1e0afdd9f788dadcb6095d7736ba834cdd67fb0d755fac28b",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter1/pcu__Zn-N16__long-Nring2/relax/POSCAR",
+          "sha256": "21af75919ab5d7e1e0afdd9f788dadcb6095d7736ba834cdd67fb0d755fac28b",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter1/pcu__Zn-N16__long-Nring2/relax/CONTCAR",
+          "sha256": "8e33935002be4437bf2b327cfd1f42dcb7bf9ad848e7fea8bee995796b3d388b",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -11.3,
+          "max_angle_change_deg": 1.1
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 2.7502,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__long-Nring2",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": true,
+        "vbm_eV": -5.1632,
+        "cbm_eV": -2.413,
+        "energy_eV": -541.31602617,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.046,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.046,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 94.0,
+        "wall_h": 1.47,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Co-N35__short-H",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 1,
+      "selection_rank": 1,
+      "topology": "bcu",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N35",
+      "node_family": "M4(CO2)8",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C64H32Co8O32",
+      "n_atoms": 136,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Co-N35__short-H.cif",
+          "sha256": "a8f8b53d1133775ba7dda5883056a43b33b48bb0aa739aaa31f080554153ba63",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Co-N35__short-H.vasp",
+          "sha256": "e6f4a16c4a28259812198437f84d0cc3b768009bad99925a6a787204bb561d22",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/bcu__Co-N35__short-H/relax/POSCAR",
+          "sha256": "e6f4a16c4a28259812198437f84d0cc3b768009bad99925a6a787204bb561d22",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/bcu__Co-N35__short-H/relax/CONTCAR",
+          "sha256": "853ed8cf6a92cff9327ee11fc4b684df5505315f3f1cf8c44321f56975f8fc34",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -10.3,
+          "max_angle_change_deg": 4.2
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.3793,
+        "unit": "eV",
+        "run_id": "bcu__Co-N35__short-H",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": true,
+        "vbm_eV": -2.108,
+        "cbm_eV": -1.7287,
+        "energy_eV": -974.70772163,
+        "total_magnetization_muB": 24.0000001,
+        "mag_sum_abs_metal_muB": 20.311,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": false,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.048,
+        "relaxation_scf_checked_by_static": true,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.048,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 556.0,
+        "wall_h": 8.69,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__short-NH2",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 2,
+      "selection_rank": 2,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C32H20Fe4N4O16",
+      "n_atoms": 76,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__short-NH2.cif",
+          "sha256": "edbf6f92be5eabcc056f66e1cd80faf02f7e6e881bf9b8ac38de7f9852084f7e",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__short-NH2.vasp",
+          "sha256": "1b7df7626742999c8fb64fe808b1fd4113d962027878e0b6533f1ca5ddc022c1",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/cds__Fe-N355__short-NH2/relax/POSCAR",
+          "sha256": "1b7df7626742999c8fb64fe808b1fd4113d962027878e0b6533f1ca5ddc022c1",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/cds__Fe-N355__short-NH2/relax/CONTCAR",
+          "sha256": "f5f390c2349657d5cd03bec856a19b317c0053cffeb8763c4cb8b8bf96209536",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 6.3,
+          "max_angle_change_deg": 2.4
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "relaxation not converged;static unreadable: FileNotFoundError",
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 235,
+        "relaxation_fmax_final_eV_per_A": 0.233,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": null,
+        "static_fmax_eV_per_A": null,
+        "final_structure_qc_passed": null
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "walltime_or_budget",
+        "source_outcome": "relaxation unfinished",
+        "reason": "relaxation not converged;static unreadable: FileNotFoundError",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 768.0,
+        "wall_h": 12.0,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "bcu__Co-N35__short-NH2",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 3,
+      "selection_rank": 3,
+      "topology": "bcu",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N35",
+      "node_family": "M4(CO2)8",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C64H40Co8N8O32",
+      "n_atoms": 152,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/bcu__Co-N35__short-NH2.cif",
+          "sha256": "9b29a38fe7555ba610a2d79a659a8630747d11af62c70022e3be70b91748627e",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/bcu__Co-N35__short-NH2.vasp",
+          "sha256": "a66b1e943056b7a3c2c95fc1e9db826a49539bc0a31171c846bffddf3e92205e",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/bcu__Co-N35__short-NH2/relax/POSCAR",
+          "sha256": "a66b1e943056b7a3c2c95fc1e9db826a49539bc0a31171c846bffddf3e92205e",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/bcu__Co-N35__short-NH2/relax/CONTCAR",
+          "sha256": "9c9bdc888c321c3572a51b2293301aaf0565ef41285fcf332eeacf7390e295a4",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -7.0,
+          "max_angle_change_deg": 6.7
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.3318,
+        "unit": "eV",
+        "run_id": "bcu__Co-N35__short-NH2",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -1.6914,
+        "cbm_eV": -1.3596,
+        "energy_eV": -1074.79514182,
+        "total_magnetization_muB": 24.0000004,
+        "mag_sum_abs_metal_muB": 20.321,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 90,
+        "relaxation_fmax_final_eV_per_A": 0.05,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.048,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 828.0,
+        "wall_h": 12.94,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__short-Nring1",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 4,
+      "selection_rank": 4,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-Nring1",
+      "linker_block": "E166",
+      "linker_family": "BDC",
+      "substituent": "Nring1",
+      "n_rings": 1,
+      "formula": "C28H12Fe4N4O16",
+      "n_atoms": 64,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__short-Nring1.cif",
+          "sha256": "404293cc7b9741d1c19b425178210419ce2e2324cb37c4c9548c62e0928e7df9",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__short-Nring1.vasp",
+          "sha256": "9951b7f537f6496b6b26c0da7430346bdbb84eacdaa396632e24bb2a9182145e",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/cds__Fe-N355__short-Nring1/relax/POSCAR",
+          "sha256": "9951b7f537f6496b6b26c0da7430346bdbb84eacdaa396632e24bb2a9182145e",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/cds__Fe-N355__short-Nring1/relax/CONTCAR",
+          "sha256": "b0cbb7b2b6aa0900d5725248fc3ec46ef626404a8d601ba7031cc525f4c589a8",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 10.9,
+          "max_angle_change_deg": 0.9
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.0351,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__short-Nring1",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": true,
+        "vbm_eV": -3.0851,
+        "cbm_eV": -3.05,
+        "energy_eV": -474.07331277,
+        "total_magnetization_muB": 15.9996923,
+        "mag_sum_abs_metal_muB": 14.149,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 28,
+        "relaxation_fmax_final_eV_per_A": 0.046,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.048,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__short-Nring1",
+          "energy_eV": -474.07331277,
+          "gap_eV": 0.0351,
+          "mag_sum_abs_metal_muB": 14.149,
+          "total_magnetization_muB": 15.9996923,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__short-Nring1__afmbs",
+          "energy_eV": -472.75896333,
+          "gap_eV": 0.0579,
+          "mag_sum_abs_metal_muB": 13.307,
+          "total_magnetization_muB": -1.2e-06,
+          "scf_converged": false,
+          "accepted": false,
+          "energy_minus_fm_start_eV": null
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 1,
+        "unconverged_starts": [
+          "afmbs-start"
+        ],
+        "gap_min_eV": 0.0351,
+        "gap_max_eV": 0.0351,
+        "gap_range_eV": 0.0,
+        "gap_fm_start_eV": 0.0351,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 375.0,
+        "wall_h": 5.86,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__long-Nring1",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 5,
+      "selection_rank": 5,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-Nring1",
+      "linker_block": "E107",
+      "linker_family": "BPDC",
+      "substituent": "Nring1",
+      "n_rings": 2,
+      "formula": "C52H28Cu4N4O16",
+      "n_atoms": 104,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__long-Nring1.cif",
+          "sha256": "0d6f3576ffb436e51c574d73e09e68bff6f4280b7d184b9e2581b594bceb30d1",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__long-Nring1.vasp",
+          "sha256": "7cecdcff08b5a102fc27370bea88961ab63f5fcb7200acfe008030fd78a3bd74",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/cds__Cu-N409__long-Nring1/relax/POSCAR",
+          "sha256": "7cecdcff08b5a102fc27370bea88961ab63f5fcb7200acfe008030fd78a3bd74",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/cds__Cu-N409__long-Nring1/relax/CONTCAR",
+          "sha256": "f3a1a02b7a181f352639741f38853930811f75005d49f102e425b0c50a9da78d",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -0.4,
+          "max_angle_change_deg": 1.3
+        }
+      },
+      "label": {
+        "accepted": false,
+        "gap_eV": null,
+        "unit": "eV",
+        "run_id": null,
+        "run_kind": null,
+        "start": null,
+        "is_direct": null,
+        "vbm_eV": null,
+        "cbm_eV": null,
+        "energy_eV": null,
+        "total_magnetization_muB": null,
+        "mag_sum_abs_metal_muB": null,
+        "reasons": "static SCF not converged",
+        "rejected_gap_eV": 0.0219
+      },
+      "convergence": {
+        "status": "no_label",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 9,
+        "relaxation_fmax_final_eV_per_A": 0.03,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": false,
+        "static_fmax_eV_per_A": 6.875,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__long-Nring1",
+          "energy_eV": -745.66393593,
+          "gap_eV": 0.0219,
+          "mag_sum_abs_metal_muB": 1.598,
+          "total_magnetization_muB": 1.6753085,
+          "scf_converged": false,
+          "accepted": false,
+          "energy_minus_fm_start_eV": null
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Cu-N409__long-Nring1__afmbs",
+          "energy_eV": -731.76847486,
+          "gap_eV": 0.6232,
+          "mag_sum_abs_metal_muB": 2.218,
+          "total_magnetization_muB": -2.0002661,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": null
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "undetermined",
+        "n_solutions": 2,
+        "n_converged": 1,
+        "unconverged_starts": [
+          "fm-start"
+        ],
+        "gap_min_eV": 0.6232,
+        "gap_max_eV": 0.6232,
+        "gap_range_eV": 0.0,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": {
+        "class": "electronic",
+        "source_outcome": "SCF not converged (static)",
+        "reason": "static SCF not converged",
+        "cost_exclusion_noted": false
+      },
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 758.0,
+        "wall_h": 11.84,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__long-F8",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 6,
+      "selection_rank": 6,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-F8",
+      "linker_block": "E145",
+      "linker_family": "BPDC",
+      "substituent": "F8",
+      "n_rings": 2,
+      "formula": "C56Cu4F32O16",
+      "n_atoms": 108,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__long-F8.cif",
+          "sha256": "43dab199166bc24e37c86e19058508a29f0a954445643e195963b0073543dd96",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__long-F8.vasp",
+          "sha256": "73bcc640352438d488417acbf5433b99c3b1f42b0e8a46881b6fe4f023b779c8",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/cds__Cu-N409__long-F8/relax/POSCAR",
+          "sha256": "73bcc640352438d488417acbf5433b99c3b1f42b0e8a46881b6fe4f023b779c8",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/cds__Cu-N409__long-F8/relax/CONTCAR",
+          "sha256": "a1d1b19b2d0d41ff537dddb4fb3a0fc4aedbac0e46a39ac27a936dda8882fd1b",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 5.1,
+          "max_angle_change_deg": 1.7
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.8896,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__long-F8__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": true,
+        "vbm_eV": -5.0552,
+        "cbm_eV": -4.1656,
+        "energy_eV": -751.80003308,
+        "total_magnetization_muB": 2.15e-05,
+        "mag_sum_abs_metal_muB": 2.145,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 14,
+        "relaxation_fmax_final_eV_per_A": 0.044,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.042,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__long-F8",
+          "energy_eV": -751.34560292,
+          "gap_eV": 0.2495,
+          "mag_sum_abs_metal_muB": 0.0,
+          "total_magnetization_muB": 3.51e-05,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Cu-N409__long-F8__afmbs",
+          "energy_eV": -751.80003308,
+          "gap_eV": 0.8896,
+          "mag_sum_abs_metal_muB": 2.145,
+          "total_magnetization_muB": 2.15e-05,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.45443
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.2495,
+        "gap_max_eV": 0.8896,
+        "gap_range_eV": 0.6401,
+        "gap_fm_start_eV": 0.2495,
+        "energy_accepted_minus_fm_start_eV": -0.4544
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 345.0,
+        "wall_h": 5.4,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__short-Nring1",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 7,
+      "selection_rank": 7,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "short-Nring1",
+      "linker_block": "E166",
+      "linker_family": "BDC",
+      "substituent": "Nring1",
+      "n_rings": 1,
+      "formula": "C21H9N3O13Zn4",
+      "n_atoms": 50,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__short-Nring1.cif",
+          "sha256": "646d1c5a9e9849cf9981a805f801df3040e348643794b39ec16927f8a13d1cf5",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__short-Nring1.vasp",
+          "sha256": "e0fe7b14bafe681dca692199ac9165f1402fee00a33701dc62f36243a541b6ab",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/pcu__Zn-N16__short-Nring1/relax/POSCAR",
+          "sha256": "e0fe7b14bafe681dca692199ac9165f1402fee00a33701dc62f36243a541b6ab",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/pcu__Zn-N16__short-Nring1/relax/CONTCAR",
+          "sha256": "96eb4c6133556ff3b39bc1435e5153ca3b5542b6a5d15c3f0c6d6bdc51e7c4dd",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 5.6,
+          "max_angle_change_deg": 0.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 3.1141,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__short-Nring1",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": false,
+        "vbm_eV": -4.8358,
+        "cbm_eV": -1.7217,
+        "energy_eV": -347.50191972,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.049,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.054,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 21.0,
+        "wall_h": 0.33,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__long-Nring1",
+      "split": "iteration_2",
+      "iteration": 2,
+      "batch_position": 8,
+      "selection_rank": 8,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "long-Nring1",
+      "linker_block": "E107",
+      "linker_family": "BPDC",
+      "substituent": "Nring1",
+      "n_rings": 2,
+      "formula": "C39H21N3O13Zn4",
+      "n_atoms": 80,
+      "source_table": "data/dft/dft_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__long-Nring1.cif",
+          "sha256": "ba2d6b16adc2a9dc13c225a86d91557bb56aae40fd047f994eb38e8773b866ff",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__long-Nring1.vasp",
+          "sha256": "d6a3527e268e959ecc9730395e245dd4aa00a811e30a7c89d046c54b6b3576d7",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/iter2/pcu__Zn-N16__long-Nring1/relax/POSCAR",
+          "sha256": "d6a3527e268e959ecc9730395e245dd4aa00a811e30a7c89d046c54b6b3576d7",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": {
+          "path": "runs/iter2/pcu__Zn-N16__long-Nring1/relax/CONTCAR",
+          "sha256": "0ee146cee1b041bd6b50d70707faec4e8967bb550483543f9379a4f115d1c9d6",
+          "licence": "not named in the licence file"
+        },
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 0.0,
+          "max_angle_change_deg": 1.2
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 3.0292,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__long-Nring1",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": true,
+        "vbm_eV": -5.2488,
+        "cbm_eV": -2.2196,
+        "energy_eV": -556.14239526,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.049,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.049,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 90.0,
+        "wall_h": 1.41,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "FASTER"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__short-NH2",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 1,
+      "selection_rank": 1,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-NH2",
+      "linker_block": "E72",
+      "linker_family": "BDC",
+      "substituent": "NH2",
+      "n_rings": 1,
+      "formula": "C32H20Co4N4O16",
+      "n_atoms": 76,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__short-NH2.cif",
+          "sha256": "ecb625f4be2bd3c16cacd29d06ddc8303fc02ae697703eabc561f9c6093cce43",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__short-NH2.vasp",
+          "sha256": "49767ef386116f5edc019af4157a328ba87f99d203de89177865aad00c38a84a",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__short-NH2/relax/POSCAR",
+          "sha256": "49767ef386116f5edc019af4157a328ba87f99d203de89177865aad00c38a84a",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 1.2,
+          "max_angle_change_deg": 5.7
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.6431,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__short-NH2__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -2.727,
+        "cbm_eV": -2.0839,
+        "energy_eV": -538.37574903,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.023,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 176,
+        "relaxation_fmax_final_eV_per_A": 0.077,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.074,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__short-NH2",
+          "energy_eV": -538.15919293,
+          "gap_eV": 0.0006,
+          "mag_sum_abs_metal_muB": 3.931,
+          "total_magnetization_muB": 3.9999999,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__short-NH2__afmbs",
+          "energy_eV": -538.37574903,
+          "gap_eV": 0.6431,
+          "mag_sum_abs_metal_muB": 0.023,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.216556
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.0006,
+        "gap_max_eV": 0.6431,
+        "gap_range_eV": 0.6425,
+        "gap_fm_start_eV": 0.0006,
+        "energy_accepted_minus_fm_start_eV": -0.2166
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1199.0,
+        "wall_h": 24.98,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "CANCELLED": 1,
+          "COMPLETED": 1,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__short-Nring1",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 2,
+      "selection_rank": 2,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-Nring1",
+      "linker_block": "E166",
+      "linker_family": "BDC",
+      "substituent": "Nring1",
+      "n_rings": 1,
+      "formula": "C28H12Co4N4O16",
+      "n_atoms": 64,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__short-Nring1.cif",
+          "sha256": "67c0f73447bed5695120408abf8219d91eaa6940383d159970e57e7ee2c94a53",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__short-Nring1.vasp",
+          "sha256": "09fd8b501f7b13186fcd0f8c877b5f34f02cfcd531f123afb56323eef9ac81a5",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__short-Nring1/relax/POSCAR",
+          "sha256": "09fd8b501f7b13186fcd0f8c877b5f34f02cfcd531f123afb56323eef9ac81a5",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 3.2,
+          "max_angle_change_deg": 2.0
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.7601,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__short-Nring1",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": false,
+        "vbm_eV": -3.1976,
+        "cbm_eV": -2.4375,
+        "energy_eV": -468.78814093,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.008,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": false,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 93,
+        "relaxation_fmax_final_eV_per_A": 0.061,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.613,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__short-Nring1",
+          "energy_eV": -468.78814093,
+          "gap_eV": 0.7601,
+          "mag_sum_abs_metal_muB": 0.008,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__short-Nring1__afmbs",
+          "energy_eV": -468.78828797,
+          "gap_eV": 0.7621,
+          "mag_sum_abs_metal_muB": 0.011,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": -0.000147
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.7601,
+        "gap_max_eV": 0.7621,
+        "gap_range_eV": 0.002,
+        "gap_fm_start_eV": 0.7601,
+        "energy_accepted_minus_fm_start_eV": -0.0001
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1192.2,
+        "wall_h": 24.84,
+        "n_jobs": 3,
+        "jobs_by_state": {
+          "COMPLETED": 1,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__long-Nring1",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 3,
+      "selection_rank": 3,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-Nring1",
+      "linker_block": "E107",
+      "linker_family": "BPDC",
+      "substituent": "Nring1",
+      "n_rings": 2,
+      "formula": "C52H28Fe4N4O16",
+      "n_atoms": 104,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__long-Nring1.cif",
+          "sha256": "67d9f97985ba218887ef398578809cc1cee318eadde9e0d36b094d1f3cfe89e5",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__long-Nring1.vasp",
+          "sha256": "b6b4f1196422de432933dfcde688a6ce7a4b52757f8c7777021e6c5c7b6ff968",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Fe-N355__long-Nring1/relax/POSCAR",
+          "sha256": "b6b4f1196422de432933dfcde688a6ce7a4b52757f8c7777021e6c5c7b6ff968",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 2.1,
+          "max_angle_change_deg": 5.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.3737,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__long-Nring1",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": true,
+        "vbm_eV": -3.788,
+        "cbm_eV": -3.4143,
+        "energy_eV": -751.82631088,
+        "total_magnetization_muB": 15.9999995,
+        "mag_sum_abs_metal_muB": 14.121,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.046,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.047,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__long-Nring1",
+          "energy_eV": -751.82631088,
+          "gap_eV": 0.3737,
+          "mag_sum_abs_metal_muB": 14.121,
+          "total_magnetization_muB": 15.9999995,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__long-Nring1__afmbs",
+          "energy_eV": -750.47238088,
+          "gap_eV": 0.3726,
+          "mag_sum_abs_metal_muB": 13.385,
+          "total_magnetization_muB": -4e-07,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 1.35393
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.3726,
+        "gap_max_eV": 0.3737,
+        "gap_range_eV": 0.0011,
+        "gap_fm_start_eV": 0.3737,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 781.0,
+        "wall_h": 16.27,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__long-F8",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 4,
+      "selection_rank": 4,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-F8",
+      "linker_block": "E145",
+      "linker_family": "BPDC",
+      "substituent": "F8",
+      "n_rings": 2,
+      "formula": "C56F32Fe4O16",
+      "n_atoms": 108,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__long-F8.cif",
+          "sha256": "dbca9f3382ad055902bdef088bc40f3094d77e27db61ad0c988e831a573acb7a",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__long-F8.vasp",
+          "sha256": "2ed02eff63f6dcb5e4b7ec68d0a1ddb32288a59698fb9c0f9b0448268f9786a8",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Fe-N355__long-F8/relax/POSCAR",
+          "sha256": "2ed02eff63f6dcb5e4b7ec68d0a1ddb32288a59698fb9c0f9b0448268f9786a8",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 9.0,
+          "max_angle_change_deg": 2.5
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.3192,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__long-F8",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": false,
+        "vbm_eV": -3.9915,
+        "cbm_eV": -3.6723,
+        "energy_eV": -772.0232112,
+        "total_magnetization_muB": 15.9999991,
+        "mag_sum_abs_metal_muB": 14.229,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 3,
+        "relaxation_fmax_final_eV_per_A": 0.041,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.054,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__long-F8",
+          "energy_eV": -772.0232112,
+          "gap_eV": 0.3192,
+          "mag_sum_abs_metal_muB": 14.229,
+          "total_magnetization_muB": 15.9999991,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__long-F8__afmbs",
+          "energy_eV": -771.06098873,
+          "gap_eV": 0.2847,
+          "mag_sum_abs_metal_muB": 13.984,
+          "total_magnetization_muB": -6e-07,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.962222
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.2847,
+        "gap_max_eV": 0.3192,
+        "gap_range_eV": 0.0345,
+        "gap_fm_start_eV": 0.3192,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 947.7,
+        "wall_h": 19.74,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__long-Nring2",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 5,
+      "selection_rank": 5,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-Nring2",
+      "linker_block": "E35",
+      "linker_family": "BPDC",
+      "substituent": "Nring2",
+      "n_rings": 2,
+      "formula": "C48H24Fe4N8O16",
+      "n_atoms": 100,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__long-Nring2.cif",
+          "sha256": "eee881075b003204ee3bfeb921cbb395fe4700e28a13dff07aee06bd6981fd6c",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__long-Nring2.vasp",
+          "sha256": "2ed8f334abfb8f060f7597a9268e402f1583ed2fb62c51f97fb4bef9b1e83d0d",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Fe-N355__long-Nring2/relax/POSCAR",
+          "sha256": "2ed8f334abfb8f060f7597a9268e402f1583ed2fb62c51f97fb4bef9b1e83d0d",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -9.4,
+          "max_angle_change_deg": 0.6
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.0499,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__long-Nring2",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": false,
+        "vbm_eV": -3.8222,
+        "cbm_eV": -3.7723,
+        "energy_eV": -731.76160226,
+        "total_magnetization_muB": 15.9903233,
+        "mag_sum_abs_metal_muB": 14.133,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.041,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.043,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__long-Nring2",
+          "energy_eV": -731.76160226,
+          "gap_eV": 0.0499,
+          "mag_sum_abs_metal_muB": 14.133,
+          "total_magnetization_muB": 15.9903233,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__long-Nring2__afmbs",
+          "energy_eV": -730.45223533,
+          "gap_eV": 0.0203,
+          "mag_sum_abs_metal_muB": 13.45,
+          "total_magnetization_muB": 0.0002808,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 1.309367
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.0203,
+        "gap_max_eV": 0.0499,
+        "gap_range_eV": 0.0296,
+        "gap_fm_start_eV": 0.0499,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 538.1,
+        "wall_h": 11.21,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__long-Nring1",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 6,
+      "selection_rank": 6,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-Nring1",
+      "linker_block": "E107",
+      "linker_family": "BPDC",
+      "substituent": "Nring1",
+      "n_rings": 2,
+      "formula": "C52H28Co4N4O16",
+      "n_atoms": 104,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__long-Nring1.cif",
+          "sha256": "f70c0e024824eecc0942d380e128f4dcfdf115964eeeef95afb9997d83db8ab7",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__long-Nring1.vasp",
+          "sha256": "bad1d30cc8a83321f1e829023c8e4b536f51608a5805ae4d0a51dd840da7e81e",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__long-Nring1/relax/POSCAR",
+          "sha256": "bad1d30cc8a83321f1e829023c8e4b536f51608a5805ae4d0a51dd840da7e81e",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 0.1,
+          "max_angle_change_deg": 1.9
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.026,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__long-Nring1",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": true,
+        "vbm_eV": -3.5333,
+        "cbm_eV": -3.5073,
+        "energy_eV": -746.61418241,
+        "total_magnetization_muB": 6.0000001,
+        "mag_sum_abs_metal_muB": 5.626,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 131,
+        "relaxation_fmax_final_eV_per_A": 0.038,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.522,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__long-Nring1",
+          "energy_eV": -746.61418241,
+          "gap_eV": 0.026,
+          "mag_sum_abs_metal_muB": 5.626,
+          "total_magnetization_muB": 6.0000001,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__long-Nring1__afmbs",
+          "energy_eV": -746.39299075,
+          "gap_eV": 0.2307,
+          "mag_sum_abs_metal_muB": 2.196,
+          "total_magnetization_muB": -2.0,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.221192
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.026,
+        "gap_max_eV": 0.2307,
+        "gap_range_eV": 0.2047,
+        "gap_fm_start_eV": 0.026,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 977.3,
+        "wall_h": 20.36,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__long-Nring2",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 7,
+      "selection_rank": 7,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-Nring2",
+      "linker_block": "E35",
+      "linker_family": "BPDC",
+      "substituent": "Nring2",
+      "n_rings": 2,
+      "formula": "C48H24Co4N8O16",
+      "n_atoms": 100,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__long-Nring2.cif",
+          "sha256": "d2fc4713dd387f89082ed4974f34d8411747bddf9f2d8dd6c12561cbde69d50b",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__long-Nring2.vasp",
+          "sha256": "31386daa4f784627e63b2bfdbe370beb5ab3ec74be06e7bd2119a4c2347761ca",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__long-Nring2/relax/POSCAR",
+          "sha256": "31386daa4f784627e63b2bfdbe370beb5ab3ec74be06e7bd2119a4c2347761ca",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -14.0,
+          "max_angle_change_deg": 0.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.7072,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__long-Nring2__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": true,
+        "vbm_eV": -4.0029,
+        "cbm_eV": -3.2957,
+        "energy_eV": -726.29019414,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.018,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.044,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.11,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__long-Nring2",
+          "energy_eV": -726.06905763,
+          "gap_eV": 0.0823,
+          "mag_sum_abs_metal_muB": 3.947,
+          "total_magnetization_muB": 3.9999999,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__long-Nring2__afmbs",
+          "energy_eV": -726.29019414,
+          "gap_eV": 0.7072,
+          "mag_sum_abs_metal_muB": 0.018,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.221137
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.0823,
+        "gap_max_eV": 0.7072,
+        "gap_range_eV": 0.6249,
+        "gap_fm_start_eV": 0.0823,
+        "energy_accepted_minus_fm_start_eV": -0.2211
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 769.9,
+        "wall_h": 16.04,
+        "n_jobs": 2,
+        "jobs_by_state": {
+          "COMPLETED": 1,
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__long-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 8,
+      "selection_rank": 8,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-H",
+      "linker_block": "E34",
+      "linker_family": "BPDC",
+      "substituent": "H",
+      "n_rings": 2,
+      "formula": "C56H32Co4O16",
+      "n_atoms": 108,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__long-H.cif",
+          "sha256": "61f100e1a84ae7cc6af1a8271d4f31a41fc4cd25a5be31ead17ea0ec92a7d7a4",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__long-H.vasp",
+          "sha256": "6b81cd716700e12fc96ba2854402a711703733f92fcd60fa295208c404cacf47",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__long-H/relax/POSCAR",
+          "sha256": "6b81cd716700e12fc96ba2854402a711703733f92fcd60fa295208c404cacf47",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -11.2,
+          "max_angle_change_deg": 0.0
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.6403,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__long-H__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": true,
+        "vbm_eV": -3.6327,
+        "cbm_eV": -2.9924,
+        "energy_eV": -765.15252619,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.002,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 30,
+        "relaxation_fmax_final_eV_per_A": 0.05,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.503,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__long-H",
+          "energy_eV": -764.90611517,
+          "gap_eV": 0.1431,
+          "mag_sum_abs_metal_muB": 3.937,
+          "total_magnetization_muB": 4.0000001,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__long-H__afmbs",
+          "energy_eV": -765.15252619,
+          "gap_eV": 0.6403,
+          "mag_sum_abs_metal_muB": 0.002,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.246411
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.1431,
+        "gap_max_eV": 0.6403,
+        "gap_range_eV": 0.4972,
+        "gap_fm_start_eV": 0.1431,
+        "energy_accepted_minus_fm_start_eV": -0.2464
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 887.4,
+        "wall_h": 18.49,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__long-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 9,
+      "selection_rank": 9,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-H",
+      "linker_block": "E34",
+      "linker_family": "BPDC",
+      "substituent": "H",
+      "n_rings": 2,
+      "formula": "C56H32Fe4O16",
+      "n_atoms": 108,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__long-H.cif",
+          "sha256": "fb9bcda742eb84e77ec8fa9bdfd282ee839ca0e07f09edcccc78564c885c85ee",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__long-H.vasp",
+          "sha256": "8c2f40cc5b4ac0021f21ccdc4256662a40e9175d7604087f07684b6467c821ce",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Fe-N355__long-H/relax/POSCAR",
+          "sha256": "8c2f40cc5b4ac0021f21ccdc4256662a40e9175d7604087f07684b6467c821ce",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -6.4,
+          "max_angle_change_deg": 0.4
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.0884,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__long-H",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": false,
+        "vbm_eV": -3.549,
+        "cbm_eV": -3.4606,
+        "energy_eV": -770.59150744,
+        "total_magnetization_muB": 15.9877394,
+        "mag_sum_abs_metal_muB": 14.122,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 17,
+        "relaxation_fmax_final_eV_per_A": 0.047,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.053,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__long-H",
+          "energy_eV": -770.59150744,
+          "gap_eV": 0.0884,
+          "mag_sum_abs_metal_muB": 14.122,
+          "total_magnetization_muB": 15.9877394,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__long-H__afmbs",
+          "energy_eV": -769.13758436,
+          "gap_eV": 0.1532,
+          "mag_sum_abs_metal_muB": 13.046,
+          "total_magnetization_muB": -1e-07,
+          "scf_converged": false,
+          "accepted": false,
+          "energy_minus_fm_start_eV": null
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 1,
+        "unconverged_starts": [
+          "afmbs-start"
+        ],
+        "gap_min_eV": 0.0884,
+        "gap_max_eV": 0.0884,
+        "gap_range_eV": 0.0,
+        "gap_fm_start_eV": 0.0884,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 638.4,
+        "wall_h": 13.3,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__long-F8",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 10,
+      "selection_rank": 10,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-F8",
+      "linker_block": "E145",
+      "linker_family": "BPDC",
+      "substituent": "F8",
+      "n_rings": 2,
+      "formula": "C56Co4F32O16",
+      "n_atoms": 108,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__long-F8.cif",
+          "sha256": "75517b0a2cdcd6eacf2c7b83d865caa699522f728315531c52acc855ed1aae25",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__long-F8.vasp",
+          "sha256": "031b83fd7d38bc0fdc91074a79a57dc61616d5d8548f2f54f17260fd215d852f",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__long-F8/relax/POSCAR",
+          "sha256": "031b83fd7d38bc0fdc91074a79a57dc61616d5d8548f2f54f17260fd215d852f",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 5.6,
+          "max_angle_change_deg": 0.7
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.6535,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__long-F8__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": true,
+        "vbm_eV": -4.1181,
+        "cbm_eV": -3.4646,
+        "energy_eV": -766.99626277,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.018,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 35,
+        "relaxation_fmax_final_eV_per_A": 0.048,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.523,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__long-F8",
+          "energy_eV": -766.73266685,
+          "gap_eV": 0.1406,
+          "mag_sum_abs_metal_muB": 3.938,
+          "total_magnetization_muB": 4.0000002,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__long-F8__afmbs",
+          "energy_eV": -766.99626277,
+          "gap_eV": 0.6535,
+          "mag_sum_abs_metal_muB": 0.018,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.263596
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.1406,
+        "gap_max_eV": 0.6535,
+        "gap_range_eV": 0.5129,
+        "gap_fm_start_eV": 0.1406,
+        "energy_accepted_minus_fm_start_eV": -0.2636
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1787.0,
+        "wall_h": 37.23,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "CANCELLED": 2,
+          "COMPLETED": 1,
+          "TIMEOUT": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Fe-N355__short-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 11,
+      "selection_rank": 11,
+      "topology": "cds",
+      "metal": "Fe",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N355",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C32H16Fe4O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Fe-N355__short-H.cif",
+          "sha256": "f3acd8cff0c558c42943732b163ac2baad078a905c69551d13b483adf2b16ba3",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Fe-N355__short-H.vasp",
+          "sha256": "341cae012a3f8d3f7cc42043a20efa1349302de37eebd08a0ca165200dd7bd2d",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Fe-N355__short-H/relax/POSCAR",
+          "sha256": "341cae012a3f8d3f7cc42043a20efa1349302de37eebd08a0ca165200dd7bd2d",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -4.9,
+          "max_angle_change_deg": 1.0
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.165,
+        "unit": "eV",
+        "run_id": "cds__Fe-N355__short-H",
+        "run_kind": "primary",
+        "start": "fm-start",
+        "is_direct": false,
+        "vbm_eV": -2.7261,
+        "cbm_eV": -2.5611,
+        "energy_eV": -494.12397884,
+        "total_magnetization_muB": 11.7926016,
+        "mag_sum_abs_metal_muB": 10.873,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 61,
+        "relaxation_fmax_final_eV_per_A": 0.049,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.061,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Fe-N355__short-H",
+          "energy_eV": -494.12397884,
+          "gap_eV": 0.165,
+          "mag_sum_abs_metal_muB": 10.873,
+          "total_magnetization_muB": 11.7926016,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Fe-N355__short-H__afmbs",
+          "energy_eV": -492.89615965,
+          "gap_eV": 0.0982,
+          "mag_sum_abs_metal_muB": 6.698,
+          "total_magnetization_muB": -0.0005557,
+          "scf_converged": false,
+          "accepted": false,
+          "energy_minus_fm_start_eV": null
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "fm-start",
+        "n_solutions": 2,
+        "n_converged": 1,
+        "unconverged_starts": [
+          "afmbs-start"
+        ],
+        "gap_min_eV": 0.165,
+        "gap_max_eV": 0.165,
+        "gap_range_eV": 0.0,
+        "gap_fm_start_eV": 0.165,
+        "energy_accepted_minus_fm_start_eV": 0.0
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1231.3,
+        "wall_h": 25.65,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "CANCELLED": 1,
+          "COMPLETED": 1,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__long-Nring2",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 12,
+      "selection_rank": 12,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-Nring2",
+      "linker_block": "E35",
+      "linker_family": "BPDC",
+      "substituent": "Nring2",
+      "n_rings": 2,
+      "formula": "C48H24Cu4N8O16",
+      "n_atoms": 100,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__long-Nring2.cif",
+          "sha256": "cc4b0f0e61e871be748764d773a601b123813245e21c2774982032fbf6915fa9",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__long-Nring2.vasp",
+          "sha256": "f985528e7fbb3219b5eb251cc7512fb02aa1a8f1c5778531e65c80199d237930",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Cu-N409__long-Nring2/relax/POSCAR",
+          "sha256": "f985528e7fbb3219b5eb251cc7512fb02aa1a8f1c5778531e65c80199d237930",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -13.7,
+          "max_angle_change_deg": 0.5
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.462,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__long-Nring2__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -4.684,
+        "cbm_eV": -4.222,
+        "energy_eV": -711.0394502,
+        "total_magnetization_muB": 2.0000434,
+        "mag_sum_abs_metal_muB": 2.16,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.038,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.06,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__long-Nring2",
+          "energy_eV": -710.74076563,
+          "gap_eV": 0.1705,
+          "mag_sum_abs_metal_muB": 0.0,
+          "total_magnetization_muB": 6.49e-05,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Cu-N409__long-Nring2__afmbs",
+          "energy_eV": -711.0394502,
+          "gap_eV": 0.462,
+          "mag_sum_abs_metal_muB": 2.16,
+          "total_magnetization_muB": 2.0000434,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.298685
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.1705,
+        "gap_max_eV": 0.462,
+        "gap_range_eV": 0.2915,
+        "gap_fm_start_eV": 0.1705,
+        "energy_accepted_minus_fm_start_eV": -0.2987
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 341.7,
+        "wall_h": 7.12,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Co-N317__short-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 13,
+      "selection_rank": 13,
+      "topology": "cds",
+      "metal": "Co",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N317",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C32H16Co4O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Co-N317__short-H.cif",
+          "sha256": "0f9e6ad4623aef0164a99888f0a34dbfa5c6360e70f3e002ebddd679c6520b63",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Co-N317__short-H.vasp",
+          "sha256": "f674c33361f6d6d1de7c50a667d68d6246e5cf315a1e5c617defc1a876aa07d3",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Co-N317__short-H/relax/POSCAR",
+          "sha256": "f674c33361f6d6d1de7c50a667d68d6246e5cf315a1e5c617defc1a876aa07d3",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -9.2,
+          "max_angle_change_deg": 0.1
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.7411,
+        "unit": "eV",
+        "run_id": "cds__Co-N317__short-H__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -3.0703,
+        "cbm_eV": -2.3292,
+        "energy_eV": -488.33456066,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.012,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": true,
+        "relaxation_ionic_steps": 29,
+        "relaxation_fmax_final_eV_per_A": 0.043,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.057,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Co-N317__short-H",
+          "energy_eV": -488.11208152,
+          "gap_eV": 0.1405,
+          "mag_sum_abs_metal_muB": 3.94,
+          "total_magnetization_muB": 3.9999999,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Co-N317__short-H__afmbs",
+          "energy_eV": -488.33456066,
+          "gap_eV": 0.7411,
+          "mag_sum_abs_metal_muB": 0.012,
+          "total_magnetization_muB": 0.0,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.222479
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.1405,
+        "gap_max_eV": 0.7411,
+        "gap_range_eV": 0.6006,
+        "gap_fm_start_eV": 0.1405,
+        "energy_accepted_minus_fm_start_eV": -0.2225
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 1195.9,
+        "wall_h": 24.92,
+        "n_jobs": 4,
+        "jobs_by_state": {
+          "CANCELLED": 1,
+          "COMPLETED": 1,
+          "TIMEOUT": 2
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__long-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 14,
+      "selection_rank": 14,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "long-H",
+      "linker_block": "E34",
+      "linker_family": "BPDC",
+      "substituent": "H",
+      "n_rings": 2,
+      "formula": "C56H32Cu4O16",
+      "n_atoms": 108,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__long-H.cif",
+          "sha256": "c0f573f8c8737238c0d245c950280413c11b47541b629d06b282b010110a032b",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__long-H.vasp",
+          "sha256": "8eb1bc6a7899fe1dc5a01df806187aaa610c09ff50c82d671a4fc2cb1eb2508e",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Cu-N409__long-H/relax/POSCAR",
+          "sha256": "8eb1bc6a7899fe1dc5a01df806187aaa610c09ff50c82d671a4fc2cb1eb2508e",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -10.6,
+          "max_angle_change_deg": 0.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.8348,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__long-H__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -4.5428,
+        "cbm_eV": -3.708,
+        "energy_eV": -749.94348446,
+        "total_magnetization_muB": 0.0001421,
+        "mag_sum_abs_metal_muB": 2.13,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 4,
+        "relaxation_fmax_final_eV_per_A": 0.038,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.248,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__long-H",
+          "energy_eV": -749.48844983,
+          "gap_eV": 0.0997,
+          "mag_sum_abs_metal_muB": 0.0,
+          "total_magnetization_muB": -9.81e-05,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Cu-N409__long-H__afmbs",
+          "energy_eV": -749.94348446,
+          "gap_eV": 0.8348,
+          "mag_sum_abs_metal_muB": 2.13,
+          "total_magnetization_muB": 0.0001421,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.455035
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.0997,
+        "gap_max_eV": 0.8348,
+        "gap_range_eV": 0.7351,
+        "gap_fm_start_eV": 0.0997,
+        "energy_accepted_minus_fm_start_eV": -0.455
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 503.1,
+        "wall_h": 10.48,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "cds__Cu-N409__short-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 15,
+      "selection_rank": 15,
+      "topology": "cds",
+      "metal": "Cu",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": true,
+      "node_block": "N409",
+      "node_family": "M2(CO2)4-paddlewheel",
+      "linker": "short-H",
+      "linker_block": "E14",
+      "linker_family": "BDC",
+      "substituent": "H",
+      "n_rings": 1,
+      "formula": "C32H16Cu4O16",
+      "n_atoms": 68,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/cds__Cu-N409__short-H.cif",
+          "sha256": "1847e3ca694613597d56af4a12557035f22e2e99bc90ea5f279a30e5257ead8b",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/cds__Cu-N409__short-H.vasp",
+          "sha256": "945a5b6ab833a24fe97b7f3bb18271ec1873ec268df415b26a651894707c5740",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/cds__Cu-N409__short-H/relax/POSCAR",
+          "sha256": "945a5b6ab833a24fe97b7f3bb18271ec1873ec268df415b26a651894707c5740",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -8.7,
+          "max_angle_change_deg": 0.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 0.8934,
+        "unit": "eV",
+        "run_id": "cds__Cu-N409__short-H__afmbs",
+        "run_kind": "sibling",
+        "start": "afmbs-start",
+        "is_direct": false,
+        "vbm_eV": -3.9664,
+        "cbm_eV": -3.073,
+        "energy_eV": -473.14754764,
+        "total_magnetization_muB": 1.8e-06,
+        "mag_sum_abs_metal_muB": 2.114,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 10,
+        "relaxation_fmax_final_eV_per_A": 0.045,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.374,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [
+        {
+          "start": "fm-start",
+          "run_id": "cds__Cu-N409__short-H",
+          "energy_eV": -472.8245862,
+          "gap_eV": 0.1587,
+          "mag_sum_abs_metal_muB": 1.112,
+          "total_magnetization_muB": 1.9999775,
+          "scf_converged": true,
+          "accepted": false,
+          "energy_minus_fm_start_eV": 0.0
+        },
+        {
+          "start": "afmbs-start",
+          "run_id": "cds__Cu-N409__short-H__afmbs",
+          "energy_eV": -473.14754764,
+          "gap_eV": 0.8934,
+          "mag_sum_abs_metal_muB": 2.114,
+          "total_magnetization_muB": 1.8e-06,
+          "scf_converged": true,
+          "accepted": true,
+          "energy_minus_fm_start_eV": -0.322961
+        }
+      ],
+      "spin": {
+        "source_spin_solution": "afmbs-start",
+        "n_solutions": 2,
+        "n_converged": 2,
+        "unconverged_starts": [],
+        "gap_min_eV": 0.1587,
+        "gap_max_eV": 0.8934,
+        "gap_range_eV": 0.7347,
+        "gap_fm_start_eV": 0.1587,
+        "energy_accepted_minus_fm_start_eV": -0.323
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 126.2,
+        "wall_h": 2.63,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__short-F4",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 16,
+      "selection_rank": 16,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "short-F4",
+      "linker_block": "E228",
+      "linker_family": "BDC",
+      "substituent": "F4",
+      "n_rings": 1,
+      "formula": "C24F12O13Zn4",
+      "n_atoms": 53,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__short-F4.cif",
+          "sha256": "be3d1db0058807a775ae76ec8e10cc5e1e3e69c56ee9c1bb35a30ab11c86b6b1",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__short-F4.vasp",
+          "sha256": "c26bb574aa2307accbf21ae1ae527b0aace60e7ab98e88775a7452d638336dbb",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/pcu__Zn-N16__short-F4/relax/POSCAR",
+          "sha256": "c26bb574aa2307accbf21ae1ae527b0aace60e7ab98e88775a7452d638336dbb",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 3.0,
+          "max_angle_change_deg": 0.1
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 3.1279,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__short-F4",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": true,
+        "vbm_eV": -4.8152,
+        "cbm_eV": -1.6873,
+        "energy_eV": -362.4583006,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.044,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.046,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 20.4,
+        "wall_h": 0.42,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__long-F8",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 17,
+      "selection_rank": 17,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "long-F8",
+      "linker_block": "E145",
+      "linker_family": "BPDC",
+      "substituent": "F8",
+      "n_rings": 2,
+      "formula": "C42F24O13Zn4",
+      "n_atoms": 83,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__long-F8.cif",
+          "sha256": "cee20fdb0e42ca52d0a11d06186d8aa7f694dcd26723ebe41977beb997e096d6",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__long-F8.vasp",
+          "sha256": "05e245b3afff9cbfcac022845d0bd8466e46271de959b1396b6c63799d79d796",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/pcu__Zn-N16__long-F8/relax/POSCAR",
+          "sha256": "05e245b3afff9cbfcac022845d0bd8466e46271de959b1396b6c63799d79d796",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": 7.3,
+          "max_angle_change_deg": 1.3
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 3.0827,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__long-F8",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": true,
+        "vbm_eV": -5.4825,
+        "cbm_eV": -2.3998,
+        "energy_eV": -571.17288473,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 1,
+        "relaxation_fmax_final_eV_per_A": 0.048,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.048,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 169.2,
+        "wall_h": 3.52,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    },
+    {
+      "id": "pcu__Zn-N16__long-H",
+      "split": "pool_completion",
+      "iteration": 3,
+      "batch_position": 18,
+      "selection_rank": 18,
+      "topology": "pcu",
+      "metal": "Zn",
+      "metal_oxidation_state_declared": 2,
+      "open_shell_metal": false,
+      "node_block": "N16",
+      "node_family": "Zn4O(CO2)6",
+      "linker": "long-H",
+      "linker_block": "E34",
+      "linker_family": "BPDC",
+      "substituent": "H",
+      "n_rings": 2,
+      "formula": "C42H24O13Zn4",
+      "n_atoms": 83,
+      "source_table": "data/dft/pool_completion_results.csv",
+      "geometry": {
+        "as_assembled": {
+          "path": "data/catalogue/cifs/pcu__Zn-N16__long-H.cif",
+          "sha256": "3c0c7cf2417939612ba969d9436ca61084a645f629f2460487fa0837f6910b10",
+          "licence": "CC-BY-4.0"
+        },
+        "prerelaxed": {
+          "path": "data/prerelaxed/pcu__Zn-N16__long-H.vasp",
+          "sha256": "7df46fbe16e7205dc2184f8031c1db3fda1247988987d243c7b8bb904bb2aff7",
+          "licence": "not named in the licence file"
+        },
+        "dft_start": {
+          "path": "runs/pool_completion/pcu__Zn-N16__long-H/relax/POSCAR",
+          "sha256": "7df46fbe16e7205dc2184f8031c1db3fda1247988987d243c7b8bb904bb2aff7",
+          "licence": "not named in the licence file",
+          "started_from": "prerelaxed",
+          "evidence": "the start file has the SHA-256 of the pre-relaxed file"
+        },
+        "dft_earlier_attempts": [],
+        "dft_final": null,
+        "change_recorded_in_source": {
+          "reference": "as-assembled CIF",
+          "volume_change_pct": -9.0,
+          "max_angle_change_deg": 0.4
+        }
+      },
+      "label": {
+        "accepted": true,
+        "gap_eV": 3.117,
+        "unit": "eV",
+        "run_id": "pcu__Zn-N16__long-H",
+        "run_kind": "primary",
+        "start": null,
+        "is_direct": true,
+        "vbm_eV": -5.1166,
+        "cbm_eV": -1.9996,
+        "energy_eV": -570.54543323,
+        "total_magnetization_muB": 0.0,
+        "mag_sum_abs_metal_muB": 0.0,
+        "reasons": null,
+        "rejected_gap_eV": null
+      },
+      "convergence": {
+        "status": "accepted",
+        "relaxation_converged_ionic": true,
+        "relaxation_converged_electronic": true,
+        "relaxation_stopped_by_hand": false,
+        "relaxation_ionic_steps": 4,
+        "relaxation_fmax_final_eV_per_A": 0.043,
+        "relaxation_scf_checked_by_static": null,
+        "static_converged_electronic": true,
+        "static_fmax_eV_per_A": 0.042,
+        "final_structure_qc_passed": true
+      },
+      "magnetic_solutions": [],
+      "spin": {
+        "source_spin_solution": null,
+        "n_solutions": 0,
+        "n_converged": 0,
+        "unconverged_starts": [],
+        "gap_min_eV": null,
+        "gap_max_eV": null,
+        "gap_range_eV": null,
+        "gap_fm_start_eV": null,
+        "energy_accepted_minus_fm_start_eV": null
+      },
+      "failure": null,
+      "cost": {
+        "unit": "core-hours (cores x wall-clock hours, as in the compute logs)",
+        "core_h": 94.3,
+        "wall_h": 1.96,
+        "n_jobs": 1,
+        "jobs_by_state": {
+          "COMPLETED": 1
+        },
+        "clusters": [
+          "Grace"
+        ],
+        "core_h_in_spin_run_folders": 0
+      }
+    }
+  ]
+}

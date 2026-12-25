@@ -17,7 +17,11 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from mofsift.describe import failures
 from mofsift.describe.isolate import WorkerError, run_worker
+
+ALGORITHM_VERSION = 1
+"""Raised when a change of this sub-stage changes a stored value (see docs/reproducibility.md)."""
 
 COLUMNS = {
     "zeo_high_accuracy": "string",
@@ -56,7 +60,8 @@ def with_fallback(compute: Callable[..., dict[str, Any]]) -> Callable[..., dict[
 
     Zeo++ ends on some structures with one accuracy setting and not with another. The result
     always carries ``zeo_high_accuracy``, the setting that produced the numbers. When every
-    setting fails, the error names them all and keeps what the first attempt produced.
+    setting fails, the error names them all and keeps what the first attempt produced; its
+    failure category is that of the first attempt, the setting the config asked for.
     """
 
     def compute_with_fallback(
@@ -77,7 +82,7 @@ def with_fallback(compute: Callable[..., dict[str, Any]]) -> Callable[..., dict[
             tried = ", ".join(ACCURACY_LABEL[a] for a in attempts[1:])
             reason += f"; no result with {tried} either"
         partial = {**first_error.partial, "zeo_high_accuracy": ACCURACY_LABEL[attempts[0]]}
-        raise WorkerError(reason, partial)
+        raise WorkerError(reason, partial, first_error.category)
 
     return compute_with_fallback
 
@@ -149,9 +154,13 @@ def compute_zeopp(
                 check=False,
             )
         except subprocess.TimeoutExpired as err:
-            raise WorkerError(f"stopped after {timeout / 60:g} min (time limit)") from err
+            raise WorkerError(
+                f"stopped after {timeout / 60:g} min (time limit)", category=failures.TIMEOUT
+            ) from err
         except OSError as err:
-            raise WorkerError(f"cannot run {executable}: {err.strerror or err}") from err
+            raise WorkerError(
+                f"cannot run {executable}: {err.strerror or err}", category=failures.MISSING_DEPENDENCY
+            ) from err
         values: dict[str, float] = {}
         problems: list[str] = []
         for name, parser in (("s.res", parse_res), ("s.sa", parse_surface), ("s.vol", parse_volume)):
@@ -163,5 +172,6 @@ def compute_zeopp(
             lines = [ln.strip() for ln in (proc.stderr + "\n" + proc.stdout).splitlines() if ln.strip()]
             detail = f": {lines[-1][:200]}" if lines else ""
             what = f"no result for {', '.join(problems)}" if problems else f"exit code {proc.returncode}"
-            raise WorkerError(f"Zeo++ did not finish ({what}){detail}", values)
+            category = failures.classify_exit(proc.returncode or 1, f"{proc.stdout}\n{proc.stderr}")
+            raise WorkerError(f"Zeo++ did not finish ({what}){detail}", values, category)
         return values

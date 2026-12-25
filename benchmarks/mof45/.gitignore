@@ -1,0 +1,4 @@
+# Written by import_mof45.py and chgnet_validation.py from structure files of the reference repository.
+# Some of those files are in folders its licence file does not name: these outputs are not committed.
+geometry_changes.json
+chgnet_criteria.csv

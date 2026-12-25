@@ -1,0 +1,1800 @@
+{
+  "schema_version": "1.0",
+  "analysis": "Archived CHGNet pre-relaxation of MOF45 against DFT structural failure",
+  "generated_by": "benchmarks/mof45/chgnet_validation.py",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "5c27865be4b548d89ea48546e67f584bdf86c728",
+    "read_from": "git archive",
+    "files_match_commit": true
+  },
+  "settings": {
+    "prerelaxation": {
+      "script": "scripts/09_prerelax_chgnet.py",
+      "script_sha256": "846a2e472cbe4fe06eed77592555e4d98b7b32cba5d77be5d7f378c8bb4a6f6b",
+      "optimizer": "FIRE",
+      "fmax_eV_per_A": 0.05,
+      "max_steps": 1500,
+      "relax_cell": true,
+      "chgnet_version": "0.4.2"
+    },
+    "max_volume_change_pct": 20.0,
+    "max_angle_change_deg": 10.0,
+    "strict_volume_change_pct": 10.0,
+    "strict_angle_change_deg": 5.0,
+    "structural_checks": {
+      "min_distance": 0.7,
+      "min_distance_heavy": 1.0,
+      "nonbonded_factor": 0.8,
+      "bond_factor": 1.2,
+      "require_single_framework": null,
+      "check_valence": true
+    },
+    "confidence_level": 0.95,
+    "interval": "Clopper-Pearson; balanced accuracy: Bonferroni combination of two such intervals",
+    "low_gap_thresholds_eV": [
+      0.5,
+      1.0
+    ],
+    "screen_inputs": [
+      "data/catalogue/cifs/",
+      "data/prerelaxed/"
+    ]
+  },
+  "population": {
+    "primary_frameworks": 45,
+    "with_chgnet_archive": 44,
+    "without_chgnet_archive": [
+      {
+        "id": "cds__Cu-N409__short-Nring1",
+        "class": "accepted"
+      }
+    ],
+    "classes": {
+      "structural_failure": 5,
+      "accepted": 36,
+      "electronic_failure": 3,
+      "walltime_or_budget": 1,
+      "other": 0
+    },
+    "classes_with_chgnet_archive": {
+      "structural_failure": 5,
+      "accepted": 35,
+      "electronic_failure": 3,
+      "walltime_or_budget": 1,
+      "other": 0
+    },
+    "classes_by_dft_start": {
+      "as_assembled": {
+        "structural_failure": 3,
+        "accepted": 2,
+        "electronic_failure": 0,
+        "walltime_or_budget": 0,
+        "other": 0
+      },
+      "prerelaxed": {
+        "structural_failure": 2,
+        "accepted": 34,
+        "electronic_failure": 3,
+        "walltime_or_budget": 1,
+        "other": 0
+      }
+    },
+    "earlier_dft_attempt_as_assembled": {
+      "structural_failure": 0,
+      "accepted": 4,
+      "electronic_failure": 2,
+      "walltime_or_budget": 0,
+      "other": 0
+    },
+    "nonbonded_contact_check_run": 44,
+    "atom_correspondence": {
+      "n_compared": 44,
+      "largest_displacement_A": 1.917,
+      "bond_graph_flag_equals_environment_test": 44,
+      "metal_flag_equals_multiset_test": 44
+    }
+  },
+  "cost": {
+    "unit": "core-hours",
+    "all_frameworks": 38004.1,
+    "by_class": {
+      "structural_failure": 5760.0,
+      "accepted": 26110.1,
+      "electronic_failure": 5366.0,
+      "walltime_or_budget": 768.0,
+      "other": 0.0
+    },
+    "chgnet_seconds_logged": 5033.0
+  },
+  "structural_failures": [
+    {
+      "id": "cds__Zn-N153__short-H",
+      "node_block": "N153",
+      "dft_started_from": "as_assembled",
+      "core_h": 1152.0,
+      "dft_final_vs_as_assembled": {
+        "volume_change_pct": -14.769,
+        "max_angle_change_deg": 24.822
+      },
+      "chgnet": {
+        "volume_change_pct": -0.266,
+        "max_angle_change_deg": 0.101,
+        "relax_pass": true,
+        "n_bonds_added": 2,
+        "n_bonds_removed": 0,
+        "n_metal_cn_changed": 4,
+        "n_metal_atoms": 4
+      }
+    },
+    {
+      "id": "pcu__Mn-N548__short-Nring1",
+      "node_block": "N548",
+      "dft_started_from": "as_assembled",
+      "core_h": 1152.0,
+      "dft_final_vs_as_assembled": {
+        "volume_change_pct": -48.971,
+        "max_angle_change_deg": 22.6
+      },
+      "chgnet": {
+        "volume_change_pct": 1.9,
+        "max_angle_change_deg": 4.187,
+        "relax_pass": true,
+        "n_bonds_added": 2,
+        "n_bonds_removed": 3,
+        "n_metal_cn_changed": 3,
+        "n_metal_atoms": 3
+      }
+    },
+    {
+      "id": "pcu__Mn-N548__short-H",
+      "node_block": "N548",
+      "dft_started_from": "as_assembled",
+      "core_h": 1152.0,
+      "dft_final_vs_as_assembled": {
+        "volume_change_pct": -51.269,
+        "max_angle_change_deg": 24.117
+      },
+      "chgnet": {
+        "volume_change_pct": -3.23,
+        "max_angle_change_deg": 1.807,
+        "relax_pass": true,
+        "n_bonds_added": 2,
+        "n_bonds_removed": 0,
+        "n_metal_cn_changed": 2,
+        "n_metal_atoms": 3
+      }
+    },
+    {
+      "id": "cds__Mn-N288__short-F4",
+      "node_block": "N288",
+      "dft_started_from": "prerelaxed",
+      "core_h": 768.0,
+      "dft_final_vs_as_assembled": {
+        "volume_change_pct": -20.861,
+        "max_angle_change_deg": 8.668
+      },
+      "chgnet": {
+        "volume_change_pct": 1.499,
+        "max_angle_change_deg": 0.148,
+        "relax_pass": true,
+        "n_bonds_added": 4,
+        "n_bonds_removed": 0,
+        "n_metal_cn_changed": 4,
+        "n_metal_atoms": 4
+      }
+    },
+    {
+      "id": "bcu__Fe-N350__short-H",
+      "node_block": "N350",
+      "dft_started_from": "prerelaxed",
+      "core_h": 1536.0,
+      "dft_final_vs_as_assembled": {
+        "volume_change_pct": -25.313,
+        "max_angle_change_deg": 5.411
+      },
+      "chgnet": {
+        "volume_change_pct": 0.622,
+        "max_angle_change_deg": 0.32,
+        "relax_pass": true,
+        "n_bonds_added": 0,
+        "n_bonds_removed": 0,
+        "n_metal_cn_changed": 0,
+        "n_metal_atoms": 8
+      }
+    }
+  ],
+  "criteria": {
+    "relax_pass_false": {
+      "definition": "`relax_pass` of mofsift is false: volume change above 20 %, or a cell angle changed by more than 10 degrees, or the relaxed structure fails the structural checks",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 35
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "specificity": {
+        "k": 35,
+        "n": 35,
+        "value": 1.0,
+        "ci_low": 0.9,
+        "ci_high": 1.0
+      },
+      "false_rejection_rate": {
+        "k": 0,
+        "n": 35,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1
+      },
+      "balanced_accuracy": {
+        "value": 0.5,
+        "ci_low": 0.4412,
+        "ci_high": 0.7919
+      },
+      "retention": {
+        "k": 44,
+        "n": 44,
+        "value": 1.0,
+        "ci_low": 0.9196,
+        "ci_high": 1.0
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 34,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 34,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.1028
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 0.0,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 0,
+          "removed": []
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 0,
+          "removed": []
+        }
+      }
+    },
+    "volume_change_above_20pct": {
+      "definition": "cell volume changed by more than 20 %",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 35
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "specificity": {
+        "k": 35,
+        "n": 35,
+        "value": 1.0,
+        "ci_low": 0.9,
+        "ci_high": 1.0
+      },
+      "false_rejection_rate": {
+        "k": 0,
+        "n": 35,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1
+      },
+      "balanced_accuracy": {
+        "value": 0.5,
+        "ci_low": 0.4412,
+        "ci_high": 0.7919
+      },
+      "retention": {
+        "k": 44,
+        "n": 44,
+        "value": 1.0,
+        "ci_low": 0.9196,
+        "ci_high": 1.0
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 34,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 34,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.1028
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 0.0,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 0,
+          "removed": []
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 0,
+          "removed": []
+        }
+      }
+    },
+    "volume_change_above_10pct": {
+      "definition": "cell volume changed by more than 10 %",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 3,
+      "confusion": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 5,
+        "tn": 32
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 3,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7076
+      },
+      "specificity": {
+        "k": 32,
+        "n": 35,
+        "value": 0.9143,
+        "ci_low": 0.7694,
+        "ci_high": 0.982
+      },
+      "false_rejection_rate": {
+        "k": 3,
+        "n": 35,
+        "value": 0.0857,
+        "ci_low": 0.018,
+        "ci_high": 0.2306
+      },
+      "balanced_accuracy": {
+        "value": 0.4571,
+        "ci_low": 0.3737,
+        "ci_high": 0.7849
+      },
+      "retention": {
+        "k": 41,
+        "n": 44,
+        "value": 0.9318,
+        "ci_low": 0.8134,
+        "ci_high": 0.9857
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [
+          "cds__Co-N317__long-Nring2",
+          "cds__Cu-N409__long-Nring2",
+          "pcu__Zn-N16__long-Nring2"
+        ],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 2,
+          "tn": 31,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 3,
+            "n": 34,
+            "value": 0.0882,
+            "ci_low": 0.0186,
+            "ci_high": 0.2368
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 1205.6,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 1,
+          "removed": [
+            "cds__Cu-N409__long-Nring2"
+          ]
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 2,
+          "removed": [
+            "cds__Co-N317__long-Nring2",
+            "cds__Cu-N409__long-Nring2"
+          ]
+        }
+      }
+    },
+    "angle_change_above_10deg": {
+      "definition": "a cell angle changed by more than 10 degrees",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 35
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "specificity": {
+        "k": 35,
+        "n": 35,
+        "value": 1.0,
+        "ci_low": 0.9,
+        "ci_high": 1.0
+      },
+      "false_rejection_rate": {
+        "k": 0,
+        "n": 35,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1
+      },
+      "balanced_accuracy": {
+        "value": 0.5,
+        "ci_low": 0.4412,
+        "ci_high": 0.7919
+      },
+      "retention": {
+        "k": 44,
+        "n": 44,
+        "value": 1.0,
+        "ci_low": 0.9196,
+        "ci_high": 1.0
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 34,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 34,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.1028
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 0.0,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 0,
+          "removed": []
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 0,
+          "removed": []
+        }
+      }
+    },
+    "angle_change_above_5deg": {
+      "definition": "a cell angle changed by more than 5 degrees",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 35
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "specificity": {
+        "k": 35,
+        "n": 35,
+        "value": 1.0,
+        "ci_low": 0.9,
+        "ci_high": 1.0
+      },
+      "false_rejection_rate": {
+        "k": 0,
+        "n": 35,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1
+      },
+      "balanced_accuracy": {
+        "value": 0.5,
+        "ci_low": 0.4412,
+        "ci_high": 0.7919
+      },
+      "retention": {
+        "k": 44,
+        "n": 44,
+        "value": 1.0,
+        "ci_low": 0.9196,
+        "ci_high": 1.0
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 34,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 34,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.1028
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 0.0,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 0,
+          "removed": []
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 0,
+          "removed": []
+        }
+      }
+    },
+    "qc_recheck_failed": {
+      "definition": "the relaxed structure fails the structural checks of mofsift",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 35
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "specificity": {
+        "k": 35,
+        "n": 35,
+        "value": 1.0,
+        "ci_low": 0.9,
+        "ci_high": 1.0
+      },
+      "false_rejection_rate": {
+        "k": 0,
+        "n": 35,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1
+      },
+      "balanced_accuracy": {
+        "value": 0.5,
+        "ci_low": 0.4412,
+        "ci_high": 0.7919
+      },
+      "retention": {
+        "k": 44,
+        "n": 44,
+        "value": 1.0,
+        "ci_low": 0.9196,
+        "ci_high": 1.0
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 34,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 34,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.1028
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 0.0,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 0,
+          "removed": []
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 0,
+          "removed": []
+        }
+      }
+    },
+    "not_converged": {
+      "definition": "the CHGNet run is not marked converged in the archived log",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 35
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "specificity": {
+        "k": 35,
+        "n": 35,
+        "value": 1.0,
+        "ci_low": 0.9,
+        "ci_high": 1.0
+      },
+      "false_rejection_rate": {
+        "k": 0,
+        "n": 35,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1
+      },
+      "balanced_accuracy": {
+        "value": 0.5,
+        "ci_low": 0.4412,
+        "ci_high": 0.7919
+      },
+      "retention": {
+        "k": 44,
+        "n": 44,
+        "value": 1.0,
+        "ci_low": 0.9196,
+        "ci_high": 1.0
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 0,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [],
+        "accepted": [],
+        "electronic_failure": [],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7076
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 34,
+          "recall": {
+            "k": 0,
+            "n": 2,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.8419
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 34,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.1028
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 0.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.0,
+        "of_flagged_accepted_frameworks": 0.0,
+        "of_flagged_other_classes": 0.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.0
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 0,
+          "removed": []
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 0,
+          "removed": []
+        }
+      }
+    },
+    "bond_graph_changed": {
+      "definition": "at least one bond appeared or disappeared (bonds: 1.20 x sum of covalent radii)",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 9,
+      "confusion": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 1,
+        "tn": 31
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 4,
+        "n": 5,
+        "value": 0.8,
+        "ci_low": 0.2836,
+        "ci_high": 0.9949
+      },
+      "precision": {
+        "k": 4,
+        "n": 8,
+        "value": 0.5,
+        "ci_low": 0.157,
+        "ci_high": 0.843
+      },
+      "specificity": {
+        "k": 31,
+        "n": 35,
+        "value": 0.8857,
+        "ci_low": 0.7326,
+        "ci_high": 0.968
+      },
+      "false_rejection_rate": {
+        "k": 4,
+        "n": 35,
+        "value": 0.1143,
+        "ci_low": 0.032,
+        "ci_high": 0.2674
+      },
+      "balanced_accuracy": {
+        "value": 0.8429,
+        "ci_low": 0.4727,
+        "ci_high": 0.9858
+      },
+      "retention": {
+        "k": 35,
+        "n": 44,
+        "value": 0.7955,
+        "ci_low": 0.647,
+        "ci_high": 0.902
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 1,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [
+          "cds__Mn-N288__short-F4",
+          "cds__Zn-N153__short-H",
+          "pcu__Mn-N548__short-H",
+          "pcu__Mn-N548__short-Nring1"
+        ],
+        "accepted": [
+          "bcu__Co-N35__short-F4",
+          "bcu__Co-N35__short-NH2",
+          "bcu__Co-N35__short-Nring1",
+          "bcu__Fe-N350__short-NH2"
+        ],
+        "electronic_failure": [
+          "dia__Ni-N649__short-NH2"
+        ],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "recall": {
+            "k": 3,
+            "n": 3,
+            "value": 1.0,
+            "ci_low": 0.2924,
+            "ci_high": 1.0
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 1,
+          "fp": 4,
+          "fn": 1,
+          "tn": 30,
+          "recall": {
+            "k": 1,
+            "n": 2,
+            "value": 0.5,
+            "ci_low": 0.0126,
+            "ci_high": 0.9874
+          },
+          "false_rejection_rate": {
+            "k": 4,
+            "n": 34,
+            "value": 0.1176,
+            "ci_low": 0.033,
+            "ci_high": 0.2745
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 4224.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.7333,
+        "of_flagged_accepted_frameworks": 5052.0,
+        "of_flagged_other_classes": 2304.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.1111
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 3,
+          "removed": [
+            "bcu__Co-N35__short-NH2",
+            "bcu__Co-N35__short-Nring1",
+            "bcu__Fe-N350__short-NH2"
+          ]
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 4,
+          "removed": [
+            "bcu__Co-N35__short-F4",
+            "bcu__Co-N35__short-NH2",
+            "bcu__Co-N35__short-Nring1",
+            "bcu__Fe-N350__short-NH2"
+          ]
+        }
+      }
+    },
+    "metal_coordination_changed": {
+      "definition": "the coordination number of at least one metal atom changed (same bonds)",
+      "n_evaluated": 44,
+      "not_evaluated": [
+        "cds__Cu-N409__short-Nring1"
+      ],
+      "n_flagged": 7,
+      "confusion": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 1,
+        "tn": 33
+      },
+      "n_positive": 5,
+      "n_negative": 35,
+      "recall": {
+        "k": 4,
+        "n": 5,
+        "value": 0.8,
+        "ci_low": 0.2836,
+        "ci_high": 0.9949
+      },
+      "precision": {
+        "k": 4,
+        "n": 6,
+        "value": 0.6667,
+        "ci_low": 0.2228,
+        "ci_high": 0.9567
+      },
+      "specificity": {
+        "k": 33,
+        "n": 35,
+        "value": 0.9429,
+        "ci_low": 0.8084,
+        "ci_high": 0.993
+      },
+      "false_rejection_rate": {
+        "k": 2,
+        "n": 35,
+        "value": 0.0571,
+        "ci_low": 0.007,
+        "ci_high": 0.1916
+      },
+      "balanced_accuracy": {
+        "value": 0.8714,
+        "ci_low": 0.5115,
+        "ci_high": 0.9963
+      },
+      "retention": {
+        "k": 37,
+        "n": 44,
+        "value": 0.8409,
+        "ci_low": 0.6993,
+        "ci_high": 0.9336
+      },
+      "other_classes": {
+        "electronic_failure": {
+          "n_flagged": 1,
+          "n_evaluated": 3
+        },
+        "walltime_or_budget": {
+          "n_flagged": 0,
+          "n_evaluated": 1
+        },
+        "other": {
+          "n_flagged": 0,
+          "n_evaluated": 0
+        }
+      },
+      "flagged": {
+        "structural_failure": [
+          "cds__Mn-N288__short-F4",
+          "cds__Zn-N153__short-H",
+          "pcu__Mn-N548__short-H",
+          "pcu__Mn-N548__short-Nring1"
+        ],
+        "accepted": [
+          "bcu__Co-N35__short-NH2",
+          "bcu__Co-N35__short-Nring1"
+        ],
+        "electronic_failure": [
+          "dia__Ni-N649__short-NH2"
+        ],
+        "walltime_or_budget": [],
+        "other": []
+      },
+      "by_dft_start": {
+        "as_assembled": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "recall": {
+            "k": 3,
+            "n": 3,
+            "value": 1.0,
+            "ci_low": 0.2924,
+            "ci_high": 1.0
+          },
+          "false_rejection_rate": {
+            "k": 0,
+            "n": 1,
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.975
+          }
+        },
+        "prerelaxed": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 1,
+          "tn": 32,
+          "recall": {
+            "k": 1,
+            "n": 2,
+            "value": 0.5,
+            "ci_low": 0.0126,
+            "ci_high": 0.9874
+          },
+          "false_rejection_rate": {
+            "k": 2,
+            "n": 34,
+            "value": 0.0588,
+            "ci_low": 0.0072,
+            "ci_high": 0.1968
+          }
+        }
+      },
+      "cost": {
+        "unit": "core-hours",
+        "avoided_on_structural_failures": 4224.0,
+        "all_structural_failures": 5760.0,
+        "share_of_structural_failure_cost_avoided": 0.7333,
+        "of_flagged_accepted_frameworks": 1462.0,
+        "of_flagged_other_classes": 2304.0,
+        "all_frameworks": 38004.1,
+        "share_of_all_cost_avoided_on_structural_failures": 0.1111
+      },
+      "low_gap_removed": {
+        "0.5": {
+          "threshold_eV": 0.5,
+          "n_labels_below": 15,
+          "n_removed": 2,
+          "removed": [
+            "bcu__Co-N35__short-NH2",
+            "bcu__Co-N35__short-Nring1"
+          ]
+        },
+        "1": {
+          "threshold_eV": 1.0,
+          "n_labels_below": 27,
+          "n_removed": 2,
+          "removed": [
+            "bcu__Co-N35__short-NH2",
+            "bcu__Co-N35__short-Nring1"
+          ]
+        }
+      }
+    }
+  },
+  "descriptors": {
+    "abs_volume_change_pct": {
+      "definition": "absolute volume change, %",
+      "roc_auc": 0.149,
+      "structural_failure": {
+        "n": 5,
+        "min": 0.266,
+        "median": 1.499,
+        "max": 3.23
+      },
+      "accepted": {
+        "n": 35,
+        "min": 0.284,
+        "median": 4.363,
+        "max": 12.437
+      },
+      "largest_negative_exceeds_every_positive": true
+    },
+    "max_angle_change_deg": {
+      "definition": "largest cell-angle change, degrees",
+      "roc_auc": 0.703,
+      "structural_failure": {
+        "n": 5,
+        "min": 0.101,
+        "median": 0.32,
+        "max": 4.187
+      },
+      "accepted": {
+        "n": 35,
+        "min": 0.017,
+        "median": 0.18,
+        "max": 0.959
+      },
+      "largest_negative_exceeds_every_positive": false
+    },
+    "n_bonds_changed": {
+      "definition": "bonds that appeared or disappeared",
+      "roc_auc": 0.831,
+      "structural_failure": {
+        "n": 5,
+        "min": 0.0,
+        "median": 2.0,
+        "max": 5.0
+      },
+      "accepted": {
+        "n": 35,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 6.0
+      },
+      "largest_negative_exceeds_every_positive": true
+    },
+    "share_of_metal_atoms_with_changed_coordination": {
+      "definition": "share of the metal atoms whose coordination number changed",
+      "roc_auc": 0.894,
+      "structural_failure": {
+        "n": 5,
+        "min": 0.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "accepted": {
+        "n": 35,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.375
+      },
+      "largest_negative_exceeds_every_positive": false
+    },
+    "max_displacement_A": {
+      "definition": "largest displacement of an atom, angstrom",
+      "roc_auc": 0.737,
+      "structural_failure": {
+        "n": 5,
+        "min": 0.272,
+        "median": 0.965,
+        "max": 1.917
+      },
+      "accepted": {
+        "n": 35,
+        "min": 0.179,
+        "median": 0.513,
+        "max": 1.827
+      },
+      "largest_negative_exceeds_every_positive": false
+    },
+    "log_fmax_initial": {
+      "definition": "largest force before the relaxation, eV/angstrom",
+      "roc_auc": 0.6,
+      "structural_failure": {
+        "n": 5,
+        "min": 6.404,
+        "median": 12.003,
+        "max": 22.574
+      },
+      "accepted": {
+        "n": 35,
+        "min": 2.467,
+        "median": 7.416,
+        "max": 31.21
+      },
+      "largest_negative_exceeds_every_positive": true
+    },
+    "log_steps": {
+      "definition": "optimiser steps",
+      "roc_auc": 0.483,
+      "structural_failure": {
+        "n": 5,
+        "min": 61.0,
+        "median": 169.0,
+        "max": 817.0
+      },
+      "accepted": {
+        "n": 35,
+        "min": 89.0,
+        "median": 249.0,
+        "max": 523.0
+      },
+      "largest_negative_exceeds_every_positive": false
+    }
+  },
+  "bond_factor_sensitivity": [
+    {
+      "bond_factor": 1.1,
+      "criterion": "bond_graph_changed",
+      "tp": 3,
+      "fp": 9,
+      "fn": 2,
+      "tn": 26,
+      "other_classes_flagged": 2
+    },
+    {
+      "bond_factor": 1.1,
+      "criterion": "metal_coordination_changed",
+      "tp": 3,
+      "fp": 9,
+      "fn": 2,
+      "tn": 26,
+      "other_classes_flagged": 2
+    },
+    {
+      "bond_factor": 1.1,
+      "criterion": "metal_ligand_coordination_changed",
+      "tp": 3,
+      "fp": 1,
+      "fn": 2,
+      "tn": 34,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.15,
+      "criterion": "bond_graph_changed",
+      "tp": 2,
+      "fp": 4,
+      "fn": 3,
+      "tn": 31,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.15,
+      "criterion": "metal_coordination_changed",
+      "tp": 2,
+      "fp": 4,
+      "fn": 3,
+      "tn": 31,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.15,
+      "criterion": "metal_ligand_coordination_changed",
+      "tp": 2,
+      "fp": 2,
+      "fn": 3,
+      "tn": 33,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.2,
+      "criterion": "bond_graph_changed",
+      "tp": 4,
+      "fp": 4,
+      "fn": 1,
+      "tn": 31,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.2,
+      "criterion": "metal_coordination_changed",
+      "tp": 4,
+      "fp": 2,
+      "fn": 1,
+      "tn": 33,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.2,
+      "criterion": "metal_ligand_coordination_changed",
+      "tp": 3,
+      "fp": 2,
+      "fn": 2,
+      "tn": 33,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.25,
+      "criterion": "bond_graph_changed",
+      "tp": 3,
+      "fp": 5,
+      "fn": 2,
+      "tn": 30,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.25,
+      "criterion": "metal_coordination_changed",
+      "tp": 3,
+      "fp": 4,
+      "fn": 2,
+      "tn": 31,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.25,
+      "criterion": "metal_ligand_coordination_changed",
+      "tp": 2,
+      "fp": 2,
+      "fn": 3,
+      "tn": 33,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.3,
+      "criterion": "bond_graph_changed",
+      "tp": 3,
+      "fp": 16,
+      "fn": 2,
+      "tn": 19,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.3,
+      "criterion": "metal_coordination_changed",
+      "tp": 3,
+      "fp": 13,
+      "fn": 2,
+      "tn": 22,
+      "other_classes_flagged": 1
+    },
+    {
+      "bond_factor": 1.3,
+      "criterion": "metal_ligand_coordination_changed",
+      "tp": 2,
+      "fp": 4,
+      "fn": 3,
+      "tn": 31,
+      "other_classes_flagged": 0
+    }
+  ]
+}

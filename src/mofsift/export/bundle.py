@@ -32,7 +32,7 @@ import pandas as pd
 
 from mofsift import __version__
 from mofsift.columns import PANDAS_TYPES, describe_columns, json_type
-from mofsift.io.tables import ID_COLUMN, column_types, normalise, sha256_file, write_table
+from mofsift.io.tables import ID_COLUMN, column_types, normalise, read_csv_exact, sha256_file, write_table
 
 BUNDLE_KIND = "mofsift-bundle"
 BUNDLE_SCHEMA_VERSION = "1.0.0"
@@ -149,9 +149,7 @@ def read_table_file(path: Path, table_format: str, columns: Sequence[Mapping[str
                 raise BundleError(f"{path}: no '{ID_COLUMN}' column")
             dtypes = {c: types[c] for c in header if c in types}
             dtypes[ID_COLUMN] = "string"
-            table = pd.read_csv(
-                path, dtype=dtypes, keep_default_na=False, na_values=[""], encoding="utf-8"
-            ).set_index(ID_COLUMN)
+            table = read_csv_exact(path, dtypes).set_index(ID_COLUMN)
     except (
         OSError,
         ValueError,
@@ -303,8 +301,12 @@ def _file_entry(path: Path) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------- notices
-def notices(columns: Sequence[str]) -> list[str]:
-    """Plain statements a reader of the bundle must not miss, chosen by what the table holds."""
+def notices(columns: Sequence[str], table: pd.DataFrame | None = None) -> list[str]:
+    """Plain statements a reader of the bundle must not miss, chosen by what the table holds.
+
+    With ``table`` the statements that depend on the rows are included too: the warning about
+    rows computed with unpaired electrons.
+    """
     names = set(columns)
     out = [
         "Every structure is hypothetical: assembled from building blocks or supplied by the user. "
@@ -331,8 +333,13 @@ def notices(columns: Sequence[str]) -> list[str]:
         out.append(
             f"xtb_gap is a semi-empirical proxy computed on {geometry}, not a DFT or "
             "measured band gap. For open-shell transition-metal frameworks treat it as unvalidated; "
-            "rows with xtb_unpaired_electrons other than 0 are not comparable with the others."
+            "rows with xtb_unpaired_electrons other than 0 are not comparable with the others. "
+            "xTB orbital energies are not experimental observables."
         )
+        if table is not None:
+            from mofsift.describe.xtb import table_notices
+
+            out.extend(table_notices(table))
         out.append("A band gap, from any method, is not electrical conductivity.")
     if any(n.startswith(("linker_s", "precedent_")) or n == "score_aggregate" for n in names):
         out.append(
@@ -475,7 +482,7 @@ def write_bundle(
         ),
         "files": dict(sorted(files.items())),
         "sources": provenance["sources"],
-        "notices": notices([str(c) for c in table.columns]),
+        "notices": notices([str(c) for c in table.columns], table),
         "third_party": provenance["third_party"],
         "warnings": notes,
     }

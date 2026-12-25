@@ -88,9 +88,345 @@
         "null"
       ]
     },
+    "chem_bond_valence_states": {
+      "description": "Most probable oxidation state of each metal element from the bond-valence sums, with its mean probability, as Zn:2(0.98). An estimate from a heuristic, not established chemistry. The probability is relative to the states for which pymatgen has ICSD statistics, so it is 1 for an element with a single such state.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_bond_valence_sums": {
+      "description": "Mean and range of pymatgen's bond-valence sum of the atoms of each metal element, as Zn:1.56(1.55-1.57). Compare it with pymatgen's ICSD mean for the species, not with the oxidation state itself. Unit: valence unit.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylate_count": {
+      "description": "Whether the number of carboxylate groups is the one linker_smiles and the formula imply. fail when groups are missing or duplicated, not_applicable without linker_smiles: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylate_count_reason": {
+      "description": "Why chem_carboxylate_count has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylates": {
+      "description": "Whether every carboxylate group is bonded to a metal. warning for groups that are dangling or over-bound: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_carboxylates_reason": {
+      "description": "Why chem_carboxylates has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_charge_balance": {
+      "description": "Whether the cell can be neutral: the oxidation states of the metals against the formal charges of the recognised ligand groups. fail only with user-specified oxidation states: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_charge_balance_reason": {
+      "description": "Why chem_charge_balance has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_cn_max": {
+      "description": "Largest coordination number of a metal atom.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_cn_min": {
+      "description": "Smallest coordination number of a metal atom.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_composition": {
+      "description": "Whether the formula equals the sum of the building blocks, from qc_composition_ok. not_applicable when the building blocks are not known: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_composition_reason": {
+      "description": "Why chem_composition has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_geometries": {
+      "description": "Closest ChemEnv reference polyhedron per metal element with the number of atoms, as Cu:Square plane x12.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_geometry": {
+      "description": "Whether the donor atoms of every metal atom resemble a reference polyhedron of pymatgen ChemEnv (continuous symmetry measure up to qc.chemistry.max_csm): pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_geometry_reason": {
+      "description": "Why chem_coordination_geometry has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_number": {
+      "description": "Whether the coordination number of every metal atom lies in the range for which Shannon tabulates an ionic radius. fail for a metal atom without any donor atom: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_number_reason": {
+      "description": "Why chem_coordination_number has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_coordination_numbers": {
+      "description": "Coordination numbers per metal element with the number of atoms, as Zn:4x3,6x1. Donor atoms are bonded non-metal atoms (covalent radii times qc.bond_factor); metal-metal contacts do not count.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_csm_max": {
+      "description": "Largest continuous symmetry measure (0 to 100) between a metal environment and its closest reference polyhedron.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chem_donor_groups": {
+      "description": "Kinds of the donor atoms of the metals with the number of metal-donor bonds, as carboxylate O x12;oxo x4.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_functional_groups": {
+      "description": "Whether the atoms of the organic part have the neighbours that linker_smiles implies. not_applicable without linker_smiles: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_functional_groups_reason": {
+      "description": "Why chem_functional_groups has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_ligand_charge": {
+      "description": "Sum of the formal charges of the recognised ligand groups in the cell. Empty when a group is not recognised. Unit: e.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_metal_ligand_distances": {
+      "description": "Whether the metal-ligand distances are usual relative to the sum of the covalent radii: none below qc.chemistry.short_bond_ratio, no contact just outside the bond cutoff: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_metal_ligand_distances_reason": {
+      "description": "Why chem_metal_ligand_distances has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_metal_oxidation_states": {
+      "description": "Oxidation state the checks use for each metal element, as Cu:2;Zn:2. Given by the user or estimated; chem_oxidation_state_source says which. An estimate from a heuristic, not established chemistry unless the source is user.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_method": {
+      "description": "Version of the chemistry checks and of the libraries whose tables they read.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_ml_ratio_max": {
+      "description": "Largest metal-ligand bond length divided by the sum of the two covalent radii. Never above qc.bond_factor, which defines a bond.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chem_ml_ratio_min": {
+      "description": "Smallest metal-ligand bond length divided by the sum of the two covalent radii.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates": {
+      "description": "Carboxylate groups in the cell: carbon atoms with two oxygen neighbours and one carbon neighbour.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_bound": {
+      "description": "Carboxylate groups bonded to at least one metal atom.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_dangling": {
+      "description": "Carboxylate groups that are neither bonded to a metal nor protonated.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_expected": {
+      "description": "Carboxylate groups implied by linker_smiles and the formula. Empty when the table does not carry that information.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_overbound": {
+      "description": "Carboxylate groups with an oxygen bonded to more than two metals, to a metal and a hydrogen, or to a second non-metal atom, or with both oxygens protonated.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_carboxylates_protonated": {
+      "description": "Carboxylate groups that carry a hydrogen (free acid).",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_n_near_contacts": {
+      "description": "Metal-ligand contacts between qc.bond_factor and qc.chemistry.near_contact_factor times the sum of the covalent radii. They are not counted as bonds.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_net_charge": {
+      "description": "Metal oxidation states plus chem_ligand_charge for the cell. Empty when either is unknown. It is zero by construction for states found by charge counting. Unit: e.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "chem_node_linker": {
+      "description": "Whether the metals are bound through atoms that can act as donors, by the kind of group each donor atom belongs to. fail for a bond to an atom whose valence is already full: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_node_linker_reason": {
+      "description": "Why chem_node_linker has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_overall": {
+      "description": "The most severe category of the chemistry checks, in the order fail, warning, indeterminate, pass, not_applicable: pass, warning, fail, indeterminate or not_applicable. A plausibility grade, not a statement about synthesis.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_overall_reason": {
+      "description": "The checks that give chem_overall its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_oxidation_state_source": {
+      "description": "Where each oxidation state comes from, as Cu:user;Zn:charge_counting. user = given in the config; charge_counting = the state that makes the cell neutral (an estimate); bond_valence = most probable state from pymatgen's bond-valence analysis (an estimate).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_oxidation_states": {
+      "description": "Whether the oxidation states in chem_metal_oxidation_states are plausible: frequent for the element in the ICSD, and compatible with the bond-valence sums: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_oxidation_states_reason": {
+      "description": "Why chem_oxidation_states has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_protonation": {
+      "description": "Whether the hydrogen atoms sit where they are expected: no carboxylic acid group, hydride, ammonium, hydronium or free hydroxide: pass, warning, fail, indeterminate or not_applicable.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "chem_protonation_reason": {
+      "description": "Why chem_protonation has its category.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "cif_path": {
       "description": "Path of the structure file, relative to the folder that holds the table.",
       "pattern": "^structures/[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\\.cif$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "composition_group": {
+      "description": "Smallest record ID of the rows with the same reduced composition, when they hold more than one structure: potential polymorphs or conformations of one framework. Not a verdict.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "conformation_group": {
+      "description": "Smallest record ID of the rows of one composition group that were assembled on the same net from the same nodes and have the same bonds around every atom, in more than one structure.",
       "type": [
         "string",
         "null"
@@ -100,6 +436,13 @@
       "description": "Density from the cell and the atomic masses. Unit: g/cm3.",
       "type": [
         "number",
+        "null"
+      ]
+    },
+    "describe_composition_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
         "null"
       ]
     },
@@ -119,6 +462,27 @@
         null
       ]
     },
+    "describe_geometry_backend": {
+      "description": "Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_geometry_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_geometry_origin": {
+      "description": "Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "describe_geometry_skip_reason": {
       "description": "Why, when the status is not ok.",
       "type": [
@@ -135,6 +499,27 @@
         null
       ]
     },
+    "describe_relax_backend": {
+      "description": "Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_relax_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_relax_origin": {
+      "description": "Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "describe_relax_skip_reason": {
       "description": "Why, when the status is not ok.",
       "type": [
@@ -149,6 +534,27 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "describe_xtb_backend": {
+      "description": "Program and version that computed the stored result of the row, as recorded when it was computed; empty when that was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_xtb_failure_category": {
+      "description": "Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "describe_xtb_origin": {
+      "description": "Where the stored result of the row comes from: current = made by the present algorithm version; archived = made by an older algorithm version and shown as it was stored; no_provenance = stored by a version of mofsift that did not record what produced it.",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "describe_xtb_skip_reason": {
@@ -169,6 +575,27 @@
     },
     "descriptor_structure": {
       "description": "Structure that pore geometry and xTB read, and that an export carries: relaxed or generated.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "duplicate_kind": {
+      "description": "Relation to the row named in duplicate_of: exact (same geometry_hash), same_cell (matches, same cell parameters), other_cell (matches, another unit cell with as many atoms) or supercell (matches after reduction to primitive cells).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "duplicate_note": {
+      "description": "Why the comparison of this row was limited (too many atoms, too large a group) or failed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "duplicate_of": {
+      "description": "structure_id, for every row of a structure group except the one that names it. A filter duplicate_of == None keeps one row per structure.",
       "type": [
         "string",
         "null"
@@ -241,6 +668,13 @@
         null
       ]
     },
+    "geometry_hash": {
+      "description": "Hash of the cell parameters and of the atoms in the cell, rounded to 2^-20. Equal for the same atoms in another order or moved by lattice vectors; any other change gives another hash.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "h_fraction": {
       "description": "H atoms as a fraction of all atoms.",
       "type": [
@@ -263,7 +697,7 @@
       ]
     },
     "id": {
-      "description": "Record ID; the key of the table. It depends only on what defines the candidate.",
+      "description": "Record ID; the key of the table. It depends only on what defines the candidate: it identifies the design (topology and building blocks, or the text of a file), not the geometry.",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
       "type": "string"
     },
@@ -311,6 +745,48 @@
     },
     "linker_smiles": {
       "description": "Canonical SMILES of the linkers when they are known, ; between several.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "linker_strain": {
+      "description": "Largest strain of a linker in the cell: MMFF94s energy with the heavy atoms where the structure has them minus the lowest energy found for the free linker. Mostly an artefact of the assembly for a structure that was not relaxed. Unit: kJ/mol.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "linker_strain_category": {
+      "description": "ok or indeterminate. Never a reason to fail a row.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "linker_strain_mean": {
+      "description": "Mean of the same over the linkers of the cell. Unit: kJ/mol.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "linker_strain_n": {
+      "description": "Linkers evaluated.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "linker_strain_reason": {
+      "description": "Why the strain could not be determined.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "linker_strain_structure": {
+      "description": "The linkers were cut from the generated or the relaxed one.",
       "type": [
         "string",
         "null"
@@ -435,6 +911,155 @@
         "null"
       ]
     },
+    "predict_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "predict_status": {
+      "description": "Whether the row was predicted: ok, skipped or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
+    "prediction": {
+      "description": "Value predicted by the surrogate model named in prediction_model: for an ensemble the mean of the member means. In the unit named in prediction_unit. A model output, not a calculation or a measurement.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_feature_set": {
+      "description": "Feature set and version the model reads, as name@version.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_imputed_features": {
+      "description": "Features that were missing and were replaced by the training median, separated by ; . Filled only with predict.on_missing_feature: impute.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_input_structure": {
+      "description": "Structure the input descriptors of the row describe: generated or relaxed (from descriptor_structure). Empty when the table does not say.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_interval_level": {
+      "description": "Nominal coverage of the interval (predict.interval_level), for rows exchangeable with the calibration rows. Not a probability for a single row.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_interval_method": {
+      "description": "How the interval was made: split_absolute (absolute residuals of a calibration set) or split_normalised (residuals divided by the tree spread).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_lower": {
+      "description": "Lower bound of the split conformal interval. In the unit named in prediction_unit. Empty without a calibration that is large enough. Its coverage holds only for rows exchangeable with the calibration rows.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_model": {
+      "description": "Name of the model and the first 12 characters of the SHA-256 of its estimator file.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_ood": {
+      "description": "The row lies outside the applicability domain fitted on the training rows of the model. A flag, never a rejection. Empty when no rule was applied or the rule could not be assessed.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "prediction_ood_reason": {
+      "description": "Rule and the descriptors that put the row outside the domain (mofal_range: density<0.58;...), or why the flag could not be assessed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_reliability": {
+      "description": "Category from status, applicability and interval, first that applies: not_predicted, imputed_inputs, out_of_domain, domain_not_assessed, in_domain_no_interval, in_domain_with_interval. Says what is known about the row, not how accurate the prediction is.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_reliability_reason": {
+      "description": "What prediction_reliability rests on.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_sigma_seed": {
+      "description": "Standard deviation of the mean predictions of the ensemble members, which differ by their seed. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_sigma_tree": {
+      "description": "Standard deviation of the predictions of all trees of all ensemble members pooled; it mixes trees and seeds. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_target": {
+      "description": "Name of the quantity the model was trained to predict, from the model card.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_uncertainty": {
+      "description": "The spread a decision rule may use; what it is stands in prediction_uncertainty_kind. In the unit named in prediction_unit. Not a calibrated uncertainty.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_uncertainty_kind": {
+      "description": "What prediction_uncertainty is: tree_spread = prediction_sigma_tree. Empty when the model has no spread.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_unit": {
+      "description": "Unit of the prediction, its spreads and its interval, from the model card.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_upper": {
+      "description": "Upper bound of the split conformal interval. In the unit named in prediction_unit.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "primary_metal": {
       "description": "Most abundant metal (ties: alphabetical).",
       "type": [
@@ -442,8 +1067,52 @@
         "null"
       ]
     },
+    "qc_chemistry_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qc_chemistry_status": {
+      "description": "Whether the chemistry checks ran: ok, skipped or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
     "qc_composition_ok": {
       "description": "The formula equals the sum of the building blocks.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "qc_dimensionality": {
+      "description": "Periodic ranks of all bonded components, lowest first: 3D for one or more frameworks, 0D+3D for a framework with finite fragments or guests, 2D for sheets, 0D for molecules.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qc_dimensionality_pass": {
+      "description": "The structure is accepted by qc.dimensionality (accepted_dimensions, allow_interpenetration, guest_policy). Part of qc_pass.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "qc_dimensionality_reason": {
+      "description": "Why qc_dimensionality_pass is false, separated by ; . An entry that starts with note: is reported without failing the structure (guest_policy: report).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qc_interpenetration_candidate": {
+      "description": "Two separate periodic networks have translations that together span three dimensions, so each runs through the other without end. Stacked sheets and parallel chains are not flagged. Follows from the bond graph only; says nothing on catenation or its degree.",
       "type": [
         "boolean",
         "null"
@@ -457,14 +1126,14 @@
       ]
     },
     "qc_n_bad_c": {
-      "description": "C atoms with fewer than 2 or more than 4 non-metal neighbours.",
+      "description": "C atoms with fewer than 2 or more than 4 non-metal neighbours. A C with one non-metal neighbour that also binds a metal (cyanide, carbonyl) is not counted.",
       "type": [
         "integer",
         "null"
       ]
     },
     "qc_n_bad_h": {
-      "description": "H atoms that do not have exactly one neighbour.",
+      "description": "H atoms that do not have exactly one neighbour. A metal next to an H that has its one non-metal neighbour counts only when it is closer than the sum of the covalent radii.",
       "type": [
         "integer",
         "null"
@@ -479,6 +1148,13 @@
     },
     "qc_n_components": {
       "description": "Connected components of the bond network.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "qc_n_finite_components": {
+      "description": "Bonded components of rank 0 per unit cell: molecules, clusters and single atoms.",
       "type": [
         "integer",
         "null"
@@ -505,6 +1181,13 @@
         "null"
       ]
     },
+    "qc_n_periodic_networks": {
+      "description": "Separate bonded networks of rank 1 to 3 per unit cell. For rank 3 the number does not depend on the cell that describes the crystal.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "qc_n_short_bonds": {
       "description": "Compressed covalent bonds (reported, not a check).",
       "type": [
@@ -523,6 +1206,13 @@
       "description": "No enabled structural check failed. Not a statement about stability or synthesis.",
       "type": [
         "boolean",
+        "null"
+      ]
+    },
+    "qc_periodic_rank": {
+      "description": "Highest periodic rank of a bonded component: the number of independent lattice directions (0 to 3) along which an atom is bonded to its own periodic images.",
+      "type": [
+        "integer",
         "null"
       ]
     },
@@ -547,6 +1237,20 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "qc_structure_notes": {
+      "description": "What the reader decided to obtain one ordered structure from the file: several data blocks, sites shared by elements, partial occupancy. Empty when there was nothing to decide.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relax_backend": {
+      "description": "Backend that supplied the calculator of the relaxation, as its stored record tells: chgnet, mace or calculator (describe.relax.backend). Empty when the record does not tell. The package and its version are in describe_relax_backend, the potential in relax_model.",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "relax_converged": {
@@ -592,9 +1296,23 @@
       ]
     },
     "relax_model": {
-      "description": "Potential used for the relaxation, with its version.",
+      "description": "Potential used for the relaxation, with its version: 'CHGNet 0.3.0'; for the mace backend 'MACE' and the name of the model file; for a calculator of the user the class of the calculator.",
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "relax_model_checksum": {
+      "description": "SHA-256 of the model file the relaxation used, as recorded when it was computed; empty when the backend has no model file or the checksum was not recorded.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relax_n_metal_coordination_changed": {
+      "description": "Number of metal atoms whose count of bonded neighbours differs between the structure as built and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is not part of relax_pass and not a validated criterion, and it depends on the bond factor (docs/relaxation-validation.md). Empty without metal atoms.",
+      "type": [
+        "integer",
         "null"
       ]
     },
@@ -633,8 +1351,57 @@
         "null"
       ]
     },
+    "sbu_connectivity_max": {
+      "description": "Binding groups of linkers, most connected finite unit.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_family": {
+      "description": "Families of the secondary building units, separated by ; : metals, bridging atoms, binding groups, coordination numbers and connectivity, e.g. Zn4(mu4-O)(O2C)6 CN4,4,4,4 6-c. From bonds by covalent radii; a description, not an identification of a known SBU.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sbu_infinite": {
+      "description": "An inorganic unit is a rod, a layer or a framework itself.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "sbu_n_families": {
+      "description": "Number of different families in the structure.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_n_units": {
+      "description": "Inorganic units per cell.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_nuclearity_max": {
+      "description": "Metal atoms of the largest finite unit.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sbu_reason": {
+      "description": "Why sbu_ values are empty or not defined for this row.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "score_aggregate": {
-      "description": "Weighted mean rank of the chosen components within one table, 0 (worst) to 1 (best). Not a probability, and not comparable between tables.",
+      "description": "Weighted mean rank of the chosen components within one table: 1 for the best row, and no lower than 1 divided by the number of rows. Not a probability, and not comparable between tables.",
       "type": [
         "number",
         "null"
@@ -661,6 +1428,92 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "select_batch": {
+      "description": "Label of the batch (select.batch), for the rows in it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_batch_position": {
+      "description": "Order in which the rows of the batch were taken: forced rows first, then by rank under the constraints. Empty for rows outside the batch.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "select_cost": {
+      "description": "Cost of computing the row, from the source named in select.cost, in the unit of select_cost_unit. Empty when the source has no value for the row.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "select_cost_unit": {
+      "description": "Unit of select_cost (select.cost.unit).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_eligible": {
+      "description": "The row could be chosen: it passed the filters (unless select.require_filter_pass is false) and every condition of select.eligible.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "select_rank": {
+      "description": "Position of the row among the eligible rows that have a score, 1 for the best. Ties are broken by select.tie_break and then by the record ID.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "select_reason": {
+      "description": "Why the row is in the batch (its rank, or forced) or is not: not eligible and the condition, a missing value and the column, a cap that was reached and which, the budget, or the batch was full.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_score": {
+      "description": "Score of the strategy for the row, in the unit of the columns it is computed from. Whether smaller or larger is better depends on the strategy (docs/candidate-selection.md). Empty for a row that is not eligible or lacks a value the strategy needs.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "select_selected": {
+      "description": "The row is in the batch. false for a row that was considered and not chosen, and for a row that was not eligible; empty when the selection did not run.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "select_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_status": {
+      "description": "Whether the row took part in the selection: ok (ranked or forced), skipped (not eligible, or a value the strategy needs is missing) or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
+    "select_strategy": {
+      "description": "The strategy that produced the score (select.strategy).",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "source": {
@@ -691,6 +1544,13 @@
         "null"
       ]
     },
+    "structure_id": {
+      "description": "Smallest record ID of the rows that hold the same periodic structure as this one, within the tolerances of qc.duplicates. Empty unless qc.duplicates.enabled.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "topology": {
       "description": "Net the structure was assembled on; empty for existing CIFs.",
       "type": [
@@ -705,29 +1565,302 @@
         "null"
       ]
     },
+    "xtb_empty_carbon_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_dominant_element": {
+      "description": "Element with the largest summed Mulliken population in the level set 'empty'.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_empty_ipr": {
+      "description": "Inverse participation ratio of the level set 'empty' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_metal_d_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_metal_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_n_averaged": {
+      "description": "Number of levels averaged in the level set 'empty': the empty levels within 0.05 eV above the lowest empty level. The other columns of the set are means over them.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "xtb_empty_nitrogen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_other_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_oxygen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_carbon_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_dominant_element": {
+      "description": "Element with the largest summed Mulliken population in the level set 'filled'.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_filled_ipr": {
+      "description": "Inverse participation ratio of the level set 'filled' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_metal_d_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_metal_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_n_averaged": {
+      "description": "Number of levels averaged in the level set 'filled': the filled levels within 0.05 eV below the highest filled level. The other columns of the set are means over them.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "xtb_filled_nitrogen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_other_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_oxygen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_to_singly_separation": {
+      "description": "Lowest singly occupied level minus highest filled level, for rows whose partially occupied levels all hold one electron within 0.05. A separation of spin-restricted orbital energies, not a band gap. Unit: eV.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_fractional_occupation_flag": {
+      "description": "True when some level is neither filled, singly occupied nor empty within 0.05 electron; the frontier levels then depend on the electronic temperature.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "xtb_frontier_separation": {
+      "description": "Lowest empty level minus highest filled level (occupation within 0.05 of 0 and of 2); every partially occupied level lies in between. Equal to xtb_gap_closed_shell in closed-shell rows; in any other row it is not a band gap. Unit: eV.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "xtb_gap": {
-      "description": "xtb_lumo minus xtb_homo from periodic GFN-xTB. A proxy, not a DFT or measured band gap; comparable between rows only when xtb_unpaired_electrons is 0. Unit: eV.",
+      "description": "Legacy quantity: xtb_lumo minus xtb_homo from periodic GFN-xTB. A proxy, not a DFT or measured band gap. It is the HOMO-LUMO gap only when xtb_unpaired_electrons is 0 and no level is partially occupied (then see xtb_gap_closed_shell); with unpaired electrons it is a spacing between two levels picked by occupation noise, not a gap. Unit: eV.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_gap_closed_shell": {
+      "description": "xtb_lumo minus xtb_homo for rows without unpaired electrons in which every level is filled or empty within 0.05 electron: the HOMO-LUMO gap of the calculation. Empty for every other row. A proxy of orbital energies; a small value is not conductivity. Unit: eV.",
       "type": [
         "number",
         "null"
       ]
     },
     "xtb_homo": {
-      "description": "Highest doubly occupied level. Unit: eV.",
+      "description": "Legacy quantity: highest level whose occupation is above half the largest occupation. The highest doubly occupied level only in closed-shell rows. Not an ionisation energy. Unit: eV.",
       "type": [
         "number",
         "null"
       ]
     },
     "xtb_lumo": {
-      "description": "Lowest level that is not doubly occupied. Unit: eV.",
+      "description": "Legacy quantity: lowest level whose occupation is not above half the largest occupation. The lowest empty level only in closed-shell rows. Not an electron affinity. Unit: eV.",
       "type": [
         "number",
         "null"
       ]
     },
+    "xtb_occupation_sensitivity": {
+      "description": "How far xtb_gap moves when its occupation threshold is moved by 0.05 electron, up or down. Zero when no occupation lies that close to the threshold. Unit: eV.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_orbital_analysis": {
+      "description": "State of the orbital-character analysis of the row: ok (computed; a level set whose precondition is not met is still empty), off (describe.xtb.orbital_character: false), not_available (the calculation does not give what the analysis needs) or failed (one of its checks did not hold). Empty for a result stored before the analysis existed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_orbital_analysis_reason": {
+      "description": "Why xtb_orbital_analysis is not ok; empty when it is ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_orbital_negative_population": {
+      "description": "Largest sum of negative atomic Mulliken populations among the level sets of the row, as a positive number; 0 when no atom has a negative population. Mulliken populations are not probabilities: a value far from 0 means the fractions of that row are not shares of a density.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_reliability": {
+      "description": "How well the frontier levels of the calculation are defined: ok (closed shell), limited (open shell with integer occupations, or thermally populated frontier levels), unreliable (fractional occupations, or occupations that contradict the imposed unpaired electrons), not_assessed (stored by an earlier version). Not a statement about agreement with DFT or experiment.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_reliability_reason": {
+      "description": "What xtb_reliability rests on, separated by ; .",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_singly_carbon_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_dominant_element": {
+      "description": "Element with the largest summed Mulliken population in the level set 'singly'.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_singly_ipr": {
+      "description": "Inverse participation ratio of the level set 'singly' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_metal_d_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_metal_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_n_averaged": {
+      "description": "Number of levels averaged in the level set 'singly': all singly occupied levels (only when every partially occupied level is singly occupied). The other columns of the set are means over them.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "xtb_singly_nitrogen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_other_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_oxygen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_to_empty_separation": {
+      "description": "Lowest empty level minus highest singly occupied level, for the same rows. A separation of spin-restricted orbital energies, not a band gap. Unit: eV.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_spin_assumption": {
+      "description": "Rule that fixed xtb_unpaired_electrons: high_spin or low_spin, followed by the transition and f-block metals for which the high_spin rule has no entry. A constraint on a spin-restricted calculation, not a magnetic configuration.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "xtb_unpaired_electrons": {
-      "description": "Unpaired electrons used in the calculation (a rule of thumb, not computed).",
+      "description": "Unpaired electrons imposed on the calculation (a rule of thumb, not computed; see xtb_spin_assumption). Not a magnetic configuration.",
       "type": [
         "integer",
         "null"

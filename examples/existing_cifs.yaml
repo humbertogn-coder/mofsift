@@ -9,5 +9,8 @@ generate:
   cif_dir: my_cifs
 
 qc:
-  # experimental structures often contain solvent or counter-ions; set this to false to accept them
-  require_single_framework: true
+  dimensionality:
+    # Experimental structures often contain solvent or counter-ions. 'fail' rejects a structure
+    # with such finite fragments next to its framework; 'report' accepts it and names them in
+    # qc_dimensionality_reason; 'ignore' accepts it without a note.
+    guest_policy: fail

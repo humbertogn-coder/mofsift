@@ -6,21 +6,42 @@ Read this before using any number produced with mofsift.
 
 - Every structure is hypothetical: assembled in silico from building blocks, or supplied by you.
 - Passing QC means the geometry passed geometric and compositional checks (no overlapping atoms,
-  one connected network, sensible H and C coordination, expected formula, node that fits its
-  vertex). It does not establish thermodynamic or mechanical stability, or that the framework can
-  be synthesised.
-- The checks do not test that the network is periodic in three dimensions: a molecule in a box is
-  one connected component and passes.
+  a bonded network that is periodic in two or three directions without detached fragments,
+  sensible H and C coordination, expected formula, node that fits its vertex). It does not
+  establish thermodynamic or mechanical stability, or that the framework can be synthesised.
+- The periodic dimensionality, the interpenetration flag and the duplicate groups follow from
+  bonds detected with covalent radii. A long bond that is missed, or a close contact that is
+  taken for a bond, changes them ([dimensionality.md](dimensionality.md#limits-and-cost)). The
+  interpenetration flag does not see two sheets woven into one layer, and it says nothing on
+  catenation.
+- A CIF with several data blocks or partly occupied sites is read as one ordered structure;
+  `qc_structure_notes` says when that happened. The numbers of such a row describe that one
+  structure, not the disordered crystal.
 - Assembled geometries are not relaxed unless the [pre-relaxation](relax.md) is turned on. They
   can contain compressed bonds at node-linker junctions (counted in `qc_n_short_bonds`). Pore
   descriptors and xTB gaps computed on unrelaxed geometries change after relaxation; the column
   `descriptor_structure` says which geometry a row was described on.
-- `relax_pass` comes from a machine-learned potential (CHGNet) trained mostly on inorganic
+- `relax_pass` comes, by default, from a machine-learned potential (CHGNet) trained mostly on inorganic
   crystals, without a dispersion correction. It is a screen for frameworks that lose their
   shape, not evidence of stability, and it can be wrong in both directions.
 - Bonds are detected from covalent radii. Unusual coordination (bridging hydrides, agostic
   contacts, disordered sites in experimental CIFs) can fail the valence check without being wrong;
   the thresholds and the individual checks can be switched in the `qc` section.
+
+## Chemistry checks
+
+- The optional [chemistry checks](chemistry.md) are heuristics on a bond graph made from covalent
+  radii. A category is a grade of plausibility, not a statement about synthesis or stability.
+- Oxidation states that you do not give are estimates (charge counting, or pymatgen's
+  bond-valence statistics) and are labelled as such. They are not the states a calculation or a
+  measurement would find.
+- Charge balance assumes a neutral framework with every ion in the file and ligands whose charge
+  follows from their neighbours. Redox-active ligands, missing hydrogen atoms and frameworks that
+  are charged by design cannot be judged; `indeterminate` is the honest answer and never rejects
+  a structure.
+- In structures that are not relaxed, a contact inside the bond cutoff counts as a bond. The
+  warnings it causes (over-bound carboxylates, linker atoms with unexpected neighbours) describe
+  the geometry as built. The relaxed structure is not checked again.
 
 ## Generation
 
@@ -35,7 +56,8 @@ Read this before using any number produced with mofsift.
   block is.
 - The coordinates RDKit produces can differ in the last digits between RDKit versions and
   platforms. Record IDs do not: they depend on the SMILES, the seed and the conversion settings.
-- `linker_smiles` is known only for linkers given as SMILES, not for PORMAKE's bundled edges.
+- `linker_smiles` is known for linkers given as SMILES and for PORMAKE's bundled blocks without a
+  metal, whose SMILES is derived from the block; it is empty for a block that holds a metal.
 - Every edge type of a topology receives the same edge block. Mixed-linker frameworks cannot be
   declared yet.
 - The orientation of a linear linker about its own axis is not determined by the topology. PORMAKE
@@ -79,14 +101,54 @@ Read this before using any number produced with mofsift.
   chemistry. For open-shell transition-metal frameworks, which are often the low-gap candidates,
   treat them as unvalidated. Check the proxy against a reference method on your own chemical space
   before relying on it.
+- xTB orbital energies are not experimental observables. They are not ionisation energies,
+  electron affinities or band edges on an absolute scale.
 - The xTB calculation is spin-restricted with a fixed number of unpaired electrons, chosen by a
-  rule of thumb for Mn, Fe, Co, Ni and Cu. For a structure with unpaired electrons `xtb_gap` is
-  the distance from the doubly occupied to the singly occupied levels, not a band gap in the usual
-  sense (see [describe.md](describe.md#xtb-tblite)).
+  rule of thumb for Mn, Fe, Co, Ni and Cu; every other metal counts zero. The method has no spin
+  polarisation: `high_spin` and `low_spin` are two ways to occupy one set of levels, not magnetic
+  configurations, and comparing them says nothing about ferro- or antiferromagnetic order.
+- For a structure with unpaired electrons `xtb_gap` is a spacing between two levels chosen by
+  occupation noise; it is not a HOMO-LUMO gap. The separation between doubly and singly occupied
+  levels is not a band gap either. `xtb_gap_closed_shell`, `xtb_frontier_separation` and
+  `xtb_reliability` say what is defined for each row
+  (see [electronic-descriptors.md](electronic-descriptors.md)).
+- In the manganese, iron and cobalt frameworks examined, the occupations are fractional at the
+  default settings and no frontier quantity beyond a bracket is defined (`xtb_reliability` is
+  `unreliable`).
 - Only the Gamma point of the given cell is sampled. For small cells that is a coarse sampling.
 - A finite cluster cut from a framework is a different system. Keep `periodic: true`.
 - Semi-local DFT (PBE) underestimates band gaps. A low PBE-level gap is a screening descriptor,
   not evidence of a low experimental gap.
+
+## Predictions of a surrogate model
+
+- A prediction is the output of a regression model trained on a table. It is not a calculation
+  and not a measurement, and a low predicted gap establishes nothing about conductivity.
+- mofsift ships no trained model and no training data. What a model is worth depends on the
+  table it was trained on, and that is the responsibility of whoever trains it.
+- A model trained on a database of synthesised, relaxed frameworks and applied to hypothetical,
+  as-assembled ones works outside its training distribution. Hypothetical frameworks are an
+  unlabelled set: nothing is known about them until some are computed.
+- `prediction_sigma_tree` and `prediction_sigma_seed` are spreads of an ensemble, not calibrated
+  uncertainties. On the 36 DFT labels of the reference study no relation between `sigma_tree`
+  and the absolute error could be shown.
+- A conformal interval has its nominal coverage only for rows that are exchangeable with the
+  calibration rows. For hypothetical frameworks they are not, and the coverage is unknown until
+  it is measured on labels of such frameworks.
+- `prediction_ood` flags rows that are unusual for the training set in a simple sense. A row
+  without the flag is not known to be predicted well.
+- The feature set `mofal_c` sees composition, density, cell volume and two pore diameters. It
+  does not see connectivity, spin state, defects or solvent, and its per-cell counts depend on
+  the choice of unit cell.
+- The preset `mofal_extra_trees` reproduces the surrogate of the reference study exactly.
+  On held-out QMOF rows its mean absolute error was 0.43 eV, and it recognised 9 % of the gaps below
+  0.5 eV ([machine-learning.md](machine-learning.md#on-the-qmof-table)).
+- On the labels of the reference study the surrogate had a mean absolute error of about 0.4 eV,
+  retraining with DFT labels changed that by less than 0.02 eV, and the mean DFT gap per metal
+  of the labels known at the time was the better predictor
+  ([uncertainty.md](uncertainty.md#what-the-archived-predictions-of-the-reference-study-show)).
+  These are 36 selected frameworks of four metals; no general claim rests on them.
+- A model folder holds a pickle file. Loading it runs code; load only models you trust.
 
 ## Synthetic-accessibility components
 
@@ -104,7 +166,52 @@ Read this before using any number produced with mofsift.
 - The linker of a candidate is known only when it is given as SMILES or is one of PORMAKE's
   metal-free blocks used on its own; otherwise the linker components are empty.
 
+## DFT interface
+
+The optional DFT interface ([dft.md](dft.md), [magnetism.md](magnetism.md)) writes VASP inputs and
+reads finished runs. What it does not tell you:
+
+- **A low gap is not conductivity, and a converged relaxation is not stability.** A PBE gap is a
+  screening descriptor (semi-local functionals underestimate gaps, and the preset has no Hubbard U);
+  a relaxation that converged says nothing about thermodynamic or dynamic stability, about
+  synthesis, or about solvent, defects and charge-balancing ions that the model does not hold.
+- **A magnetic solution is not the ground state.** The solutions compared are those found from the
+  starts that were run; the lowest one found may not be the lowest that exists. In the reference
+  study the start changed the accepted gap of 13 frameworks by 0.07 to 0.74 eV.
+- **The preset is the protocol of one study**, not a recommendation: its tags reproduce the inputs
+  of MOF_3D_Generator for 3d-metal carboxylate frameworks. mofsift tuned nothing for other
+  chemistry, and elements outside the preset need a dataset and an initial moment from you.
+- **Acceptance is a rule set, not a judgement.** `mofal_labels_v1` reproduces the rules of the study,
+  exceptions included (relaxations stopped by hand, a relaxation SCF accepted through the static
+  forces). An accepted run can be fragile; read `dft_fragile_reasons` and `dft_unchecked`.
+- **Gaps near zero are fragile.** They depend on which occupations count as occupied (the rule acts
+  on four-decimal occupations) and on the smearing; mofsift reports the gap under three rules and
+  flags the difference, it does not decide which is right.
+- **What was validated**: reading `OSZICAR`, `EIGENVAL` and `CONTCAR`, the rule set and the written
+  inputs, against the archived runs of 27 frameworks of one study, one code version and one
+  protocol. **Not validated**: reading `OUTCAR` and `vasprun.xml` (synthetic fragments only), the
+  categories `timeout` and `backend_failure`, and anything about the 18 frameworks whose outputs are
+  not in the reachable archive.
+- **Nothing was run.** mofsift ran no DFT calculation; the job script template has not been run on
+  a cluster; whether a calculation fits a time limit or a memory limit is for you to find out. In
+  the study 9 of 27 frameworks ended without a label, and those runs cost as much as the others.
+- The k-meshes of all stages are fixed from the start structure. A cell that changes much in the
+  relaxation keeps the mesh of the start in the static stage, as in the study.
+
+## Campaigns, building units, linker strain
+
+- A campaign records decisions. It does not show that a strategy beats random selection
+  ([campaigns.md](campaigns.md#what-a-campaign-does-not-show)).
+- SBU families follow from bonds by covalent radii. Long bonds change coordination numbers and with
+  them the name of the family.
+- Linker strain is a force-field value for a free anion. It is not validated, and on structures as
+  assembled it is mostly an artefact of the assembly ([score.md](score.md#linker-strain)).
+
 ## Not included
 
-- No DFT automation, no models trained by mofsift (the pre-relaxation uses the pretrained CHGNet
-  model as it is), no generative models, no server-side computation.
+- No DFT calculation is run or submitted by mofsift, and no pseudopotential is shipped: the DFT
+  interface writes input folders and reads finished runs ([dft.md](dft.md)).
+- No trained model and no training data: `mofsift train` fits a model to a table you provide
+  ([machine-learning.md](machine-learning.md)); the pre-relaxation uses the pretrained CHGNet
+  model as it is.
+- No generative models and no server-side computation.
