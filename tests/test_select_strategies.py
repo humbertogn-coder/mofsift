@@ -135,18 +135,25 @@ def test_pareto_fronts():
     assert s.pareto_fronts(np.zeros((0, 2)), ["minimise", "minimise"]).tolist() == []
 
 
-def test_pareto_fronts_agree_with_a_direct_count_on_random_points():
+def test_pareto_fronts_agree_with_peeling_the_fronts_one_by_one():
     rng = np.random.default_rng(3)
-    points = rng.integers(0, 6, size=(700, 3)).astype(float)  # larger than one block of the algorithm
-    fronts = s.pareto_fronts(points, ["minimise"] * 3)
+    points = rng.integers(0, 7, size=(300, 3)).astype(float)  # a coarse grid: many equal rows
+    directions = ["minimise", "maximise", "minimise"]
+    oriented = points * np.array([1.0, -1.0, 1.0])
 
     def dominates(a, b):
         return (a <= b).all() and (a < b).any()
 
-    for i in rng.choice(len(points), 40, replace=False):
-        dominating = [j for j in range(len(points)) if dominates(points[j], points[i])]
-        # a row lies one front after the deepest row that dominates it
-        assert fronts[i] == 1 + max((fronts[j] for j in dominating), default=0)
+    # the definition, literally: remove the rows nothing dominates, number them, repeat
+    expected = np.zeros(len(points), dtype=int)
+    remaining, number = list(range(len(points))), 0
+    while remaining:
+        number += 1
+        free = [i for i in remaining if not any(dominates(oriented[j], oriented[i]) for j in remaining)]
+        expected[free] = number
+        remaining = [i for i in remaining if i not in set(free)]
+    assert s.pareto_fronts(points, directions).tolist() == expected.tolist()
+    assert number > 3
 
 
 def test_distances_of_the_max_min_criterion():

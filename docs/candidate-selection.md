@@ -479,7 +479,9 @@ the first, and makes no claim that a selection strategy reduces the number of ca
   score does (above, they fix which Co frameworks and how many Zn frameworks are chosen).
 - The walk is greedy: it does not search for the best batch under the constraints and can end
   short. There is no batch-level optimisation and no model of the correlation between candidates.
-- `maxmin` and `pareto` take time proportional to the square of the number of ranked rows.
+- `pareto` takes time proportional to the square of the number of ranked rows (about 10 s for
+  20,000 rows and two objectives on the development machine); `maxmin` to the number of rows times
+  the square of the batch size (about 3 s for 20,000 rows and a batch of 50).
 - The cost model is a power law of one column with coefficients you provide, or a column. There is
   no model of the probability that a calculation fails.
 - The stage chooses one batch. Label counts for `mofal_acquisition` are typed into the config;

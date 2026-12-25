@@ -12,6 +12,11 @@ mofsift merge export/a export/b --out export/both --project both
 
 `mofsift run` runs every stage, these two included.
 
+Between them an optional stage can choose a batch among the rows that passed
+([candidate-selection.md](candidate-selection.md)). It is off by default. When it is on, the bundle
+holds the same rows with the `select_` columns added, and `mofsift export` reads
+`work/06_select.csv`.
+
 ## Filters
 
 ```yaml

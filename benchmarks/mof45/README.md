@@ -27,6 +27,8 @@ gap of such a run, and the manifest names it.
 | `chgnet_validation.py` | Archived CHGNet pre-relaxation against DFT structural failure; result in `docs/data/relaxation_validation_mof45.json` |
 | `prepare_xtb_benchmark.py`, `xtb_benchmark.py` | Input and statistics of the electronic benchmark (xTB against the DFT gaps); prepared, not yet run |
 | `mof45_stats.py` | Exact binomial intervals, bootstrap intervals, ROC-AUC, enrichment |
+| `replay_selection.py` | The three batch selections of the study chosen again with `mofsift.select`, from what was known at each iteration; result in `docs/data/selection_replay_mof45.json` |
+| `selection_retrospective.py` | What other selection rules would have chosen from the completed pool of iteration 2, against random selection; result in `docs/data/selection_retrospective_mof45.json` |
 
 Nothing here is imported by the `mofsift` package. The scripts need a mofsift environment (numpy,
 scipy, ASE, PyYAML, jsonschema; pandas for the electronic benchmark).

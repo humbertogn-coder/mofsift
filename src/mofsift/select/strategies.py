@@ -191,24 +191,26 @@ def pareto_fronts(objectives: Any, directions: Sequence[str]) -> np.ndarray:
     Row a dominates row b when a is at least as good as b in every objective and better in at
     least one. Front 1 holds the rows no row dominates; front 2 the rows that only rows of
     front 1 dominate; and so on. Rows with equal values in every objective share a front. No
-    scaling is needed. The work grows with the square of the number of rows.
+    scaling is needed.
+
+    The front of a row is one more than the highest front among the rows that dominate it. The
+    rows are visited in lexicographic order of their (oriented) objectives, in which every row
+    comes after the rows that dominate it. The work grows with the square of the number of rows.
     """
     x = _oriented(objectives, directions)
     n = x.shape[0]
     front = np.zeros(n, dtype=np.int64)
-    remaining = np.arange(n)
-    current = 0
-    while remaining.size:
-        current += 1
-        block = x[remaining]
-        dominated = np.zeros(remaining.size, dtype=bool)
-        for start in range(0, remaining.size, 512):  # in blocks, to bound the memory
-            part = block[start : start + 512]
-            no_worse = (block[None, :, :] <= part[:, None, :]).all(axis=2)
-            better = (block[None, :, :] < part[:, None, :]).any(axis=2)
-            dominated[start : start + 512] = (no_worse & better).any(axis=1)
-        front[remaining[~dominated]] = current
-        remaining = remaining[dominated]
+    if n == 0:
+        return front
+    order = np.lexsort(x.T[::-1])  # by the first objective, then the second, ...
+    sorted_x = x[order]
+    sorted_front = np.ones(n, dtype=np.int64)
+    for i in range(1, n):
+        earlier = sorted_x[:i]
+        dominating = (earlier <= sorted_x[i]).all(axis=1) & (earlier < sorted_x[i]).any(axis=1)
+        if dominating.any():
+            sorted_front[i] = 1 + sorted_front[:i][dominating].max()
+    front[order] = sorted_front
     return front
 
 
