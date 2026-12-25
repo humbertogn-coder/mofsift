@@ -44,6 +44,8 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | [limitations.md](limitations.md) | What the structures, the descriptors and the scores do not tell you. Read it before using a number |
 | [electronic-descriptors.md](electronic-descriptors.md) | The xTB columns: definitions, which column answers which question, the spin assumption, and the measurements behind them |
 | [score-validation.md](score-validation.md) | How well each score component separates synthesised from hypothetical MOFs, and how much that depends on the comparison set |
+| [relaxation-validation.md](relaxation-validation.md) | Whether the CHGNet pre-relaxation would have flagged the frameworks that collapsed in DFT, on the 45 frameworks of the reference study |
+| [benchmarks.md](benchmarks.md) | The MOF45 reference benchmark: what it holds, how to import it, the analyses built on it, licence and citation |
 
 ## Help and project
 
