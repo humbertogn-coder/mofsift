@@ -301,3 +301,19 @@ def test_the_dft_section_is_optional_and_strict():
         with pytest.raises(ValidationError, match=message):
             DftConfig(**bad)
     assert magnetism.element_moments(MOFAL_V2, {"Fe": 5.0})["Fe"] == 5.0
+
+
+def test_the_commented_block_of_the_init_template_holds_the_defaults():
+    """Uncommented, the `dft:` block of `mofsift init` is a valid section and changes nothing."""
+    import yaml
+
+    from mofsift.templates import EXAMPLE_CONFIG
+
+    start, end = EXAMPLE_CONFIG.index("# dft:"), EXAMPLE_CONFIG.index("# tools:")
+    block = "\n".join(
+        line[2:] if line.startswith("# ") else line.lstrip("#")
+        for line in EXAMPLE_CONFIG[start:end].splitlines()
+    )
+    data = yaml.safe_load(EXAMPLE_CONFIG[:start] + block + "\n" + EXAMPLE_CONFIG[end:])
+    assert set(data["dft"]) == set(DftConfig.model_fields)
+    assert parse_config(data).dft == DftConfig()
