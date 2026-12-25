@@ -150,7 +150,9 @@ def parse_eigenval(path: str | Path) -> Eigenval:
         ispin = int(lines[0].split()[3])
         n_electrons, n_kpoints, n_bands = (int(x) for x in lines[5].split()[:3])
     except (IndexError, ValueError) as err:
-        raise OutputError("EIGENVAL: the header cannot be read (the file is cut short or is not an EIGENVAL)") from err
+        raise OutputError(
+            "EIGENVAL: the header cannot be read (the file is cut short or is not an EIGENVAL)"
+        ) from err
     if ispin not in (1, 2) or n_kpoints < 1 or n_bands < 1:
         raise OutputError(f"EIGENVAL: header with ISPIN {ispin}, {n_kpoints} k-points, {n_bands} bands")
     energies = np.empty((ispin, n_kpoints, n_bands))
@@ -251,7 +253,9 @@ def band_edges(eig: Eigenval, rule: OccupationRule = STUDY_RULE) -> dict[str, Ed
     no occupations.
     """
     if eig.occupations is None:
-        raise OutputError("EIGENVAL has no occupations (written by an old VASP): the band edges are not defined")
+        raise OutputError(
+            "EIGENVAL has no occupations (written by an old VASP): the band edges are not defined"
+        )
     occupied = rule.occupied(eig.occupations)
     out = {"all": _edges(eig.energies, occupied)}
     if eig.n_spins == 2:
@@ -261,7 +265,7 @@ def band_edges(eig: Eigenval, rule: OccupationRule = STUDY_RULE) -> dict[str, Ed
 
 
 def fractional_states(eig: Eigenval, rule: OccupationRule = STUDY_RULE) -> int:
-    """States that are neither empty nor full: rounded occupation above the threshold and below 1 - threshold."""
+    """States neither empty nor full: rounded occupation above the threshold and below 1 - threshold."""
     if eig.occupations is None:
         raise OutputError("EIGENVAL has no occupations")
     occ = rule.rounded(eig.occupations)

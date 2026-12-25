@@ -400,10 +400,10 @@ class DftConfig(_Model):
 
     @model_validator(mode="after")
     def _siblings_need_a_relaxation(self) -> DftConfig:
-        if len(self.magnetism.configurations) > 1 and self.magnetism.sibling_stages == "static":
-            if "static" not in self.stages:
-                raise ValueError(
-                    "magnetism.sibling_stages: static needs a static stage in dft.stages, so that "
-                    "the solutions are compared at one geometry and with the same settings"
-                )
+        several = len(self.magnetism.configurations) > 1
+        if several and self.magnetism.sibling_stages == "static" and "static" not in self.stages:
+            raise ValueError(
+                "magnetism.sibling_stages: static needs a static stage in dft.stages, so that "
+                "the solutions are compared at one geometry and with the same settings"
+            )
         return self

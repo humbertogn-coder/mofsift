@@ -409,6 +409,8 @@ def moments_uniform(
     if not by_element:
         return None, "no metal atom"
     uneven = [
-        f"{el}: {min(v):.2f} to {max(v):.2f} muB" for el, v in by_element.items() if max(v) - min(v) >= tolerance
+        f"{el}: {min(v):.2f} to {max(v):.2f} muB"
+        for el, v in by_element.items()
+        if max(v) - min(v) >= tolerance
     ]
     return (not uneven), "; ".join(uneven)

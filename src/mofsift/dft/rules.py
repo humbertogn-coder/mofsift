@@ -184,7 +184,9 @@ def decide(run: RuleInput, cfg: DftAcceptanceConfig | None = None) -> Decision:
                 ionic_ok = True
             elif run.relax_stopped:
                 if run.relax_fmax is None:
-                    unknown.append("the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)")
+                    unknown.append(
+                        "the last forces of the relaxation stopped by hand (OUTCAR of the relaxation)"
+                    )
                 else:
                     ionic_ok = run.relax_fmax <= cfg.stopped_max_force
             elif run.relax_converged_ionic is False:
@@ -212,8 +214,14 @@ def decide(run: RuleInput, cfg: DftAcceptanceConfig | None = None) -> Decision:
                     )
                 found.append((GEOMETRY, f"relaxation not converged ({why})"))
             elif scf_ok is False:
-                found.append((ELECTRONIC, "relaxation not converged (the last SCF cycle used all NELM steps)"))
-            if (ionic_ok is not True or scf_ok is False) and run.relax_steps_at_nelm and run.relax_ionic_steps:
+                found.append(
+                    (ELECTRONIC, "relaxation not converged (the last SCF cycle used all NELM steps)")
+                )
+            if (
+                (ionic_ok is not True or scf_ok is False)
+                and run.relax_steps_at_nelm
+                and run.relax_ionic_steps
+            ):
                 found.append(
                     (
                         "",
@@ -231,7 +239,9 @@ def decide(run: RuleInput, cfg: DftAcceptanceConfig | None = None) -> Decision:
             unknown.append("whether the SCF cycle of the static calculation converged (OSZICAR and NELM)")
         if run.static_problem is None:
             if run.structure_check_passed is False:
-                found.append((STRUCTURE, f"final structure fails the structural checks: {run.structure_check_reasons}"))
+                found.append(
+                    (STRUCTURE, f"final structure fails the structural checks: {run.structure_check_reasons}")
+                )
             elif run.structure_check_passed is None:
                 unchecked.append("structural checks of the final structure")
             if run.max_abs_nonmetal_moment is None:
@@ -248,7 +258,9 @@ def decide(run: RuleInput, cfg: DftAcceptanceConfig | None = None) -> Decision:
         found.append((INCOMPLETE, "the run has no static stage, so it gives no gap"))
 
     if run.volume_change is not None and run.max_angle_change is not None:
-        if _beyond(run.volume_change, cfg.max_volume_change) or _beyond(run.max_angle_change, cfg.max_angle_change):
+        if _beyond(run.volume_change, cfg.max_volume_change) or _beyond(
+            run.max_angle_change, cfg.max_angle_change
+        ):
             found.append(
                 (
                     COLLAPSE,
@@ -295,7 +307,10 @@ def _fragile(run: RuleInput, cfg: DftAcceptanceConfig, decision: Decision, ionic
             reasons.append(f"{run.n_fractional} state(s) with a fractional occupation")
         if run.gap < cfg.fragile_gap_margin:
             reasons.append(f"gap of {run.gap:.4f} eV, below {cfg.fragile_gap_margin:g} eV")
-        for name, other in (("a threshold of 0.5", run.gap_half), ("unrounded occupations", run.gap_unrounded)):
+        for name, other in (
+            ("a threshold of 0.5", run.gap_half),
+            ("unrounded occupations", run.gap_unrounded),
+        ):
             if other is not None and abs(other - run.gap) > cfg.fragile_gap_shift:
                 reasons.append(f"the gap is {other:.4f} eV with {name}")
     if run.has_relax_stage and run.relax_problem is None:
@@ -399,9 +414,7 @@ def choose_label(solutions: Sequence[Solution], cfg: DftAcceptanceConfig | None 
         label.spin_solution = "undetermined"
         if ref.accepted:
             label.accepted, label.run, label.gap, label.category = None, None, None, UNDETERMINED
-        label.notes.append(
-            "the reference run has no converged energy, so the solutions cannot be compared"
-        )
+        label.notes.append("the reference run has no converged energy, so the solutions cannot be compared")
         return label
     best = lowest if lowest is not None else ref
     if best is not ref and best.energy < ref.energy - cfg.solution_energy_margin:  # type: ignore[operator]

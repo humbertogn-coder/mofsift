@@ -19,6 +19,7 @@ import typer
 from mofsift import __version__
 from mofsift.config import Config, ConfigError, load_config, valid_project_name
 from mofsift.describe import FAILURE_CATEGORIES, SUBSTAGES, Retry, parse_block, parse_categories, parse_only
+from mofsift.dft.cli import app as dft_app
 from mofsift.export import BundleError, MergeError, merge_bundles, validate_bundle
 from mofsift.generate import GenerateError
 from mofsift.generate import preview as preview_generate
@@ -47,6 +48,7 @@ app = typer.Typer(
     no_args_is_help=True,
     help="Screen hypothetical MOFs for electronic properties: generate, check, describe, score, export.",
 )
+app.add_typer(dft_app, name="dft")
 
 
 def _version_callback(value: bool) -> None:

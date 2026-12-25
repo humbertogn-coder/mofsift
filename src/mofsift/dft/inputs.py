@@ -73,7 +73,7 @@ def poscar_text(atoms: Atoms) -> str:
 # -------------------------------------------------------------------------------- KPOINTS
 def round_half_even(x: float) -> int:
     """Python's ``round``: to the nearest integer, a tie to the even one (the study's code)."""
-    return int(round(x))
+    return round(x)
 
 
 def density_mesh(lengths: Sequence[float], length: float) -> tuple[int, int, int]:
@@ -236,10 +236,10 @@ def build_incar(
     if n_kpoints >= 2 and "KPAR" not in overrides:
         incar.set("KPAR", "2", by_rule("kpar"))
     algo = overrides.get("ALGO", incar.tags.get("ALGO"))
-    if stage == "static" and n_kpoints >= 4 and str(algo) != "All":
-        if "ISMEAR" not in overrides and "SIGMA" not in overrides:
-            incar.set("ISMEAR", "-5", by_rule("tetrahedron"))
-            incar.remove("SIGMA", by_rule("tetrahedron"))
+    smearing_by_user = "ISMEAR" in overrides or "SIGMA" in overrides
+    if stage == "static" and n_kpoints >= 4 and str(algo) != "All" and not smearing_by_user:
+        incar.set("ISMEAR", "-5", by_rule("tetrahedron"))
+        incar.remove("SIGMA", by_rule("tetrahedron"))
     for tag, value in overrides.items():
         if value is None:
             if tag in incar.tags:
@@ -282,7 +282,9 @@ def potcar_datasets(
         if element in user:
             out.append((element, user[element], "user (dft.potcar.datasets)"))
         elif element in preset.potcar_datasets:
-            out.append((element, preset.potcar_datasets[element], f"preset {preset.name} ({preset.potcar_source})"))
+            out.append(
+                (element, preset.potcar_datasets[element], f"preset {preset.name} ({preset.potcar_source})")
+            )
         else:
             unknown.append(element)
     if unknown:
@@ -375,5 +377,8 @@ def check_potcar(potcar: str | Path, spec: str | Path) -> PotcarCheck:
         if name != dataset:
             same_element = name.split("_")[0] == element
             what = "another dataset of the element" if same_element else "another element"
-            problems.append(f"position {position}: the spec names {dataset} for {element}, the POTCAR holds {name} ({what})")
+            problems.append(
+                f"position {position}: the spec names {dataset} for {element}, the POTCAR holds {name} "
+                f"({what})"
+            )
     return PotcarCheck(not problems, expected, found, problems)

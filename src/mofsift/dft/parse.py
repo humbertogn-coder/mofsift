@@ -124,7 +124,9 @@ def read_stage(folder: Path, name: str, *, final_stage: bool, poscar_sha256: str
     marker = folder / ("RELAX_DONE" if name == "relax" else "STATIC_DONE")
     if marker.is_file():
         facts.done = True
-        facts.stopped = marker.read_text(encoding="utf-8", errors="replace").lstrip().lower().startswith("stopped")
+        facts.stopped = (
+            marker.read_text(encoding="utf-8", errors="replace").lstrip().lower().startswith("stopped")
+        )
     present = {f: (folder / f).is_file() for f in ("OSZICAR", "EIGENVAL", "CONTCAR", "OUTCAR", "vasprun.xml")}
     facts.has_output = any(present[f] for f in ("OSZICAR", "EIGENVAL", "OUTCAR", "vasprun.xml"))
     if (folder / "INCAR").is_file():
@@ -155,7 +157,9 @@ def read_stage(folder: Path, name: str, *, final_stage: bool, poscar_sha256: str
         if facts.vasprun is not None:
             facts.problems += facts.vasprun.notes
     if facts.nelm is None and facts.incar is None:
-        facts.nelm = (facts.outcar.nelm if facts.outcar else None) or (facts.vasprun.nelm if facts.vasprun else None)
+        facts.nelm = (facts.outcar.nelm if facts.outcar else None) or (
+            facts.vasprun.nelm if facts.vasprun else None
+        )
     if name == "relax":
         facts.final = attempt(lambda: outputs.read_poscar(folder / "CONTCAR", "CONTCAR"))
     start = folder / "POSCAR.start"
@@ -210,7 +214,10 @@ def summarise_run(
     last = names[-1]
     stages = {
         name: read_stage(
-            folder, name, final_stage=name == last, poscar_sha256=spec.expected_poscar_sha256 if name == names[0] else None
+            folder,
+            name,
+            final_stage=name == last,
+            poscar_sha256=spec.expected_poscar_sha256 if name == names[0] else None,
         )
         for name, folder in spec.stages.items()
     }
@@ -253,7 +260,9 @@ def summarise_run(
         if not relax.has_output:
             info.relax_problem = "no output file"
         elif relax.oszicar is None:
-            info.relax_problem = next((p for p in relax.problems if "OSZICAR" in p), "OSZICAR could not be read")
+            info.relax_problem = next(
+                (p for p in relax.problems if "OSZICAR" in p), "OSZICAR could not be read"
+            )
         else:
             osz = relax.oszicar
             row.update(
@@ -300,13 +309,18 @@ def summarise_run(
             row.update(dft_volume_change=_round(dv, 4), dft_max_angle_change=_round(da, 4))
         if spec.generated is not None:
             dv, da = cell_change(spec.generated, final_structure)
-            row.update(dft_volume_change_generated=_round(dv, 4), dft_max_angle_change_generated=_round(da, 4))
+            row.update(
+                dft_volume_change_generated=_round(dv, 4), dft_max_angle_change_generated=_round(da, 4)
+            )
         if acc.collapse_reference == "generated":
             info.volume_change = row.get("dft_volume_change_generated")
             info.max_angle_change = row.get("dft_max_angle_change_generated")
             info.collapse_reference = "generated"
         else:
-            info.volume_change, info.max_angle_change = row.get("dft_volume_change"), row.get("dft_max_angle_change")
+            info.volume_change, info.max_angle_change = (
+                row.get("dft_volume_change"),
+                row.get("dft_max_angle_change"),
+            )
             info.collapse_reference = "first POSCAR"
         if structure_check is not None and final.has_output:
             passed, why = structure_check(final_structure)
@@ -328,7 +342,9 @@ def summarise_run(
         if not static.has_output:
             info.static_problem = "no output file"
         elif static.oszicar is None:
-            info.static_problem = next((p for p in static.problems if "OSZICAR" in p), "OSZICAR could not be read")
+            info.static_problem = next(
+                (p for p in static.problems if "OSZICAR" in p), "OSZICAR could not be read"
+            )
         else:
             info.static_converged_electronic = static.converged_electronic
     if final.eigenval is not None:
@@ -370,7 +386,8 @@ def summarise_run(
                 dft_cbm=final.vasprun.cbm,
                 dft_gap_direct=final.vasprun.direct,
                 dft_gap_source="vasprun.xml",
-                dft_occupation_rule=f"occupied when the occupation of vasprun.xml is above {acc.occupation_threshold:g}",
+                dft_occupation_rule=f"occupied when the occupation of vasprun.xml is above "
+                f"{acc.occupation_threshold:g}",
             )
         if final.converged_electronic is None:
             row["dft_converged_electronic"] = final.vasprun.converged_electronic
@@ -399,7 +416,9 @@ def summarise_run(
                 dft_metal_moments=" ".join(f"{m:+.2f}" for m in summary["metal_moments"]) or None,
             )
             info.max_abs_nonmetal_moment = summary["max_abs_nonmetal"]
-            uniform, why_uniform = magnetism.moments_uniform(symbols, out.site_moments, acc.moment_uniform_tolerance)
+            uniform, why_uniform = magnetism.moments_uniform(
+                symbols, out.site_moments, acc.moment_uniform_tolerance
+            )
             notes = [why_uniform] if uniform is False else []
             row["dft_moments_uniform"] = uniform
             info.moments_uniform = uniform
@@ -449,7 +468,11 @@ def _comparable(run: RunResult, reference: RunResult) -> tuple[bool, str]:
     )
     if differing:
         return False, f"INCAR differs from the reference run in {', '.join(differing)}"
-    if a.kpoints_text is not None and b.kpoints_text is not None and a.kpoints_text.split() != b.kpoints_text.split():
+    if (
+        a.kpoints_text is not None
+        and b.kpoints_text is not None
+        and a.kpoints_text.split() != b.kpoints_text.split()
+    ):
         return False, "KPOINTS differs from the reference run"
     return True, ""
 
@@ -469,7 +492,8 @@ def label_rows(
         if len(references) != 1:
             base.update(
                 dft_label_category=rules.UNDETERMINED,
-                dft_label_reasons=f"{len(references)} reference runs for this record; a label needs exactly one",
+                dft_label_reasons=f"{len(references)} reference runs for this record; a label needs exactly "
+                f"one",
             )
             rows.append(base)
             continue
@@ -498,7 +522,9 @@ def label_rows(
         fragile_reasons = list(giver.decision.fragile_reasons) if giver is not None else []
         if giver is not None and giver is not ref:
             fragile_reasons += [
-                x for x in ref.decision.fragile_reasons if x.startswith(("relaxation", "last SCF")) and x not in fragile_reasons
+                x
+                for x in ref.decision.fragile_reasons
+                if x.startswith(("relaxation", "last SCF")) and x not in fragile_reasons
             ]
         fragile: bool | None = None
         if giver is not None:
@@ -560,16 +586,23 @@ def find_runs(dft_dir: Path, workdir: Path | None = None) -> tuple[list[RunSpec]
                 expected_poscar_sha256=(meta.get("poscar") or {}).get("sha256"),
             )
         except (OSError, ValueError, KeyError, TypeError) as err:
-            notes.append(f"{run_dir.relative_to(dft_dir).as_posix()}: {METADATA_NAME} cannot be used ({type(err).__name__}: {err})")
+            notes.append(
+                f"{run_dir.relative_to(dft_dir).as_posix()}: {METADATA_NAME} cannot be used "
+                f"({type(err).__name__}: {err})"
+            )
             continue
         generated = meta.get("generated_structure") or {}
         if workdir is not None and generated.get("path"):
             path = workdir / str(generated["path"])
             if not path.is_file():
-                notes.append(f"{spec.run_dir_text}: generated structure {generated['path']} not found; cell not compared with it")
+                notes.append(
+                    f"{spec.run_dir_text}: generated structure {generated['path']} not found; cell not "
+                    f"compared with it"
+                )
             elif sha256_file(path) != generated.get("sha256"):
                 notes.append(
-                    f"{spec.run_dir_text}: generated structure {generated['path']} changed since the run was prepared; "
+                    f"{spec.run_dir_text}: generated structure {generated['path']} changed since the run "
+                    f"was prepared; "
                     "cell not compared with it"
                 )
             else:
@@ -595,7 +628,10 @@ def parse_runs(
 
 
 def qc_structure_check(qc_config: Any) -> Callable[[Atoms], tuple[bool, str]]:
-    """The structural checks of the qc stage as a function of a structure (no bond list, no expected composition)."""
+    """The structural checks of the qc stage as a function of a structure.
+
+    Without a bond list and without an expected composition: the checks that need them are not run.
+    """
     from mofsift.qc.checks import check_atoms
 
     def check(atoms: Atoms) -> tuple[bool, str]:

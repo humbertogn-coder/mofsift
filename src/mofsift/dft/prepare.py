@@ -135,7 +135,8 @@ def select_rows(
     undecided = int(answer.isna().sum())
     if undecided:
         notes.append(
-            f"{undecided} row(s) of {path.name} were not selected because a value the expression needs is missing"
+            f"{undecided} row(s) of {path.name} were not selected because a value the expression needs is "
+            f"missing"
         )
     chosen = data[answer.fillna(False).to_numpy(dtype=bool)]
     return Selection(path, chosen, f"{where!r} is true in {path.name}", notes)
@@ -151,9 +152,10 @@ class Source:
 
 
 def _inside(relative: str) -> bool:
-    return not PurePosixPath(relative.replace("\\", "/")).is_absolute() and ".." not in PurePosixPath(
-        relative.replace("\\", "/")
-    ).parts
+    return (
+        not PurePosixPath(relative.replace("\\", "/")).is_absolute()
+        and ".." not in PurePosixPath(relative.replace("\\", "/")).parts
+    )
 
 
 def generated_file(row: pd.Series, workdir: Path) -> Path | None:
@@ -246,7 +248,11 @@ def _configurations(
         if name == "ferro":
             add(magnetism.ferro(moments), name, "")
         elif name == "alternating":
-            add(magnetism.alternating(moments), name, f"needs two magnetic sites, the structure has {len(sites)}")
+            add(
+                magnetism.alternating(moments),
+                name,
+                f"needs two magnetic sites, the structure has {len(sites)}",
+            )
         elif name == "pairs":
             add(
                 magnetism.pairs(atoms, moments, preset),
@@ -257,7 +263,10 @@ def _configurations(
             )
         elif name == "enumerate":
             if len(sites) < 2:
-                notes.append(f"configuration enumerate: the structure has {len(sites)} magnetic site(s); nothing to flip")
+                notes.append(
+                    f"configuration enumerate: the structure has {len(sites)} magnetic site(s); nothing to "
+                    f"flip"
+                )
                 continue
             perms = None
             budget = cfg.magnetism.enumerate
@@ -276,7 +285,8 @@ def _configurations(
             add(
                 magnetism.explicit(name, moments, cfg.magnetism.explicit[name]),
                 name,
-                f"{len(cfg.magnetism.explicit[name])} moments given, the structure has {len(sites)} magnetic site(s)",
+                f"{len(cfg.magnetism.explicit[name])} moments given, the structure has {len(sites)} "
+                f"magnetic site(s)",
             )
     return out
 
@@ -306,7 +316,9 @@ def plan_record(
         ordered = inputs.sorted_structure(atoms)
         symbols = ordered.get_chemical_symbols()
         elements = inputs.element_order(symbols)
-        base = magnetism.site_moments(symbols, magnetism.element_moments(preset, cfg.magnetism.initial_moments), preset)
+        base = magnetism.site_moments(
+            symbols, magnetism.element_moments(preset, cfg.magnetism.initial_moments), preset
+        )
         datasets = inputs.potcar_datasets(elements, preset, cfg.potcar.datasets)
         spec = inputs.potcar_spec_text(datasets, cfg.potcar.library or preset.potcar_library)
         poscar = inputs.poscar_text(ordered)
@@ -376,7 +388,8 @@ def plan_record(
         files[jobscript.SCRIPT_NAME] = script.encode("utf-8")
         todo = [
             f"Build POTCAR in this folder from your licensed VASP library as {inputs.SPEC_NAME} says "
-            f"({', '.join(d for _, d, _ in datasets)}), then run: mofsift dft check-potcar POTCAR --spec {inputs.SPEC_NAME}",
+            f"({', '.join(d for _, d, _ in datasets)}), then run: mofsift dft check-potcar POTCAR --spec "
+            f"{inputs.SPEC_NAME}",
         ]
         if left:
             todo.append(
@@ -384,10 +397,12 @@ def plan_record(
             )
         if static_only_sibling and geometry:
             todo.append(
-                f"Run the reference run '{reference}' first: this run starts from its relaxed geometry ({geometry})"
+                f"Run the reference run '{reference}' first: this run starts from its relaxed geometry "
+                f"({geometry})"
             )
         todo.append(
-            f"Submit {jobscript.SCRIPT_NAME} yourself (sbatch --account=YOUR_ACCOUNT {jobscript.SCRIPT_NAME}); mofsift never submits"
+            f"Submit {jobscript.SCRIPT_NAME} yourself (sbatch --account=YOUR_ACCOUNT "
+            f"{jobscript.SCRIPT_NAME}); mofsift never submits"
         )
         todo.append("Afterwards: mofsift dft parse CONFIG")
         metadata = {
@@ -412,7 +427,9 @@ def plan_record(
                 "sha256": _sha(poscar.encode("utf-8")),
             },
             "potcar_spec": [{"element": e, "dataset": d, "from": w} for e, d, w in datasets],
-            "files": {name: {"sha256": _sha(data), "bytes": len(data)} for name, data in sorted(files.items())},
+            "files": {
+                name: {"sha256": _sha(data), "bytes": len(data)} for name, data in sorted(files.items())
+            },
             "to_do": todo,
         }
         files[METADATA_NAME] = _json_bytes(metadata)
@@ -488,7 +505,7 @@ def _write_run(target: Path, files: dict[str, bytes]) -> None:
 
 
 def _existing_state(target: Path, run: PlannedRun) -> str:
-    """``absent``, ``unfinished`` (no metadata), ``same`` (every planned file has the planned bytes) or ``differs``."""
+    """``absent``, ``unfinished`` (no metadata), ``same`` (every planned file as planned) or ``differs``."""
     if not target.exists():
         return "absent"
     if not (target / METADATA_NAME).is_file():
@@ -531,7 +548,9 @@ def prepare(
         notes=list(selection.notes),
     )
     if "cif_path" not in selection.rows.columns and len(selection.rows):
-        raise PrepareError(f"{selection.table_path} has no column cif_path: the structure files cannot be found")
+        raise PrepareError(
+            f"{selection.table_path} has no column cif_path: the structure files cannot be found"
+        )
     for record_id, row in selection.rows.iterrows():
         record_id = str(record_id)
         try:
@@ -554,7 +573,9 @@ def prepare(
             "rule": source.rule,
         }
         report.sources[record_id] = {"kind": source.kind, "path": source.relative, "rule": source.rule}
-        plan = plan_record(record_id, atoms, dft, source=source_meta, generated=generated_meta, template=template)
+        plan = plan_record(
+            record_id, atoms, dft, source=source_meta, generated=generated_meta, template=template
+        )
         if plan.error is not None:
             report.skipped.append((record_id, plan.error))
             continue
@@ -564,7 +585,9 @@ def prepare(
             listing = [(name, len(data)) for name, data in sorted(run.files.items())]
             state = _existing_state(target, run)
             if state == "same":
-                report.runs.append(RunOutcome(record_id, run.label, run.folder.as_posix(), "up to date", listing))
+                report.runs.append(
+                    RunOutcome(record_id, run.label, run.folder.as_posix(), "up to date", listing)
+                )
             elif state == "differs" and not force:
                 report.runs.append(
                     RunOutcome(
@@ -578,9 +601,19 @@ def prepare(
                     )
                 )
             elif dry_run:
-                detail = {"differs": "would replace the input files (--force)", "unfinished": "would complete"}
+                detail = {
+                    "differs": "would replace the input files (--force)",
+                    "unfinished": "would complete",
+                }
                 report.runs.append(
-                    RunOutcome(record_id, run.label, run.folder.as_posix(), "would write", listing, detail.get(state, ""))
+                    RunOutcome(
+                        record_id,
+                        run.label,
+                        run.folder.as_posix(),
+                        "would write",
+                        listing,
+                        detail.get(state, ""),
+                    )
                 )
             else:
                 _write_run(target, run.files)
