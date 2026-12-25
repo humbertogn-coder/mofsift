@@ -18,7 +18,9 @@ reason, and the first in the order of :data:`CATEGORY_PRIORITY` gives the catego
     The last SCF cycle of the relaxation used all NELM steps, unless the relaxation is
     ionically converged and the converged static calculation on its geometry has no force above
     ``static_force_limit`` (0.05 eV/angstrom; lines 125-128); or the SCF cycle of the static
-    calculation used all NELM steps (line 123).
+    calculation used all NELM steps (line 123). A relaxation that reached neither ionic nor
+    electronic convergence gets both categories (the study records one reason, "relaxation not
+    converged", for the two).
 ``incomplete``
     A stage of the run left no readable output (lines 109-111, 136-137), or the run has no
     static stage and so no gap.
@@ -213,7 +215,7 @@ def decide(run: RuleInput, cfg: DftAcceptanceConfig | None = None) -> Decision:
                         f"above {cfg.stopped_max_force:g}"
                     )
                 found.append((GEOMETRY, f"relaxation not converged ({why})"))
-            elif scf_ok is False:
+            if scf_ok is False:
                 found.append(
                     (ELECTRONIC, "relaxation not converged (the last SCF cycle used all NELM steps)")
                 )
@@ -408,7 +410,7 @@ def choose_label(solutions: Sequence[Solution], cfg: DftAcceptanceConfig | None 
     for s in solutions:
         if not s.comparable:
             label.notes.append(f"{s.run}: settings differ from the reference run; its energy is not compared")
-    if len(solutions) == 1:
+    if len(solutions) == 1 or ref.category == NOT_RUN:
         return label
     if ref.converged is not True or ref.energy is None:
         label.spin_solution = "undetermined"
