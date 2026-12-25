@@ -246,7 +246,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"scikit-learn here {result['scikit_learn']['here']}, study {result['scikit_learn']['study']}")
     print(
         f"mu: max |difference| {found['max_abs_difference_mu_eV']:.3g} eV, "
-        f"rms {found['rms_difference_mu_eV']:.3g} eV; max |z| {found['max_abs_z']:.2f}, rms z {found['rms_z']:.2f}"
+        f"rms {found['rms_difference_mu_eV']:.3g} eV; max |z| {found['max_abs_z']:.2f}, "
+        f"rms z {found['rms_z']:.2f}"
     )
     print(
         f"applicability flags identical: {found['applicability_flags_identical']}; reasons identical: "

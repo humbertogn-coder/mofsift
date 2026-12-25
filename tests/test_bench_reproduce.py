@@ -61,7 +61,7 @@ def test_the_training_rows_follow_the_filters_of_the_study():
     assert (data["n_rows"], data["n_incomplete_features"], data["n_training"]) == (4, 1, 3)
     assert result.card["feature_set"]["input_map"] == "qmof" and result.card["target"]["unit"] == "eV"
     assert result.card["model"]["preset"] == "mofal_extra_trees" and result.card["calibration"] is None
-    with pytest.raises(ValueError, match="no column info.pld"):
+    with pytest.raises(ValueError, match=r"no column info\.pld"):
         R.qmof_training_table(qmof.drop(columns=" info.pld "))
 
 
