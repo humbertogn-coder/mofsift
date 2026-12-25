@@ -489,13 +489,19 @@ def analyse(
     if "refused" not in relation:
         rank = relation["spearman_spread_vs_absolute_error"]
         one, two = relation["within"]
-        positive = rank["ci_low"] is not None and rank["ci_low"] > 0
+        if rank["value"] is None or rank["ci_low"] is None:
+            relation_text = "is not defined (a constant variable, or too few distinct resamples)"
+        else:
+            positive = rank["ci_low"] > 0
+            relation_text = (
+                f"{rank['value']:+.2f} (95 % interval {rank['ci_low']:+.2f} to {rank['ci_high']:+.2f}; n = "
+                f"{relation['n']}): {'a positive relation is shown' if positive else 'no relation shown'}"
+            )
         statements.append(
-            f"Spread, model of iteration 0: rank correlation of sigma_tree with the absolute error "
-            f"{rank['value']:+.2f} (95 % interval {rank['ci_low']:+.2f} to {rank['ci_high']:+.2f}; n = "
-            f"{relation['n']}): {'a positive relation is shown' if positive else 'no relation shown'}. "
-            f"{one['k']} of {one['n']} labels lie within one sigma_tree of the prediction and {two['k']} of "
-            f"{two['n']} within two. An observation on selected frameworks, not a calibration."
+            "Spread, model of iteration 0: rank correlation of sigma_tree with the absolute error "
+            f"{relation_text}. {one['k']} of {one['n']} labels lie within one sigma_tree of the prediction "
+            f"and {two['k']} of {two['n']} within two. An observation on selected frameworks, not a "
+            "calibration."
         )
 
     return {
