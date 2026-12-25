@@ -280,3 +280,65 @@ def square_of_metals(metal: str = "Fe", side: float = 3.0) -> Atoms:
         cell=[12.0, 12.0, 12.0],
         pbc=True,
     )
+
+
+def toy_framework(metal: str = "Cu", a: float = 4.0, repeat: tuple[int, int, int] = (1, 1, 1)) -> Atoms:
+    """A three-dimensional net of one metal and three bridging oxygens (the ReO3 arrangement).
+
+    Every metal has six oxygen neighbours at ``a / 2`` and every oxygen two metals; the structure
+    passes the structural checks of mofsift. ``repeat`` makes a supercell.
+    """
+    half = a / 2
+    cell = Atoms(
+        [metal, "O", "O", "O"],
+        positions=[(0, 0, 0), (half, 0, 0), (0, half, 0), (0, 0, half)],
+        cell=[a, a, a],
+        pbc=True,
+    )
+    return cell.repeat(repeat)
+
+
+def scaled(atoms: Atoms, volume_factor: float) -> Atoms:
+    """The same structure with the cell volume multiplied by ``volume_factor``."""
+    out = atoms.copy()
+    out.set_cell(out.cell.array * volume_factor ** (1 / 3), scale_atoms=True)
+    return out
+
+
+# Two spins, two k-points, three bands (eV). Highest occupied state -1.0 (spin up, second k-point),
+# lowest empty state 0.5 (spin down, first k-point): gap 1.5 eV, indirect.
+EIGEN_ENERGIES = np.array(
+    [
+        [[-5.0, -2.0, 1.0], [-4.0, -1.0, 2.0]],
+        [[-5.5, 0.5, 1.5], [-4.5, 0.75, 2.5]],
+    ]
+)
+EIGEN_OCCUPATIONS = np.array(
+    [
+        [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0]],
+        [[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]],
+    ]
+)
+
+
+def write_static_outputs(
+    folder: Path,
+    *,
+    energy: float,
+    magnetization: float = 0.0,
+    scf_steps: int = 20,
+    cbm_shift: float = 0.0,
+    occupations: np.ndarray | None = None,
+    geometry: Atoms | None = None,
+) -> None:
+    """Synthetic OSZICAR and EIGENVAL (and POSCAR) of a static stage. ``cbm_shift`` raises the lowest
+    empty state (0.5 eV), so the gap is ``min(1.5 + cbm_shift, 1.75)``: the next empty state is at 0.75."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "OSZICAR").write_text(oszicar_text([(scf_steps, energy, energy, magnetization)]))
+    energies = EIGEN_ENERGIES.copy()
+    energies[1, 0, 1] += cbm_shift
+    (folder / "EIGENVAL").write_text(
+        eigenval_text(energies, EIGEN_OCCUPATIONS if occupations is None else occupations)
+    )
+    if geometry is not None:
+        write_poscar(folder / "POSCAR", geometry)

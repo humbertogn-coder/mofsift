@@ -25,7 +25,8 @@ atoms with a non-zero initial moment, in POSCAR order. Configurations:
     neighbour, closer than 4.5 angstrom, with the next magnetic site at least 1.5 times farther.
     The site with the lower index gets ``+m``. Not defined when a magnetic site is in no such pair
     (trinuclear and tetranuclear nodes). The rule of ``bs_magmom_string`` of the study, which made
-    its ``__afm2`` and ``static_bs`` (``__afmbs``) runs.
+    its ``__afm2`` and ``static_bs`` (``__afmbs``) runs; here periodic images count as sites too
+    (see :func:`isolated_pairs`).
 ``enumerate``
     The ferromagnetic configuration, then the configurations with a subset of the magnetic sites
     flipped, in a fixed order and up to a cap (see :func:`enumerate_flips`).
@@ -170,16 +171,26 @@ def isolated_pairs(
 ) -> list[tuple[int, int]]:
     """Pairs of magnetic sites that are mutual nearest magnetic neighbours and stand apart.
 
-    Empty when a site is in no such pair. Distances are between nearest periodic images.
+    For every site, the nearest other magnetic site must be closer than ``max_distance`` and the
+    next one at least ``isolation`` times farther; the two sites of a pair must name each other.
+    Empty when a site is in no such pair. Periodic images count as sites: in a small cell, where
+    the image of a neighbour (or of the site itself) is as close as the neighbour, there is no
+    isolated pair. (The code of the study compares the sites of one cell only; for cells as large
+    as its frameworks the two give the same pairs.)
     """
+    from ase.neighborlist import neighbor_list
+
     sites = list(sites)
     if len(sites) < 2:
         return []
-    distances = atoms.get_all_distances(mic=True)[np.ix_(sites, sites)]
+    first, second, distance = neighbor_list("ijd", atoms[sites], max_distance * isolation + 1e-6)
     nearest: dict[int, int] = {}
     for a in range(len(sites)):
-        others = sorted((float(distances[a, b]), b) for b in range(len(sites)) if b != a)
-        if others[0][0] > max_distance or (len(others) > 1 and others[1][0] < isolation * others[0][0]):
+        mask = first == a
+        others = sorted(zip(distance[mask].tolist(), second[mask].tolist(), strict=True))
+        if not others or others[0][0] > max_distance or others[0][1] == a:
+            return []
+        if len(others) > 1 and others[1][0] < isolation * others[0][0]:
             return []
         nearest[a] = others[0][1]
     if any(nearest[nearest[a]] != a for a in nearest):
