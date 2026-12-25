@@ -27,7 +27,7 @@ from mofsift.config import Config
 from mofsift.generate.enumerate import BlockInfo, Combination, enumerate_combinations
 from mofsift.generate.linkers import LinkerBlock, LinkerError, build_linkers, collect_smiles
 from mofsift.ids import file_record_id
-from mofsift.io.structures import StructureError, read_structure
+from mofsift.io.structures import StructureError, read_structure_with_notes
 from mofsift.io.tables import ID_COLUMN, normalise, register_columns
 from mofsift.stages import STATUS_FAILED, STATUS_OK, STATUS_SKIPPED, check_new_table
 
@@ -368,8 +368,9 @@ def _from_cifs(cfg: Config, workdir: Path, config_dir: Path, progress: Progress 
         row.update(name=path.stem, source="cifs", source_file=rel)
         status, reason = STATUS_OK, None
         try:
-            atoms = read_structure(path)
+            atoms, simplified = read_structure_with_notes(path)
             row.update(n_atoms=len(atoms), formula=atoms.get_chemical_formula())
+            notes += [f"{rel}: {note}" for note in simplified]  # several blocks, partial occupancy
             if gen.max_atoms is not None and len(atoms) > gen.max_atoms:
                 status = STATUS_SKIPPED
                 reason = f"{len(atoms)} atoms; generate.max_atoms is {gen.max_atoms}"

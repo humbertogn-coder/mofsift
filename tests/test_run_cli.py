@@ -9,6 +9,7 @@ import yaml
 from typer.testing import CliRunner
 
 import mofsift.cli as cli
+from conftest import MOLECULE_QC
 from mofsift.io.tables import read_table, sha256_file
 
 runner = CliRunner()
@@ -34,7 +35,9 @@ def project(tmp_path, cif_dir):
     """A config next to a folder of CIFs; returns the config path."""
     config = tmp_path / "run.yaml"
     config.write_text(
-        yaml.safe_dump({"project": "e2e", "generate": {"source": "cifs", "cif_dir": "cifs"}}),
+        yaml.safe_dump(
+            {"project": "e2e", "generate": {"source": "cifs", "cif_dir": "cifs"}, "qc": MOLECULE_QC}
+        ),
         encoding="utf-8",
     )
     return config

@@ -10,7 +10,7 @@ import yaml
 from typer.testing import CliRunner
 
 import mofsift.cli as cli
-from conftest import methane, write_cif
+from conftest import MOLECULE_QC, methane, write_cif
 from mofsift import describe, generate, qc
 from mofsift.config import ConfigError, QCConfig, parse_config
 from mofsift.describe import relax
@@ -103,7 +103,7 @@ def project(tmp_path, cif_dir):
         data = {
             "project": "t",
             "generate": {"source": "cifs", "cif_dir": str(cif_dir)},
-            "qc": {"check_valence": False, "min_distance_heavy": 0.5},
+            "qc": {**MOLECULE_QC, "check_valence": False, "min_distance_heavy": 0.5},
             "describe": describe_section,
         }
         cfg = parse_config(data)
@@ -340,7 +340,7 @@ def test_assess_names_every_reason():
     after = methane(cell=9.0)
     volume_change, angle_change = relax.cell_change(before, after)
     assert volume_change == pytest.approx(-27.1) and angle_change == 0
-    limits = {"max_volume_change": 20.0, "max_angle_change_allowed": 10.0, "qc": QCConfig()}
+    limits = {"max_volume_change": 20.0, "max_angle_change_allowed": 10.0, "qc": QCConfig(**MOLECULE_QC)}
     assert relax.assess(-5.0, 2.0, methane(), **limits) == []
     assert relax.assess(volume_change, angle_change, after, **limits) == [
         "volume changed by -27.1 % (limit 20 %)"
@@ -413,7 +413,7 @@ def cli_project(tmp_path, cif_dir, monkeypatch):
     data = {
         "project": "relaxed",
         "generate": {"source": "cifs", "cif_dir": "cifs"},
-        "qc": {"require_single_framework": False},
+        "qc": {**MOLECULE_QC, "require_single_framework": False},
         "describe": {"relax": {"enabled": True}},
         "filter": ["qc_pass == True"],
     }

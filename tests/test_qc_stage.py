@@ -3,6 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
+from conftest import MOLECULE_QC
 from mofsift import generate, qc
 from mofsift.config import parse_config
 from mofsift.generate import structure_path
@@ -12,7 +13,11 @@ from mofsift.stages import check_contract
 
 def _cfg(folder, **qc_keys):
     return parse_config(
-        {"project": "t", "generate": {"source": "cifs", "cif_dir": str(folder)}, "qc": qc_keys}
+        {
+            "project": "t",
+            "generate": {"source": "cifs", "cif_dir": str(folder)},
+            "qc": {**MOLECULE_QC, **qc_keys},
+        }
     )
 
 
@@ -40,6 +45,7 @@ def test_assembled_structures_get_the_extra_checks(tmp_path, fake_adapter):
         {
             "project": "t",
             "generate": {"source": "pormake", "topologies": ["one"], "nodes": ["A4", "B4"], "edges": ["L"]},
+            "qc": MOLECULE_QC,
         }
     )
     table = generate.run(cfg, tmp_path, adapter=fake_adapter).table
@@ -59,6 +65,7 @@ def test_composition_mismatch_is_caught_for_assembled_structures(tmp_path, fake_
         {
             "project": "t",
             "generate": {"source": "pormake", "topologies": ["one"], "nodes": ["A4"], "edges": ["L"]},
+            "qc": MOLECULE_QC,
         }
     )
     table = generate.run(cfg, tmp_path, adapter=fake_adapter).table

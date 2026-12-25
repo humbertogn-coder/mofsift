@@ -13,7 +13,10 @@ from typing import Any
 
 import pandas as pd
 
-ID_DESCRIPTION = "Record ID; the key of the table. It depends only on what defines the candidate."
+ID_DESCRIPTION = (
+    "Record ID; the key of the table. It depends only on what defines the candidate: it identifies "
+    "the design (topology and building blocks, or the text of a file), not the geometry."
+)
 
 JSON_TYPES = {"string": "string", "Int64": "integer", "Float64": "number", "boolean": "boolean"}
 """Type names used in manifests and JSON Schemas, by pandas dtype of the working tables."""
@@ -71,15 +74,96 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
     "qc_n_nonbonded_contacts": ColumnInfo("qc", "Non-bonded pairs closer than allowed."),
     "qc_n_components": ColumnInfo("qc", "Connected components of the bond network."),
     "qc_n_isolated_atoms": ColumnInfo("qc", "Atoms without any bond."),
-    "qc_n_bad_h": ColumnInfo("qc", "H atoms that do not have exactly one neighbour."),
-    "qc_n_bad_c": ColumnInfo("qc", "C atoms with fewer than 2 or more than 4 non-metal neighbours."),
+    "qc_n_bad_h": ColumnInfo(
+        "qc",
+        "H atoms that do not have exactly one neighbour. A metal next to an H that has its one "
+        "non-metal neighbour counts only when it is closer than the sum of the covalent radii.",
+    ),
+    "qc_n_bad_c": ColumnInfo(
+        "qc",
+        "C atoms with fewer than 2 or more than 4 non-metal neighbours. A C with one non-metal "
+        "neighbour that also binds a metal (cyanide, carbonyl) is not counted.",
+    ),
     "qc_n_short_bonds": ColumnInfo("qc", "Compressed covalent bonds (reported, not a check)."),
     "qc_composition_ok": ColumnInfo("qc", "The formula equals the sum of the building blocks."),
     "qc_node_rmsd_ok": ColumnInfo("qc", "The node misfit is within qc.max_node_rmsd."),
+    "qc_dimensionality": ColumnInfo(
+        "qc",
+        "Periodic ranks of all bonded components, lowest first: 3D for one or more frameworks, 0D+3D "
+        "for a framework with finite fragments or guests, 2D for sheets, 0D for molecules.",
+    ),
+    "qc_periodic_rank": ColumnInfo(
+        "qc",
+        "Highest periodic rank of a bonded component: the number of independent lattice directions "
+        "(0 to 3) along which an atom is bonded to its own periodic images.",
+    ),
+    "qc_n_periodic_networks": ColumnInfo(
+        "qc",
+        "Separate bonded networks of rank 1 to 3 per unit cell. For rank 3 the number does not "
+        "depend on the cell that describes the crystal.",
+    ),
+    "qc_n_finite_components": ColumnInfo(
+        "qc", "Bonded components of rank 0 per unit cell: molecules, clusters and single atoms."
+    ),
+    "qc_interpenetration_candidate": ColumnInfo(
+        "qc",
+        "Two separate periodic networks have translations that together span three dimensions, so "
+        "each runs through the other without end. Stacked sheets and parallel chains are not flagged. "
+        "Follows from the bond graph only; says nothing on catenation or its degree.",
+    ),
+    "qc_dimensionality_pass": ColumnInfo(
+        "qc",
+        "The structure is accepted by qc.dimensionality (accepted_dimensions, allow_interpenetration, "
+        "guest_policy). Part of qc_pass.",
+    ),
+    "qc_dimensionality_reason": ColumnInfo(
+        "qc",
+        "Why qc_dimensionality_pass is false, separated by ; . An entry that starts with note: is "
+        "reported without failing the structure (guest_policy: report).",
+    ),
     "qc_pass": ColumnInfo(
         "qc", "No enabled structural check failed. Not a statement about stability or synthesis."
     ),
     "qc_reasons": ColumnInfo("qc", "The failed checks, separated by ; ."),
+    "qc_structure_notes": ColumnInfo(
+        "qc",
+        "What the reader decided to obtain one ordered structure from the file: several data blocks, "
+        "sites shared by elements, partial occupancy. Empty when there was nothing to decide.",
+    ),
+    "geometry_hash": ColumnInfo(
+        "qc",
+        "Hash of the cell parameters and of the atoms in the cell, rounded to 2^-20. Equal for the "
+        "same atoms in another order or moved by lattice vectors; any other change gives another hash.",
+    ),
+    "structure_id": ColumnInfo(
+        "qc",
+        "Smallest record ID of the rows that hold the same periodic structure as this one, within "
+        "the tolerances of qc.duplicates. Empty unless qc.duplicates.enabled.",
+    ),
+    "duplicate_of": ColumnInfo(
+        "qc",
+        "structure_id, for every row of a structure group except the one that names it. A filter "
+        "duplicate_of == None keeps one row per structure.",
+    ),
+    "duplicate_kind": ColumnInfo(
+        "qc",
+        "Relation to the row named in duplicate_of: exact (same geometry_hash), same_cell (matches, "
+        "same cell parameters), other_cell (matches, another unit cell with as many atoms) or "
+        "supercell (matches after reduction to primitive cells).",
+    ),
+    "composition_group": ColumnInfo(
+        "qc",
+        "Smallest record ID of the rows with the same reduced composition, when they hold more than "
+        "one structure: potential polymorphs or conformations of one framework. Not a verdict.",
+    ),
+    "conformation_group": ColumnInfo(
+        "qc",
+        "Smallest record ID of the rows of one composition group that were assembled on the same net "
+        "from the same nodes and have the same bonds around every atom, in more than one structure.",
+    ),
+    "duplicate_note": ColumnInfo(
+        "qc", "Why the comparison of this row was limited (too many atoms, too large a group) or failed."
+    ),
     **_status("qc", "the checks ran"),
     # ------------------------------------------------- describe.composition
     "primary_metal": ColumnInfo("describe.composition", "Most abundant metal (ties: alphabetical)."),
