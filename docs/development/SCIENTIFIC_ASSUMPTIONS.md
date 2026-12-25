@@ -38,9 +38,15 @@ One entry per assumption that affects a number, a default or a claim. Status: **
 | D11 | Surrogate preset | 5 ExtraTrees members of 300 trees, `max_features="sqrt"`, `min_samples_leaf=2`, seeds 42, 123, 456, 789, 2024. `sigma_tree` is the standard deviation over all 1,500 trees pooled (it mixes trees and seeds); `sigma_seed` is the standard deviation of the five member means. Both are kept, under these names. | Reference, `surrogate.py`. | decided |
 | D12 | Feature set C | Reproduced exactly, including its quirks (mean atomic number and electronegativity skip elements outside a 28-element table; four per-atom fractions duplicate four element fractions), as a compatibility preset named `mofal_c`. | Numerical agreement with the study. | decided |
 | D13 | Acquisition preset | `mu - 1.0*sigma_tree - 0.3/max(1, N_topology) + 0.5*I_ood`, lower is better; `N_topology` is fixed during a batch. | Reference, `acquisition.py`. | decided |
+| D14 | Older algorithm versions | A stored result of an older algorithm version that a sub-stage declares readable is kept by default and marked `archived`; its new columns stay empty. A version that is not declared readable is computed again. | A readable version is one whose stored values are still computed the same way. Repeating hours of calculation is a decision of the user. | decided; default open to the owner |
+| D15 | xTB occupation classes | Tolerance 0.05 electron: a level within it of 2, 1 or 0 is filled, singly occupied or empty; anything else is fractional. A module constant, not a config key. | 2.9 kT from the Fermi level at 500 K; measured occupation noise is 1e-7; 0.01 would flag thermal tails of closed-shell cells. | decided; open to the owner |
+| D16 | Chemistry categories | `fail` only for what is impossible on its own terms (a user-given state outside the known range, a bond to a valence-saturated atom, a carboxylate count that contradicts the linker); unusual chemistry is `warning`; `indeterminate` never fails. Off by default and without effect on `qc_pass` unless `affects_qc_pass` names a check. | Brief 5.2. | decided |
 
 ## Open questions for the owner
 
 1. Default of `qc.dimensionality.accepted_dimensions` (D4): `[2, 3]` as implemented, or `[3]` as in the brief's example.
 2. Whether `data/prerelaxed`, `data/xtb` and `runs/` of the reference may be redistributed in derived benchmark tables: the licence file does not name them.
 3. Whether trained models may be shipped in bundles (today `validate` rejects them).
+4. Default of `describe.reuse.algorithm_changed` (D14).
+5. The occupation tolerance and the reliability categories of the xTB columns (D15).
+6. Whether three-coordinate metals and near contacts warn by default in the chemistry checks.

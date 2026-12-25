@@ -11,5 +11,7 @@ For whoever resumes this work. Read this page, then [PROGRESS.md](PROGRESS.md).
 - **Checks**: `env -u PYTHONUNBUFFERED python -m pytest -q -m "not external and not relax"`; `ruff check .`;
   `ruff format --check .` (it also formats Python blocks inside Markdown); regenerate the generated files after any
   change of the config model or of a column (commands in the plan).
+- **Worktrees**: each package is developed in `/home/claude/work/wt/<name>` on `feat/<name>` and merged centrally;
+  helper scripts in `/home/claude/work/tools/` (`regen.sh`, `matrix.sh`, `fullcheck.sh`, conflict helpers).
 - **State**: see the table and the log in PROGRESS.md; each task page under `progress/` lists files, tests run with
   their results, limits and next steps.
