@@ -130,7 +130,8 @@ Nine candidates went in and six came out, and the output says what happened to t
 - **One was never built.** `dia__N409__E34` would have 432 atoms and the config allows 400.
 - **Two were built and failed the checks.** The square paddlewheel does not fit the tetrahedral
   vertex of `dia`. The table gives the reason for `dia__N409__E14`:
-  `24 connected components; node misfit 0.527 A above 0.3 A`.
+  `0D: 24 finite component(s) and no periodic network; accepted: 2D, 3D; node misfit 0.527 A
+  above 0.3 A`: the blocks do not join into a network at all.
 - **One passed but has no xTB result.** `nbo__N409__E34` has 324 atoms and the xTB stage stops
   at 300 by default. It keeps its other values and stays in the result.
 

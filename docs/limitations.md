@@ -6,11 +6,17 @@ Read this before using any number produced with mofsift.
 
 - Every structure is hypothetical: assembled in silico from building blocks, or supplied by you.
 - Passing QC means the geometry passed geometric and compositional checks (no overlapping atoms,
-  one connected network, sensible H and C coordination, expected formula, node that fits its
-  vertex). It does not establish thermodynamic or mechanical stability, or that the framework can
-  be synthesised.
-- The checks do not test that the network is periodic in three dimensions: a molecule in a box is
-  one connected component and passes.
+  a bonded network that is periodic in two or three directions without detached fragments,
+  sensible H and C coordination, expected formula, node that fits its vertex). It does not
+  establish thermodynamic or mechanical stability, or that the framework can be synthesised.
+- The periodic dimensionality, the interpenetration flag and the duplicate groups follow from
+  bonds detected with covalent radii. A long bond that is missed, or a close contact that is
+  taken for a bond, changes them ([dimensionality.md](dimensionality.md#limits-and-cost)). The
+  interpenetration flag does not see two sheets woven into one layer, and it says nothing on
+  catenation.
+- A CIF with several data blocks or partly occupied sites is read as one ordered structure;
+  `qc_structure_notes` says when that happened. The numbers of such a row describe that one
+  structure, not the disordered crystal.
 - Assembled geometries are not relaxed unless the [pre-relaxation](relax.md) is turned on. They
   can contain compressed bonds at node-linker junctions (counted in `qc_n_short_bonds`). Pore
   descriptors and xTB gaps computed on unrelaxed geometries change after relaxation; the column

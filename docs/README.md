@@ -20,6 +20,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | Page | Stage |
 |---|---|
 | [generate-and-qc.md](generate-and-qc.md) | Building structures from PORMAKE blocks or SMILES linkers, or reading your own CIFs; the structural checks |
+| [dimensionality.md](dimensionality.md) | In how many directions the bonded network is periodic (molecule, chain, sheet, framework), guests and interpenetration; the geometry hash and the search for duplicate structures |
 | [describe.md](describe.md) | Composition, pore geometry (Zeo++) and xTB proxies; stored results and cluster job arrays |
 | [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |
@@ -46,6 +47,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | Page | Content |
 |---|---|
 | [troubleshooting.md](troubleshooting.md) | Common messages and what to do about them |
+| [migration.md](migration.md) | What changes for a config or a table of an earlier version |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Reporting a problem, setting up for development, the rules of the code |
 | [releasing.md](releasing.md) | The steps of a release, for maintainers |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed |

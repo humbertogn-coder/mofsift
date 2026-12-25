@@ -4,6 +4,38 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
+<!-- P1-STRUCT -->
+### Added
+- Periodic dimensionality in the qc stage (`qc.dimensionality`, on by default): the rank of the
+  lattice translations that connect an atom to its own periodic images, for every connected
+  component of the bonds, computed with integer arithmetic. New columns `qc_dimensionality`,
+  `qc_periodic_rank`, `qc_n_periodic_networks`, `qc_n_finite_components`,
+  `qc_interpenetration_candidate`, `qc_dimensionality_pass` and `qc_dimensionality_reason`. New
+  keys `accepted_dimensions` (default `[2, 3]`), `allow_interpenetration` (true) and
+  `guest_policy` (`fail`, `report` or `ignore`; default `fail`). The check of a relaxed structure
+  uses the same rules.
+- `geometry_hash` for every structure: a hash of the cell and the atoms in it, invariant to the
+  order of the atoms and to lattice translations, independent of the text of the CIF.
+- Optional search for rows that hold the same periodic structure (`qc.duplicates`, off by
+  default; pymatgen `StructureMatcher`): `structure_id`, `duplicate_of`, `duplicate_kind` (`exact`,
+  `same_cell`, `other_cell`, `supercell`), and `composition_group` and `conformation_group` for
+  rows of one composition that do not match. Nothing is merged or removed.
+- `qc_structure_notes`, and a note of the generate stage, for a CIF with several data blocks or
+  partly occupied sites.
+- `docs/dimensionality.md` and `docs/migration.md`.
+
+### Changed
+- **`qc_pass` depends on the dimensionality.** With the default config a molecule in a box and a
+  chain now fail, and stacked sheets and interpenetrated frameworks now pass; a framework with a
+  detached fragment fails as before, with another reason. `qc.dimensionality.enabled: false`
+  gives the earlier verdicts. See `docs/migration.md`.
+- `qc.require_single_framework` defaults to `null` instead of `true`. Given explicitly, `true`
+  and `false` keep their earlier meaning.
+- The valence check no longer fails a carbon between a non-metal and a metal (cyanide, carbonyl)
+  or a hydrogen with a metal farther than the sum of the covalent radii.
+- A CIF without atoms is reported as `the file contains no atoms` instead of `StopIteration`.
+<!-- /P1-STRUCT -->
+
 ### Added
 - Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
   relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns

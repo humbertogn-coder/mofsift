@@ -95,12 +95,13 @@ order as in the structure as built. The structure as built is not changed.
 1. the cell volume changed by no more than `max_volume_change` (default 20 %);
 2. no cell angle changed by more than `max_angle_change` (default 10 degrees);
 3. the relaxed structure still passes the [structural checks of the qc stage](generate-and-qc.md),
-   with the thresholds of the `qc` section: no overlapping atoms, one connected network, sensible
-   H and C coordination, and no new contact between atoms that are not bonded in the building
-   blocks.
+   with the thresholds of the `qc` section: no overlapping atoms, a bonded network of an accepted
+   [dimensionality](dimensionality.md) without detached fragments, sensible H and C coordination,
+   and no new contact between atoms that are not bonded in the building blocks.
 
 Otherwise it is false and `relax_reasons` says why, for example
-`volume changed by -31.4 % (limit 20 %)` or `after relaxation: 2 connected components`.
+`volume changed by -31.4 % (limit 20 %)` or `after relaxation: 2 finite component(s) next to the
+periodic network (guest molecules or detached fragments)`.
 
 The first two limits follow the rule the study mofsift comes from used to reject relaxations in
 which the framework collapsed. Changing a limit does not relax anything again: `relax_pass` is
