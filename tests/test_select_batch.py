@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from collections import Counter
-
 import numpy as np
 import pytest
 
 from mofsift.select.batch import BUDGET, CAP, FORCED, FULL, RANKED, BatchError, choose_batch
+from select_helpers import reference_select_batch
 
 RANKING = ["a", "b", "c", "d", "e", "f"]
 METAL = {"a": "Fe", "b": "Fe", "c": "Fe", "d": "Co", "e": "Co", "f": "Zn"}
@@ -111,37 +110,6 @@ def test_reorder_is_asked_before_every_pick_with_what_was_chosen():
 
 
 # ---------------------------------------------------------------- the reference algorithm
-def _reference_select_batch(rows, n, max_per_topology, max_per_metal, forced, max_per_substituent):
-    """The selection of the reference study, transcribed from ``select_batch`` in
-    ``src/mofal/acquisition.py`` (lines 28-61; MIT licence, Guerrero Navarro, Ghotbi, Balbuena).
-
-    ``rows`` is a list of dicts with name, score, topology, metal, substituent; unique scores.
-    """
-    picked, topo_c, metal_c, sub_c = [], Counter(), Counter(), Counter()
-    by_name = {r["name"]: r for r in rows}
-    for name in forced:
-        if name in by_name:
-            r = by_name[name]
-            picked.append(name)
-            topo_c[r["topology"]] += 1
-            metal_c[r["metal"]] += 1
-            sub_c[r["substituent"]] += 1
-    for r in sorted(rows, key=lambda r: r["score"]):
-        if len(picked) >= n:
-            break
-        if r["name"] in picked:
-            continue
-        if topo_c[r["topology"]] >= max_per_topology or metal_c[r["metal"]] >= max_per_metal:
-            continue
-        if sub_c[r["substituent"]] >= max_per_substituent:
-            continue
-        picked.append(r["name"])
-        topo_c[r["topology"]] += 1
-        metal_c[r["metal"]] += 1
-        sub_c[r["substituent"]] += 1
-    return picked
-
-
 def test_the_walk_is_the_selection_of_the_reference_study_on_random_pools():
     rng = np.random.default_rng(20261224)
     for _ in range(300):
@@ -162,7 +130,7 @@ def test_the_walk_is_the_selection_of_the_reference_study_on_random_pools():
             str(x) for x in rng.choice([r["name"] for r in rows], int(rng.integers(0, 3)), replace=False)
         ]
         forced = forced[:n]
-        expected = _reference_select_batch(
+        expected = reference_select_batch(
             rows, n, caps["topology"], caps["metal"], forced, caps["substituent"]
         )
         batch = choose_batch(

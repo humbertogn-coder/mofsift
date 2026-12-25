@@ -6,6 +6,8 @@ carry whatever columns a test names in its settings.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -397,17 +399,21 @@ def test_the_acquisition_preset_on_columns_named_in_the_config():
 
 # ----------------------------------------------------------- failure modes
 def test_a_named_column_that_is_absent_is_a_clear_error(table):
-    with pytest.raises(SelectError, match="select.strategy greedy: the table has no column 'predicton'"):
+    with pytest.raises(
+        SelectError, match=re.escape("select.strategy greedy: the table has no column 'predicton'")
+    ):
         select_table(table, _settings(column="predicton"))
     with pytest.raises(SelectError, match="did you mean 'prediction'"):
         select_table(table, _settings(column="predicton"))
-    with pytest.raises(SelectError, match="select.strategy mofal_acquisition: the table has no column"):
+    with pytest.raises(
+        SelectError, match=re.escape("select.strategy mofal_acquisition: the table has no column")
+    ):
         select_table(table, _settings(strategy="mofal_acquisition"))
-    with pytest.raises(SelectError, match="select.caps: the table has no column 'substituent'"):
+    with pytest.raises(SelectError, match=re.escape("select.caps: the table has no column 'substituent'")):
         select_table(table, _settings(caps={"substituent": 2}))
-    with pytest.raises(SelectError, match="select.tie_break"):
+    with pytest.raises(SelectError, match=re.escape("select.tie_break")):
         select_table(table, _settings(tie_break=["nothing"]))
-    with pytest.raises(SelectError, match="select.cost.column: the table has no column 'core_h'"):
+    with pytest.raises(SelectError, match=re.escape("select.cost.column: the table has no column 'core_h'")):
         select_table(table, _settings(cost={"source": "column", "column": "core_h", "unit": "core_h"}))
     with pytest.raises(SelectError, match="does not hold numbers"):
         select_table(table, _settings(column="metal"))

@@ -129,7 +129,8 @@ filter:                      # a row is exported when every filter is true for i
 #   column: prediction       # greedy: the column to rank by; per_cost: the benefit (never negative)
 #   direction: minimise      # greedy: minimise | maximise
 #   mean_column: prediction  # lcb, ucb, mofal_acquisition: the predicted value
-#   spread_column: null      # its spread; null = prediction_uncertainty (mofal_acquisition: prediction_sigma_tree)
+#   spread_column: null      # its spread; null = prediction_uncertainty
+#                            # (for mofal_acquisition: prediction_sigma_tree)
 #   ood_column: prediction_ood    # mofal_acquisition: true/false, outside the applicability domain
 #   kappa: 1.0               # weight of the spread
 #   seed: null               # random: null = the seed at the top of this file
