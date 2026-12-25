@@ -6,6 +6,7 @@ Stand-in backends; ``tests/test_failures.py`` has the rules that assign a catego
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -14,6 +15,7 @@ from conftest import methane, write_cif
 from mofsift import describe, generate, qc
 from mofsift.config import parse_config
 from mofsift.describe import FAILURE_CATEGORIES, Retry, cache, relax
+from mofsift.describe import xtb as xtb_module
 from mofsift.describe.isolate import WorkerError
 from mofsift.io.structures import StructureError, read_structure
 from mofsift.io.tables import sha256_file
@@ -78,6 +80,10 @@ def project(tmp_path, cif_dir):
 
 
 def _run(cfg, work, table, plans, xt=None, geo=None, **kwargs):
+    # a stand-in method of xTB (algorithm version 1, its four required columns), as in test_store
+    kwargs.setdefault(
+        "modules", {"xtb": SimpleNamespace(ALGORITHM_VERSION=1, COLUMNS=dict(xtb_module.COLUMNS))}
+    )
     xt = xt if xt is not None else Backend()
     geo = geo if geo is not None else Backend(GEO)
     backends = {"geometry": geo, "xtb": xt, **kwargs.pop("backends", {})}

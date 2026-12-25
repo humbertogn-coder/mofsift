@@ -52,6 +52,29 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
   one row.
 <!-- /P1-STORE -->
 
+<!-- P1-XTB -->
+- xTB frontier descriptors from occupation classes (filled, singly occupied, fractional, empty;
+  tolerance 0.05 electron). New columns `xtb_gap_closed_shell`, `xtb_frontier_separation`,
+  `xtb_filled_to_singly_separation`, `xtb_singly_to_empty_separation`,
+  `xtb_fractional_occupation_flag`, `xtb_occupation_sensitivity`, `xtb_spin_assumption`,
+  `xtb_reliability` and `xtb_reliability_reason`. A column whose precondition is not met is empty.
+- `xtb_gap`, `xtb_homo` and `xtb_lumo` are unchanged, bit for bit, and are now documented as
+  legacy quantities: with unpaired electrons `xtb_gap` is a spacing between two levels chosen by
+  occupation noise, not a HOMO-LUMO gap. The earlier description (highest doubly occupied level;
+  distance from the doubly to the singly occupied levels) was wrong for such rows and is corrected
+  in the column dictionary, `docs/describe.md`, `docs/limitations.md` and the tutorial.
+- `mofsift describe` prints a note, and a bundle carries a notice, when a table holds rows
+  computed with unpaired electrons, saying which columns can be compared. The notice also states
+  that `high_spin` and `low_spin` are not magnetic configurations.
+- An xTB result holds the levels around the frontier (`stored_extra`), from which the new columns
+  can be derived again without a calculation (`mofsift.describe.xtb.recompute_from_stored`).
+  Results stored by earlier versions are reused: `mofsift.describe.xtb.upgrade_stored` keeps their
+  legacy values and marks them `not_assessed`.
+- A calculation with non-finite orbital energies or occupations fails with that reason.
+- `docs/electronic-descriptors.md` (definitions, decision table, sensitivity study) and
+  `docs/migration.md`.
+<!-- /P1-XTB -->
+
 ### Added
 - Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
   relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns

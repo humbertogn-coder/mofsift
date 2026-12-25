@@ -303,6 +303,8 @@ def _do_describe(
             typer.echo(f"    {extra}")
         for reason, count in rep["reasons"].items():
             typer.echo(f"    {count} x {reason}")
+    for note in outcome.notes:
+        typer.echo(f"  note: {note}")
     if outcome.written:
         typer.echo(f"  table: {outcome.path}")
     else:

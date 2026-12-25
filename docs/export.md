@@ -106,7 +106,7 @@ export:
 | `columns` | The column dictionary: name, type, stage, unit and a one-line description of every column |
 | `table`, `records`, `structures` | The parts of the bundle |
 | `files` | Every file with its size and SHA-256 |
-| `notices` | What a reader must not miss (hypothetical structures, xTB gaps are proxies, scores are not probabilities) |
+| `notices` | What a reader must not miss (hypothetical structures, xTB gaps are proxies, which xTB columns can be compared when rows have unpaired electrons, scores are not probabilities) |
 | `third_party` | Data from others that the numbers rest on, with licence and citation |
 | `warnings` | What was out of step when the bundle was written (see below) |
 | `sources` | For a merged bundle: the bundles it was made from |

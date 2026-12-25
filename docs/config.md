@@ -116,7 +116,7 @@ Semi-empirical electronic proxies (band gap, band edges) from tblite.
 | `describe.xtb.method` | `GFN1-xTB` \| `GFN2-xTB` | `GFN1-xTB` | The xTB Hamiltonian. |
 | `describe.xtb.periodic` | true / false | `true` | Keep true for frameworks: a finite cluster is a different system. |
 | `describe.xtb.max_atoms` | whole number (> 0) | `300` | Structures above this size are skipped, not truncated. |
-| `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu). low_spin: none, or one when the electron count is odd. |
+| `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons imposed on the spin-restricted calculation. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu; zero for every other element). low_spin: none, or one when the electron count is odd. Neither is a magnetic configuration: the method has no spin polarisation (docs/electronic-descriptors.md). |
 | `describe.xtb.electronic_temperature` | number (> 0) | `500.0` | Electronic temperature in kelvin. |
 | `describe.xtb.max_iterations` | whole number (>= 1) | `500` | Maximum number of SCF iterations. |
 | `describe.xtb.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
@@ -128,7 +128,7 @@ Which stored results of relaxation, pore geometry and xTB are reused (see docs/r
 
 | Key | Accepts | Default | Meaning |
 |---|---|---|---|
-| `describe.reuse.algorithm_changed` | `recompute` \| `keep` \| `reject` | `recompute` | A result made by an older algorithm version of the sub-stage. recompute = compute it again when the tool is installed and the sub-stage is asked for, and show the archived result until then; keep = always show the archived result; reject = never show it. |
+| `describe.reuse.algorithm_changed` | `recompute` \| `keep` \| `reject` | `keep` | A result made by an older algorithm version that the sub-stage still reads: its values are computed as they are today, and columns added since then are empty. keep = show the archived result (describe_&lt;sub-stage&gt;_origin says so; no calculation is repeated unasked); recompute = compute it again when the tool is installed and the sub-stage is asked for, and show the archived result until then; reject = never show it. A result of a version the sub-stage can no longer read is computed again whatever this says. |
 | `describe.reuse.backend_changed` | `recompute` \| `keep` \| `reject` | `keep` | A result made by another backend, or another version of it, than the one installed here. keep = use it (the column describe_&lt;sub-stage&gt;_backend and the manifest say what produced it); recompute and reject as for algorithm_changed. |
 | `describe.reuse.model_changed` | `recompute` \| `keep` \| `reject` | `recompute` | A relaxation made with a model that the installed package does not hold (another version or another checksum of the weights). Values as for algorithm_changed. |
 | `describe.reuse.no_provenance` | `recompute` \| `keep` \| `reject` | `keep` | A result stored by a version of mofsift that recorded no provenance. keep = use it, marked no_provenance; recompute and reject as for algorithm_changed. |

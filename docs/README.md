@@ -40,6 +40,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | Page | Content |
 |---|---|
 | [limitations.md](limitations.md) | What the structures, the descriptors and the scores do not tell you. Read it before using a number |
+| [electronic-descriptors.md](electronic-descriptors.md) | The xTB columns: definitions, which column answers which question, the spin assumption, and the measurements behind them |
 | [score-validation.md](score-validation.md) | How well each score component separates synthesised from hypothetical MOFs, and how much that depends on the comparison set |
 
 ## Help and project
@@ -49,6 +50,7 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | [troubleshooting.md](troubleshooting.md) | Common messages and what to do about them |
 | [migration.md](migration.md) | What a user of an earlier version must know |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Reporting a problem, setting up for development, the rules of the code |
+| [migration.md](migration.md) | What a user of an earlier version must know |
 | [releasing.md](releasing.md) | The steps of a release, for maintainers |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed |
 

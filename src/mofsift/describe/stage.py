@@ -65,6 +65,19 @@ COMPUTED_COLUMNS = {
 }
 """The columns one calculation returns, per stored sub-stage: ``COLUMNS`` of its module, which a
 successful result must hold, and ``OPTIONAL_COLUMNS``, which it may leave empty."""
+
+
+def declared_columns(name: str, module: Any) -> dict[str, str]:
+    """The columns one calculation returns, as ``module`` declares them for the sub-stage ``name``.
+
+    A module handed to :func:`run` in place of the one in ``MODULES`` may state its own
+    ``COLUMNS`` and ``OPTIONAL_COLUMNS``; one that states none computes those of the sub-stage.
+    """
+    if not hasattr(module, "COLUMNS"):
+        return COMPUTED_COLUMNS[name]
+    return {**module.COLUMNS, **getattr(module, "OPTIONAL_COLUMNS", {})}
+
+
 VALUE_COLUMNS = {
     "composition": composition.COLUMNS,
     "relax": {**COMPUTED_COLUMNS["relax"], **relax.DERIVED},
@@ -598,11 +611,11 @@ def _slow_substage(
 ) -> tuple[list[dict[str, Any]], SubstageReport, set[str]]:
     """One slow sub-stage over the table: reuse what is stored, compute what this call may.
 
-    ``columns`` are the values one calculation returns (default: ``COMPUTED_COLUMNS`` of the
-    sub-stage). With ``artifact`` the calculation also writes a file per record, and a
-    stored result counts only while that file is unchanged. ``choice`` says which structure
-    to read. ``method``, ``installed``, ``own_backend`` and ``retry`` are described with
-    ``_Stored``; ``counted`` shares the atom counts read from structure files within a call.
+    ``columns`` are the values one calculation returns (default: those of ``method``). With
+    ``artifact`` the calculation also writes a file per record, and a stored result counts only
+    while that file is unchanged. ``choice`` says which structure to read. ``method``,
+    ``installed``, ``own_backend`` and ``retry`` are described with ``_Stored``; ``counted``
+    shares the atom counts read from structure files within a call.
 
     The third value returned is the set of records that have a structure and no result yet
     because this call was not asked to compute them.
@@ -623,7 +636,7 @@ def _slow_substage(
         force=force,
         backend=backend,
         method=method,
-        columns=COMPUTED_COLUMNS[name] if columns is None else columns,
+        columns=dict(method.types) if columns is None else columns,
         installed=installed,
         own_backend=own_backend,
         retry=retry or Retry(),
@@ -890,7 +903,7 @@ def run(
             "force": force,
             "backend": backends[name],
             "progress": progress,
-            "method": reuse.method_of(name, modules[name], COMPUTED_COLUMNS[name]),
+            "method": reuse.method_of(name, modules[name], declared_columns(name, modules[name])),
             "installed": installed[name],
             "own_backend": name not in supplied,
             "retry": retry,

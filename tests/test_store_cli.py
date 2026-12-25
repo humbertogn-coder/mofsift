@@ -289,8 +289,12 @@ def test_a_work_folder_of_an_earlier_version_keeps_working(project):
     assert backend.calls == []  # tblite is "installed" and xTB is asked for: still nothing is computed
     assert "describe.xtb: 3 row(s): 2 ok, 1 skipped, 0 failed (computed 0, reused 2)" in res.output
     assert "2 archived result(s) reused with their original provenance" in res.output
-    assert "2 x archived: no provenance was recorded" in res.output
-    assert "xtb [2/3] good: ok (archived result: no provenance was recorded)" in res.output
+    # an early record is a result of algorithm version 1 of xTB; the present one is 2
+    assert "2 x archived: no provenance was recorded; algorithm version 1, now 2" in res.output
+    assert (
+        "xtb [2/3] good: ok (archived result: no provenance was recorded; algorithm version 1, now 2)"
+        in res.output
+    )
     assert "WARNING: describe.xtb: 2 row(s) come from stored results without provenance" in res.output
     t = _table(config)
     assert (t.loc[["good", "two_pieces"], "xtb_gap"] == 1.25).all()
@@ -304,7 +308,7 @@ def test_a_work_folder_of_an_earlier_version_keeps_working(project):
     _set(config, reuse={"no_provenance": "recompute"})
     res = runner.invoke(cli.app, ["describe", str(config), "-q"])
     assert len(backend.calls) == 2 and "2 computed again after a method change" in res.output
-    assert "2 x recomputed: no provenance was recorded" in res.output
+    assert "2 x recomputed: no provenance was recorded; algorithm version 1, now 2" in res.output
     assert "without provenance" not in res.output  # nothing is left to warn about
     assert (_table(config)["describe_xtb_origin"].dropna() == "current").all()
     assert _meta(config)["tools"]["tblite"] == "0.8.0"

@@ -113,7 +113,7 @@ Which of 2 and 3 happens is a setting:
 ```yaml
 describe:
   reuse:
-    algorithm_changed: recompute   # recompute | keep | reject
+    algorithm_changed: keep        # recompute | keep | reject
     backend_changed: keep          # recompute | keep | reject
     model_changed: recompute       # recompute | keep | reject
     no_provenance: keep            # recompute | keep | reject
@@ -128,7 +128,7 @@ describe:
 
 | Key | The stored result ... | Default | Why |
 |---|---|---|---|
-| `algorithm_changed` | was made by an older algorithm version | `recompute` | The numbers of the present version are what the documentation describes |
+| `algorithm_changed` | was made by an older algorithm version that the sub-stage still reads | `keep` | A sub-stage reads an older version only when the values it stored are computed as they are today; what the new version adds is empty in such a row. Repeating hours of calculation is left to the user: `recompute` here, or `--force` |
 | `backend_changed` | was made by another backend (pyzeo, the Zeo++ binary) or another version of it than the one installed here | `keep` | A table is often assembled on another machine than the one that computed. The row and the manifest name the version that computed |
 | `model_changed` | is a relaxation with a model that the installed chgnet does not hold | `recompute` | Another potential is another method |
 | `no_provenance` | was stored before mofsift recorded provenance | `keep` | Work folders of earlier versions keep working |

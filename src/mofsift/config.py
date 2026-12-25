@@ -207,8 +207,10 @@ class XtbConfig(_Model):
     max_atoms: int = Field(300, gt=0, description="Structures above this size are skipped, not truncated.")
     spin: Literal["high_spin", "low_spin"] = Field(
         "high_spin",
-        description="Number of unpaired electrons. high_spin: rule of thumb (M(II) high-spin count for "
-        "Mn, Fe, Co, Ni, Cu). low_spin: none, or one when the electron count is odd.",
+        description="Number of unpaired electrons imposed on the spin-restricted calculation. high_spin: "
+        "rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu; zero for every other element). "
+        "low_spin: none, or one when the electron count is odd. Neither is a magnetic configuration: "
+        "the method has no spin polarisation (docs/electronic-descriptors.md).",
     )
     electronic_temperature: float = Field(500.0, gt=0, description="Electronic temperature in kelvin.")
     max_iterations: int = Field(500, ge=1, description="Maximum number of SCF iterations.")
@@ -285,10 +287,13 @@ class ReuseConfig(_Model):
     """Which stored results of relaxation, pore geometry and xTB are reused (see docs/reproducibility.md)."""
 
     algorithm_changed: StoredResultPolicy = Field(
-        "recompute",
-        description="A result made by an older algorithm version of the sub-stage. recompute = compute "
-        "it again when the tool is installed and the sub-stage is asked for, and show the archived "
-        "result until then; keep = always show the archived result; reject = never show it.",
+        "keep",
+        description="A result made by an older algorithm version that the sub-stage still reads: its "
+        "values are computed as they are today, and columns added since then are empty. keep = show "
+        "the archived result (describe_<sub-stage>_origin says so; no calculation is repeated unasked); "
+        "recompute = compute it again when the tool is installed and the sub-stage is asked for, and "
+        "show the archived result until then; reject = never show it. A result of a version the "
+        "sub-stage can no longer read is computed again whatever this says.",
     )
     backend_changed: StoredResultPolicy = Field(
         "keep",

@@ -139,10 +139,19 @@ Guide: [describe.md](describe.md).
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `xtb_gap` | number | eV | xtb_lumo minus xtb_homo from periodic GFN-xTB. A proxy, not a DFT or measured band gap; comparable between rows only when xtb_unpaired_electrons is 0. |
-| `xtb_homo` | number | eV | Highest doubly occupied level. |
-| `xtb_lumo` | number | eV | Lowest level that is not doubly occupied. |
-| `xtb_unpaired_electrons` | integer |  | Unpaired electrons used in the calculation (a rule of thumb, not computed). |
+| `xtb_gap` | number | eV | Legacy quantity: xtb_lumo minus xtb_homo from periodic GFN-xTB. A proxy, not a DFT or measured band gap. It is the HOMO-LUMO gap only when xtb_unpaired_electrons is 0 and no level is partially occupied (then see xtb_gap_closed_shell); with unpaired electrons it is a spacing between two levels picked by occupation noise, not a gap. |
+| `xtb_homo` | number | eV | Legacy quantity: highest level whose occupation is above half the largest occupation. The highest doubly occupied level only in closed-shell rows. Not an ionisation energy. |
+| `xtb_lumo` | number | eV | Legacy quantity: lowest level whose occupation is not above half the largest occupation. The lowest empty level only in closed-shell rows. Not an electron affinity. |
+| `xtb_unpaired_electrons` | integer |  | Unpaired electrons imposed on the calculation (a rule of thumb, not computed; see xtb_spin_assumption). Not a magnetic configuration. |
+| `xtb_gap_closed_shell` | number | eV | xtb_lumo minus xtb_homo for rows without unpaired electrons in which every level is filled or empty within 0.05 electron: the HOMO-LUMO gap of the calculation. Empty for every other row. A proxy of orbital energies; a small value is not conductivity. |
+| `xtb_frontier_separation` | number | eV | Lowest empty level minus highest filled level (occupation within 0.05 of 0 and of 2); every partially occupied level lies in between. Equal to xtb_gap_closed_shell in closed-shell rows; in any other row it is not a band gap. |
+| `xtb_filled_to_singly_separation` | number | eV | Lowest singly occupied level minus highest filled level, for rows whose partially occupied levels all hold one electron within 0.05. A separation of spin-restricted orbital energies, not a band gap. |
+| `xtb_singly_to_empty_separation` | number | eV | Lowest empty level minus highest singly occupied level, for the same rows. A separation of spin-restricted orbital energies, not a band gap. |
+| `xtb_fractional_occupation_flag` | boolean |  | True when some level is neither filled, singly occupied nor empty within 0.05 electron; the frontier levels then depend on the electronic temperature. |
+| `xtb_occupation_sensitivity` | number | eV | How far xtb_gap moves when its occupation threshold is moved by 0.05 electron, up or down. Zero when no occupation lies that close to the threshold. |
+| `xtb_spin_assumption` | string |  | Rule that fixed xtb_unpaired_electrons: high_spin or low_spin, followed by the transition and f-block metals for which the high_spin rule has no entry. A constraint on a spin-restricted calculation, not a magnetic configuration. |
+| `xtb_reliability` | string |  | How well the frontier levels of the calculation are defined: ok (closed shell), limited (open shell with integer occupations, or thermally populated frontier levels), unreliable (fractional occupations, or occupations that contradict the imposed unpaired electrons), not_assessed (stored by an earlier version). Not a statement about agreement with DFT or experiment. |
+| `xtb_reliability_reason` | string |  | What xtb_reliability rests on, separated by ; . |
 | `describe_xtb_status` | string |  | Whether the xTB calculation ran: ok, skipped or failed. |
 | `describe_xtb_skip_reason` | string |  | Why, when the status is not ok. |
 | `describe_xtb_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |

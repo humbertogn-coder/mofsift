@@ -117,7 +117,7 @@ direct run with assembled blocks byte for byte would depend on the machine.
 
 | Key | Default | Reason for the default |
 |---|---|---|
-| `algorithm_changed` | `recompute` | Required by the brief: recompute when the tool is there and the sub-stage is asked for; archived until then |
+| `algorithm_changed` | `keep` (changed at integration, see the end of this page; `recompute` on the branch) | A sub-stage reads an older version only when its stored values are still computed the same way; repeating the calculations is left to the user |
 | `backend_changed` | `keep` | **Choice of this package.** A stricter default would recompute every stored result after any update of a tool, and when a table is assembled on a machine with another version. The row and the manifest name the version; a warning is given when a table holds two |
 | `model_changed` | `recompute` | Another potential is another method |
 | `no_provenance` | `keep` | Required: present work folders keep working, nothing recomputed |
@@ -179,3 +179,21 @@ All of it is tested with stand-in modules.
 Put the geometry backend choice (`tool`) and the model version into the settings when P2-RELAX reworks the
 relaxation; a command that prints the provenance of one record; retry options for `mofsift run`; a check of the
 out-of-memory inference on Linux.
+
+## Integration notes (2026-12-24, on `dev/platform`)
+
+- **Default of `describe.reuse.algorithm_changed` is `keep`, not `recompute`.** When P1-XTB raised
+  xTB to algorithm version 2 with version 1 declared readable, the branch default would have
+  repeated every stored xTB calculation of an existing work folder at the next `mofsift describe`
+  on a machine with tblite, although the stored values are computed exactly as before. With
+  `keep` the stored result is shown as archived, the columns version 2 adds are empty with
+  `xtb_reliability` = `not_assessed`, and the user repeats the calculation when wanted
+  (`--force --only xtb`, or `algorithm_changed: recompute`). A version that a sub-stage does not
+  declare readable is computed again whatever the setting, as before.
+- `describe.run(modules=...)`: a stand-in module may state its own `COLUMNS` and
+  `OPTIONAL_COLUMNS` (`stage.declared_columns`). The tests of the store pin a stand-in method of
+  xTB (algorithm version 1, the four required columns), so that they do not move when the real
+  sub-stage changes version. Three tests that covered the earlier default now set
+  `algorithm_changed: recompute` explicitly; one assertion for the new default was added.
+- The stage hook that P1-XTB delivered as a patch file was not needed: the stage already
+  carried `OPTIONAL_COLUMNS`, `stored_extra` and `upgrade_stored`. The patch file was removed.

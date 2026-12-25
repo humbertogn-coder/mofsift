@@ -62,13 +62,13 @@ describe:
     method: GFN1-xTB         # GFN1-xTB | GFN2-xTB
     periodic: true           # keep true for frameworks
     max_atoms: 300           # larger structures are skipped, not truncated
-    spin: high_spin          # high_spin (rule of thumb for Mn-Cu) | low_spin
+    spin: high_spin          # high_spin (rule of thumb for Mn-Cu) | low_spin; not magnetic states
     electronic_temperature: 500.0   # kelvin
     max_iterations: 500
     timeout_minutes: null    # per structure
     on_missing: skip
   reuse:                     # stored results that the present method would not produce the same way
-    algorithm_changed: recompute   # recompute (when the tool is here and asked for) | keep | reject
+    algorithm_changed: keep  # keep | recompute (when the tool is here and asked for) | reject
     backend_changed: keep    # another backend or backend version than the one installed here
     model_changed: recompute # a relaxation with a model the installed package does not hold
     no_provenance: keep      # results stored before mofsift recorded what produced them

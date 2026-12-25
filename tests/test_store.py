@@ -84,6 +84,9 @@ def project(tmp_path, cif_dir):
 
 
 def _run(cfg, work, table, plans, xt=None, geo=None, installed=INSTALLED, **kwargs):
+    # The store is tested with a stand-in method of xTB (algorithm version 1, the four columns
+    # of XTB), so that these tests do not move when the real sub-stage gets a new version.
+    kwargs.setdefault("modules", {"xtb": _method(1)})
     xt = xt if xt is not None else Fake()
     geo = geo if geo is not None else Fake(GEO, declare=PYZEO)
     result = describe.run(
@@ -140,6 +143,7 @@ def _xtb_options(cfg):
 
 def _method(version, compatible=(), **more):
     """A stand-in for the module of a sub-stage: only what declares its method."""
+    more.setdefault("COLUMNS", dict(xtb.COLUMNS))
     return SimpleNamespace(ALGORITHM_VERSION=version, COMPATIBLE_ALGORITHM_VERSIONS=compatible, **more)
 
 
@@ -158,7 +162,7 @@ def test_a_record_keeps_what_produced_it(project):
     assert record["computed_because"] == "first calculation" and "history" not in record
     assert record["record_sha256"] == cache.record_checksum(record)
     info = record["provenance"]
-    assert info["algorithm_version"] == xtb.ALGORITHM_VERSION == 1
+    assert info["algorithm_version"] == 1  # of the stand-in method
     assert info["backend"] == TBLITE
     assert set(info["libraries"]) == {"ase", "numpy"} and info["libraries"]["ase"]
     import platform
@@ -396,8 +400,8 @@ def test_a_replaced_model_is_computed_again(project):
     assert quiet.calls == []
 
 
-def test_a_changed_algorithm_is_computed_again_where_that_is_possible(project):
-    cfg, work, table, plans = project()
+def test_a_changed_algorithm_is_computed_again_when_asked_and_where_that_is_possible(project):
+    cfg, work, table, plans = project(reuse={"algorithm_changed": "recompute"})
     _run(cfg, work, table, plans)
     good = _ids(table)["good"]
     old_key = _record(work, good)["key"]
@@ -442,6 +446,11 @@ def test_the_policy_can_keep_or_refuse_results_of_an_older_algorithm(project):
     _run(cfg, work, table, plans)
     good = _ids(table)["good"]
     modules = {"xtb": _method(2, compatible=(1,))}
+    # the default: a result the sub-stage still reads is kept, and no calculation is repeated unasked
+    assert cfg.describe.reuse.algorithm_changed == "keep"
+    kept, xt = _run(cfg, work, table, plans, modules=modules)
+    assert xt.calls == [] and kept.table.loc[good, "describe_xtb_origin"] == "archived"
+    assert kept.table.loc[good, "xtb_gap"] == 2.5 and kept.reports["xtb"].reuse["archived"] == 2
     keep, _, _, plans_keep = project(reuse={"algorithm_changed": "keep"})
     kept, xt = _run(keep, work, table, plans_keep, modules=modules)
     assert xt.calls == [] and kept.table.loc[good, "describe_xtb_origin"] == "archived"
@@ -476,7 +485,7 @@ def test_the_policy_keys_are_validated(minimal_dict):
         parse_config(minimal_dict)
     defaults = parse_config({**minimal_dict, "describe": {}}).describe
     assert defaults.reuse.model_dump() == {
-        "algorithm_changed": "recompute",
+        "algorithm_changed": "keep",
         "backend_changed": "keep",
         "model_changed": "recompute",
         "no_provenance": "keep",
@@ -534,11 +543,13 @@ def test_the_policy_for_records_without_provenance(project):
 
 
 def test_an_early_record_of_an_older_algorithm_follows_the_stricter_setting(project):
-    cfg, work, table, plans = project()
+    cfg, work, table, plans = project(reuse={"algorithm_changed": "recompute"})
+    assert cfg.describe.reuse.no_provenance == "keep"
     ids = _ids(table)
     for name in ("good", "big"):
         _write_early_record(work, cfg, table, ids[name])
-    # early records are results of algorithm version 1: after a change they are computed again
+    # early records are results of algorithm version 1: where the config asks for a new
+    # calculation after a change of algorithm, that setting wins over no_provenance: keep
     result, xt = _run(cfg, work, table, plans, modules={"xtb": _method(2, compatible=(1,))})
     assert len(xt.calls) == 2
     assert result.reports["xtb"].reuse_details == {

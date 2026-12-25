@@ -188,24 +188,44 @@ the row is `failed` and the reason names what was tried. `fallback: []` turns th
 
 | Column | Meaning |
 |---|---|
-| `xtb_gap` | `xtb_lumo` minus `xtb_homo`, in eV |
-| `xtb_homo` | Highest doubly occupied level, in eV |
-| `xtb_lumo` | Lowest level that is not doubly occupied, in eV |
-| `xtb_unpaired_electrons` | Number of unpaired electrons used in the calculation |
+| `xtb_gap` | Legacy quantity: `xtb_lumo` minus `xtb_homo`, in eV. The HOMO-LUMO gap only in closed-shell rows |
+| `xtb_homo`, `xtb_lumo` | Legacy quantities: highest level with an occupation above half the largest occupation, and lowest level without, in eV |
+| `xtb_unpaired_electrons` | Number of unpaired electrons imposed on the calculation |
+| `xtb_gap_closed_shell` | The HOMO-LUMO gap, in eV; empty unless the row has no unpaired electrons and no partially occupied level |
+| `xtb_frontier_separation` | Lowest empty minus highest filled level, in eV; it brackets every partially occupied level |
+| `xtb_filled_to_singly_separation`, `xtb_singly_to_empty_separation` | Position of the singly occupied levels between the filled and the empty ones, in eV; not band gaps |
+| `xtb_fractional_occupation_flag` | Some level is neither filled, singly occupied nor empty |
+| `xtb_occupation_sensitivity` | How far `xtb_gap` moves when its occupation threshold moves by 0.05 electron, in eV |
+| `xtb_spin_assumption` | The rule that fixed `xtb_unpaired_electrons`, and the metals it has no entry for |
+| `xtb_reliability`, `xtb_reliability_reason` | `ok`, `limited`, `unreliable` or `not_assessed`: how well the frontier of the calculation is defined, and why |
+
+Definitions with formulas, the measurements behind them and a table "which column for which
+question" are in [electronic-descriptors.md](electronic-descriptors.md).
 
 What the calculation is: one periodic single point at the Gamma point of the cell as given
 (tblite has no k-point sampling), `method` GFN1-xTB or GFN2-xTB, electronic temperature 500 K and
 at most 500 SCF iterations by default, spin-restricted with a fixed number of unpaired electrons.
 
 - `spin: high_spin` (default) sets that number by a rule of thumb: 5, 4, 3, 2, 1 per Mn, Fe, Co,
-  Ni, Cu atom (the high-spin count of M(II)), adjusted by one if the parity of the electron count
-  requires it. It is not a computed spin state. `spin: low_spin` uses 0, or 1 for an odd count.
-- **When `xtb_unpaired_electrons` is 0**, `xtb_gap` is the usual HOMO-LUMO gap.
-- **When it is not 0**, the lowest level that is not doubly occupied is a singly occupied one, so
-  `xtb_gap` is the distance from the doubly occupied levels to the singly occupied levels. It is
-  small by construction and is not a band gap in the usual sense. Filter on
-  `xtb_unpaired_electrons == 0` if you need comparable gaps.
+  Ni, Cu atom (the high-spin count of M(II)), zero for every other element, adjusted by one if
+  the parity of the electron count requires it. `spin: low_spin` uses 0, or 1 for an odd count.
+  Neither is a computed spin state or a magnetic configuration: the method has no spin
+  polarisation, and the number only changes how one set of levels is occupied.
+  `xtb_spin_assumption` names the transition and f-block metals the rule does not know.
+- **In a closed-shell row** (`xtb_reliability` is `ok`), `xtb_gap` is the usual HOMO-LUMO gap and
+  `xtb_gap_closed_shell` holds it too. Use `xtb_gap_closed_shell` to compare gaps: it is empty
+  wherever the comparison would be wrong.
+- **In a row with unpaired electrons**, `xtb_gap` is a spacing between two levels that occupation
+  noise of 1e-5 picks, often inside the singly occupied levels. It is not a HOMO-LUMO gap and not
+  a band gap, and a value near zero does not mean "almost a metal". `xtb_frontier_separation` is
+  defined for such rows; the separation between doubly and singly occupied levels is not a band
+  gap either. `mofsift describe` prints a note when the table holds such rows, and a bundle
+  carries it in its notices.
+- xTB orbital energies are not experimental observables, and a small gap is not conductivity.
 - The structure is the one named in `descriptor_structure`: as generated, without relaxation,
   unless the [pre-relaxation](relax.md) is turned on.
+- A result stored by an earlier version of mofsift keeps its three legacy values; its new
+  columns are empty and `xtb_reliability` is `not_assessed` until it is computed again
+  (`--only xtb --force`).
 
 See also [limitations.md](limitations.md).
