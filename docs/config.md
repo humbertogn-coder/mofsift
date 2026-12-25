@@ -59,10 +59,34 @@ Thresholds of the built-in structural checks (distances in angstrom).
 | `qc.min_distance_heavy` | number (> 0) | `1.0` | No heavy-heavy or H-H pair may be closer than this. |
 | `qc.nonbonded_factor` | number (> 0) | `0.8` | Non-bonded contacts must exceed this fraction of the covalent-radius sum. |
 | `qc.bond_factor` | number (> 0) | `1.2` | Multiplier on covalent radii used to detect bonds. |
-| `qc.require_single_framework` | true / false | `true` | Reject isolated atoms and extra fragments. |
-| `qc.check_valence` | true / false | `true` | H needs one neighbour; C needs two to four. |
+| `qc.require_single_framework` | true / false \| `null` | `null` | Kept for configs of earlier versions. true = more than one connected component, or an atom without a bond, fails (the previous default). false = no number of components fails, whatever dimensionality.guest_policy and dimensionality.allow_interpenetration say. null = those two keys decide; with dimensionality.enabled false, null means true. |
+| `qc.check_valence` | true / false | `true` | H needs exactly one non-metal neighbour (metals count only when closer than the sum of the covalent radii), or one metal and nothing else; C needs two to four non-metal neighbours, or one next to a metal (cyanide, carbonyl). |
 | `qc.check_composition` | true / false | `true` | Formula must equal the sum of the building blocks (when they are known). |
 | `qc.max_node_rmsd` | number \| `null` (> 0) | `0.3` | Largest accepted misfit (angstrom) between a node and its vertex in the topology, as reported by PORMAKE. null = do not check. |
+
+## `qc.dimensionality`
+
+Periodic dimensionality of the bonded network, and which structures are accepted for it.
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `qc.dimensionality.enabled` | true / false | `true` | Work out in how many directions each bonded network is periodic and apply the three policies below. false = not computed: the qc_dimensionality columns stay empty and the rule of the previous version applies (see require_single_framework). |
+| `qc.dimensionality.accepted_dimensions` | list of `0` \| `1` \| `2` \| `3` | `[2, 3]` | Accepted periodic ranks: 0 = molecules and clusters, 1 = chains, 2 = sheets, 3 = frameworks. Every periodic network of the structure must have one of them. [3] accepts frameworks only. |
+| `qc.dimensionality.allow_interpenetration` | true / false | `true` | Accept structures with qc_interpenetration_candidate true (two periodic networks that necessarily pass through each other). false = they fail. |
+| `qc.dimensionality.guest_policy` | `fail` \| `report` \| `ignore` | `fail` | Finite components (guest molecules, detached fragments, single atoms) next to a periodic network: fail = the structure fails (right for assembled structures, where a detached fragment is an assembly error); report = accepted, with a note in qc_dimensionality_reason (for experimental CIFs with solvent); ignore = accepted without a note. They are counted in qc_n_finite_components in every case. |
+
+## `qc.duplicates`
+
+Optional search for rows that hold the same periodic structure (pymatgen StructureMatcher).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `qc.duplicates.enabled` | true / false | `false` | Compare the structures of the table with each other and write structure_id, duplicate_of, duplicate_kind, composition_group and conformation_group. Nothing is merged or removed. false = only geometry_hash is written. |
+| `qc.duplicates.ltol` | number (> 0) | `0.05` | Fractional tolerance on the cell lengths (pymatgen ltol; its own default is 0.2). |
+| `qc.duplicates.stol` | number (> 0) | `0.1` | Largest accepted displacement of an atom, in units of (volume / atoms)^(1/3) (pymatgen stol; its own default is 0.3). |
+| `qc.duplicates.angle_tol` | number (> 0) | `2.0` | Tolerance on the cell angles, in degrees (pymatgen angle_tol; its own default is 5). |
+| `qc.duplicates.max_atoms` | whole number (> 0) | `500` | Structures with more atoms are compared by geometry_hash only; duplicate_note says so. |
+| `qc.duplicates.max_group_size` | whole number (> 1) | `100` | Largest number of different structures of one reduced composition that are compared with each other (the number of comparisons grows with its square). A larger group is compared by geometry_hash only; duplicate_note says so. |
 
 ## `describe`
 

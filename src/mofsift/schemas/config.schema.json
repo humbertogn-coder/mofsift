@@ -63,6 +63,100 @@
       "title": "DescribeConfig",
       "type": "object"
     },
+    "DimensionalityConfig": {
+      "additionalProperties": false,
+      "description": "Periodic dimensionality of the bonded network, and which structures are accepted for it.",
+      "properties": {
+        "accepted_dimensions": {
+          "description": "Accepted periodic ranks: 0 = molecules and clusters, 1 = chains, 2 = sheets, 3 = frameworks. Every periodic network of the structure must have one of them. [3] accepts frameworks only.",
+          "items": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "type": "integer"
+          },
+          "title": "Accepted Dimensions",
+          "type": "array"
+        },
+        "allow_interpenetration": {
+          "default": true,
+          "description": "Accept structures with qc_interpenetration_candidate true (two periodic networks that necessarily pass through each other). false = they fail.",
+          "title": "Allow Interpenetration",
+          "type": "boolean"
+        },
+        "enabled": {
+          "default": true,
+          "description": "Work out in how many directions each bonded network is periodic and apply the three policies below. false = not computed: the qc_dimensionality columns stay empty and the rule of the previous version applies (see require_single_framework).",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "guest_policy": {
+          "default": "fail",
+          "description": "Finite components (guest molecules, detached fragments, single atoms) next to a periodic network: fail = the structure fails (right for assembled structures, where a detached fragment is an assembly error); report = accepted, with a note in qc_dimensionality_reason (for experimental CIFs with solvent); ignore = accepted without a note. They are counted in qc_n_finite_components in every case.",
+          "enum": [
+            "fail",
+            "report",
+            "ignore"
+          ],
+          "title": "Guest Policy",
+          "type": "string"
+        }
+      },
+      "title": "DimensionalityConfig",
+      "type": "object"
+    },
+    "DuplicatesConfig": {
+      "additionalProperties": false,
+      "description": "Optional search for rows that hold the same periodic structure (pymatgen StructureMatcher).",
+      "properties": {
+        "angle_tol": {
+          "default": 2.0,
+          "description": "Tolerance on the cell angles, in degrees (pymatgen angle_tol; its own default is 5).",
+          "exclusiveMinimum": 0,
+          "title": "Angle Tol",
+          "type": "number"
+        },
+        "enabled": {
+          "default": false,
+          "description": "Compare the structures of the table with each other and write structure_id, duplicate_of, duplicate_kind, composition_group and conformation_group. Nothing is merged or removed. false = only geometry_hash is written.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "ltol": {
+          "default": 0.05,
+          "description": "Fractional tolerance on the cell lengths (pymatgen ltol; its own default is 0.2).",
+          "exclusiveMinimum": 0,
+          "title": "Ltol",
+          "type": "number"
+        },
+        "max_atoms": {
+          "default": 500,
+          "description": "Structures with more atoms are compared by geometry_hash only; duplicate_note says so.",
+          "exclusiveMinimum": 0,
+          "title": "Max Atoms",
+          "type": "integer"
+        },
+        "max_group_size": {
+          "default": 100,
+          "description": "Largest number of different structures of one reduced composition that are compared with each other (the number of comparisons grows with its square). A larger group is compared by geometry_hash only; duplicate_note says so.",
+          "exclusiveMinimum": 1,
+          "title": "Max Group Size",
+          "type": "integer"
+        },
+        "stol": {
+          "default": 0.1,
+          "description": "Largest accepted displacement of an atom, in units of (volume / atoms)^(1/3) (pymatgen stol; its own default is 0.3).",
+          "exclusiveMinimum": 0,
+          "title": "Stol",
+          "type": "number"
+        }
+      },
+      "title": "DuplicatesConfig",
+      "type": "object"
+    },
     "ExportConfig": {
       "additionalProperties": false,
       "description": "The bundle written by the export: table, records for a viewer, structures, manifest.",
@@ -353,9 +447,15 @@
         },
         "check_valence": {
           "default": true,
-          "description": "H needs one neighbour; C needs two to four.",
+          "description": "H needs exactly one non-metal neighbour (metals count only when closer than the sum of the covalent radii), or one metal and nothing else; C needs two to four non-metal neighbours, or one next to a metal (cyanide, carbonyl).",
           "title": "Check Valence",
           "type": "boolean"
+        },
+        "dimensionality": {
+          "$ref": "#/$defs/DimensionalityConfig"
+        },
+        "duplicates": {
+          "$ref": "#/$defs/DuplicatesConfig"
         },
         "max_node_rmsd": {
           "anyOf": [
@@ -393,10 +493,17 @@
           "type": "number"
         },
         "require_single_framework": {
-          "default": true,
-          "description": "Reject isolated atoms and extra fragments.",
-          "title": "Require Single Framework",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Kept for configs of earlier versions. true = more than one connected component, or an atom without a bond, fails (the previous default). false = no number of components fails, whatever dimensionality.guest_policy and dimensionality.allow_interpenetration say. null = those two keys decide; with dimensionality.enabled false, null means true.",
+          "title": "Require Single Framework"
         }
       },
       "title": "QCConfig",

@@ -196,6 +196,9 @@ def run_qc(run: Run) -> StageOutcome:
         raise RunnerError(f"{source}: {err}") from err
     path = write_table(checked, stage_table_path(run.workdir, qc.STAGE))
     passed = checked["qc_pass"]  # nullable boolean: missing where the checks did not run
+    tools = {"ase": _version("ase")}
+    if run.cfg.qc.duplicates.enabled:  # the comparison of structures is pymatgen's
+        tools["pymatgen"] = _version("pymatgen")
     outcome = StageOutcome(
         stage=qc.STAGE,
         table=checked,
@@ -205,9 +208,13 @@ def run_qc(run: Run) -> StageOutcome:
             "passed": int(passed.sum()),
             "rejected": int((~passed).sum()),
             "input_sha256": sha256_file(source),
+            "dimensionality": {
+                str(k): int(v) for k, v in checked["qc_dimensionality"].value_counts().sort_index().items()
+            },
+            "duplicate_rows": int(checked["duplicate_of"].notna().sum()),
         },
     )
-    _write_meta(run, outcome, {"ase": _version("ase")})
+    _write_meta(run, outcome, tools)
     log_event(
         run,
         f"qc: {len(checked)} rows, {_counts_text(outcome.counts)}; "

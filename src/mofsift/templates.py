@@ -28,10 +28,21 @@ qc:                          # built-in structural checks; distances in angstrom
   min_distance_heavy: 1.00   # no heavy-heavy or H-H pair closer than this
   nonbonded_factor: 0.80     # non-bonded contacts > factor x (sum of covalent radii)
   bond_factor: 1.20          # multiplier on covalent radii to detect bonds
-  require_single_framework: true
   check_valence: true
   check_composition: true    # formula = sum of the building blocks (PORMAKE structures only)
   max_node_rmsd: 0.30        # node-to-vertex misfit reported by PORMAKE; null = do not check
+  dimensionality:            # in how many directions the bonded network is periodic
+    enabled: true
+    accepted_dimensions: [2, 3]    # 0 molecules | 1 chains | 2 sheets | 3 frameworks
+    allow_interpenetration: true   # false = fail two networks that pass through each other
+    guest_policy: fail             # finite fragments next to a network: fail | report | ignore
+  duplicates:                # rows that hold the same periodic structure (pymatgen StructureMatcher)
+    enabled: false           # true = compare the structures in pairs; nothing is merged or removed
+    ltol: 0.05               # tolerance on cell lengths (fraction)
+    stol: 0.10               # tolerance on atom positions, in units of (volume / atoms)^(1/3)
+    angle_tol: 2.0           # tolerance on cell angles (degrees)
+    max_atoms: 500           # larger structures are compared by geometry_hash only
+    max_group_size: 100      # more structures of one composition are compared by geometry_hash only
 
 describe:
   only_qc_passed: true       # relaxation, pore geometry and xTB only for structures that passed qc

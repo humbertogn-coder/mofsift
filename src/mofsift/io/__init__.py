@@ -1,6 +1,6 @@
 """Reading and writing the working tables and the structure files."""
 
-from mofsift.io.structures import StructureError, read_structure
+from mofsift.io.structures import StructureError, read_structure, read_structure_with_notes
 from mofsift.io.tables import (
     ID_COLUMN,
     TableError,
@@ -18,6 +18,7 @@ __all__ = [
     "TableError",
     "normalise",
     "read_structure",
+    "read_structure_with_notes",
     "read_table",
     "register_columns",
     "sha256_file",

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from conftest import methane, write_cif
+from conftest import MOLECULE_QC, methane, write_cif
 from mofsift import describe, generate, qc
 from mofsift.config import parse_config
 from mofsift.describe import FAILURE_CATEGORIES, Retry, cache, relax
@@ -68,7 +68,7 @@ def project(tmp_path, cif_dir):
 
     def make(available=ALL, **overrides):
         data = {"project": "t", "generate": {"source": "cifs", "cif_dir": str(cif_dir)}}
-        data["qc"] = {"check_valence": False, "min_distance_heavy": 0.5}
+        data["qc"] = {**MOLECULE_QC, "check_valence": False, "min_distance_heavy": 0.5}
         data["describe"] = overrides
         cfg = parse_config(data)
         work = tmp_path / "work"

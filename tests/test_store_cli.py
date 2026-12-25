@@ -9,6 +9,7 @@ import yaml
 from typer.testing import CliRunner
 
 import mofsift.cli as cli
+from conftest import MOLECULE_QC
 from mofsift.describe import cache, provenance, xtb
 from mofsift.describe.isolate import WorkerError
 from mofsift.export import validate_bundle
@@ -61,7 +62,7 @@ def project(tmp_path, cif_dir, monkeypatch):
     data = {
         "project": "stored",
         "generate": {"source": "cifs", "cif_dir": "cifs"},
-        "qc": {"require_single_framework": False},
+        "qc": {**MOLECULE_QC, "require_single_framework": False},
     }
     config.write_text(yaml.safe_dump(data), encoding="utf-8")
 

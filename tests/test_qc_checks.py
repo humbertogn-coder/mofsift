@@ -3,9 +3,20 @@ from __future__ import annotations
 import pytest
 from ase import Atoms
 
-from conftest import METHANE_BONDS, methane
-from mofsift.config import QCConfig
-from mofsift.qc import check_atoms, short_bonds
+import mofsift.config
+import mofsift.qc
+from conftest import METHANE_BONDS, MOLECULE_QC, methane
+from mofsift.qc import short_bonds
+
+
+# Every structure of this module is a molecule in a box, so every check runs with the settings
+# for molecular stand-ins (conftest.MOLECULE_QC) unless the test gives the key itself.
+def QCConfig(**keys):  # stands in for the class of the same name
+    return mofsift.config.QCConfig(**{**MOLECULE_QC, **keys})
+
+
+def check_atoms(atoms, cfg=None, **inputs):
+    return mofsift.qc.check_atoms(atoms, cfg if cfg is not None else QCConfig(), **inputs)
 
 
 def test_qc_detects_overlap():

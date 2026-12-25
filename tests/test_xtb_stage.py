@@ -16,6 +16,7 @@ import yaml
 from typer.testing import CliRunner
 
 import mofsift.cli as cli
+from conftest import MOLECULE_QC
 from mofsift import describe, generate, qc
 from mofsift.config import parse_config
 from mofsift.describe import cache, xtb
@@ -51,7 +52,7 @@ def project(tmp_path, cif_dir):
         {
             "project": "t",
             "generate": {"source": "cifs", "cif_dir": str(cif_dir)},
-            "qc": {"check_valence": False},
+            "qc": {**MOLECULE_QC, "check_valence": False},
             "describe": {"geometry": {"enabled": False}},
         }
     )
@@ -164,6 +165,7 @@ def cli_project(tmp_path, cif_dir, monkeypatch):
     data = {
         "project": "open",
         "generate": {"source": "cifs", "cif_dir": "cifs"},
+        "qc": MOLECULE_QC,
         "filter": ["qc_pass == True"],
     }
     config.write_text(yaml.safe_dump(data), encoding="utf-8")

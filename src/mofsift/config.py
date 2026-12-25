@@ -131,6 +131,84 @@ class GenerateConfig(_Model):
         return self
 
 
+class DimensionalityConfig(_Model):
+    """Periodic dimensionality of the bonded network, and which structures are accepted for it."""
+
+    enabled: bool = Field(
+        True,
+        description="Work out in how many directions each bonded network is periodic and apply the "
+        "three policies below. false = not computed: the qc_dimensionality columns stay empty and "
+        "the rule of the previous version applies (see require_single_framework).",
+    )
+    accepted_dimensions: list[Literal[0, 1, 2, 3]] = Field(
+        default_factory=lambda: [2, 3],
+        description="Accepted periodic ranks: 0 = molecules and clusters, 1 = chains, 2 = sheets, "
+        "3 = frameworks. Every periodic network of the structure must have one of them. [3] accepts "
+        "frameworks only.",
+    )
+    allow_interpenetration: bool = Field(
+        True,
+        description="Accept structures with qc_interpenetration_candidate true (two periodic networks "
+        "that necessarily pass through each other). false = they fail.",
+    )
+    guest_policy: Literal["fail", "report", "ignore"] = Field(
+        "fail",
+        description="Finite components (guest molecules, detached fragments, single atoms) next to a "
+        "periodic network: fail = the structure fails (right for assembled structures, where a "
+        "detached fragment is an assembly error); report = accepted, with a note in "
+        "qc_dimensionality_reason (for experimental CIFs with solvent); ignore = accepted without a "
+        "note. They are counted in qc_n_finite_components in every case.",
+    )
+
+    @field_validator("accepted_dimensions")
+    @classmethod
+    def _some_and_unique(cls, v: list[int]) -> list[int]:
+        if not v:
+            raise ValueError("give at least one dimension; to switch the check off set enabled: false")
+        if len(set(v)) != len(v):
+            raise ValueError("each dimension may appear once")
+        return v
+
+
+class DuplicatesConfig(_Model):
+    """Optional search for rows that hold the same periodic structure (pymatgen StructureMatcher)."""
+
+    enabled: bool = Field(
+        False,
+        description="Compare the structures of the table with each other and write structure_id, "
+        "duplicate_of, duplicate_kind, composition_group and conformation_group. Nothing is merged "
+        "or removed. false = only geometry_hash is written.",
+    )
+    ltol: float = Field(
+        0.05,
+        gt=0,
+        description="Fractional tolerance on the cell lengths (pymatgen ltol; its own default is 0.2).",
+    )
+    stol: float = Field(
+        0.10,
+        gt=0,
+        description="Largest accepted displacement of an atom, in units of (volume / atoms)^(1/3) "
+        "(pymatgen stol; its own default is 0.3).",
+    )
+    angle_tol: float = Field(
+        2.0,
+        gt=0,
+        description="Tolerance on the cell angles, in degrees (pymatgen angle_tol; its own default is 5).",
+    )
+    max_atoms: int = Field(
+        500,
+        gt=0,
+        description="Structures with more atoms are compared by geometry_hash only; duplicate_note says so.",
+    )
+    max_group_size: int = Field(
+        100,
+        gt=1,
+        description="Largest number of different structures of one reduced composition that are "
+        "compared with each other (the number of comparisons grows with its square). A larger group "
+        "is compared by geometry_hash only; duplicate_note says so.",
+    )
+
+
 class QCConfig(_Model):
     """Thresholds of the built-in structural checks (distances in angstrom)."""
 
@@ -142,8 +220,19 @@ class QCConfig(_Model):
         0.80, gt=0, description="Non-bonded contacts must exceed this fraction of the covalent-radius sum."
     )
     bond_factor: float = Field(1.20, gt=0, description="Multiplier on covalent radii used to detect bonds.")
-    require_single_framework: bool = Field(True, description="Reject isolated atoms and extra fragments.")
-    check_valence: bool = Field(True, description="H needs one neighbour; C needs two to four.")
+    require_single_framework: bool | None = Field(
+        None,
+        description="Kept for configs of earlier versions. true = more than one connected component, "
+        "or an atom without a bond, fails (the previous default). false = no number of components "
+        "fails, whatever dimensionality.guest_policy and dimensionality.allow_interpenetration say. "
+        "null = those two keys decide; with dimensionality.enabled false, null means true.",
+    )
+    check_valence: bool = Field(
+        True,
+        description="H needs exactly one non-metal neighbour (metals count only when closer than the "
+        "sum of the covalent radii), or one metal and nothing else; C needs two to four non-metal "
+        "neighbours, or one next to a metal (cyanide, carbonyl).",
+    )
     check_composition: bool = Field(
         True, description="Formula must equal the sum of the building blocks (when they are known)."
     )
@@ -153,6 +242,19 @@ class QCConfig(_Model):
         description="Largest accepted misfit (angstrom) between a node and its vertex in the topology, "
         "as reported by PORMAKE. null = do not check.",
     )
+    dimensionality: DimensionalityConfig = Field(default_factory=DimensionalityConfig)
+    duplicates: DuplicatesConfig = Field(default_factory=DuplicatesConfig)
+
+    def fragment_rule(self) -> Literal["single", "policies", "none"]:
+        """Which rule decides on components next to the main network.
+
+        ``single``: the rule of the previous version (exactly one connected component, no atom
+        without a bond). ``policies``: ``dimensionality.guest_policy`` and
+        ``dimensionality.allow_interpenetration``. ``none``: no number of components fails.
+        """
+        if self.require_single_framework is None:
+            return "policies" if self.dimensionality.enabled else "single"
+        return "single" if self.require_single_framework else "none"
 
 
 class GeometryConfig(_Model):
