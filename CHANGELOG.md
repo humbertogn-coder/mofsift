@@ -4,6 +4,25 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
+<!-- P2-BENCH -->
+- Reference benchmark MOF45 (provisional name) in `benchmarks/mof45/`, outside the package: the 45
+  frameworks, 36 accepted DFT labels, 9 frameworks without a label and 25 spin-sensitivity runs of
+  the study mofsift comes from. `import_mof45.py` reads one commit of a checkout of
+  MOF_3D_Generator (default: tag v1.1) from its git objects without changing it, verifies the
+  counts and the consistency of the tables, and writes a manifest (JSON Schema, checksums, licence
+  and citation, failure classes, cost, and the run each label comes from) and a table per framework.
+  The manifest and the table of v1.1 are committed; structure files are referenced by path and
+  SHA-256 and not copied.
+- `benchmarks/mof45/chgnet_validation.py` and `docs/relaxation-validation.md`: the archived CHGNet
+  pre-relaxation of the study against the five DFT structural failures. On this data set
+  `relax_pass` flagged none of them (recall 0/5, 95 % interval 0.00 to 0.52). Result file:
+  `docs/data/relaxation_validation_mof45.json`.
+- `benchmarks/mof45/prepare_xtb_benchmark.py` and `xtb_benchmark.py`: input and statistics of a
+  comparison of xTB columns with the accepted DFT gaps, by geometry and shell class, with sample
+  sizes, intervals and a minimum number of rows. Prepared; not run on the full set.
+- `docs/benchmarks.md`; pytest marker `reference` for the tests that need a checkout of the
+  reference repository (`MOFSIFT_REFERENCE_REPO`); `benchmarks/` is part of the sdist.
+
 ### Added
 - Optional pre-relaxation, the new sub-stage `describe.relax`: every structure that passed qc is
   relaxed with the pretrained CHGNet potential (FIRE, cell and atoms, on the CPU). New columns
