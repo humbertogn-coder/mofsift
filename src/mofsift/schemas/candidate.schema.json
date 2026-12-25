@@ -1239,6 +1239,132 @@
         "null"
       ]
     },
+    "xtb_empty_carbon_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_dominant_element": {
+      "description": "Element with the largest summed Mulliken population in the level set 'empty'.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_empty_ipr": {
+      "description": "Inverse participation ratio of the level set 'empty' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_metal_d_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_metal_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_n_averaged": {
+      "description": "Number of levels averaged in the level set 'empty': the empty levels within 0.05 eV above the lowest empty level. The other columns of the set are means over them.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "xtb_empty_nitrogen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_other_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_empty_oxygen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'empty' (the empty levels within 0.05 eV above the lowest empty level) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_carbon_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_dominant_element": {
+      "description": "Element with the largest summed Mulliken population in the level set 'filled'.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_filled_ipr": {
+      "description": "Inverse participation ratio of the level set 'filled' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_metal_d_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_metal_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_n_averaged": {
+      "description": "Number of levels averaged in the level set 'filled': the filled levels within 0.05 eV below the highest filled level. The other columns of the set are means over them.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "xtb_filled_nitrogen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_other_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_filled_oxygen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'filled' (the filled levels within 0.05 eV below the highest filled level) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "xtb_filled_to_singly_separation": {
       "description": "Lowest singly occupied level minus highest filled level, for rows whose partially occupied levels all hold one electron within 0.05. A separation of spin-restricted orbital energies, not a band gap. Unit: eV.",
       "type": [
@@ -1295,6 +1421,27 @@
         "null"
       ]
     },
+    "xtb_orbital_analysis": {
+      "description": "State of the orbital-character analysis of the row: ok (computed; a level set whose precondition is not met is still empty), off (describe.xtb.orbital_character: false), not_available (the calculation does not give what the analysis needs) or failed (one of its checks did not hold). Empty for a result stored before the analysis existed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_orbital_analysis_reason": {
+      "description": "Why xtb_orbital_analysis is not ok; empty when it is ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_orbital_negative_population": {
+      "description": "Largest sum of negative atomic Mulliken populations among the level sets of the row, as a positive number; 0 when no atom has a negative population. Mulliken populations are not probabilities: a value far from 0 means the fractions of that row are not shares of a density.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "xtb_reliability": {
       "description": "How well the frontier levels of the calculation are defined: ok (closed shell), limited (open shell with integer occupations, or thermally populated frontier levels), unreliable (fractional occupations, or occupations that contradict the imposed unpaired electrons), not_assessed (stored by an earlier version). Not a statement about agreement with DFT or experiment.",
       "type": [
@@ -1306,6 +1453,69 @@
       "description": "What xtb_reliability rests on, separated by ; .",
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "xtb_singly_carbon_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on carbon atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_dominant_element": {
+      "description": "Element with the largest summed Mulliken population in the level set 'singly'.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "xtb_singly_ipr": {
+      "description": "Inverse participation ratio of the level set 'singly' over the atoms: the sum of the squared mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It depends on the size of the cell.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_metal_d_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) in the d shells of metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_metal_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on metal atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_n_averaged": {
+      "description": "Number of levels averaged in the level set 'singly': all singly occupied levels (only when every partially occupied level is singly occupied). The other columns of the set are means over them.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "xtb_singly_nitrogen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on nitrogen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_other_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on every other non-metal (H, B, F, Si, P, S, Cl, ...). Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xtb_singly_oxygen_fraction": {
+      "description": "Mean gross Mulliken population of the level set 'singly' (all singly occupied levels (only when every partially occupied level is singly occupied)) on oxygen atoms. Not clipped: it can lie slightly outside 0 to 1. Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a minimal basis: basis-set dependent, not an observable.",
+      "type": [
+        "number",
         "null"
       ]
     },

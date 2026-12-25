@@ -166,6 +166,7 @@ Semi-empirical electronic proxies (band gap, band edges) from tblite.
 | `describe.xtb.spin` | `high_spin` \| `low_spin` | `high_spin` | Number of unpaired electrons imposed on the spin-restricted calculation. high_spin: rule of thumb (M(II) high-spin count for Mn, Fe, Co, Ni, Cu; zero for every other element). low_spin: none, or one when the electron count is odd. Neither is a magnetic configuration: the method has no spin polarisation (docs/electronic-descriptors.md). |
 | `describe.xtb.electronic_temperature` | number (> 0) | `500.0` | Electronic temperature in kelvin. |
 | `describe.xtb.max_iterations` | whole number (>= 1) | `500` | Maximum number of SCF iterations. |
+| `describe.xtb.orbital_character` | true / false | `true` | Also report where the frontier levels sit (Mulliken populations on metal atoms, element classes and metal d shells; the xtb_filled_, xtb_empty_ and xtb_singly_ columns). It uses the orbital coefficients and the overlap matrix of the same calculation and adds no measurable time. false = leave these columns empty. |
 | `describe.xtb.timeout_minutes` | number \| `null` (> 0) | `null` | Stop a structure that takes longer than this and record it as failed. |
 | `describe.xtb.on_missing` | `skip` \| `error` | `skip` | What to do when enabled is true and tblite is not installed. |
 

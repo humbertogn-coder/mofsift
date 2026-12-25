@@ -318,6 +318,13 @@ class XtbConfig(_Model):
     )
     electronic_temperature: float = Field(500.0, gt=0, description="Electronic temperature in kelvin.")
     max_iterations: int = Field(500, ge=1, description="Maximum number of SCF iterations.")
+    orbital_character: bool = Field(
+        True,
+        description="Also report where the frontier levels sit (Mulliken populations on metal atoms, "
+        "element classes and metal d shells; the xtb_filled_, xtb_empty_ and xtb_singly_ columns). It "
+        "uses the orbital coefficients and the overlap matrix of the same calculation and adds no "
+        "measurable time. false = leave these columns empty.",
+    )
     timeout_minutes: float | None = Field(
         None, gt=0, description="Stop a structure that takes longer than this and record it as failed."
     )

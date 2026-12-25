@@ -73,6 +73,46 @@ def _stored(group: str) -> dict[str, ColumnInfo]:
     }
 
 
+def _orbital(name: str, levels: str) -> dict[str, ColumnInfo]:
+    """The orbital-character columns of one level set of the xTB sub-stage (describe/xtb_orbitals.py)."""
+    group = "describe.xtb"
+    basis = (
+        "Mulliken populations of a semi-empirical, spin-restricted Gamma-point calculation in a "
+        "minimal basis: basis-set dependent, not an observable."
+    )
+    share = f"Mean gross Mulliken population of the level set '{name}' ({levels})"
+    classes = {
+        "metal": "on metal atoms",
+        "metal_d": "in the d shells of metal atoms",
+        "carbon": "on carbon atoms",
+        "nitrogen": "on nitrogen atoms",
+        "oxygen": "on oxygen atoms",
+        "other": "on every other non-metal (H, B, F, Si, P, S, Cl, ...)",
+    }
+    out = {
+        f"xtb_{name}_n_averaged": ColumnInfo(
+            group,
+            f"Number of levels averaged in the level set '{name}': {levels}. The other columns of the "
+            "set are means over them.",
+        )
+    }
+    for key, where in classes.items():
+        out[f"xtb_{name}_{key}_fraction"] = ColumnInfo(
+            group,
+            f"{share} {where}. Not clipped: it can lie slightly outside 0 to 1. {basis}",
+        )
+    out[f"xtb_{name}_dominant_element"] = ColumnInfo(
+        group, f"Element with the largest summed Mulliken population in the level set '{name}'."
+    )
+    out[f"xtb_{name}_ipr"] = ColumnInfo(
+        group,
+        f"Inverse participation ratio of the level set '{name}' over the atoms: the sum of the squared "
+        "mean atomic Mulliken populations. 1 = on one atom; 1/N = shared equally by N atoms. It "
+        "depends on the size of the cell.",
+    )
+    return out
+
+
 _A = "angstrom"
 
 COLUMN_INFO: dict[str, ColumnInfo] = {
@@ -393,6 +433,28 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "experiment.",
     ),
     "xtb_reliability_reason": ColumnInfo("describe.xtb", "What xtb_reliability rests on, separated by ; ."),
+    "xtb_orbital_analysis": ColumnInfo(
+        "describe.xtb",
+        "State of the orbital-character analysis of the row: ok (computed; a level set whose "
+        "precondition is not met is still empty), off (describe.xtb.orbital_character: false), "
+        "not_available (the calculation does not give what the analysis needs) or failed (one of its "
+        "checks did not hold). Empty for a result stored before the analysis existed.",
+    ),
+    "xtb_orbital_analysis_reason": ColumnInfo(
+        "describe.xtb", "Why xtb_orbital_analysis is not ok; empty when it is ok."
+    ),
+    **_orbital("filled", "the filled levels within 0.05 eV below the highest filled level"),
+    **_orbital("empty", "the empty levels within 0.05 eV above the lowest empty level"),
+    **_orbital(
+        "singly",
+        "all singly occupied levels (only when every partially occupied level is singly occupied)",
+    ),
+    "xtb_orbital_negative_population": ColumnInfo(
+        "describe.xtb",
+        "Largest sum of negative atomic Mulliken populations among the level sets of the row, as a "
+        "positive number; 0 when no atom has a negative population. Mulliken populations are not "
+        "probabilities: a value far from 0 means the fractions of that row are not shares of a density.",
+    ),
     **_status("describe.xtb", "the xTB calculation ran"),
     **_stored("describe.xtb"),
     # --------------------------------------------------------------- score

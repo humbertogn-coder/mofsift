@@ -97,6 +97,7 @@ describe:
     spin: high_spin          # high_spin (rule of thumb for Mn-Cu) | low_spin; not magnetic states
     electronic_temperature: 500.0   # kelvin
     max_iterations: 500
+    orbital_character: true  # where the frontier levels sit (metal, C, N, O, metal d); false = not computed
     timeout_minutes: null    # per structure
     on_missing: skip
   reuse:                     # stored results that the present method would not produce the same way

@@ -996,7 +996,14 @@ def run(
         ),
         (
             "xtb",
-            xtb.settings(xt.method, xt.periodic, xt.spin, xt.electronic_temperature, xt.max_iterations),
+            xtb.settings(
+                xt.method,
+                xt.periodic,
+                xt.spin,
+                xt.electronic_temperature,
+                xt.max_iterations,
+                xt.orbital_character,
+            ),
             xt.timeout_minutes,
             xt.max_atoms,
         ),

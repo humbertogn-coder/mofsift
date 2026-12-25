@@ -375,7 +375,7 @@ def test_stored_extra_is_enough_to_derive_the_columns_again():
 def test_stored_extra_of_the_regression_vector():
     _, extra = _describe(B, 2)
     assert extra == {
-        "algorithm_version": 2,
+        "algorithm_version": 3,
         "occupation_tolerance": 0.05,
         "spin": "high_spin",
         "metals_without_spin_rule": [],
@@ -454,7 +454,7 @@ def test_upgrade_uses_the_stored_levels_when_the_record_has_them():
     # values that are already there are kept
     kept = xtb.upgrade_stored({**legacy, "xtb_reliability": "limited"}, record)
     assert kept == values
-    assert xtb.ALGORITHM_VERSION == 2 and xtb.COMPATIBLE_ALGORITHM_VERSIONS == (1,)
+    assert xtb.ALGORITHM_VERSION == 3 and xtb.COMPATIBLE_ALGORITHM_VERSIONS == (1, 2)
 
 
 # ------------------------------------------------------ columns and notices

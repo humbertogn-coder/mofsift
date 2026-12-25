@@ -27,6 +27,10 @@ What the columns are (formulas and measured examples in ``docs/electronic-descri
   occupation is within the tolerance of 2, 1 or 0, and fractional otherwise
   (:func:`occupation_classes`, :func:`frontier_descriptors`). A column whose precondition is
   not met is missing, never zero.
+* The **orbital-character** columns say where the levels at the edges of these classes sit:
+  the share of their Mulliken population on metal atoms, on carbon, nitrogen, oxygen and the
+  other non-metals, in the d shells of the metals, the element with the largest share and an
+  inverse participation ratio (``xtb_orbitals``, where the definition is written out).
 
 None of these numbers is an experimental observable. The separation between doubly and singly
 occupied levels is not a band gap, and a small gap is not electrical conductivity.
@@ -39,16 +43,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from mofsift.describe import xtb_orbitals
 from mofsift.describe.isolate import run_worker
 from mofsift.io.tables import register_columns
 
-ALGORITHM_VERSION = 2
+ALGORITHM_VERSION = 3
 """Version of what one xTB result holds; raised when a change of this sub-stage changes a stored
 value (see docs/reproducibility.md). 1: the four legacy columns. 2: the occupation-class columns
-and ``stored_extra`` as well."""
-COMPATIBLE_ALGORITHM_VERSIONS = (1,)
+and ``stored_extra`` as well. 3: the orbital-character columns as well."""
+COMPATIBLE_ALGORITHM_VERSIONS = (1, 2)
 """Older versions whose stored results may be reused after :func:`upgrade_stored`: their legacy
-columns are computed exactly as today."""
+columns, and the occupation-class columns of version 2, are computed exactly as today. The
+columns a later version added stay empty for them."""
 
 COLUMNS = {
     "xtb_gap": "Float64",
@@ -68,11 +74,13 @@ OPTIONAL_COLUMNS = {
     "xtb_spin_assumption": "string",
     "xtb_reliability": "string",
     "xtb_reliability_reason": "string",
+    **xtb_orbitals.COLUMNS,
 }
-"""The occupation-class columns of algorithm 2. A calculation returns every key, with ``None``
-where a precondition is not met (``xtb_gap_closed_shell`` of a cell with unpaired electrons, for
-example), and results stored by algorithm 1 do not hold them. A missing value in one of these
-columns is therefore not a failure of the calculation.
+"""The occupation-class columns of algorithm 2 and the orbital-character columns of algorithm 3
+(:data:`ORBITAL_COLUMNS`). A calculation returns every key, with ``None`` where a precondition
+is not met (``xtb_gap_closed_shell`` of a cell with unpaired electrons, for example), and
+results stored by an earlier algorithm do not hold the columns added after it. A missing value
+in one of these columns is therefore not a failure of the calculation.
 
 Contract with the describe stage, which owns the table: the table columns of the sub-stage are
 ``{**COLUMNS, **OPTIONAL_COLUMNS}``; only ``COLUMNS`` are required of a result; the optional
@@ -80,6 +88,10 @@ values and ``stored_extra`` (see :func:`descriptors`) are kept in the stored rec
 of an algorithm in :data:`COMPATIBLE_ALGORITHM_VERSIONS` is passed through
 :func:`upgrade_stored` when it is reused."""
 register_columns(OPTIONAL_COLUMNS)  # so that the column dictionary knows them before the stage does
+ORBITAL_COLUMNS = tuple(xtb_orbitals.COLUMNS)
+"""The orbital-character columns: where the frontier levels sit (``xtb_orbitals``)."""
+CLASS_COLUMNS = tuple(c for c in OPTIONAL_COLUMNS if c not in xtb_orbitals.COLUMNS)
+"""The occupation-class columns, which follow from the level energies and occupations alone."""
 
 ANGSTROM_TO_BOHR = 1 / 0.52917721067
 KELVIN_TO_HARTREE = 3.166811563e-6
@@ -404,9 +416,23 @@ def _stored_window(e: Any, occ: Any) -> tuple[int, int] | None:
 
 
 def descriptors(
-    energies: Any, occupations: Any, *, symbols: Sequence[str], unpaired: int, spin: str
+    energies: Any,
+    occupations: Any,
+    *,
+    symbols: Sequence[str],
+    unpaired: int,
+    spin: str,
+    orbitals: Mapping[str, Any] | None = None,
+    orbital_note: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """Every column of one calculation, and ``stored_extra``, from the levels tblite returns.
+
+    ``orbitals`` holds what the orbital-character columns need, as tblite gives it:
+    ``coefficients`` and ``overlap`` (square matrices; the levels are the columns of the
+    coefficients, in the order of ``energies``), ``atom_of_orbital`` and ``l_of_orbital``
+    (``xtb_orbitals.Basis``). Without it those columns are empty; ``orbital_note`` then gives
+    the state of the analysis and the reason, ``("off", "...")`` for example, and with neither
+    argument ``xtb_orbital_analysis`` is empty too.
 
     ``energies`` in hartree. Raises ``ValueError`` for non-finite levels and when the legacy
     rule cannot separate filled from empty levels (as before); the row then fails with that
@@ -422,7 +448,11 @@ def descriptors(
       (6 decimals): the levels from 4 below the first level that is not full to 4 above the
       last level that is not empty, in order of increasing energy. Every level below the
       window has occupation 2.000000 and every level above it 0.000000. Both lists are null,
-      with ``levels_not_stored`` saying why, when the window would exceed 256 levels.
+      with ``levels_not_stored`` saying why, when the window would exceed 256 levels;
+    * ``orbital_character``, when the analysis ran: the definition (``mulliken_gross``), the
+      window in eV and, per level set, the indices of its levels in order of energy (null above
+      64 levels) and the mean population per element and per element and shell. A few numbers
+      per element of the structure, whatever the size of the cell.
     """
     import numpy as np
 
@@ -449,6 +479,9 @@ def descriptors(
         # not produced by the calculation mofsift runs; the legacy rule handles it, the classes do not
         reason = "the levels are not one spin-restricted set: the occupation classes do not apply"
         values.update(_not_assessed(assumption, reason))
+        if orbitals is not None:
+            orbital_note = (xtb_orbitals.ANALYSIS_NOT_AVAILABLE, reason)
+        values.update(xtb_orbitals.not_computed(*(orbital_note or (None, None))))
         return {**values, "stored_extra": {**extra, "levels_not_stored": reason}}
 
     order = np.argsort(e_raw, kind="stable")
@@ -485,24 +518,51 @@ def descriptors(
         )
     except ValueError as err:  # occupations outside 0 to 2
         values.update(_not_assessed(assumption, str(err)))
+        if orbitals is not None:
+            orbital_note = (xtb_orbitals.ANALYSIS_NOT_AVAILABLE, str(err))
+        values.update(xtb_orbitals.not_computed(*(orbital_note or (None, None))))
         return {**values, "stored_extra": extra}
     values.update(_with_spin(columns, assumption))
+    if orbitals is None:
+        values.update(xtb_orbitals.not_computed(*(orbital_note or (None, None))))
+        return {**values, "stored_extra": extra}
+    # The classes of all levels, in order of energy: the same rounded numbers the columns above use.
+    cls = occupation_classes(occ)
+    try:
+        basis = xtb_orbitals.Basis(orbitals["atom_of_orbital"], orbitals["l_of_orbital"], list(symbols))
+        character, kept = xtb_orbitals.character(
+            e,
+            {"filled": cls.filled, "singly": cls.singly, "fractional": cls.fractional, "empty": cls.empty},
+            orbitals["coefficients"],
+            orbitals["overlap"],
+            basis,
+            order=order,
+        )
+    except (KeyError, TypeError, ValueError) as err:  # what was handed over is not what tblite gives
+        reason = f"{type(err).__name__}: {err}"
+        character, kept = xtb_orbitals.not_computed(xtb_orbitals.ANALYSIS_FAILED, reason), None
+    values.update(character)
+    if kept is not None:
+        extra["orbital_character"] = kept
     return {**values, "stored_extra": extra}
 
 
 def _not_assessed(assumption: str | None, reason: str) -> dict[str, Any]:
-    """The optional columns of a result whose levels could not be classified."""
-    columns: dict[str, Any] = dict.fromkeys(OPTIONAL_COLUMNS)
+    """The occupation-class columns of a result whose levels could not be classified."""
+    columns: dict[str, Any] = dict.fromkeys(CLASS_COLUMNS)
     columns.update(xtb_reliability=RELIABILITY_NOT_ASSESSED, xtb_reliability_reason=reason)
     return _with_spin(columns, assumption)
 
 
 # --------------------------------------------------------- stored results
 def recompute_from_stored(values: Mapping[str, Any], stored_extra: Mapping[str, Any]) -> dict[str, Any]:
-    """The optional columns again, from the legacy values and ``stored_extra`` of one result.
+    """The optional columns again, from the values and ``stored_extra`` of one result.
 
     No xTB run is needed. With the tolerance the result was stored with this returns exactly
-    the stored columns. Raises ``ValueError`` when the levels were not stored.
+    the stored columns. The occupation-class columns are derived from the stored levels; the
+    orbital-character columns need the orbital coefficients, which are not stored, and are
+    returned as ``values`` holds them (empty where it does not). Raises ``ValueError`` when
+    the levels were not stored.
     """
     if stored_extra.get("energies_ev") is None or stored_extra.get("occupations") is None:
         why = stored_extra.get("levels_not_stored") or "no levels in stored_extra"
@@ -520,7 +580,7 @@ def recompute_from_stored(values: Mapping[str, Any], stored_extra: Mapping[str, 
         legacy_lumo=values["xtb_lumo"],
         max_occupation=stored_extra.get("max_occupation"),
     )
-    return _with_spin(columns, assumption)
+    return {**_with_spin(columns, assumption), **{c: values.get(c) for c in ORBITAL_COLUMNS}}
 
 
 def upgrade_stored(values: Mapping[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
@@ -537,7 +597,11 @@ def upgrade_stored(values: Mapping[str, Any], stored: Mapping[str, Any]) -> dict
       gap);
     * every column that needs the level occupations is ``None`` (missing).
 
-    A record that carries ``stored_extra`` with levels is recomputed from them instead. A
+    A record that carries ``stored_extra`` with levels is recomputed from them instead, which
+    for a result of algorithm 2 gives back the occupation-class columns it already holds. The
+    orbital-character columns of algorithm 3 need the orbital coefficients of the calculation,
+    which no earlier result kept: they stay ``None`` for every older result,
+    ``xtb_orbital_analysis`` included, and ``describe_xtb_origin`` (``archived``) says why. A
     failed result (a legacy column is missing) is returned as it is: nothing can be derived.
     Values already present are never overwritten.
     """
@@ -613,16 +677,28 @@ def table_notices(table: Any) -> list[str]:
 
 
 def settings(
-    method: str, periodic: bool, spin: str, electronic_temperature: float, max_iterations: int
+    method: str,
+    periodic: bool,
+    spin: str,
+    electronic_temperature: float,
+    max_iterations: int,
+    orbital_character: bool = True,
 ) -> dict[str, Any]:
-    """Everything that changes the numbers; part of the cache key."""
-    return {
+    """Everything that changes the numbers; part of the cache key.
+
+    ``orbital_character`` is named only when it is switched off, so that the settings of a
+    config that does not use the key are those of the results stored before the key existed.
+    """
+    out = {
         "method": method,
         "periodic": bool(periodic),
         "spin": spin,
         "electronic_temperature": float(electronic_temperature),
         "max_iterations": int(max_iterations),
     }
+    if not orbital_character:
+        out["orbital_character"] = False
+    return out
 
 
 def compute_tblite(cif: Path, options: dict[str, Any], timeout: float | None = None) -> dict[str, Any]:
