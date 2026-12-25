@@ -44,8 +44,8 @@ In both cases the applicability flags and reasons must be **identical**: they de
 quantiles only, not on any random number. A difference there means another QMOF table.
 Anything else is reported as ``different``, with the numbers.
 
-Status in this repository: written and tested on synthetic stand-ins; **not run on QMOF**, which
-was not available on the development machine (``docs/development/progress/P3-ML.md``).
+Run on 2026-12-25 with the QMOF table of the authors and scikit-learn 1.9.1 and 1.10.0: verdict
+``identical_trees`` with both (``docs/data/surrogate_reproduction_mof45.json``).
 """
 
 from __future__ import annotations
@@ -63,6 +63,7 @@ import import_mof45 as source
 import numpy as np
 import pandas as pd
 
+from mofsift.io.tables import EXACT_FLOATS
 from mofsift.predict import applicability
 from mofsift.predict.dataset import build_dataset
 from mofsift.predict.features import compute_features
@@ -112,8 +113,8 @@ def train_on_qmof(qmof: pd.DataFrame, *, n_jobs: int = 1) -> TrainingResult:
 
 def candidate_table(tree: source.SourceTree) -> pd.DataFrame:
     """The candidates as the study featurised them: catalogue joined with Zeo++, density from Zeo++."""
-    passed = pd.read_csv(io.StringIO(tree.read_text("data/catalogue/passed.csv")))
-    zeopp = pd.read_csv(io.StringIO(tree.read_text("data/catalogue/zeopp.csv")))
+    passed = pd.read_csv(io.StringIO(tree.read_text("data/catalogue/passed.csv")), **EXACT_FLOATS)
+    zeopp = pd.read_csv(io.StringIO(tree.read_text("data/catalogue/zeopp.csv")), **EXACT_FLOATS)
     table = passed.merge(zeopp, on="name", how="left")
     table["density"] = table["density_zeo"].fillna(table["density"])
     return table.set_index("name")
@@ -199,11 +200,13 @@ def predict_candidates(result: TrainingResult, candidates: pd.DataFrame) -> pd.D
 
 def reproduce(qmof_csv: Path, tree: source.SourceTree, *, n_jobs: int = 1) -> dict[str, Any]:
     """Train on the QMOF table, predict the candidates and compare with the archive of iteration 0."""
-    qmof = pd.read_csv(qmof_csv, low_memory=False)
+    qmof = pd.read_csv(qmof_csv, low_memory=False, **EXACT_FLOATS)
     result = train_on_qmof(qmof, n_jobs=n_jobs)
     candidates = candidate_table(tree)
     found = predict_candidates(result, candidates)
-    archived = pd.read_csv(io.StringIO(tree.read_text("data/al/iter0/predictions.csv"))).set_index("name")
+    archived = pd.read_csv(
+        io.StringIO(tree.read_text("data/al/iter0/predictions.csv")), **EXACT_FLOATS
+    ).set_index("name")
     info: Mapping[str, Any] = json.loads(tree.read_text("data/al/iter0/model_info.json"))
     comparison = compare(found.loc[archived.index], archived)
     data = result.card["training_data"]

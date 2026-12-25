@@ -1,0 +1,62 @@
+{
+  "analysis": "surrogate_reproduction_iter0",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "3cadf199ce85fffec705f60606786564fbcc5432",
+    "read_from": "git archive",
+    "files_match_commit": true
+  },
+  "qmof": {
+    "file_sha256": "9991b2d51d71a6cc4c97affd8ca36ac18d5b75554b4f3f1ac9ebb35bc9995f26",
+    "rows_read": 20372,
+    "rows_trained_on": 20372,
+    "rows_of_the_study": 20372,
+    "same_row_count": true
+  },
+  "scikit_learn": {
+    "here": "1.10.0",
+    "study": "1.9.1"
+  },
+  "applicability_bounds": {
+    "density": [
+      0.5750953870000001,
+      2.7653175736000004
+    ],
+    "PLD_A": [
+      0.7809875,
+      9.875527500000002
+    ],
+    "n_atoms": [
+      42.0,
+      250.0
+    ],
+    "metal_frac": [
+      0.0,
+      0.08108108108108109
+    ],
+    "C_per_atom": [
+      0.20689655172413793,
+      0.5116279069767442
+    ]
+  },
+  "comparison": {
+    "n_candidates": 131,
+    "max_abs_difference_mu_eV": 0.0,
+    "rms_difference_mu_eV": 0.0,
+    "max_abs_z": 0.0,
+    "rms_z": 0.0,
+    "max_relative_difference_sigma_tree": 0.0,
+    "max_abs_difference_sigma_seed_eV": 0.0,
+    "applicability_flags_identical": true,
+    "applicability_reasons_identical": true,
+    "n_flag_differences": 0,
+    "tolerances": {
+      "identical_trees_eV": 1e-09,
+      "max_z": 5.0,
+      "max_rms_z": 1.5,
+      "max_relative_sigma_tree": 0.15,
+      "z": "difference of mu divided by sqrt(2 / 1500) * archived sigma_tree"
+    },
+    "verdict": "identical_trees"
+  }
+}

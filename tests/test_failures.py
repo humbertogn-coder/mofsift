@@ -266,9 +266,12 @@ def test_interrupted(worker):
     err = _failure_of(worker('emit({"a": 1})\nos.kill(os.getpid(), signal.SIGTERM)\n'))
     assert err.category == "interrupted" and err.partial == {"a": 1}
     assert err.reason == "the calculation stopped (killed by signal SIGTERM)"
-    assert (
-        _failure_of(worker("os.kill(os.getpid(), signal.SIGINT)\ntime.sleep(5)\n")).category == "interrupted"
+    # A background job of a shell inherits "ignore SIGINT"; the worker is given the usual handler.
+    ctrl_c = (
+        "signal.signal(signal.SIGINT, signal.default_int_handler)\n"
+        "os.kill(os.getpid(), signal.SIGINT)\ntime.sleep(5)\n"
     )
+    assert _failure_of(worker(ctrl_c)).category == "interrupted"
 
 
 def test_unknown(worker):

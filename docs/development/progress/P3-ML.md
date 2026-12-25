@@ -12,11 +12,10 @@ writing one.
 | B. Models, model folders and cards, splits, metrics, conformal intervals, applicability | TESTED | synthetic data and hand-computed values. The preset `mofal_extra_trees` equals the study's training code on the same synthetic rows |
 | C. `mofsift train`, `predict`, `evaluate`, stage `predict` | TESTED | command-line tests; a joint run with `select` (`tests/test_predict_select.py`) |
 | D. Retrospective evaluation of the archived predictions | VALIDATED (computation), 36 selected labels | numbers in [uncertainty.md](../../uncertainty.md) |
-| E. Reproduction of the study's surrogate on QMOF | **BLOCKED** | needs the QMOF table (`MOFSIFT_QMOF_CSV`), which is not on the development machine; script and test exist, never run on the real table |
+| E. Reproduction of the study's surrogate on QMOF | VALIDATED | run on 2026-12-25 with the table of the authors: identical trees with scikit-learn 1.9.1 and 1.10.0; checked again with plain scikit-learn, largest difference 9e-16 eV |
 | F. Documentation | done | `machine-learning.md`, `uncertainty.md`, limitations, migration, changelog |
 
-No model has been trained on real data with mofsift. Interval coverage was measured on synthetic
-data only.
+At integration the preset was evaluated on the QMOF table (`docs/machine-learning.md`, "On the QMOF table").
 
 ## Numbers of part D
 
@@ -34,8 +33,3 @@ data only.
 
 One label per framework and four metals; the labelled frameworks were chosen, not sampled. A model
 folder holds a joblib file, which runs code when loaded. Not run: Windows, macOS.
-
-## Next
-
-Run `benchmarks/mof45/reproduce_surrogate.py` where the QMOF table is; only then can the
-statement "reproduces the study's surrogate" be made.

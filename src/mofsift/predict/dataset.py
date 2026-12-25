@@ -108,7 +108,7 @@ def read_table_file(path: str | Path, id_column: str = ID_COLUMN) -> pd.DataFram
         elif id_column == ID_COLUMN:
             table = read_table(path)
         else:
-            table = pd.read_csv(path, keep_default_na=False, na_values=[""], **EXACT_FLOATS)
+            table = pd.read_csv(path, keep_default_na=False, na_values=[""], low_memory=False, **EXACT_FLOATS)
             table.columns = [str(c).strip() for c in table.columns]
             if id_column not in table.columns:
                 raise DatasetError(

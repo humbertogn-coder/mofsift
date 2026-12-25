@@ -1,0 +1,996 @@
+{
+  "analysis": "evaluation_qmof",
+  "database": {
+    "doi": "10.6084/m9.figshare.13147324",
+    "licence": "CC BY 4.0",
+    "name": "QMOF Database"
+  },
+  "generated_by": "mofsift evaluate (command in docs/machine-learning.md)",
+  "group:primary_metal": {
+    "applicability": {
+      "inside": {
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        },
+        "mae": {
+          "ci_high": 0.5351,
+          "ci_low": 0.5194,
+          "value": 0.5272
+        },
+        "n": 13347,
+        "n_without": 0,
+        "pearson": {
+          "ci_high": 0.7841,
+          "ci_low": 0.7682,
+          "value": 0.7765
+        },
+        "r2": {
+          "ci_high": 0.6125,
+          "ci_low": 0.5886,
+          "value": 0.6011
+        },
+        "rmse": {
+          "ci_high": 0.7118,
+          "ci_low": 0.6904,
+          "value": 0.7009
+        },
+        "signed_error": {
+          "ci_high": -0.0316,
+          "ci_low": -0.0549,
+          "value": -0.043
+        },
+        "spearman": {
+          "ci_high": 0.7367,
+          "ci_low": 0.7182,
+          "value": 0.7275
+        }
+      },
+      "n_not_assessed": 0,
+      "outside": {
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        },
+        "mae": {
+          "ci_high": 0.6135,
+          "ci_low": 0.5896,
+          "value": 0.6018
+        },
+        "n": 7025,
+        "n_without": 0,
+        "pearson": {
+          "ci_high": 0.7513,
+          "ci_low": 0.7265,
+          "value": 0.7391
+        },
+        "r2": {
+          "ci_high": 0.5595,
+          "ci_low": 0.5211,
+          "value": 0.5406
+        },
+        "rmse": {
+          "ci_high": 0.8092,
+          "ci_low": 0.7772,
+          "value": 0.7937
+        },
+        "signed_error": {
+          "ci_high": 0.1057,
+          "ci_low": 0.0695,
+          "value": 0.0882
+        },
+        "spearman": {
+          "ci_high": 0.7412,
+          "ci_low": 0.7138,
+          "value": 0.7275
+        }
+      }
+    },
+    "baselines": {
+      "absolute_error_difference": {
+        "model_minus_mean_of_training_rows": {
+          "ci_high": -0.404,
+          "ci_low": -0.422,
+          "interval_excludes_zero": true,
+          "n": 20372,
+          "n_without": 0,
+          "value": -0.4131
+        },
+        "model_minus_ridge_of_training_rows": {
+          "ci_high": -0.2989,
+          "ci_low": -11.1066,
+          "interval_excludes_zero": true,
+          "n": 20372,
+          "n_without": 0,
+          "value": -4.939
+        }
+      },
+      "models": {
+        "mean_of_training_rows": {
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          },
+          "mae": {
+            "ci_high": 0.9749,
+            "ci_low": 0.9572,
+            "value": 0.966
+          },
+          "n": 20372,
+          "n_without": 0,
+          "pearson": {
+            "ci_high": -0.3127,
+            "ci_low": -0.3378,
+            "value": -0.3253
+          },
+          "r2": {
+            "ci_high": -0.0544,
+            "ci_low": -0.0587,
+            "value": -0.0565
+          },
+          "rmse": {
+            "ci_high": 1.1722,
+            "ci_low": 1.1534,
+            "value": 1.163
+          },
+          "signed_error": {
+            "ci_high": 0.011,
+            "ci_low": -0.0201,
+            "value": -0.0039
+          },
+          "spearman": {
+            "ci_high": -0.3278,
+            "ci_low": -0.352,
+            "value": -0.3401
+          }
+        },
+        "model": {
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          },
+          "mae": {
+            "ci_high": 0.5597,
+            "ci_low": 0.5463,
+            "value": 0.5529
+          },
+          "n": 20372,
+          "n_without": 0,
+          "pearson": {
+            "ci_high": 0.7678,
+            "ci_low": 0.7545,
+            "value": 0.761
+          },
+          "r2": {
+            "ci_high": 0.5893,
+            "ci_low": 0.5692,
+            "value": 0.579
+          },
+          "rmse": {
+            "ci_high": 0.7432,
+            "ci_low": 0.7249,
+            "value": 0.7342
+          },
+          "signed_error": {
+            "ci_high": 0.0121,
+            "ci_low": -0.0076,
+            "value": 0.0022
+          },
+          "spearman": {
+            "ci_high": 0.7439,
+            "ci_low": 0.7289,
+            "value": 0.7364
+          }
+        },
+        "ridge_of_training_rows": {
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          },
+          "mae": {
+            "ci_high": 11.6593,
+            "ci_low": 0.8515,
+            "value": 5.4919
+          },
+          "n": 20372,
+          "n_without": 0,
+          "pearson": {
+            "ci_high": 0.6515,
+            "ci_low": 0.0026,
+            "value": 0.0177
+          },
+          "r2": {
+            "ci_high": -0.0158,
+            "ci_low": -290825.5042,
+            "value": -118637.7702
+          },
+          "rmse": {
+            "ci_high": 608.6105,
+            "ci_low": 1.14,
+            "value": 389.7309
+          },
+          "signed_error": {
+            "ci_high": 10.8957,
+            "ci_low": 0.0809,
+            "value": 4.7225
+          },
+          "spearman": {
+            "ci_high": 0.6494,
+            "ci_low": 0.6315,
+            "value": 0.6406
+          }
+        }
+      },
+      "n": 20372
+    },
+    "coverage": {
+      "ci_high": 0.8259,
+      "ci_level": 0.95,
+      "ci_low": 0.8153,
+      "k": 16719,
+      "n": 20372,
+      "n_without": 0,
+      "nominal_level": 0.9,
+      "note": "Fraction of labels inside their interval, with an exact binomial interval. The nominal level holds only if these rows are exchangeable with the calibration rows.",
+      "value": 0.8207
+    },
+    "data": {
+      "content_sha256": "3b69ed15de4dd05f0d4b8c2d9fa9ff4428e4c33fc09a84072804d8431efc4630",
+      "file_sha256": "201a7c13592499728e04685c93fbdd7474202fda40397169e104b5919f6b5b26",
+      "n_incomplete_features": 0,
+      "n_labelled": 20372,
+      "n_labelled_with_features": 20372,
+      "n_rows": 20372,
+      "n_unlabelled": 0
+    },
+    "kind": "mofsift-evaluation",
+    "min_rows": 10,
+    "mode": "cross_validation",
+    "model": {
+      "applicability": "mofal_range",
+      "hyperparameters": {
+        "estimator": "sklearn.ensemble.ExtraTreesRegressor",
+        "imputer": "median",
+        "max_features": "sqrt",
+        "min_samples_leaf": 2,
+        "n_estimators": 300,
+        "n_members": 5,
+        "other_parameters": "scikit-learn defaults"
+      },
+      "kind": "extra_trees",
+      "preset": "mofal_extra_trees",
+      "seeds": [
+        42,
+        123,
+        456,
+        789,
+        2024
+      ]
+    },
+    "notes": [],
+    "overall": {
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      },
+      "mae": {
+        "ci_high": 0.5597,
+        "ci_low": 0.5463,
+        "value": 0.5529
+      },
+      "n": 20372,
+      "n_without": 0,
+      "pearson": {
+        "ci_high": 0.7678,
+        "ci_low": 0.7545,
+        "value": 0.761
+      },
+      "r2": {
+        "ci_high": 0.5893,
+        "ci_low": 0.5692,
+        "value": 0.579
+      },
+      "rmse": {
+        "ci_high": 0.7432,
+        "ci_low": 0.7249,
+        "value": 0.7342
+      },
+      "signed_error": {
+        "ci_high": 0.0121,
+        "ci_low": -0.0076,
+        "value": 0.0022
+      },
+      "spearman": {
+        "ci_high": 0.7439,
+        "ci_low": 0.7289,
+        "value": 0.7364
+      }
+    },
+    "schema_version": "1.0.0",
+    "split": {
+      "calibration_fraction": 0.2,
+      "calibration_method": "split_absolute",
+      "folds": [
+        {
+          "held_out": null,
+          "n_calibration": 3109,
+          "n_dropped_from_training": 0,
+          "n_test": 4829,
+          "n_train": 12434,
+          "name": "fold_1"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3298,
+          "n_dropped_from_training": 0,
+          "n_test": 3886,
+          "n_train": 13188,
+          "name": "fold_2"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3298,
+          "n_dropped_from_training": 0,
+          "n_test": 3886,
+          "n_train": 13188,
+          "name": "fold_3"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3298,
+          "n_dropped_from_training": 0,
+          "n_test": 3886,
+          "n_train": 13188,
+          "name": "fold_4"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3298,
+          "n_dropped_from_training": 0,
+          "n_test": 3885,
+          "n_train": 13189,
+          "name": "fold_5"
+        }
+      ],
+      "kept_together": [
+        "composition_group"
+      ],
+      "kind": "group:primary_metal",
+      "seed": 42
+    },
+    "spread": {
+      "note": "An observation on these rows: how the spreads of the ensemble relate to its absolute errors. Not a calibration of the spreads.",
+      "sigma_seed": {
+        "mean_absolute_error": 0.5529,
+        "mean_spread": 0.0284,
+        "n": 20372,
+        "n_without": 0,
+        "spearman_spread_vs_absolute_error": {
+          "ci_high": 0.2194,
+          "ci_low": 0.1929,
+          "value": 0.2062
+        },
+        "within": [
+          {
+            "ci_high": 0.0398,
+            "ci_low": 0.0346,
+            "k": 757,
+            "multiple": 1.0,
+            "n": 20372,
+            "value": 0.0372
+          },
+          {
+            "ci_high": 0.0769,
+            "ci_low": 0.0696,
+            "k": 1491,
+            "multiple": 2.0,
+            "n": 20372,
+            "value": 0.0732
+          }
+        ]
+      },
+      "sigma_tree": {
+        "mean_absolute_error": 0.5529,
+        "mean_spread": 0.5871,
+        "n": 20372,
+        "n_without": 0,
+        "spearman_spread_vs_absolute_error": {
+          "ci_high": 0.3441,
+          "ci_low": 0.3187,
+          "value": 0.3317
+        },
+        "within": [
+          {
+            "ci_high": 0.6278,
+            "ci_low": 0.6144,
+            "k": 12653,
+            "multiple": 1.0,
+            "n": 20372,
+            "value": 0.6211
+          },
+          {
+            "ci_high": 0.9167,
+            "ci_low": 0.9089,
+            "k": 18597,
+            "multiple": 2.0,
+            "n": 20372,
+            "value": 0.9129
+          }
+        ]
+      }
+    },
+    "statement": "These numbers describe the rows evaluated here and no others. They do not show how the model performs on structures of another kind than these rows (other metals, nets or linkers, another database, hypothetical frameworks).",
+    "target": {
+      "name": "gap_pbe",
+      "unit": "eV"
+    },
+    "thresholds": [
+      {
+        "fn": 1658,
+        "fp": 5,
+        "n": 20372,
+        "n_flagged": 21,
+        "n_negative": 18698,
+        "n_positive": 1674,
+        "n_without": 0,
+        "precision": {
+          "ci_high": 0.9178,
+          "ci_low": 0.5283,
+          "k": 16,
+          "n": 21,
+          "value": 0.7619
+        },
+        "recall": {
+          "ci_high": 0.0155,
+          "ci_low": 0.0055,
+          "k": 16,
+          "n": 1674,
+          "value": 0.0096
+        },
+        "specificity": {
+          "ci_high": 0.9999,
+          "ci_low": 0.9994,
+          "k": 18693,
+          "n": 18698,
+          "value": 0.9997
+        },
+        "threshold": 0.5,
+        "tn": 18693,
+        "tp": 16
+      },
+      {
+        "fn": 1462,
+        "fp": 1192,
+        "n": 20372,
+        "n_flagged": 4441,
+        "n_negative": 15661,
+        "n_positive": 4711,
+        "n_without": 0,
+        "precision": {
+          "ci_high": 0.7446,
+          "ci_low": 0.7183,
+          "k": 3249,
+          "n": 4441,
+          "value": 0.7316
+        },
+        "recall": {
+          "ci_high": 0.7029,
+          "ci_low": 0.6762,
+          "k": 3249,
+          "n": 4711,
+          "value": 0.6897
+        },
+        "specificity": {
+          "ci_high": 0.928,
+          "ci_low": 0.9196,
+          "k": 14469,
+          "n": 15661,
+          "value": 0.9239
+        },
+        "threshold": 1.0,
+        "tn": 14469,
+        "tp": 3249
+      }
+    ]
+  },
+  "random": {
+    "applicability": {
+      "inside": {
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        },
+        "mae": {
+          "ci_high": 0.4326,
+          "ci_low": 0.4193,
+          "value": 0.426
+        },
+        "n": 14141,
+        "n_without": 0,
+        "pearson": {
+          "ci_high": 0.8528,
+          "ci_low": 0.8403,
+          "value": 0.8468
+        },
+        "r2": {
+          "ci_high": 0.7244,
+          "ci_low": 0.7043,
+          "value": 0.7148
+        },
+        "rmse": {
+          "ci_high": 0.5965,
+          "ci_low": 0.5754,
+          "value": 0.5857
+        },
+        "signed_error": {
+          "ci_high": 0.0004,
+          "ci_low": -0.0185,
+          "value": -0.0092
+        },
+        "spearman": {
+          "ci_high": 0.8391,
+          "ci_low": 0.8258,
+          "value": 0.8327
+        }
+      },
+      "n_not_assessed": 0,
+      "outside": {
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        },
+        "mae": {
+          "ci_high": 0.4608,
+          "ci_low": 0.4403,
+          "value": 0.4501
+        },
+        "n": 6231,
+        "n_without": 0,
+        "pearson": {
+          "ci_high": 0.8735,
+          "ci_low": 0.8567,
+          "value": 0.8655
+        },
+        "r2": {
+          "ci_high": 0.7575,
+          "ci_low": 0.7305,
+          "value": 0.7447
+        },
+        "rmse": {
+          "ci_high": 0.6264,
+          "ci_low": 0.5946,
+          "value": 0.6096
+        },
+        "signed_error": {
+          "ci_high": 0.0206,
+          "ci_low": -0.0096,
+          "value": 0.0056
+        },
+        "spearman": {
+          "ci_high": 0.8644,
+          "ci_low": 0.8464,
+          "value": 0.8558
+        }
+      }
+    },
+    "baselines": {
+      "absolute_error_difference": {
+        "model_minus_mean_of_training_rows": {
+          "ci_high": -0.4956,
+          "ci_low": -0.5129,
+          "interval_excludes_zero": true,
+          "n": 20372,
+          "n_without": 0,
+          "value": -0.5043
+        },
+        "model_minus_ridge_of_training_rows": {
+          "ci_high": -0.1066,
+          "ci_low": -0.1148,
+          "interval_excludes_zero": true,
+          "n": 20372,
+          "n_without": 0,
+          "value": -0.1108
+        }
+      },
+      "models": {
+        "mean_of_training_rows": {
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          },
+          "mae": {
+            "ci_high": 0.9464,
+            "ci_low": 0.9292,
+            "value": 0.9377
+          },
+          "n": 20372,
+          "n_without": 0,
+          "pearson": {
+            "ci_high": -0.005,
+            "ci_low": -0.0318,
+            "value": -0.0182
+          },
+          "r2": {
+            "ci_high": -0.0001,
+            "ci_low": -0.0007,
+            "value": -0.0003
+          },
+          "rmse": {
+            "ci_high": 1.1413,
+            "ci_low": 1.1221,
+            "value": 1.1317
+          },
+          "signed_error": {
+            "ci_high": 0.0083,
+            "ci_low": -0.0221,
+            "value": -0.0064
+          },
+          "spearman": {
+            "ci_high": -0.0048,
+            "ci_low": -0.0314,
+            "value": -0.0179
+          }
+        },
+        "model": {
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          },
+          "mae": {
+            "ci_high": 0.4391,
+            "ci_low": 0.4281,
+            "value": 0.4334
+          },
+          "n": 20372,
+          "n_without": 0,
+          "pearson": {
+            "ci_high": 0.8581,
+            "ci_low": 0.8484,
+            "value": 0.8533
+          },
+          "r2": {
+            "ci_high": 0.7333,
+            "ci_low": 0.7173,
+            "value": 0.7252
+          },
+          "rmse": {
+            "ci_high": 0.602,
+            "ci_low": 0.5846,
+            "value": 0.5931
+          },
+          "signed_error": {
+            "ci_high": 0.0037,
+            "ci_low": -0.0126,
+            "value": -0.0047
+          },
+          "spearman": {
+            "ci_high": 0.8479,
+            "ci_low": 0.8372,
+            "value": 0.8427
+          }
+        },
+        "ridge_of_training_rows": {
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          },
+          "mae": {
+            "ci_high": 0.5507,
+            "ci_low": 0.538,
+            "value": 0.5442
+          },
+          "n": 20372,
+          "n_without": 0,
+          "pearson": {
+            "ci_high": 0.7842,
+            "ci_low": 0.7719,
+            "value": 0.7781
+          },
+          "r2": {
+            "ci_high": 0.6149,
+            "ci_low": 0.5959,
+            "value": 0.6054
+          },
+          "rmse": {
+            "ci_high": 0.7195,
+            "ci_low": 0.7019,
+            "value": 0.7108
+          },
+          "signed_error": {
+            "ci_high": 0.0068,
+            "ci_low": -0.0126,
+            "value": -0.0033
+          },
+          "spearman": {
+            "ci_high": 0.7803,
+            "ci_low": 0.7677,
+            "value": 0.7741
+          }
+        }
+      },
+      "n": 20372
+    },
+    "coverage": {
+      "ci_high": 0.9093,
+      "ci_level": 0.95,
+      "ci_low": 0.9012,
+      "k": 18442,
+      "n": 20372,
+      "n_without": 0,
+      "nominal_level": 0.9,
+      "note": "Fraction of labels inside their interval, with an exact binomial interval. The nominal level holds only if these rows are exchangeable with the calibration rows.",
+      "value": 0.9053
+    },
+    "data": {
+      "content_sha256": "3b69ed15de4dd05f0d4b8c2d9fa9ff4428e4c33fc09a84072804d8431efc4630",
+      "file_sha256": "201a7c13592499728e04685c93fbdd7474202fda40397169e104b5919f6b5b26",
+      "n_incomplete_features": 0,
+      "n_labelled": 20372,
+      "n_labelled_with_features": 20372,
+      "n_rows": 20372,
+      "n_unlabelled": 0
+    },
+    "kind": "mofsift-evaluation",
+    "min_rows": 10,
+    "mode": "cross_validation",
+    "model": {
+      "applicability": "mofal_range",
+      "hyperparameters": {
+        "estimator": "sklearn.ensemble.ExtraTreesRegressor",
+        "imputer": "median",
+        "max_features": "sqrt",
+        "min_samples_leaf": 2,
+        "n_estimators": 300,
+        "n_members": 5,
+        "other_parameters": "scikit-learn defaults"
+      },
+      "kind": "extra_trees",
+      "preset": "mofal_extra_trees",
+      "seeds": [
+        42,
+        123,
+        456,
+        789,
+        2024
+      ]
+    },
+    "notes": [],
+    "overall": {
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      },
+      "mae": {
+        "ci_high": 0.4391,
+        "ci_low": 0.4281,
+        "value": 0.4334
+      },
+      "n": 20372,
+      "n_without": 0,
+      "pearson": {
+        "ci_high": 0.8581,
+        "ci_low": 0.8484,
+        "value": 0.8533
+      },
+      "r2": {
+        "ci_high": 0.7333,
+        "ci_low": 0.7173,
+        "value": 0.7252
+      },
+      "rmse": {
+        "ci_high": 0.602,
+        "ci_low": 0.5846,
+        "value": 0.5931
+      },
+      "signed_error": {
+        "ci_high": 0.0037,
+        "ci_low": -0.0126,
+        "value": -0.0047
+      },
+      "spearman": {
+        "ci_high": 0.8479,
+        "ci_low": 0.8372,
+        "value": 0.8427
+      }
+    },
+    "schema_version": "1.0.0",
+    "split": {
+      "calibration_fraction": 0.2,
+      "calibration_method": "split_absolute",
+      "folds": [
+        {
+          "held_out": null,
+          "n_calibration": 3261,
+          "n_dropped_from_training": 0,
+          "n_test": 4075,
+          "n_train": 13036,
+          "name": "fold_1"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3260,
+          "n_dropped_from_training": 0,
+          "n_test": 4075,
+          "n_train": 13037,
+          "name": "fold_2"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3261,
+          "n_dropped_from_training": 0,
+          "n_test": 4074,
+          "n_train": 13037,
+          "name": "fold_3"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3260,
+          "n_dropped_from_training": 0,
+          "n_test": 4074,
+          "n_train": 13038,
+          "name": "fold_4"
+        },
+        {
+          "held_out": null,
+          "n_calibration": 3260,
+          "n_dropped_from_training": 0,
+          "n_test": 4074,
+          "n_train": 13038,
+          "name": "fold_5"
+        }
+      ],
+      "kept_together": [
+        "composition_group"
+      ],
+      "kind": "random",
+      "seed": 42
+    },
+    "spread": {
+      "note": "An observation on these rows: how the spreads of the ensemble relate to its absolute errors. Not a calibration of the spreads.",
+      "sigma_seed": {
+        "mean_absolute_error": 0.4334,
+        "mean_spread": 0.0231,
+        "n": 20372,
+        "n_without": 0,
+        "spearman_spread_vs_absolute_error": {
+          "ci_high": 0.3057,
+          "ci_low": 0.2796,
+          "value": 0.2929
+        },
+        "within": [
+          {
+            "ci_high": 0.0403,
+            "ci_low": 0.035,
+            "k": 765,
+            "multiple": 1.0,
+            "n": 20372,
+            "value": 0.0376
+          },
+          {
+            "ci_high": 0.0761,
+            "ci_low": 0.069,
+            "k": 1477,
+            "multiple": 2.0,
+            "n": 20372,
+            "value": 0.0725
+          }
+        ]
+      },
+      "sigma_tree": {
+        "mean_absolute_error": 0.4334,
+        "mean_spread": 0.4784,
+        "n": 20372,
+        "n_without": 0,
+        "spearman_spread_vs_absolute_error": {
+          "ci_high": 0.4361,
+          "ci_low": 0.4126,
+          "value": 0.4246
+        },
+        "within": [
+          {
+            "ci_high": 0.6528,
+            "ci_low": 0.6396,
+            "k": 13164,
+            "multiple": 1.0,
+            "n": 20372,
+            "value": 0.6462
+          },
+          {
+            "ci_high": 0.932,
+            "ci_low": 0.9249,
+            "k": 18916,
+            "multiple": 2.0,
+            "n": 20372,
+            "value": 0.9285
+          }
+        ]
+      }
+    },
+    "statement": "These numbers describe the rows evaluated here and no others. They do not show how the model performs on structures of another kind than these rows (other metals, nets or linkers, another database, hypothetical frameworks).",
+    "target": {
+      "name": "gap_pbe",
+      "unit": "eV"
+    },
+    "thresholds": [
+      {
+        "fn": 1521,
+        "fp": 30,
+        "n": 20372,
+        "n_flagged": 183,
+        "n_negative": 18698,
+        "n_positive": 1674,
+        "n_without": 0,
+        "precision": {
+          "ci_high": 0.8866,
+          "ci_low": 0.7743,
+          "k": 153,
+          "n": 183,
+          "value": 0.8361
+        },
+        "recall": {
+          "ci_high": 0.1062,
+          "ci_low": 0.078,
+          "k": 153,
+          "n": 1674,
+          "value": 0.0914
+        },
+        "specificity": {
+          "ci_high": 0.9989,
+          "ci_low": 0.9977,
+          "k": 18668,
+          "n": 18698,
+          "value": 0.9984
+        },
+        "threshold": 0.5,
+        "tn": 18668,
+        "tp": 153
+      },
+      {
+        "fn": 1335,
+        "fp": 702,
+        "n": 20372,
+        "n_flagged": 4078,
+        "n_negative": 15661,
+        "n_positive": 4711,
+        "n_without": 0,
+        "precision": {
+          "ci_high": 0.8393,
+          "ci_low": 0.8159,
+          "k": 3376,
+          "n": 4078,
+          "value": 0.8279
+        },
+        "recall": {
+          "ci_high": 0.7295,
+          "ci_low": 0.7035,
+          "k": 3376,
+          "n": 4711,
+          "value": 0.7166
+        },
+        "specificity": {
+          "ci_high": 0.9584,
+          "ci_low": 0.9518,
+          "k": 14959,
+          "n": 15661,
+          "value": 0.9552
+        },
+        "threshold": 1.0,
+        "tn": 14959,
+        "tp": 3376
+      }
+    ]
+  },
+  "schema_version": "1.0"
+}

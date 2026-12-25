@@ -29,11 +29,11 @@ STAGE_FILES: dict[str, str] = {
 }
 """File name of each stage's output table, in pipeline order."""
 
-EXACT_FLOATS: dict[str, Any] = (
-    {"float_precision": "round_trip"} if int(pd.__version__.split(".")[0]) < 3 else {}
-)
+_PANDAS_2 = int(pd.__version__.split(".")[0]) < 3
+EXACT_FLOATS: dict[str, Any] = {"float_precision": "round_trip"} if _PANDAS_2 else {}
 """For ``read_csv``: the default parser of pandas 2 changes the last digit of about half of all floats;
 pandas 3 reads them exactly (and drops the option later)."""
+
 _ALLOWED_TYPES = {"string", "Int64", "Float64", "boolean"}
 _COLUMN_TYPES: dict[str, str] = {}
 
@@ -98,6 +98,21 @@ def write_table(table: pd.DataFrame, path: str | Path) -> Path:
     return path
 
 
+def read_csv_exact(path: str | Path, dtypes: Mapping[str, str]) -> pd.DataFrame:
+    """A CSV with these dtypes, empty cell = missing, and every float as it was written."""
+    # pandas 2 ignores float_precision for its nullable floats, so they are read as plain ones first
+    nullable = [c for c, t in dtypes.items() if t == "Float64"] if _PANDAS_2 else []
+    table = pd.read_csv(
+        path,
+        dtype={**dtypes, **dict.fromkeys(nullable, "float64")},
+        keep_default_na=False,
+        na_values=[""],
+        encoding="utf-8",
+        **EXACT_FLOATS,
+    )
+    return table.astype(dict.fromkeys(nullable, "Float64")) if nullable else table
+
+
 def read_table(path: str | Path) -> pd.DataFrame:
     """Read a working table. Only empty cells are missing values."""
     path = Path(path)
@@ -112,14 +127,7 @@ def read_table(path: str | Path) -> pd.DataFrame:
     dtypes = {c: _COLUMN_TYPES[c] for c in header if c in _COLUMN_TYPES}
     dtypes[ID_COLUMN] = "string"
     try:
-        table = pd.read_csv(
-            path,
-            dtype=dtypes,
-            keep_default_na=False,
-            na_values=[""],
-            encoding="utf-8",
-            **EXACT_FLOATS,
-        )
+        table = read_csv_exact(path, dtypes)
     except (ValueError, TypeError, OverflowError, pd.errors.ParserError) as err:
         raise TableError(f"{path}: cannot read the table ({err})") from err
     table = table.set_index(ID_COLUMN)

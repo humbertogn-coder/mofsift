@@ -108,8 +108,9 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
 - `benchmarks/mof45/surrogate_evaluation.py`: the archived predictions of the reference study
   against its 36 accepted DFT labels, without retraining (`docs/uncertainty.md`, result in
   `docs/data/surrogate_evaluation_mof45.json`). `benchmarks/mof45/reproduce_surrogate.py`: the
-  study's surrogate trained again on the QMOF table and compared with the archive; it needs the
-  QMOF table and has not been run.
+  study's surrogate trained again on the QMOF table and compared with the archive; all 131
+  predictions are identical (`docs/data/surrogate_reproduction_mof45.json`). Evaluation of the preset on
+  20,372 QMOF rows: `docs/machine-learning.md`.
 - `examples/prediction/`: a script that writes synthetic tables and a training spec, for trying
   the commands without any data set.
 

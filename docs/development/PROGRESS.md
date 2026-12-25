@@ -20,7 +20,7 @@ against what. A task can be TESTED as software and unvalidated as science; the l
 | P2-ORB orbital character | P2 | TESTED | conventions of tblite on molecules; not against DFT | [progress/P2-RELAX.md](progress/P2-RELAX.md) |
 | P2-SA SBU families, linker strain | P2 | TESTED | families: 130 of 131 catalogue nodes; strain: not validated | [../score.md](../score.md) |
 | P3-FEAT feature preset | P1 | VALIDATED | code of the study, bit for bit | [progress/P3-ML.md](progress/P3-ML.md) |
-| P3-ML prediction | P1 | TESTED | synthetic data; reproduction on QMOF BLOCKED (table not available) | [progress/P3-ML.md](progress/P3-ML.md) |
+| P3-ML prediction | P1 | TESTED | the surrogate of iteration 0 reproduced on QMOF; hold-out error and coverage on QMOF | [progress/P3-ML.md](progress/P3-ML.md) |
 | P4-SEL selection | P1 | VALIDATED (replay) | the three batches of the study; no rule shown to beat random | [progress/P4-SEL.md](progress/P4-SEL.md) |
 | P4-COST cost records | P2 | TESTED | - | [progress/P4-SEL.md](progress/P4-SEL.md) |
 | P5-PREP VASP inputs | P2 | VALIDATED (inputs) | archived inputs of the study; never run with VASP | [progress/P5-DFT.md](progress/P5-DFT.md) |

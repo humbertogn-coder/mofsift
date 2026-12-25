@@ -248,9 +248,10 @@ python benchmarks/mof45/surrogate_evaluation.py --source MOF_3D_Generator --out 
 
 **Reproduction of the first model.** `reproduce_surrogate.py` trains the preset
 `mofal_extra_trees` on the QMOF table as the study did and compares its predictions for the 131
-candidates with the archive of iteration 0, with a tolerance stated in the script. It needs
-`qmof.csv` (QMOF Database, not redistributed; nothing is downloaded) and has **not been run**:
-the table was not available on the development machine.
+candidates with the archive of iteration 0. It needs `qmof.csv` (QMOF Database, not redistributed;
+nothing is downloaded). Run on 2026-12-25 with scikit-learn 1.9.1 (the version of the study) and 1.10.0:
+all 131 predictions, both spreads and the applicability flags are identical
+(`docs/data/surrogate_reproduction_mof45.json`).
 
 ```bash
 python benchmarks/mof45/reproduce_surrogate.py --qmof qmof.csv --source MOF_3D_Generator --out mof45

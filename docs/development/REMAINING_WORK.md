@@ -19,7 +19,6 @@ campaigns announced as experimental. The numbers 0.2 to 1.0 of the brief mark va
 
 ## Needs data that is not on the development machine
 
-- `qmof.csv`: `benchmarks/mof45/reproduce_surrogate.py`; a first model of mofsift on real data.
 - The Zenodo archive (10.5281/zenodo.25217915): the readers of OUTCAR and `vasprun.xml`; the 18 pool frameworks.
 - A working pair of mace-torch and PyTorch, and a MACE model.
 

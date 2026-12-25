@@ -140,9 +140,9 @@ Read this before using any number produced with mofsift.
 - The feature set `mofal_c` sees composition, density, cell volume and two pore diameters. It
   does not see connectivity, spin state, defects or solvent, and its per-cell counts depend on
   the choice of unit cell.
-- The preset `mofal_extra_trees` reproduces the method of the reference study, checked against
-  the study's code on stand-in data. The study's model has not been reproduced: its training
-  table was not available when the code was written.
+- The preset `mofal_extra_trees` reproduces the surrogate of the reference study exactly.
+  On held-out QMOF rows its mean absolute error was 0.43 eV, and it recognised 9 % of the gaps below
+  0.5 eV ([machine-learning.md](machine-learning.md#on-the-qmof-table)).
 - On the labels of the reference study the surrogate had a mean absolute error of about 0.4 eV,
   retraining with DFT labels changed that by less than 0.02 eV, and the mean DFT gap per metal
   of the labels known at the time was the better predictor

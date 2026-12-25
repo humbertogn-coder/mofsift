@@ -435,12 +435,44 @@ zinc rows, whose labels sit 2.2 eV higher by construction, to 2.09 eV) and the i
 longer cover. A random split would not have shown it. This is a property of the made-up data;
 what it illustrates is why a split has to match the use of the model.
 
+## On the QMOF table
+
+The only evaluation of a model trained by mofsift on real data (2026-12-25; QMOF, 20,372 PBE gaps;
+aggregates in `docs/data/evaluation_qmof.json`). Rows with the same reduced composition are on one side
+of every split; 20 % of the training rows are set apart to calibrate the interval.
+
+| Split (5 folds) | MAE (eV) | Mean of the training rows (eV) | Spearman | Gaps below 0.5 eV recognised | Coverage of the 90 % interval |
+|---|---|---|---|---|---|
+| random | 0.433 [0.428, 0.439] | 0.938 | 0.84 | 153 of 1,674 (9 %) | 90.5 % |
+| whole metals held out (`group:primary_metal`) | 0.553 [0.546, 0.560] | 0.966 | 0.74 | 16 of 1,674 (1 %) | **82.1 %** |
+
+Read it as follows:
+
+- For a metal the model has never seen the error is larger by a quarter. Hypothetical frameworks can be
+  further away still.
+- **It misses low gaps.** An average over trees does not reach the ends of the range. To look for low gaps,
+  rank by the prediction; do not cut at it.
+- **The interval keeps its promise only for rows like the calibration rows.** With whole metals held out the
+  90 % interval contained 82 % of the labels.
+- With the random split `sigma_tree` contained the error in 65 % of the rows and twice `sigma_tree` in 93 %;
+  `sigma_seed` in 4 %.
+- The ridge baseline is useless across metals (error 5.5 eV): a linear model extrapolates the element
+  fractions. It is left out of the table for that reason.
+
+```bash
+mofsift evaluate --table qmof_table.csv --target gap_pbe --unit eV --preset mofal_extra_trees \
+    --split random --folds 5 --calibration-fraction 0.2 --interval-level 0.9 --threshold 0.5 \
+    --group-column primary_metal --seed 42 --out evaluation.json
+```
+
+`qmof_table.csv` holds the QMOF columns under the names of mofsift, plus `primary_metal` and
+`composition_group` (the reduced formula).
+
 ## Limits
 
-- The preset reproduces the *method* of the reference study. The study's model itself is not
-  reproduced here: its training table (QMOF) was not available when this code was written, and
-  `benchmarks/mof45/reproduce_surrogate.py`, which trains on it and compares with the archived
-  predictions, has not been run on it.
+- The preset reproduces the study's surrogate exactly ([benchmarks.md](benchmarks.md)); its errors are
+  reproduced with it. On held-out QMOF rows it found 9 % of the gaps below 0.5 eV
+  ([below](#on-the-qmof-table)).
 - `mofal_c` describes a structure by composition and three geometric numbers. Two frameworks
   with the same formula, density and pore diameters get the same prediction whatever their
   connectivity, spin state or defects.

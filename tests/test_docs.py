@@ -274,3 +274,15 @@ def test_output_blocks_are_compared_line_by_line_in_order():
     )  # a whole line, not a part
     out_of_order = "generate: 2 row(s): 2 ok\n  [1/2] a: ok (… s)"
     assert missing_output_line(out_of_order, printed) == "  [1/2] a: ok (… s)"
+
+
+def test_the_numbers_of_the_qmof_evaluation_are_those_of_the_result_file():
+    import json
+
+    result = json.loads((DOCS / "data" / "evaluation_qmof.json").read_text(encoding="utf-8"))
+    page = (DOCS / "machine-learning.md").read_text(encoding="utf-8")
+    for split, name in (("random", "| random |"), ("group:primary_metal", "| whole metals held out")):
+        line = next(text for text in page.splitlines() if text.startswith(name))
+        mae, coverage = result[split]["overall"]["mae"], result[split]["coverage"]["value"]
+        assert f"{mae['value']:.3f} [{mae['ci_low']:.3f}, {mae['ci_high']:.3f}]" in line
+        assert f"{100 * coverage:.1f} %" in line
