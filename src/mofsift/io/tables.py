@@ -22,6 +22,7 @@ STAGE_FILES: dict[str, str] = {
     "qc": "02_qc.csv",
     "describe": "03_describe.csv",
     "score": "04_score.csv",
+    "predict": "04a_predict.csv",
     "filter": "05_filter.csv",
     "select": "06_select.csv",
 }

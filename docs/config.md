@@ -205,6 +205,19 @@ Optional rank-based summary of the score components. It is not a probability.
 | `score.aggregate.enabled` | true / false | `false` | Write the column score_aggregate. |
 | `score.aggregate.weights` | mapping of text to number | `{}` | Positive weight per component, e.g. {linker_sc: 1, precedent_linker: 1}. Only listed components count; precedent_node cannot be weighted. |
 
+## `predict`
+
+Prediction of a property with a trained surrogate model (optional stage, off by default).
+
+| Key | Accepts | Default | Meaning |
+|---|---|---|---|
+| `predict.enabled` | true / false | `false` | Run the predict stage between score and filter: it writes work/04a_predict.csv and the filters can then use the prediction columns. |
+| `predict.model` | path \| `null` | `null` | Folder of a model written by 'mofsift train' (model.joblib and model_card.json). Required when enabled. Loading a model file runs code: use only a model from a source you trust. |
+| `predict.on_missing_feature` | `skip` \| `fail` \| `impute` | `skip` | A row lacks a feature the model reads: skip = not predicted, with the reason; fail = the same with status failed; impute = replaced by the training median and recorded in prediction_imputed_features. |
+| `predict.interval_level` | number \| `null` (> 0, < 1) | `0.9` | Nominal coverage of the split conformal interval (prediction_lower, prediction_upper); null = no interval. Needs a model trained with a calibration set. |
+| `predict.applicability` | `auto` \| `none` \| `mofal_range` \| `zscore_distance` | `auto` | Applicability rule behind prediction_ood: auto = the first rule stored in the model card; none = not assessed; or a rule by name, which the model card must hold. |
+| `predict.on_version_mismatch` | `error` \| `warn` | `error` | The model was written with another scikit-learn version than the installed one: error = do not load it; warn = load it and report the difference. |
+
 ## `select`
 
 Optional stage after filter: choose a batch among the eligible rows under a strategy and constraints. No row is removed; the choice and its reason are columns. Off by default.

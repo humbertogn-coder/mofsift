@@ -71,6 +71,10 @@ a typo. `mofsift doctor config.yaml` and `mofsift run` report it before anything
 (`mofsift filter` itself looks at the table it is given, so if you entered the pipeline with your
 own table, its extra columns can be used in filters.)
 
+With the optional `predict` stage on (`predict.enabled: true`), the filters read
+`work/04a_predict.csv` instead of `work/04_score.csv` and can use the prediction columns
+([machine-learning.md](machine-learning.md)).
+
 ## The bundle
 
 ```

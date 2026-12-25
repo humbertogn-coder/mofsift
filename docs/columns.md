@@ -247,6 +247,34 @@ Guide: [score.md](score.md).
 | `score_status` | string |  | Whether at least one component was computed: ok, skipped or failed. |
 | `score_skip_reason` | string |  | Why, when the status is not ok. |
 
+## predict (optional)
+
+Guide: [machine-learning.md](machine-learning.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `prediction` | number |  | Value predicted by the surrogate model named in prediction_model: for an ensemble the mean of the member means. In the unit named in prediction_unit. A model output, not a calculation or a measurement. |
+| `prediction_unit` | string |  | Unit of the prediction, its spreads and its interval, from the model card. |
+| `prediction_target` | string |  | Name of the quantity the model was trained to predict, from the model card. |
+| `prediction_model` | string |  | Name of the model and the first 12 characters of the SHA-256 of its estimator file. |
+| `prediction_feature_set` | string |  | Feature set and version the model reads, as name@version. |
+| `prediction_input_structure` | string |  | Structure the input descriptors of the row describe: generated or relaxed (from descriptor_structure). Empty when the table does not say. |
+| `prediction_imputed_features` | string |  | Features that were missing and were replaced by the training median, separated by ; . Filled only with predict.on_missing_feature: impute. |
+| `prediction_uncertainty` | number |  | The spread a decision rule may use; what it is stands in prediction_uncertainty_kind. In the unit named in prediction_unit. Not a calibrated uncertainty. |
+| `prediction_uncertainty_kind` | string |  | What prediction_uncertainty is: tree_spread = prediction_sigma_tree. Empty when the model has no spread. |
+| `prediction_sigma_tree` | number |  | Standard deviation of the predictions of all trees of all ensemble members pooled; it mixes trees and seeds. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty. |
+| `prediction_sigma_seed` | number |  | Standard deviation of the mean predictions of the ensemble members, which differ by their seed. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty. |
+| `prediction_lower` | number |  | Lower bound of the split conformal interval. In the unit named in prediction_unit. Empty without a calibration that is large enough. Its coverage holds only for rows exchangeable with the calibration rows. |
+| `prediction_upper` | number |  | Upper bound of the split conformal interval. In the unit named in prediction_unit. |
+| `prediction_interval_level` | number |  | Nominal coverage of the interval (predict.interval_level), for rows exchangeable with the calibration rows. Not a probability for a single row. |
+| `prediction_interval_method` | string |  | How the interval was made: split_absolute (absolute residuals of a calibration set) or split_normalised (residuals divided by the tree spread). |
+| `prediction_ood` | boolean |  | The row lies outside the applicability domain fitted on the training rows of the model. A flag, never a rejection. Empty when no rule was applied or the rule could not be assessed. |
+| `prediction_ood_reason` | string |  | Rule and the descriptors that put the row outside the domain (mofal_range: density&lt;0.58;...), or why the flag could not be assessed. |
+| `prediction_reliability` | string |  | Category from status, applicability and interval, first that applies: not_predicted, imputed_inputs, out_of_domain, domain_not_assessed, in_domain_no_interval, in_domain_with_interval. Says what is known about the row, not how accurate the prediction is. |
+| `prediction_reliability_reason` | string |  | What prediction_reliability rests on. |
+| `predict_status` | string |  | Whether the row was predicted: ok, skipped or failed. |
+| `predict_skip_reason` | string |  | Why, when the status is not ok. |
+
 ## filter
 
 Guide: [export.md](export.md).

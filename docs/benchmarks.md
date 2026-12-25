@@ -229,6 +229,33 @@ electrons that quantity is not a band gap (see [limitations.md](limitations.md))
 audit of mofsift found that it is decided by occupation differences of about 1e-5. That is why the
 benchmark keeps the shell classes apart and takes the column names as arguments.
 
+## The surrogate of the study
+
+Two more scripts use the archive of the surrogate models (`data/al/iter0` to `iter3` of the
+reference, read at commit `3cadf19`, which holds the training labels of each model).
+
+**Archived predictions against the DFT labels.** `surrogate_evaluation.py` compares the archived
+predictions of the four models with the 36 accepted gaps of the manifest: errors on labels a
+model was not trained with, the frozen first model against the retrained ones on the same rows,
+spreads against errors, the applicability flag, and trivial baselines. Nothing is trained. The
+tables and what they do and do not show are on
+[uncertainty.md](uncertainty.md#what-the-archived-predictions-of-the-reference-study-show); the
+result file is `docs/data/surrogate_evaluation_mof45.json`.
+
+```bash
+python benchmarks/mof45/surrogate_evaluation.py --source MOF_3D_Generator --out mof45
+```
+
+**Reproduction of the first model.** `reproduce_surrogate.py` trains the preset
+`mofal_extra_trees` on the QMOF table as the study did and compares its predictions for the 131
+candidates with the archive of iteration 0, with a tolerance stated in the script. It needs
+`qmof.csv` (QMOF Database, not redistributed; nothing is downloaded) and has **not been run**:
+the table was not available on the development machine.
+
+```bash
+python benchmarks/mof45/reproduce_surrogate.py --qmof qmof.csv --source MOF_3D_Generator --out mof45
+```
+
 ## Licence and citation
 
 The licence file of the reference repository puts its code under MIT (copyright 2026 C. H.

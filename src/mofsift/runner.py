@@ -29,23 +29,38 @@ from mofsift.describe.xtb import table_notices as xtb_table_notices
 from mofsift.filters import FilterError
 from mofsift.io.tables import TableError, read_table, sha256_file, stage_table_path, write_table
 from mofsift.plan import plan_stages
+from mofsift.predict import stage as predict_stage
 from mofsift.select.stage import SelectError
 from mofsift.stages import status_counts
 
 IMPLEMENTED = ("generate", "qc", "describe", "score", "filter", "export")
 """Stages that this version can run, in order."""
 TABLE_STAGES = ("generate", "qc", "describe", "score", "filter")
-"""The stages that write a working table, in order: each one reads the table before it."""
+"""The stages that always write a working table, in order: each one reads the table before it."""
 RUN_LOG = "run.log"
 _STAGE_SECTIONS: dict[str, str] = {
     "generate": "'seed' or 'generate'",
     "qc": "'qc'",
     "describe": "'describe' (or tools.zeopp)",
     "score": "'score'",
+    "predict": "'predict'",
     "filter": "'filter'",
     "select": "'select'",
 }
 """The part of the config each stage reads, as it is named in a warning."""
+
+
+def table_stages(cfg: Config) -> tuple[str, ...]:
+    """The stages that write a working table under ``cfg``, in order.
+
+    ``predict`` stands between score and filter, and ``select`` after filter, when they are on.
+    """
+    stages = list(TABLE_STAGES)
+    if cfg.predict.enabled:
+        stages.insert(stages.index(score.STAGE) + 1, predict_stage.STAGE)
+    if cfg.select.enabled:
+        stages.append(selection.STAGE)
+    return tuple(stages)
 
 
 class RunnerError(RuntimeError):
@@ -58,11 +73,6 @@ class InvalidFilterError(RunnerError):
 
 class InvalidSelectionError(RunnerError):
     """The select section names a column or a row the table does not have."""
-
-
-def table_stages(cfg: Config) -> tuple[str, ...]:
-    """The stages that write a working table under ``cfg``: with ``select`` when it is enabled."""
-    return (*TABLE_STAGES, selection.STAGE) if cfg.select.enabled else TABLE_STAGES
 
 
 def stage_config_hash(cfg: Config, stage: str) -> str:
@@ -408,12 +418,61 @@ def run_score(run: Run) -> StageOutcome:
     return outcome
 
 
-def run_filter(run: Run) -> StageOutcome:
-    """Mark the rows that satisfy the filters of the config. No row is removed."""
+def run_predict(run: Run, *, loaded: Any = None) -> StageOutcome:
+    """Add the predictions of the model of the config to the score table (``predict.enabled``)."""
     source = stage_table_path(run.workdir, score.STAGE)
+    if not run.cfg.predict.enabled:
+        raise RunnerError(
+            "predict is disabled in the config; set predict.enabled: true and predict.model to use it"
+        )
     if not source.exists():
         raise RunnerError(
             f"{source} does not exist; run 'mofsift score {run.config_path}' first "
+            "(or 'mofsift run' for all stages)"
+        )
+    try:
+        result = predict_stage.run(
+            read_table(source), run.cfg, run.workdir, config_dir=run.config_dir, loaded=loaded
+        )
+    except predict_stage.PredictStageError as err:
+        raise RunnerError(str(err)) from err
+    except (TableError, ValueError) as err:
+        raise RunnerError(f"{source}: {err}") from err
+    path = write_table(result.table, stage_table_path(run.workdir, predict_stage.STAGE))
+    outcome = StageOutcome(
+        stage=predict_stage.STAGE,
+        table=result.table,
+        path=path,
+        counts=status_counts(result.table, predict_stage.STAGE),
+        notes=result.notes,
+        details={**result.details, "input_sha256": sha256_file(source)},
+    )
+    libraries = result.details["model"]["libraries"]  # what wrote the model, and what applied it
+    tools = {"scikit-learn": _version("scikit-learn"), "numpy": _version("numpy")}
+    outcome.details["model"]["applied_with"] = dict(tools)
+    _write_meta(run, outcome, tools if libraries.get("scikit-learn") else {})
+    model = result.details["model"]
+    log_event(
+        run,
+        f"predict: {len(result.table)} rows, {_counts_text(outcome.counts)}; model {model['label']} "
+        f"({model['target']}, {model['unit']}); {result.details['out_of_domain']} out of domain",
+    )
+    for note in result.notes:
+        log_event(run, f"predict: note: {note}")
+    return outcome
+
+
+def run_filter(run: Run) -> StageOutcome:
+    """Mark the rows that satisfy the filters of the config. No row is removed.
+
+    The filters read the predict table when ``predict.enabled`` is true (so that they can use
+    the prediction columns) and the score table otherwise.
+    """
+    before = predict_stage.STAGE if run.cfg.predict.enabled else score.STAGE
+    source = stage_table_path(run.workdir, before)
+    if not source.exists():
+        raise RunnerError(
+            f"{source} does not exist; run 'mofsift {before} {run.config_path}' first "
             "(or 'mofsift run' for all stages)"
         )
     try:
@@ -574,7 +633,8 @@ def chain_warnings(run: Run, metas: dict[str, dict[str, Any]]) -> list[str]:
                     "and the stages after it again"
                 )
         previous = table
-    return warnings
+    changed_model = predict_stage.model_warning(run.cfg, run.config_dir, metas.get(predict_stage.STAGE))
+    return [*warnings, changed_model] if changed_model else warnings
 
 
 def _stays_inside(relative: str) -> bool:

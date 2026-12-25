@@ -114,11 +114,20 @@ score:                       # synthetic-accessibility components, reported sepa
     enabled: false
     weights: {}              # for example {linker_sc: 1, precedent_linker: 1}
 
+# predict:                   # optional: predictions of a trained surrogate model (docs/machine-learning.md)
+#   enabled: true            # default false; true writes work/04a_predict.csv between score and filter
+#   model: models/my_model   # folder written by 'mofsift train'; loading it runs code: trusted sources only
+#   on_missing_feature: skip # a row lacks an input of the model: skip | fail | impute (training median)
+#   interval_level: 0.9      # nominal coverage of the conformal interval; null = no interval
+#   applicability: auto      # rule behind prediction_ood: auto | none | mofal_range | zscore_distance
+#   on_version_mismatch: error   # model written with another scikit-learn version: error | warn
+
 filter:                      # a row is exported when every filter is true for it;
   - "qc_pass == True"        # rejected rows stay in work/05_filter.csv with the reason
   # - "xtb_gap < 1.5 and xtb_unpaired_electrons == 0"
   # - "topology in ['pcu', 'dia']"
   # - "lcd != None"          # == None / != None test for a value that was not computed
+  # - "prediction < 1.0 and prediction_ood == False"   # needs predict.enabled: true
 
 # select:                    # optional: choose a batch among the rows that passed the filters
 #   enabled: true            # (docs/candidate-selection.md); no row is removed, the choice is a column

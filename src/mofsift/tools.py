@@ -218,7 +218,7 @@ def default_tools(cfg: ToolsConfig | None = None) -> list[Tool]:
             "sklearn",
             "scikit-learn",
             "ml",
-            "surrogate (deferred)",
+            "predict, train, evaluate",
             "pip install 'mofsift[ml]'",
         ),
         PythonTool(
