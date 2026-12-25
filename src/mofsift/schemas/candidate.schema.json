@@ -869,6 +869,155 @@
         "null"
       ]
     },
+    "predict_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "predict_status": {
+      "description": "Whether the row was predicted: ok, skipped or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
+    "prediction": {
+      "description": "Value predicted by the surrogate model named in prediction_model: for an ensemble the mean of the member means. In the unit named in prediction_unit. A model output, not a calculation or a measurement.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_feature_set": {
+      "description": "Feature set and version the model reads, as name@version.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_imputed_features": {
+      "description": "Features that were missing and were replaced by the training median, separated by ; . Filled only with predict.on_missing_feature: impute.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_input_structure": {
+      "description": "Structure the input descriptors of the row describe: generated or relaxed (from descriptor_structure). Empty when the table does not say.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_interval_level": {
+      "description": "Nominal coverage of the interval (predict.interval_level), for rows exchangeable with the calibration rows. Not a probability for a single row.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_interval_method": {
+      "description": "How the interval was made: split_absolute (absolute residuals of a calibration set) or split_normalised (residuals divided by the tree spread).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_lower": {
+      "description": "Lower bound of the split conformal interval. In the unit named in prediction_unit. Empty without a calibration that is large enough. Its coverage holds only for rows exchangeable with the calibration rows.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_model": {
+      "description": "Name of the model and the first 12 characters of the SHA-256 of its estimator file.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_ood": {
+      "description": "The row lies outside the applicability domain fitted on the training rows of the model. A flag, never a rejection. Empty when no rule was applied or the rule could not be assessed.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "prediction_ood_reason": {
+      "description": "Rule and the descriptors that put the row outside the domain (mofal_range: density<0.58;...), or why the flag could not be assessed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_reliability": {
+      "description": "Category from status, applicability and interval, first that applies: not_predicted, imputed_inputs, out_of_domain, domain_not_assessed, in_domain_no_interval, in_domain_with_interval. Says what is known about the row, not how accurate the prediction is.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_reliability_reason": {
+      "description": "What prediction_reliability rests on.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_sigma_seed": {
+      "description": "Standard deviation of the mean predictions of the ensemble members, which differ by their seed. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_sigma_tree": {
+      "description": "Standard deviation of the predictions of all trees of all ensemble members pooled; it mixes trees and seeds. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_target": {
+      "description": "Name of the quantity the model was trained to predict, from the model card.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_uncertainty": {
+      "description": "The spread a decision rule may use; what it is stands in prediction_uncertainty_kind. In the unit named in prediction_unit. Not a calibrated uncertainty.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prediction_uncertainty_kind": {
+      "description": "What prediction_uncertainty is: tree_spread = prediction_sigma_tree. Empty when the model has no spread.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_unit": {
+      "description": "Unit of the prediction, its spreads and its interval, from the model card.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prediction_upper": {
+      "description": "Upper bound of the split conformal interval. In the unit named in prediction_unit.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "primary_metal": {
       "description": "Most abundant metal (ties: alphabetical).",
       "type": [
@@ -1188,6 +1337,92 @@
         "skipped",
         "failed",
         null
+      ]
+    },
+    "select_batch": {
+      "description": "Label of the batch (select.batch), for the rows in it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_batch_position": {
+      "description": "Order in which the rows of the batch were taken: forced rows first, then by rank under the constraints. Empty for rows outside the batch.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "select_cost": {
+      "description": "Cost of computing the row, from the source named in select.cost, in the unit of select_cost_unit. Empty when the source has no value for the row.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "select_cost_unit": {
+      "description": "Unit of select_cost (select.cost.unit).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_eligible": {
+      "description": "The row could be chosen: it passed the filters (unless select.require_filter_pass is false) and every condition of select.eligible.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "select_rank": {
+      "description": "Position of the row among the eligible rows that have a score, 1 for the best. Ties are broken by select.tie_break and then by the record ID.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "select_reason": {
+      "description": "Why the row is in the batch (its rank, or forced) or is not: not eligible and the condition, a missing value and the column, a cap that was reached and which, the budget, or the batch was full.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_score": {
+      "description": "Score of the strategy for the row, in the unit of the columns it is computed from. Whether smaller or larger is better depends on the strategy (docs/candidate-selection.md). Empty for a row that is not eligible or lacks a value the strategy needs.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "select_selected": {
+      "description": "The row is in the batch. false for a row that was considered and not chosen, and for a row that was not eligible; empty when the selection did not run.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "select_skip_reason": {
+      "description": "Why, when the status is not ok.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "select_status": {
+      "description": "Whether the row took part in the selection: ok (ranked or forced), skipped (not eligible, or a value the strategy needs is missing) or failed.",
+      "enum": [
+        "ok",
+        "skipped",
+        "failed",
+        null
+      ]
+    },
+    "select_strategy": {
+      "description": "The strategy that produced the score (select.strategy).",
+      "type": [
+        "string",
+        "null"
       ]
     },
     "source": {

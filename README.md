@@ -40,7 +40,10 @@ two minutes of computing. All the documentation: [docs/](docs/README.md).
 - The optional pre-relaxation is a **screen** with a machine-learned potential. A framework that
   keeps its shape in it is not thereby stable.
 - A low band gap is **not** electrical conductivity.
-- xTB band gaps are **proxies**, and they have not been validated against DFT here. For cells with
+- xTB band gaps are **proxies**. On the 45-framework reference set, `xtb_gap` of frameworks with
+  unpaired electrons did not order them by their DFT gap better than chance, and its error was
+  larger than that of a constant ([docs/benchmarks.md](docs/benchmarks.md)); only eight closed-shell
+  labels, of one node, could be tested. For cells with
   unpaired electrons the legacy column `xtb_gap` is not a gap at all: use the columns that say
   which levels they separate ([docs/electronic-descriptors.md](docs/electronic-descriptors.md)).
   `high_spin` and `low_spin` fix a number of unpaired electrons; they are not magnetic states.
@@ -158,6 +161,16 @@ share the candidate's topology, metal, linker, and metal-linker pair. None is a 
 How well each one separates synthesised from hypothetical MOFs is measured and reported in
 [docs/score-validation.md](docs/score-validation.md); details in [docs/score.md](docs/score.md).
 
+### Prediction (optional)
+
+`mofsift train` fits a surrogate model to a labelled table you provide and writes it with a model
+card; with `predict.enabled: true` its predictions become columns of the run (`prediction`, two
+ensemble spreads, a conformal interval, an applicability flag) that filters can use;
+`mofsift evaluate` compares predictions with labels. Needs `pip install "mofsift[ml]"`. mofsift
+ships no trained model, a spread is not a calibrated uncertainty, and a model file runs code when
+it is loaded: [docs/machine-learning.md](docs/machine-learning.md),
+[docs/uncertainty.md](docs/uncertainty.md).
+
 ### Filters, bundles, merging
 
 ```yaml
@@ -249,7 +262,7 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 | 8 | Optional pre-relaxation with a machine-learned potential (CHGNet) | done |
 | 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | on `dev/platform` |
 | 10 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
-| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | import and CHGNet analysis on `dev/platform`; xTB benchmark prepared, not run |
+| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | import, CHGNet analysis and xTB benchmark on `dev/platform` |
 | 12 | Prediction, candidate selection, DFT preparation and parsing, campaigns | planned ([docs/development/IMPLEMENTATION_PLAN.md](docs/development/IMPLEMENTATION_PLAN.md)) |
 
 ## Development

@@ -1,0 +1,3538 @@
+{
+  "schema_version": "1.0",
+  "analysis": "surrogate_evaluation_mof45",
+  "generated_by": "benchmarks/mof45/surrogate_evaluation.py",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "3cadf199ce85fffec705f60606786564fbcc5432",
+    "read_from": "git archive",
+    "files_match_commit": true
+  },
+  "labels_from": {
+    "file": "benchmarks/mof45/manifest.json",
+    "source_commit_of_the_manifest": "5c27865be4b548d89ea48546e67f584bdf86c728"
+  },
+  "attribution": {
+    "title": "Active learning for low-band-gap 3D metal-organic frameworks (code and data)",
+    "authors": [
+      "C. H. Guerrero Navarro",
+      "Maryam Ghotbi",
+      "Perla B. Balbuena"
+    ],
+    "citation_request": "If you use this code or data, please cite the article and this repository.",
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "licence_of_data": "CC-BY-4.0"
+  },
+  "files": [
+    {
+      "path": "data/al/iter0/predictions.csv",
+      "sha256": "57cba1baf9d25eb981c24fccdd620cf3a8360d88ba12dc7db6b710da67671d16"
+    },
+    {
+      "path": "data/al/iter1/predictions.csv",
+      "sha256": "5ef71e83c8dbb8acdddd7c5c50ec5ed8d2c4b3bfd9eaad2c035ca4d22932cdc5"
+    },
+    {
+      "path": "data/al/iter1/training_labels.csv",
+      "sha256": "f55dc522ae116b0b046223b0dcf4c5fead355c67d1e1312b9af6c15628819284"
+    },
+    {
+      "path": "data/al/iter2/predictions.csv",
+      "sha256": "7cb789fc0c64a647d5eeaf8d31fbe854ea83087b68f1fe6928f7b0caaf7d7bb1"
+    },
+    {
+      "path": "data/al/iter2/training_labels.csv",
+      "sha256": "480dfe6f0d59dd46bd09ab33825b28c5d07d2ea70ccf37fabfc0792f18df7d70"
+    },
+    {
+      "path": "data/al/iter3/predictions.csv",
+      "sha256": "d31824cd0e6f97e91bdb9b5cd10ae57c48804f5eaa8e5d5894719eec6797bd64"
+    },
+    {
+      "path": "data/al/iter3/training_labels.csv",
+      "sha256": "7e2e2b894fccbbba3e6312fe2380df6483f12875aef59658ea88ddadf73bd272"
+    },
+    {
+      "path": "data/al/pool_completion/predictions_before_dft.csv",
+      "sha256": "c57f533ca5a5c43cb54a8d96f613283c4346379fd6fb179458d51ee5c66b70a7"
+    }
+  ],
+  "settings": {
+    "min_rows": 10,
+    "n_resamples": 2000,
+    "seed": 0,
+    "ci_level": 0.95,
+    "interval": "percentile bootstrap over labels; exact binomial for proportions",
+    "low_gap_thresholds_eV": [
+      0.5,
+      1.0
+    ],
+    "near_zero_gap_eV": 0.1,
+    "unit": "eV",
+    "error": "predicted minus label"
+  },
+  "counts": {
+    "candidates_with_a_prediction": 131,
+    "accepted_labels": 36,
+    "labels_from_a_spin_sibling_run": 13,
+    "labels_by_metal": {
+      "Co": 12,
+      "Cu": 7,
+      "Fe": 9,
+      "Zn": 8
+    },
+    "nets_among_the_labels": 3,
+    "linkers_among_the_labels": 8,
+    "labels_below_0.1_eV": 7,
+    "training_labels_per_model": {
+      "iter0": 0,
+      "iter1": 6,
+      "iter2": 11,
+      "iter3": 18
+    },
+    "labels_not_in_training_per_model": {
+      "iter0": 36,
+      "iter1": 30,
+      "iter2": 25,
+      "iter3": 18
+    },
+    "labels_flagged_out_of_domain": 19,
+    "applicability_flags_equal_in_all_models": true
+  },
+  "models": {
+    "iter0": {
+      "n_training_labels": 0,
+      "n_labels_not_in_training": 36,
+      "not_in_training": {
+        "n": 36,
+        "n_without": 0,
+        "mae": {
+          "value": 0.4169,
+          "ci_low": 0.3121,
+          "ci_high": 0.5322
+        },
+        "rmse": {
+          "value": 0.5402,
+          "ci_low": 0.4159,
+          "ci_high": 0.6577
+        },
+        "signed_error": {
+          "value": -0.1004,
+          "ci_low": -0.2805,
+          "ci_high": 0.0637
+        },
+        "r2": {
+          "value": 0.7642,
+          "ci_low": 0.6757,
+          "ci_high": 0.8115
+        },
+        "pearson": {
+          "value": 0.9482,
+          "ci_low": 0.9006,
+          "ci_high": 0.969
+        },
+        "spearman": {
+          "value": 0.5781,
+          "ci_low": 0.2551,
+          "ci_high": 0.801
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "all_labels": {
+        "n_in_training_of_this_model": 0,
+        "n": 36,
+        "n_without": 0,
+        "mae": {
+          "value": 0.4169,
+          "ci_low": 0.3121,
+          "ci_high": 0.5322
+        },
+        "rmse": {
+          "value": 0.5402,
+          "ci_low": 0.4159,
+          "ci_high": 0.6577
+        },
+        "signed_error": {
+          "value": -0.1004,
+          "ci_low": -0.2805,
+          "ci_high": 0.0637
+        },
+        "r2": {
+          "value": 0.7642,
+          "ci_low": 0.6757,
+          "ci_high": 0.8115
+        },
+        "pearson": {
+          "value": 0.9482,
+          "ci_low": 0.9006,
+          "ci_high": 0.969
+        },
+        "spearman": {
+          "value": 0.5781,
+          "ci_low": 0.2551,
+          "ci_high": 0.801
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "low_gap": [
+        {
+          "threshold": 0.5,
+          "n": 36,
+          "n_without": 0,
+          "n_positive": 15,
+          "n_negative": 21,
+          "n_flagged": 9,
+          "tp": 4,
+          "fp": 5,
+          "fn": 11,
+          "tn": 16,
+          "recall": {
+            "k": 4,
+            "n": 15,
+            "value": 0.2667,
+            "ci_low": 0.0779,
+            "ci_high": 0.551
+          },
+          "precision": {
+            "k": 4,
+            "n": 9,
+            "value": 0.4444,
+            "ci_low": 0.137,
+            "ci_high": 0.788
+          },
+          "specificity": {
+            "k": 16,
+            "n": 21,
+            "value": 0.7619,
+            "ci_low": 0.5283,
+            "ci_high": 0.9178
+          }
+        },
+        {
+          "threshold": 1.0,
+          "n": 36,
+          "n_without": 0,
+          "n_positive": 28,
+          "n_negative": 8,
+          "n_flagged": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "recall": {
+            "k": 28,
+            "n": 28,
+            "value": 1.0,
+            "ci_low": 0.8766,
+            "ci_high": 1.0
+          },
+          "precision": {
+            "k": 28,
+            "n": 28,
+            "value": 1.0,
+            "ci_low": 0.8766,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "k": 8,
+            "n": 8,
+            "value": 1.0,
+            "ci_low": 0.6306,
+            "ci_high": 1.0
+          }
+        }
+      ],
+      "spread": {
+        "sigma_tree": {
+          "n": 36,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.3071,
+            "ci_low": -0.0297,
+            "ci_high": 0.6106
+          },
+          "mean_spread": 0.4715,
+          "mean_absolute_error": 0.4169,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 21,
+              "n": 36,
+              "value": 0.5833,
+              "ci_low": 0.4076,
+              "ci_high": 0.7449
+            },
+            {
+              "multiple": 2.0,
+              "k": 33,
+              "n": 36,
+              "value": 0.9167,
+              "ci_low": 0.7753,
+              "ci_high": 0.9825
+            }
+          ]
+        },
+        "sigma_seed": {
+          "n": 36,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.4005,
+            "ci_low": 0.0547,
+            "ci_high": 0.6582
+          },
+          "mean_spread": 0.0209,
+          "mean_absolute_error": 0.4169,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 1,
+              "n": 36,
+              "value": 0.0278,
+              "ci_low": 0.0007,
+              "ci_high": 0.1453
+            },
+            {
+              "multiple": 2.0,
+              "k": 4,
+              "n": 36,
+              "value": 0.1111,
+              "ci_low": 0.0311,
+              "ci_high": 0.2606
+            }
+          ]
+        }
+      },
+      "applicability": {
+        "n_flagged_among_all_candidates": 89,
+        "n_candidates": 131,
+        "inside": {
+          "n": 17,
+          "n_without": 0,
+          "mae": {
+            "value": 0.336,
+            "ci_low": 0.2198,
+            "ci_high": 0.4526
+          },
+          "rmse": {
+            "value": 0.4191,
+            "ci_low": 0.2962,
+            "ci_high": 0.5304
+          },
+          "signed_error": {
+            "value": -0.0692,
+            "ci_low": -0.2605,
+            "ci_high": 0.1267
+          },
+          "r2": {
+            "value": 0.8234,
+            "ci_low": -0.1505,
+            "ci_high": 0.865
+          },
+          "pearson": {
+            "value": 0.9549,
+            "ci_low": 0.0401,
+            "ci_high": 0.9849
+          },
+          "spearman": {
+            "value": 0.3725,
+            "ci_low": -0.1736,
+            "ci_high": 0.8069
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "outside": {
+          "n": 19,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4892,
+            "ci_low": 0.3133,
+            "ci_high": 0.6752
+          },
+          "rmse": {
+            "value": 0.6292,
+            "ci_low": 0.4273,
+            "ci_high": 0.7995
+          },
+          "signed_error": {
+            "value": -0.1283,
+            "ci_low": -0.4115,
+            "ci_high": 0.1405
+          },
+          "r2": {
+            "value": 0.7186,
+            "ci_low": 0.5686,
+            "ci_high": 0.7877
+          },
+          "pearson": {
+            "value": 0.9536,
+            "ci_low": 0.8908,
+            "ci_high": 0.9793
+          },
+          "spearman": {
+            "value": 0.6684,
+            "ci_low": 0.2182,
+            "ci_high": 0.9216
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "mae_outside_minus_inside": {
+          "n_first": 19,
+          "n_second": 17,
+          "value": 0.1532,
+          "ci_low": -0.0638,
+          "ci_high": 0.3781,
+          "interval_excludes_zero": false
+        }
+      },
+      "baselines": {
+        "mean_of_the_evaluated_labels": {
+          "what": "the mean of the evaluated labels themselves: not available beforehand; no constant does better in mean squared error",
+          "n": 36,
+          "baseline": {
+            "n": 36,
+            "n_without": 0,
+            "mae": {
+              "value": 0.8921,
+              "ci_low": 0.6841,
+              "ci_high": 1.1089
+            },
+            "rmse": {
+              "value": 1.1125,
+              "ci_low": 0.859,
+              "ci_high": 1.3461
+            },
+            "signed_error": {
+              "value": 0.0,
+              "ci_low": -0.3827,
+              "ci_high": 0.3309
+            },
+            "r2": {
+              "value": 0.0,
+              "ci_low": -0.1826,
+              "ci_high": 0.0
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 36,
+            "n_without": 0,
+            "mae": {
+              "value": 0.4169,
+              "ci_low": 0.3121,
+              "ci_high": 0.5322
+            },
+            "rmse": {
+              "value": 0.5402,
+              "ci_low": 0.4159,
+              "ci_high": 0.6577
+            },
+            "signed_error": {
+              "value": -0.1004,
+              "ci_low": -0.2805,
+              "ci_high": 0.0637
+            },
+            "r2": {
+              "value": 0.7642,
+              "ci_low": 0.6757,
+              "ci_high": 0.8115
+            },
+            "pearson": {
+              "value": 0.9482,
+              "ci_low": 0.9006,
+              "ci_high": 0.969
+            },
+            "spearman": {
+              "value": 0.5781,
+              "ci_low": 0.2551,
+              "ci_high": 0.801
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 36,
+            "n_without": 0,
+            "value": -0.4753,
+            "ci_low": -0.6149,
+            "ci_high": -0.3477,
+            "interval_excludes_zero": true
+          }
+        }
+      }
+    },
+    "iter1": {
+      "n_training_labels": 6,
+      "n_labels_not_in_training": 30,
+      "not_in_training": {
+        "n": 30,
+        "n_without": 0,
+        "mae": {
+          "value": 0.396,
+          "ci_low": 0.2819,
+          "ci_high": 0.5246
+        },
+        "rmse": {
+          "value": 0.5222,
+          "ci_low": 0.3754,
+          "ci_high": 0.6544
+        },
+        "signed_error": {
+          "value": -0.0964,
+          "ci_low": -0.2885,
+          "ci_high": 0.0867
+        },
+        "r2": {
+          "value": 0.7729,
+          "ci_low": 0.6564,
+          "ci_high": 0.8374
+        },
+        "pearson": {
+          "value": 0.9491,
+          "ci_low": 0.899,
+          "ci_high": 0.971
+        },
+        "spearman": {
+          "value": 0.6716,
+          "ci_low": 0.3373,
+          "ci_high": 0.8689
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "all_labels": {
+        "n_in_training_of_this_model": 6,
+        "n": 36,
+        "n_without": 0,
+        "mae": {
+          "value": 0.3664,
+          "ci_low": 0.2613,
+          "ci_high": 0.4814
+        },
+        "rmse": {
+          "value": 0.4915,
+          "ci_low": 0.3594,
+          "ci_high": 0.6169
+        },
+        "signed_error": {
+          "value": -0.0943,
+          "ci_low": -0.2609,
+          "ci_high": 0.0572
+        },
+        "r2": {
+          "value": 0.8048,
+          "ci_low": 0.7089,
+          "ci_high": 0.8673
+        },
+        "pearson": {
+          "value": 0.9548,
+          "ci_low": 0.9171,
+          "ci_high": 0.975
+        },
+        "spearman": {
+          "value": 0.7375,
+          "ci_low": 0.4961,
+          "ci_high": 0.8919
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "low_gap": [
+        {
+          "threshold": 0.5,
+          "n": 30,
+          "n_without": 0,
+          "n_positive": 13,
+          "n_negative": 17,
+          "n_flagged": 6,
+          "tp": 4,
+          "fp": 2,
+          "fn": 9,
+          "tn": 15,
+          "recall": {
+            "k": 4,
+            "n": 13,
+            "value": 0.3077,
+            "ci_low": 0.0909,
+            "ci_high": 0.6143
+          },
+          "precision": {
+            "k": 4,
+            "n": 6,
+            "value": 0.6667,
+            "ci_low": 0.2228,
+            "ci_high": 0.9567
+          },
+          "specificity": {
+            "k": 15,
+            "n": 17,
+            "value": 0.8824,
+            "ci_low": 0.6356,
+            "ci_high": 0.9854
+          }
+        },
+        {
+          "threshold": 1.0,
+          "n": 30,
+          "n_without": 0,
+          "n_positive": 23,
+          "n_negative": 7,
+          "n_flagged": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0,
+          "tn": 7,
+          "recall": {
+            "k": 23,
+            "n": 23,
+            "value": 1.0,
+            "ci_low": 0.8518,
+            "ci_high": 1.0
+          },
+          "precision": {
+            "k": 23,
+            "n": 23,
+            "value": 1.0,
+            "ci_low": 0.8518,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "k": 7,
+            "n": 7,
+            "value": 1.0,
+            "ci_low": 0.5904,
+            "ci_high": 1.0
+          }
+        }
+      ],
+      "spread": {
+        "sigma_tree": {
+          "n": 30,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.3157,
+            "ci_low": -0.0688,
+            "ci_high": 0.6165
+          },
+          "mean_spread": 0.4813,
+          "mean_absolute_error": 0.396,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 21,
+              "n": 30,
+              "value": 0.7,
+              "ci_low": 0.506,
+              "ci_high": 0.8527
+            },
+            {
+              "multiple": 2.0,
+              "k": 28,
+              "n": 30,
+              "value": 0.9333,
+              "ci_low": 0.7793,
+              "ci_high": 0.9918
+            }
+          ]
+        },
+        "sigma_seed": {
+          "n": 30,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.3317,
+            "ci_low": -0.0827,
+            "ci_high": 0.6598
+          },
+          "mean_spread": 0.0227,
+          "mean_absolute_error": 0.396,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 2,
+              "n": 30,
+              "value": 0.0667,
+              "ci_low": 0.0082,
+              "ci_high": 0.2207
+            },
+            {
+              "multiple": 2.0,
+              "k": 4,
+              "n": 30,
+              "value": 0.1333,
+              "ci_low": 0.0376,
+              "ci_high": 0.3072
+            }
+          ]
+        }
+      },
+      "applicability": {
+        "n_flagged_among_all_candidates": 89,
+        "n_candidates": 131,
+        "inside": {
+          "n": 12,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3212,
+            "ci_low": 0.19,
+            "ci_high": 0.4621
+          },
+          "rmse": {
+            "value": 0.4078,
+            "ci_low": 0.2697,
+            "ci_high": 0.531
+          },
+          "signed_error": {
+            "value": -0.1223,
+            "ci_low": -0.3472,
+            "ci_high": 0.0902
+          },
+          "r2": {
+            "value": 0.8677,
+            "ci_low": 0.1323,
+            "ci_high": 0.9005
+          },
+          "pearson": {
+            "value": 0.9769,
+            "ci_low": 0.4276,
+            "ci_high": 0.9954
+          },
+          "spearman": {
+            "value": 0.5664,
+            "ci_low": -0.0944,
+            "ci_high": 0.9783
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "outside": {
+          "n": 18,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4459,
+            "ci_low": 0.2777,
+            "ci_high": 0.6399
+          },
+          "rmse": {
+            "value": 0.5862,
+            "ci_low": 0.3816,
+            "ci_high": 0.7638
+          },
+          "signed_error": {
+            "value": -0.0791,
+            "ci_low": -0.3662,
+            "ci_high": 0.1799
+          },
+          "r2": {
+            "value": 0.7046,
+            "ci_low": 0.5101,
+            "ci_high": 0.7888
+          },
+          "pearson": {
+            "value": 0.9456,
+            "ci_low": 0.8706,
+            "ci_high": 0.9777
+          },
+          "spearman": {
+            "value": 0.6987,
+            "ci_low": 0.2961,
+            "ci_high": 0.9229
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "mae_outside_minus_inside": {
+          "n_first": 18,
+          "n_second": 12,
+          "value": 0.1247,
+          "ci_low": -0.0942,
+          "ci_high": 0.3498,
+          "interval_excludes_zero": false
+        }
+      },
+      "baselines": {
+        "mean_of_the_evaluated_labels": {
+          "what": "the mean of the evaluated labels themselves: not available beforehand; no constant does better in mean squared error",
+          "n": 30,
+          "baseline": {
+            "n": 30,
+            "n_without": 0,
+            "mae": {
+              "value": 0.8977,
+              "ci_low": 0.6767,
+              "ci_high": 1.1354
+            },
+            "rmse": {
+              "value": 1.0958,
+              "ci_low": 0.8249,
+              "ci_high": 1.3316
+            },
+            "signed_error": {
+              "value": 0.0,
+              "ci_low": -0.4176,
+              "ci_high": 0.3897
+            },
+            "r2": {
+              "value": 0.0,
+              "ci_low": -0.2606,
+              "ci_high": 0.0
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 30,
+            "n_without": 0,
+            "mae": {
+              "value": 0.396,
+              "ci_low": 0.2819,
+              "ci_high": 0.5246
+            },
+            "rmse": {
+              "value": 0.5222,
+              "ci_low": 0.3754,
+              "ci_high": 0.6544
+            },
+            "signed_error": {
+              "value": -0.0964,
+              "ci_low": -0.2885,
+              "ci_high": 0.0867
+            },
+            "r2": {
+              "value": 0.7729,
+              "ci_low": 0.6564,
+              "ci_high": 0.8374
+            },
+            "pearson": {
+              "value": 0.9491,
+              "ci_low": 0.899,
+              "ci_high": 0.971
+            },
+            "spearman": {
+              "value": 0.6716,
+              "ci_low": 0.3373,
+              "ci_high": 0.8689
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 30,
+            "n_without": 0,
+            "value": -0.5017,
+            "ci_low": -0.6437,
+            "ci_high": -0.3653,
+            "interval_excludes_zero": true
+          }
+        },
+        "mean_of_labels_known_then": {
+          "what": "the mean of the 6 DFT labels in the training table of this model",
+          "n": 30,
+          "baseline": {
+            "n": 30,
+            "n_without": 0,
+            "mae": {
+              "value": 0.8524,
+              "ci_low": 0.6088,
+              "ci_high": 1.1127
+            },
+            "rmse": {
+              "value": 1.0991,
+              "ci_low": 0.7965,
+              "ci_high": 1.3618
+            },
+            "signed_error": {
+              "value": -0.085,
+              "ci_low": -0.5025,
+              "ci_high": 0.3047
+            },
+            "r2": {
+              "value": -0.006,
+              "ci_low": -0.2287,
+              "ci_high": 0.0
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 30,
+            "n_without": 0,
+            "mae": {
+              "value": 0.396,
+              "ci_low": 0.2819,
+              "ci_high": 0.5246
+            },
+            "rmse": {
+              "value": 0.5222,
+              "ci_low": 0.3754,
+              "ci_high": 0.6544
+            },
+            "signed_error": {
+              "value": -0.0964,
+              "ci_low": -0.2885,
+              "ci_high": 0.0867
+            },
+            "r2": {
+              "value": 0.7729,
+              "ci_low": 0.6564,
+              "ci_high": 0.8374
+            },
+            "pearson": {
+              "value": 0.9491,
+              "ci_low": 0.899,
+              "ci_high": 0.971
+            },
+            "spearman": {
+              "value": 0.6716,
+              "ci_low": 0.3373,
+              "ci_high": 0.8689
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 30,
+            "n_without": 0,
+            "value": -0.4564,
+            "ci_low": -0.621,
+            "ci_high": -0.2999,
+            "interval_excludes_zero": true
+          }
+        },
+        "metal_mean_of_labels_known_then": {
+          "what": "the mean of the DFT labels of the same metal in the training table of this model; no value for a metal without such a label",
+          "n": 30,
+          "baseline": {
+            "n": 30,
+            "n_without": 0,
+            "mae": {
+              "value": 0.2609,
+              "ci_low": 0.1859,
+              "ci_high": 0.3504
+            },
+            "rmse": {
+              "value": 0.3454,
+              "ci_low": 0.2419,
+              "ci_high": 0.4511
+            },
+            "signed_error": {
+              "value": 0.1197,
+              "ci_low": 0.0044,
+              "ci_high": 0.2417
+            },
+            "r2": {
+              "value": 0.9007,
+              "ci_low": 0.811,
+              "ci_high": 0.9437
+            },
+            "pearson": {
+              "value": 0.982,
+              "ci_low": 0.9595,
+              "ci_high": 0.9923
+            },
+            "spearman": {
+              "value": 0.8553,
+              "ci_low": 0.6774,
+              "ci_high": 0.9418
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 30,
+            "n_without": 0,
+            "mae": {
+              "value": 0.396,
+              "ci_low": 0.2819,
+              "ci_high": 0.5246
+            },
+            "rmse": {
+              "value": 0.5222,
+              "ci_low": 0.3754,
+              "ci_high": 0.6544
+            },
+            "signed_error": {
+              "value": -0.0964,
+              "ci_low": -0.2885,
+              "ci_high": 0.0867
+            },
+            "r2": {
+              "value": 0.7729,
+              "ci_low": 0.6564,
+              "ci_high": 0.8374
+            },
+            "pearson": {
+              "value": 0.9491,
+              "ci_low": 0.899,
+              "ci_high": 0.971
+            },
+            "spearman": {
+              "value": 0.6716,
+              "ci_low": 0.3373,
+              "ci_high": 0.8689
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 30,
+            "n_without": 0,
+            "value": 0.1352,
+            "ci_low": 0.0374,
+            "ci_high": 0.2382,
+            "interval_excludes_zero": true
+          }
+        }
+      }
+    },
+    "iter2": {
+      "n_training_labels": 11,
+      "n_labels_not_in_training": 25,
+      "not_in_training": {
+        "n": 25,
+        "n_without": 0,
+        "mae": {
+          "value": 0.3823,
+          "ci_low": 0.2662,
+          "ci_high": 0.4995
+        },
+        "rmse": {
+          "value": 0.4905,
+          "ci_low": 0.3496,
+          "ci_high": 0.6095
+        },
+        "signed_error": {
+          "value": -0.08,
+          "ci_low": -0.269,
+          "ci_high": 0.1138
+        },
+        "r2": {
+          "value": 0.7924,
+          "ci_low": 0.64,
+          "ci_high": 0.8482
+        },
+        "pearson": {
+          "value": 0.9468,
+          "ci_low": 0.8551,
+          "ci_high": 0.974
+        },
+        "spearman": {
+          "value": 0.5677,
+          "ci_low": 0.174,
+          "ci_high": 0.8406
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "all_labels": {
+        "n_in_training_of_this_model": 11,
+        "n": 36,
+        "n_without": 0,
+        "mae": {
+          "value": 0.3303,
+          "ci_low": 0.2378,
+          "ci_high": 0.429
+        },
+        "rmse": {
+          "value": 0.4399,
+          "ci_low": 0.3253,
+          "ci_high": 0.5461
+        },
+        "signed_error": {
+          "value": -0.0914,
+          "ci_low": -0.2375,
+          "ci_high": 0.0416
+        },
+        "r2": {
+          "value": 0.8436,
+          "ci_low": 0.7677,
+          "ci_high": 0.8911
+        },
+        "pearson": {
+          "value": 0.9614,
+          "ci_low": 0.9242,
+          "ci_high": 0.9807
+        },
+        "spearman": {
+          "value": 0.7452,
+          "ci_low": 0.4933,
+          "ci_high": 0.9004
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "low_gap": [
+        {
+          "threshold": 0.5,
+          "n": 25,
+          "n_without": 0,
+          "n_positive": 10,
+          "n_negative": 15,
+          "n_flagged": 6,
+          "tp": 3,
+          "fp": 3,
+          "fn": 7,
+          "tn": 12,
+          "recall": {
+            "k": 3,
+            "n": 10,
+            "value": 0.3,
+            "ci_low": 0.0667,
+            "ci_high": 0.6525
+          },
+          "precision": {
+            "k": 3,
+            "n": 6,
+            "value": 0.5,
+            "ci_low": 0.1181,
+            "ci_high": 0.8819
+          },
+          "specificity": {
+            "k": 12,
+            "n": 15,
+            "value": 0.8,
+            "ci_low": 0.5191,
+            "ci_high": 0.9567
+          }
+        },
+        {
+          "threshold": 1.0,
+          "n": 25,
+          "n_without": 0,
+          "n_positive": 20,
+          "n_negative": 5,
+          "n_flagged": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 5,
+          "recall": {
+            "k": 20,
+            "n": 20,
+            "value": 1.0,
+            "ci_low": 0.8316,
+            "ci_high": 1.0
+          },
+          "precision": {
+            "k": 20,
+            "n": 20,
+            "value": 1.0,
+            "ci_low": 0.8316,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "k": 5,
+            "n": 5,
+            "value": 1.0,
+            "ci_low": 0.4782,
+            "ci_high": 1.0
+          }
+        }
+      ],
+      "spread": {
+        "sigma_tree": {
+          "n": 25,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.2838,
+            "ci_low": -0.1088,
+            "ci_high": 0.6047
+          },
+          "mean_spread": 0.4951,
+          "mean_absolute_error": 0.3823,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 19,
+              "n": 25,
+              "value": 0.76,
+              "ci_low": 0.5487,
+              "ci_high": 0.9064
+            },
+            {
+              "multiple": 2.0,
+              "k": 24,
+              "n": 25,
+              "value": 0.96,
+              "ci_low": 0.7965,
+              "ci_high": 0.999
+            }
+          ]
+        },
+        "sigma_seed": {
+          "n": 25,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.16,
+            "ci_low": -0.2982,
+            "ci_high": 0.5432
+          },
+          "mean_spread": 0.0265,
+          "mean_absolute_error": 0.3823,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 2,
+              "n": 25,
+              "value": 0.08,
+              "ci_low": 0.0098,
+              "ci_high": 0.2603
+            },
+            {
+              "multiple": 2.0,
+              "k": 4,
+              "n": 25,
+              "value": 0.16,
+              "ci_low": 0.0454,
+              "ci_high": 0.3608
+            }
+          ]
+        }
+      },
+      "applicability": {
+        "n_flagged_among_all_candidates": 89,
+        "n_candidates": 131,
+        "inside": {
+          "n": 8,
+          "n_without": 0,
+          "refused": "n = 8 is below the minimum of 10 rows"
+        },
+        "outside": {
+          "n": 17,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4052,
+            "ci_low": 0.2522,
+            "ci_high": 0.5609
+          },
+          "rmse": {
+            "value": 0.5203,
+            "ci_low": 0.3359,
+            "ci_high": 0.6758
+          },
+          "signed_error": {
+            "value": -0.0189,
+            "ci_low": -0.274,
+            "ci_high": 0.2184
+          },
+          "r2": {
+            "value": 0.7424,
+            "ci_low": -0.2156,
+            "ci_high": 0.8192
+          },
+          "pearson": {
+            "value": 0.9449,
+            "ci_low": 0.3197,
+            "ci_high": 0.9767
+          },
+          "spearman": {
+            "value": 0.5809,
+            "ci_low": 0.063,
+            "ci_high": 0.878
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "mae_outside_minus_inside": {
+          "n_first": 17,
+          "n_second": 8,
+          "refused": "a group has fewer than 10 labels"
+        }
+      },
+      "baselines": {
+        "mean_of_the_evaluated_labels": {
+          "what": "the mean of the evaluated labels themselves: not available beforehand; no constant does better in mean squared error",
+          "n": 25,
+          "baseline": {
+            "n": 25,
+            "n_without": 0,
+            "mae": {
+              "value": 0.8356,
+              "ci_low": 0.5795,
+              "ci_high": 1.1057
+            },
+            "rmse": {
+              "value": 1.0765,
+              "ci_low": 0.7489,
+              "ci_high": 1.3573
+            },
+            "signed_error": {
+              "value": 0.0,
+              "ci_low": -0.4358,
+              "ci_high": 0.4026
+            },
+            "r2": {
+              "value": 0.0,
+              "ci_low": -0.423,
+              "ci_high": 0.0
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 25,
+            "n_without": 0,
+            "mae": {
+              "value": 0.3823,
+              "ci_low": 0.2662,
+              "ci_high": 0.4995
+            },
+            "rmse": {
+              "value": 0.4905,
+              "ci_low": 0.3496,
+              "ci_high": 0.6095
+            },
+            "signed_error": {
+              "value": -0.08,
+              "ci_low": -0.269,
+              "ci_high": 0.1138
+            },
+            "r2": {
+              "value": 0.7924,
+              "ci_low": 0.64,
+              "ci_high": 0.8482
+            },
+            "pearson": {
+              "value": 0.9468,
+              "ci_low": 0.8551,
+              "ci_high": 0.974
+            },
+            "spearman": {
+              "value": 0.5677,
+              "ci_low": 0.174,
+              "ci_high": 0.8406
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 25,
+            "n_without": 0,
+            "value": -0.4533,
+            "ci_low": -0.6297,
+            "ci_high": -0.2877,
+            "interval_excludes_zero": true
+          }
+        },
+        "mean_of_labels_known_then": {
+          "what": "the mean of the 11 DFT labels in the training table of this model",
+          "n": 25,
+          "baseline": {
+            "n": 25,
+            "n_without": 0,
+            "mae": {
+              "value": 0.8728,
+              "ci_low": 0.6326,
+              "ci_high": 1.1253
+            },
+            "rmse": {
+              "value": 1.0783,
+              "ci_low": 0.7807,
+              "ci_high": 1.3395
+            },
+            "signed_error": {
+              "value": 0.0621,
+              "ci_low": -0.3737,
+              "ci_high": 0.4647
+            },
+            "r2": {
+              "value": -0.0033,
+              "ci_low": -0.5728,
+              "ci_high": -0.0001
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 25,
+            "n_without": 0,
+            "mae": {
+              "value": 0.3823,
+              "ci_low": 0.2662,
+              "ci_high": 0.4995
+            },
+            "rmse": {
+              "value": 0.4905,
+              "ci_low": 0.3496,
+              "ci_high": 0.6095
+            },
+            "signed_error": {
+              "value": -0.08,
+              "ci_low": -0.269,
+              "ci_high": 0.1138
+            },
+            "r2": {
+              "value": 0.7924,
+              "ci_low": 0.64,
+              "ci_high": 0.8482
+            },
+            "pearson": {
+              "value": 0.9468,
+              "ci_low": 0.8551,
+              "ci_high": 0.974
+            },
+            "spearman": {
+              "value": 0.5677,
+              "ci_low": 0.174,
+              "ci_high": 0.8406
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 25,
+            "n_without": 0,
+            "value": -0.4905,
+            "ci_low": -0.65,
+            "ci_high": -0.34,
+            "interval_excludes_zero": true
+          }
+        },
+        "metal_mean_of_labels_known_then": {
+          "what": "the mean of the DFT labels of the same metal in the training table of this model; no value for a metal without such a label",
+          "n": 25,
+          "baseline": {
+            "n": 25,
+            "n_without": 0,
+            "mae": {
+              "value": 0.1906,
+              "ci_low": 0.1523,
+              "ci_high": 0.2289
+            },
+            "rmse": {
+              "value": 0.2141,
+              "ci_low": 0.1758,
+              "ci_high": 0.2511
+            },
+            "signed_error": {
+              "value": -0.1259,
+              "ci_low": -0.1904,
+              "ci_high": -0.0548
+            },
+            "r2": {
+              "value": 0.9604,
+              "ci_low": 0.879,
+              "ci_high": 0.978
+            },
+            "pearson": {
+              "value": 0.9871,
+              "ci_low": 0.9548,
+              "ci_high": 0.9962
+            },
+            "spearman": {
+              "value": 0.8701,
+              "ci_low": 0.6941,
+              "ci_high": 0.9567
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 25,
+            "n_without": 0,
+            "mae": {
+              "value": 0.3823,
+              "ci_low": 0.2662,
+              "ci_high": 0.4995
+            },
+            "rmse": {
+              "value": 0.4905,
+              "ci_low": 0.3496,
+              "ci_high": 0.6095
+            },
+            "signed_error": {
+              "value": -0.08,
+              "ci_low": -0.269,
+              "ci_high": 0.1138
+            },
+            "r2": {
+              "value": 0.7924,
+              "ci_low": 0.64,
+              "ci_high": 0.8482
+            },
+            "pearson": {
+              "value": 0.9468,
+              "ci_low": 0.8551,
+              "ci_high": 0.974
+            },
+            "spearman": {
+              "value": 0.5677,
+              "ci_low": 0.174,
+              "ci_high": 0.8406
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 25,
+            "n_without": 0,
+            "value": 0.1917,
+            "ci_low": 0.0623,
+            "ci_high": 0.3273,
+            "interval_excludes_zero": true
+          }
+        }
+      }
+    },
+    "iter3": {
+      "n_training_labels": 18,
+      "n_labels_not_in_training": 18,
+      "not_in_training": {
+        "n": 18,
+        "n_without": 0,
+        "mae": {
+          "value": 0.3688,
+          "ci_low": 0.2481,
+          "ci_high": 0.5007
+        },
+        "rmse": {
+          "value": 0.4566,
+          "ci_low": 0.3192,
+          "ci_high": 0.5856
+        },
+        "signed_error": {
+          "value": -0.0005,
+          "ci_low": -0.2085,
+          "ci_high": 0.209
+        },
+        "r2": {
+          "value": 0.7961,
+          "ci_low": -0.505,
+          "ci_high": 0.8651
+        },
+        "pearson": {
+          "value": 0.9388,
+          "ci_low": 0.0612,
+          "ci_high": 0.9749
+        },
+        "spearman": {
+          "value": 0.453,
+          "ci_low": -0.1141,
+          "ci_high": 0.8245
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "all_labels": {
+        "n_in_training_of_this_model": 18,
+        "n": 36,
+        "n_without": 0,
+        "mae": {
+          "value": 0.288,
+          "ci_low": 0.2108,
+          "ci_high": 0.3742
+        },
+        "rmse": {
+          "value": 0.3784,
+          "ci_low": 0.2854,
+          "ci_high": 0.4744
+        },
+        "signed_error": {
+          "value": -0.0576,
+          "ci_low": -0.1791,
+          "ci_high": 0.0617
+        },
+        "r2": {
+          "value": 0.8843,
+          "ci_low": 0.8144,
+          "ci_high": 0.9203
+        },
+        "pearson": {
+          "value": 0.9694,
+          "ci_low": 0.9353,
+          "ci_high": 0.9859
+        },
+        "spearman": {
+          "value": 0.7789,
+          "ci_low": 0.5427,
+          "ci_high": 0.911
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "low_gap": [
+        {
+          "threshold": 0.5,
+          "n": 18,
+          "n_without": 0,
+          "n_positive": 7,
+          "n_negative": 11,
+          "n_flagged": 4,
+          "tp": 1,
+          "fp": 3,
+          "fn": 6,
+          "tn": 8,
+          "recall": {
+            "k": 1,
+            "n": 7,
+            "value": 0.1429,
+            "ci_low": 0.0036,
+            "ci_high": 0.5787
+          },
+          "precision": {
+            "k": 1,
+            "n": 4,
+            "value": 0.25,
+            "ci_low": 0.0063,
+            "ci_high": 0.8059
+          },
+          "specificity": {
+            "k": 8,
+            "n": 11,
+            "value": 0.7273,
+            "ci_low": 0.3903,
+            "ci_high": 0.9398
+          }
+        },
+        {
+          "threshold": 1.0,
+          "n": 18,
+          "n_without": 0,
+          "n_positive": 15,
+          "n_negative": 3,
+          "n_flagged": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "recall": {
+            "k": 15,
+            "n": 15,
+            "value": 1.0,
+            "ci_low": 0.782,
+            "ci_high": 1.0
+          },
+          "precision": {
+            "k": 15,
+            "n": 15,
+            "value": 1.0,
+            "ci_low": 0.782,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "k": 3,
+            "n": 3,
+            "value": 1.0,
+            "ci_low": 0.2924,
+            "ci_high": 1.0
+          }
+        }
+      ],
+      "spread": {
+        "sigma_tree": {
+          "n": 18,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": 0.1723,
+            "ci_low": -0.3139,
+            "ci_high": 0.5938
+          },
+          "mean_spread": 0.506,
+          "mean_absolute_error": 0.3688,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 11,
+              "n": 18,
+              "value": 0.6111,
+              "ci_low": 0.3575,
+              "ci_high": 0.827
+            },
+            {
+              "multiple": 2.0,
+              "k": 18,
+              "n": 18,
+              "value": 1.0,
+              "ci_low": 0.8147,
+              "ci_high": 1.0
+            }
+          ]
+        },
+        "sigma_seed": {
+          "n": 18,
+          "n_without": 0,
+          "spearman_spread_vs_absolute_error": {
+            "value": -0.0877,
+            "ci_low": -0.5833,
+            "ci_high": 0.4446
+          },
+          "mean_spread": 0.0341,
+          "mean_absolute_error": 0.3688,
+          "within": [
+            {
+              "multiple": 1.0,
+              "k": 2,
+              "n": 18,
+              "value": 0.1111,
+              "ci_low": 0.0138,
+              "ci_high": 0.3471
+            },
+            {
+              "multiple": 2.0,
+              "k": 4,
+              "n": 18,
+              "value": 0.2222,
+              "ci_low": 0.0641,
+              "ci_high": 0.4764
+            }
+          ]
+        }
+      },
+      "applicability": {
+        "n_flagged_among_all_candidates": 89,
+        "n_candidates": 131,
+        "inside": {
+          "n": 3,
+          "n_without": 0,
+          "refused": "n = 3 is below the minimum of 10 rows"
+        },
+        "outside": {
+          "n": 15,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3678,
+            "ci_low": 0.2326,
+            "ci_high": 0.5138
+          },
+          "rmse": {
+            "value": 0.4656,
+            "ci_low": 0.3062,
+            "ci_high": 0.6067
+          },
+          "signed_error": {
+            "value": 0.0742,
+            "ci_low": -0.1655,
+            "ci_high": 0.3019
+          },
+          "r2": {
+            "value": 0.7545,
+            "ci_low": -0.9762,
+            "ci_high": 0.8465
+          },
+          "pearson": {
+            "value": 0.9387,
+            "ci_low": 0.0776,
+            "ci_high": 0.978
+          },
+          "spearman": {
+            "value": 0.4821,
+            "ci_low": -0.1224,
+            "ci_high": 0.8517
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "mae_outside_minus_inside": {
+          "n_first": 15,
+          "n_second": 3,
+          "refused": "a group has fewer than 10 labels"
+        }
+      },
+      "baselines": {
+        "mean_of_the_evaluated_labels": {
+          "what": "the mean of the evaluated labels themselves: not available beforehand; no constant does better in mean squared error",
+          "n": 18,
+          "baseline": {
+            "n": 18,
+            "n_without": 0,
+            "mae": {
+              "value": 0.7274,
+              "ci_low": 0.4283,
+              "ci_high": 1.0754
+            },
+            "rmse": {
+              "value": 1.0111,
+              "ci_low": 0.5511,
+              "ci_high": 1.3612
+            },
+            "signed_error": {
+              "value": 0.0,
+              "ci_low": -0.485,
+              "ci_high": 0.4414
+            },
+            "r2": {
+              "value": 0.0,
+              "ci_low": -2.4246,
+              "ci_high": 0.0
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 18,
+            "n_without": 0,
+            "mae": {
+              "value": 0.3688,
+              "ci_low": 0.2481,
+              "ci_high": 0.5007
+            },
+            "rmse": {
+              "value": 0.4566,
+              "ci_low": 0.3192,
+              "ci_high": 0.5856
+            },
+            "signed_error": {
+              "value": -0.0005,
+              "ci_low": -0.2085,
+              "ci_high": 0.209
+            },
+            "r2": {
+              "value": 0.7961,
+              "ci_low": -0.505,
+              "ci_high": 0.8651
+            },
+            "pearson": {
+              "value": 0.9388,
+              "ci_low": 0.0612,
+              "ci_high": 0.9749
+            },
+            "spearman": {
+              "value": 0.453,
+              "ci_low": -0.1141,
+              "ci_high": 0.8245
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 18,
+            "n_without": 0,
+            "value": -0.3586,
+            "ci_low": -0.6151,
+            "ci_high": -0.1456,
+            "interval_excludes_zero": true
+          }
+        },
+        "mean_of_labels_known_then": {
+          "what": "the mean of the 18 DFT labels in the training table of this model",
+          "n": 18,
+          "baseline": {
+            "n": 18,
+            "n_without": 0,
+            "mae": {
+              "value": 0.8572,
+              "ci_low": 0.6091,
+              "ci_high": 1.1378
+            },
+            "rmse": {
+              "value": 1.0297,
+              "ci_low": 0.7148,
+              "ci_high": 1.3193
+            },
+            "signed_error": {
+              "value": 0.1946,
+              "ci_low": -0.2904,
+              "ci_high": 0.636
+            },
+            "r2": {
+              "value": -0.037,
+              "ci_low": -4.998,
+              "ci_high": -0.0001
+            },
+            "pearson": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "spearman": {
+              "value": null,
+              "ci_low": null,
+              "ci_high": null
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 18,
+            "n_without": 0,
+            "mae": {
+              "value": 0.3688,
+              "ci_low": 0.2481,
+              "ci_high": 0.5007
+            },
+            "rmse": {
+              "value": 0.4566,
+              "ci_low": 0.3192,
+              "ci_high": 0.5856
+            },
+            "signed_error": {
+              "value": -0.0005,
+              "ci_low": -0.2085,
+              "ci_high": 0.209
+            },
+            "r2": {
+              "value": 0.7961,
+              "ci_low": -0.505,
+              "ci_high": 0.8651
+            },
+            "pearson": {
+              "value": 0.9388,
+              "ci_low": 0.0612,
+              "ci_high": 0.9749
+            },
+            "spearman": {
+              "value": 0.453,
+              "ci_low": -0.1141,
+              "ci_high": 0.8245
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 18,
+            "n_without": 0,
+            "value": -0.4884,
+            "ci_low": -0.6749,
+            "ci_high": -0.3297,
+            "interval_excludes_zero": true
+          }
+        },
+        "metal_mean_of_labels_known_then": {
+          "what": "the mean of the DFT labels of the same metal in the training table of this model; no value for a metal without such a label",
+          "n": 18,
+          "baseline": {
+            "n": 18,
+            "n_without": 0,
+            "mae": {
+              "value": 0.1981,
+              "ci_low": 0.1529,
+              "ci_high": 0.2454
+            },
+            "rmse": {
+              "value": 0.2229,
+              "ci_low": 0.1756,
+              "ci_high": 0.2666
+            },
+            "signed_error": {
+              "value": -0.1232,
+              "ci_low": -0.1979,
+              "ci_high": -0.028
+            },
+            "r2": {
+              "value": 0.9514,
+              "ci_low": 0.3419,
+              "ci_high": 0.9782
+            },
+            "pearson": {
+              "value": 0.983,
+              "ci_low": 0.762,
+              "ci_high": 0.9979
+            },
+            "spearman": {
+              "value": 0.8261,
+              "ci_low": 0.552,
+              "ci_high": 0.9605
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "model_on_the_same_rows": {
+            "n": 18,
+            "n_without": 0,
+            "mae": {
+              "value": 0.3688,
+              "ci_low": 0.2481,
+              "ci_high": 0.5007
+            },
+            "rmse": {
+              "value": 0.4566,
+              "ci_low": 0.3192,
+              "ci_high": 0.5856
+            },
+            "signed_error": {
+              "value": -0.0005,
+              "ci_low": -0.2085,
+              "ci_high": 0.209
+            },
+            "r2": {
+              "value": 0.7961,
+              "ci_low": -0.505,
+              "ci_high": 0.8651
+            },
+            "pearson": {
+              "value": 0.9388,
+              "ci_low": 0.0612,
+              "ci_high": 0.9749
+            },
+            "spearman": {
+              "value": 0.453,
+              "ci_low": -0.1141,
+              "ci_high": 0.8245
+            },
+            "ci": {
+              "level": 0.95,
+              "method": "percentile bootstrap over rows",
+              "n_resamples": 2000
+            }
+          },
+          "absolute_error_model_minus_baseline": {
+            "n": 18,
+            "n_without": 0,
+            "value": 0.1707,
+            "ci_low": 0.0301,
+            "ci_high": 0.3268,
+            "interval_excludes_zero": true
+          }
+        }
+      }
+    }
+  },
+  "frozen_against_retrained": {
+    "iter1": {
+      "labels_neither_model_had_seen": {
+        "n": 30,
+        "frozen_iter0": {
+          "n": 30,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4129,
+            "ci_low": 0.2985,
+            "ci_high": 0.5389
+          },
+          "rmse": {
+            "value": 0.5354,
+            "ci_low": 0.3961,
+            "ci_high": 0.6616
+          },
+          "signed_error": {
+            "value": -0.097,
+            "ci_low": -0.2934,
+            "ci_high": 0.0933
+          },
+          "r2": {
+            "value": 0.7613,
+            "ci_low": 0.6412,
+            "ci_high": 0.8177
+          },
+          "pearson": {
+            "value": 0.9443,
+            "ci_low": 0.8835,
+            "ci_high": 0.9681
+          },
+          "spearman": {
+            "value": 0.6107,
+            "ci_low": 0.2269,
+            "ci_high": 0.8417
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "retrained": {
+          "n": 30,
+          "n_without": 0,
+          "mae": {
+            "value": 0.396,
+            "ci_low": 0.2819,
+            "ci_high": 0.5246
+          },
+          "rmse": {
+            "value": 0.5222,
+            "ci_low": 0.3754,
+            "ci_high": 0.6544
+          },
+          "signed_error": {
+            "value": -0.0964,
+            "ci_low": -0.2885,
+            "ci_high": 0.0867
+          },
+          "r2": {
+            "value": 0.7729,
+            "ci_low": 0.6564,
+            "ci_high": 0.8374
+          },
+          "pearson": {
+            "value": 0.9491,
+            "ci_low": 0.899,
+            "ci_high": 0.971
+          },
+          "spearman": {
+            "value": 0.6716,
+            "ci_low": 0.3373,
+            "ci_high": 0.8689
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "absolute_error_retrained_minus_frozen": {
+          "n": 30,
+          "n_without": 0,
+          "value": -0.0169,
+          "ci_low": -0.0309,
+          "ci_high": -0.0043,
+          "interval_excludes_zero": true
+        },
+        "interval_for_all_comparisons_together": {
+          "level": 0.9833,
+          "comparisons": 3,
+          "ci_low": -0.0332,
+          "ci_high": -0.002,
+          "interval_excludes_zero": true
+        },
+        "labels_on_which_the_retrained_model_is_closer": {
+          "k": 18,
+          "n": 30,
+          "value": 0.6,
+          "ci_low": 0.406,
+          "ci_high": 0.7734
+        }
+      },
+      "all_labels": {
+        "n": 36,
+        "n_in_training_of_the_retrained_model": 6,
+        "frozen_iter0": {
+          "n": 36,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4169,
+            "ci_low": 0.3121,
+            "ci_high": 0.5322
+          },
+          "rmse": {
+            "value": 0.5402,
+            "ci_low": 0.4159,
+            "ci_high": 0.6577
+          },
+          "signed_error": {
+            "value": -0.1004,
+            "ci_low": -0.2805,
+            "ci_high": 0.0637
+          },
+          "r2": {
+            "value": 0.7642,
+            "ci_low": 0.6757,
+            "ci_high": 0.8115
+          },
+          "pearson": {
+            "value": 0.9482,
+            "ci_low": 0.9006,
+            "ci_high": 0.969
+          },
+          "spearman": {
+            "value": 0.5781,
+            "ci_low": 0.2551,
+            "ci_high": 0.801
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "retrained": {
+          "n": 36,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3664,
+            "ci_low": 0.2613,
+            "ci_high": 0.4814
+          },
+          "rmse": {
+            "value": 0.4915,
+            "ci_low": 0.3594,
+            "ci_high": 0.6169
+          },
+          "signed_error": {
+            "value": -0.0943,
+            "ci_low": -0.2609,
+            "ci_high": 0.0572
+          },
+          "r2": {
+            "value": 0.8048,
+            "ci_low": 0.7089,
+            "ci_high": 0.8673
+          },
+          "pearson": {
+            "value": 0.9548,
+            "ci_low": 0.9171,
+            "ci_high": 0.975
+          },
+          "spearman": {
+            "value": 0.7375,
+            "ci_low": 0.4961,
+            "ci_high": 0.8919
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "absolute_error_retrained_minus_frozen": {
+          "n": 36,
+          "n_without": 0,
+          "value": -0.0505,
+          "ci_low": -0.0904,
+          "ci_high": -0.0195,
+          "interval_excludes_zero": true
+        },
+        "note": "the retrained model was trained on 6 of these 36 labels; its error on them is not a prediction error"
+      }
+    },
+    "iter2": {
+      "labels_neither_model_had_seen": {
+        "n": 25,
+        "frozen_iter0": {
+          "n": 25,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3933,
+            "ci_low": 0.2717,
+            "ci_high": 0.5155
+          },
+          "rmse": {
+            "value": 0.5124,
+            "ci_low": 0.3662,
+            "ci_high": 0.6353
+          },
+          "signed_error": {
+            "value": -0.0786,
+            "ci_low": -0.2769,
+            "ci_high": 0.1241
+          },
+          "r2": {
+            "value": 0.7734,
+            "ci_low": 0.6207,
+            "ci_high": 0.8312
+          },
+          "pearson": {
+            "value": 0.944,
+            "ci_low": 0.8527,
+            "ci_high": 0.9719
+          },
+          "spearman": {
+            "value": 0.5392,
+            "ci_low": 0.1249,
+            "ci_high": 0.8216
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "retrained": {
+          "n": 25,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3823,
+            "ci_low": 0.2662,
+            "ci_high": 0.4995
+          },
+          "rmse": {
+            "value": 0.4905,
+            "ci_low": 0.3496,
+            "ci_high": 0.6095
+          },
+          "signed_error": {
+            "value": -0.08,
+            "ci_low": -0.269,
+            "ci_high": 0.1138
+          },
+          "r2": {
+            "value": 0.7924,
+            "ci_low": 0.64,
+            "ci_high": 0.8482
+          },
+          "pearson": {
+            "value": 0.9468,
+            "ci_low": 0.8551,
+            "ci_high": 0.974
+          },
+          "spearman": {
+            "value": 0.5677,
+            "ci_low": 0.174,
+            "ci_high": 0.8406
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "absolute_error_retrained_minus_frozen": {
+          "n": 25,
+          "n_without": 0,
+          "value": -0.011,
+          "ci_low": -0.0333,
+          "ci_high": 0.0116,
+          "interval_excludes_zero": false
+        },
+        "interval_for_all_comparisons_together": {
+          "level": 0.9833,
+          "comparisons": 3,
+          "ci_low": -0.039,
+          "ci_high": 0.016,
+          "interval_excludes_zero": false
+        },
+        "labels_on_which_the_retrained_model_is_closer": {
+          "k": 16,
+          "n": 25,
+          "value": 0.64,
+          "ci_low": 0.4252,
+          "ci_high": 0.8203
+        }
+      },
+      "all_labels": {
+        "n": 36,
+        "n_in_training_of_the_retrained_model": 11,
+        "frozen_iter0": {
+          "n": 36,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4169,
+            "ci_low": 0.3121,
+            "ci_high": 0.5322
+          },
+          "rmse": {
+            "value": 0.5402,
+            "ci_low": 0.4159,
+            "ci_high": 0.6577
+          },
+          "signed_error": {
+            "value": -0.1004,
+            "ci_low": -0.2805,
+            "ci_high": 0.0637
+          },
+          "r2": {
+            "value": 0.7642,
+            "ci_low": 0.6757,
+            "ci_high": 0.8115
+          },
+          "pearson": {
+            "value": 0.9482,
+            "ci_low": 0.9006,
+            "ci_high": 0.969
+          },
+          "spearman": {
+            "value": 0.5781,
+            "ci_low": 0.2551,
+            "ci_high": 0.801
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "retrained": {
+          "n": 36,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3303,
+            "ci_low": 0.2378,
+            "ci_high": 0.429
+          },
+          "rmse": {
+            "value": 0.4399,
+            "ci_low": 0.3253,
+            "ci_high": 0.5461
+          },
+          "signed_error": {
+            "value": -0.0914,
+            "ci_low": -0.2375,
+            "ci_high": 0.0416
+          },
+          "r2": {
+            "value": 0.8436,
+            "ci_low": 0.7677,
+            "ci_high": 0.8911
+          },
+          "pearson": {
+            "value": 0.9614,
+            "ci_low": 0.9242,
+            "ci_high": 0.9807
+          },
+          "spearman": {
+            "value": 0.7452,
+            "ci_low": 0.4933,
+            "ci_high": 0.9004
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "absolute_error_retrained_minus_frozen": {
+          "n": 36,
+          "n_without": 0,
+          "value": -0.0865,
+          "ci_low": -0.1447,
+          "ci_high": -0.0372,
+          "interval_excludes_zero": true
+        },
+        "note": "the retrained model was trained on 11 of these 36 labels; its error on them is not a prediction error"
+      }
+    },
+    "iter3": {
+      "labels_neither_model_had_seen": {
+        "n": 18,
+        "frozen_iter0": {
+          "n": 18,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3858,
+            "ci_low": 0.2621,
+            "ci_high": 0.52
+          },
+          "rmse": {
+            "value": 0.4744,
+            "ci_low": 0.3377,
+            "ci_high": 0.599
+          },
+          "signed_error": {
+            "value": -0.0048,
+            "ci_low": -0.2222,
+            "ci_high": 0.2139
+          },
+          "r2": {
+            "value": 0.7798,
+            "ci_low": -0.6747,
+            "ci_high": 0.8442
+          },
+          "pearson": {
+            "value": 0.9353,
+            "ci_low": -0.0704,
+            "ci_high": 0.9732
+          },
+          "spearman": {
+            "value": 0.356,
+            "ci_low": -0.2366,
+            "ci_high": 0.7705
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "retrained": {
+          "n": 18,
+          "n_without": 0,
+          "mae": {
+            "value": 0.3688,
+            "ci_low": 0.2481,
+            "ci_high": 0.5007
+          },
+          "rmse": {
+            "value": 0.4566,
+            "ci_low": 0.3192,
+            "ci_high": 0.5856
+          },
+          "signed_error": {
+            "value": -0.0005,
+            "ci_low": -0.2085,
+            "ci_high": 0.209
+          },
+          "r2": {
+            "value": 0.7961,
+            "ci_low": -0.505,
+            "ci_high": 0.8651
+          },
+          "pearson": {
+            "value": 0.9388,
+            "ci_low": 0.0612,
+            "ci_high": 0.9749
+          },
+          "spearman": {
+            "value": 0.453,
+            "ci_low": -0.1141,
+            "ci_high": 0.8245
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "absolute_error_retrained_minus_frozen": {
+          "n": 18,
+          "n_without": 0,
+          "value": -0.017,
+          "ci_low": -0.0383,
+          "ci_high": 0.0016,
+          "interval_excludes_zero": false
+        },
+        "interval_for_all_comparisons_together": {
+          "level": 0.9833,
+          "comparisons": 3,
+          "ci_low": -0.0437,
+          "ci_high": 0.0052,
+          "interval_excludes_zero": false
+        },
+        "labels_on_which_the_retrained_model_is_closer": {
+          "k": 12,
+          "n": 18,
+          "value": 0.6667,
+          "ci_low": 0.4099,
+          "ci_high": 0.8666
+        }
+      },
+      "all_labels": {
+        "n": 36,
+        "n_in_training_of_the_retrained_model": 18,
+        "frozen_iter0": {
+          "n": 36,
+          "n_without": 0,
+          "mae": {
+            "value": 0.4169,
+            "ci_low": 0.3121,
+            "ci_high": 0.5322
+          },
+          "rmse": {
+            "value": 0.5402,
+            "ci_low": 0.4159,
+            "ci_high": 0.6577
+          },
+          "signed_error": {
+            "value": -0.1004,
+            "ci_low": -0.2805,
+            "ci_high": 0.0637
+          },
+          "r2": {
+            "value": 0.7642,
+            "ci_low": 0.6757,
+            "ci_high": 0.8115
+          },
+          "pearson": {
+            "value": 0.9482,
+            "ci_low": 0.9006,
+            "ci_high": 0.969
+          },
+          "spearman": {
+            "value": 0.5781,
+            "ci_low": 0.2551,
+            "ci_high": 0.801
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "retrained": {
+          "n": 36,
+          "n_without": 0,
+          "mae": {
+            "value": 0.288,
+            "ci_low": 0.2108,
+            "ci_high": 0.3742
+          },
+          "rmse": {
+            "value": 0.3784,
+            "ci_low": 0.2854,
+            "ci_high": 0.4744
+          },
+          "signed_error": {
+            "value": -0.0576,
+            "ci_low": -0.1791,
+            "ci_high": 0.0617
+          },
+          "r2": {
+            "value": 0.8843,
+            "ci_low": 0.8144,
+            "ci_high": 0.9203
+          },
+          "pearson": {
+            "value": 0.9694,
+            "ci_low": 0.9353,
+            "ci_high": 0.9859
+          },
+          "spearman": {
+            "value": 0.7789,
+            "ci_low": 0.5427,
+            "ci_high": 0.911
+          },
+          "ci": {
+            "level": 0.95,
+            "method": "percentile bootstrap over rows",
+            "n_resamples": 2000
+          }
+        },
+        "absolute_error_retrained_minus_frozen": {
+          "n": 36,
+          "n_without": 0,
+          "value": -0.1289,
+          "ci_low": -0.1976,
+          "ci_high": -0.0709,
+          "interval_excludes_zero": true
+        },
+        "note": "the retrained model was trained on 18 of these 36 labels; its error on them is not a prediction error"
+      }
+    }
+  },
+  "subsets_of_the_frozen_model": {
+    "label_from_the_primary_run": {
+      "n": 23,
+      "n_without": 0,
+      "mae": {
+        "value": 0.5524,
+        "ci_low": 0.4022,
+        "ci_high": 0.7017
+      },
+      "rmse": {
+        "value": 0.6564,
+        "ci_low": 0.5057,
+        "ci_high": 0.7898
+      },
+      "signed_error": {
+        "value": -0.1272,
+        "ci_low": -0.4072,
+        "ci_high": 0.1252
+      },
+      "r2": {
+        "value": 0.7643,
+        "ci_low": 0.6704,
+        "ci_high": 0.8193
+      },
+      "pearson": {
+        "value": 0.9617,
+        "ci_low": 0.9338,
+        "ci_high": 0.9798
+      },
+      "spearman": {
+        "value": 0.5988,
+        "ci_low": 0.1655,
+        "ci_high": 0.8596
+      },
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      }
+    },
+    "label_from_a_spin_sibling_run": {
+      "n": 13,
+      "n_without": 0,
+      "mae": {
+        "value": 0.1771,
+        "ci_low": 0.1124,
+        "ci_high": 0.2442
+      },
+      "rmse": {
+        "value": 0.2144,
+        "ci_low": 0.1483,
+        "ci_high": 0.2715
+      },
+      "signed_error": {
+        "value": -0.0529,
+        "ci_low": -0.1637,
+        "ci_high": 0.0639
+      },
+      "r2": {
+        "value": -0.8012,
+        "ci_low": -3.821,
+        "ci_high": -0.0343
+      },
+      "pearson": {
+        "value": 0.0615,
+        "ci_low": -0.4661,
+        "ci_high": 0.6366
+      },
+      "spearman": {
+        "value": 0.0549,
+        "ci_low": -0.4973,
+        "ci_high": 0.6257
+      },
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      }
+    },
+    "gap_below_0.1_eV": {
+      "n": 7,
+      "n_without": 0,
+      "refused": "n = 7 is below the minimum of 10 rows"
+    },
+    "gap_at_least_0.1_eV": {
+      "n": 29,
+      "n_without": 0,
+      "mae": {
+        "value": 0.3858,
+        "ci_low": 0.2568,
+        "ci_high": 0.5243
+      },
+      "rmse": {
+        "value": 0.5372,
+        "ci_low": 0.3737,
+        "ci_high": 0.675
+      },
+      "signed_error": {
+        "value": -0.2564,
+        "ci_low": -0.425,
+        "ci_high": -0.0897
+      },
+      "r2": {
+        "value": 0.7691,
+        "ci_low": 0.6783,
+        "ci_high": 0.8347
+      },
+      "pearson": {
+        "value": 0.9645,
+        "ci_low": 0.9337,
+        "ci_high": 0.9817
+      },
+      "spearman": {
+        "value": 0.7182,
+        "ci_low": 0.414,
+        "ci_high": 0.8952
+      },
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      }
+    },
+    "by_metal": {
+      "Co": {
+        "n": 12,
+        "n_without": 0,
+        "mae": {
+          "value": 0.1495,
+          "ci_low": 0.0684,
+          "ci_high": 0.2503
+        },
+        "rmse": {
+          "value": 0.2228,
+          "ci_low": 0.1075,
+          "ci_high": 0.326
+        },
+        "signed_error": {
+          "value": -0.0394,
+          "ci_low": -0.1484,
+          "ci_high": 0.087
+        },
+        "r2": {
+          "value": -0.1274,
+          "ci_low": -1.7314,
+          "ci_high": 0.4687
+        },
+        "pearson": {
+          "value": 0.2059,
+          "ci_low": -0.3255,
+          "ci_high": 0.7884
+        },
+        "spearman": {
+          "value": 0.3147,
+          "ci_low": -0.3786,
+          "ci_high": 0.871
+        },
+        "ci": {
+          "level": 0.95,
+          "method": "percentile bootstrap over rows",
+          "n_resamples": 2000
+        }
+      },
+      "Cu": {
+        "n": 7,
+        "n_without": 0,
+        "refused": "n = 7 is below the minimum of 10 rows"
+      },
+      "Fe": {
+        "n": 9,
+        "n_without": 0,
+        "refused": "n = 9 is below the minimum of 10 rows"
+      },
+      "Zn": {
+        "n": 8,
+        "n_without": 0,
+        "refused": "n = 8 is below the minimum of 10 rows"
+      }
+    }
+  },
+  "pool_completion": {
+    "n_frameworks_in_the_table": 18,
+    "what": "the median PBE gap of the QMOF entries with the same metal, as archived by the study in data/al/pool_completion/predictions_before_dft.csv; the model is that of iteration 2, which had seen none of these labels",
+    "n": 18,
+    "baseline": {
+      "n": 18,
+      "n_without": 0,
+      "mae": {
+        "value": 0.3774,
+        "ci_low": 0.2647,
+        "ci_high": 0.4959
+      },
+      "rmse": {
+        "value": 0.4504,
+        "ci_low": 0.3331,
+        "ci_high": 0.5575
+      },
+      "signed_error": {
+        "value": -0.0112,
+        "ci_low": -0.214,
+        "ci_high": 0.203
+      },
+      "r2": {
+        "value": 0.8015,
+        "ci_low": -0.4992,
+        "ci_high": 0.833
+      },
+      "pearson": {
+        "value": 0.9467,
+        "ci_low": 0.014,
+        "ci_high": 0.9791
+      },
+      "spearman": {
+        "value": 0.4373,
+        "ci_low": -0.2173,
+        "ci_high": 0.8116
+      },
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      }
+    },
+    "model_on_the_same_rows": {
+      "n": 18,
+      "n_without": 0,
+      "mae": {
+        "value": 0.3701,
+        "ci_low": 0.2522,
+        "ci_high": 0.5021
+      },
+      "rmse": {
+        "value": 0.4589,
+        "ci_low": 0.3143,
+        "ci_high": 0.5887
+      },
+      "signed_error": {
+        "value": -0.0053,
+        "ci_low": -0.2152,
+        "ci_high": 0.2045
+      },
+      "r2": {
+        "value": 0.7941,
+        "ci_low": -0.5051,
+        "ci_high": 0.8624
+      },
+      "pearson": {
+        "value": 0.9413,
+        "ci_low": 0.0445,
+        "ci_high": 0.9757
+      },
+      "spearman": {
+        "value": 0.4469,
+        "ci_low": -0.1231,
+        "ci_high": 0.8102
+      },
+      "ci": {
+        "level": 0.95,
+        "method": "percentile bootstrap over rows",
+        "n_resamples": 2000
+      }
+    },
+    "absolute_error_model_minus_baseline": {
+      "n": 18,
+      "n_without": 0,
+      "value": -0.0073,
+      "ci_low": -0.0617,
+      "ci_high": 0.0521,
+      "interval_excludes_zero": false
+    }
+  },
+  "baseline_not_available": "The mean of the training database (QMOF) cannot be computed without the QMOF table, and at iteration 0 no DFT label was known: model 0 has no baseline that existed beforehand.",
+  "labels": [
+    {
+      "id": "pcu__Zn-N16__short-H",
+      "gap_eV": 3.5179,
+      "label_run": "primary",
+      "split": "iteration_0",
+      "first_model_trained_on_it": 1,
+      "out_of_domain": true,
+      "mu_iter0": 2.3749,
+      "mu_iter1": 2.886,
+      "mu_iter2": 2.8912,
+      "mu_iter3": 2.9012,
+      "sigma_tree_iter0": 0.4278,
+      "sigma_seed_iter0": 0.0191
+    },
+    {
+      "id": "bcu__Co-N35__short-F4",
+      "gap_eV": 0.5334,
+      "label_run": "primary",
+      "split": "iteration_0",
+      "first_model_trained_on_it": 1,
+      "out_of_domain": false,
+      "mu_iter0": 0.4698,
+      "mu_iter1": 0.4317,
+      "mu_iter2": 0.4268,
+      "mu_iter3": 0.4771,
+      "sigma_tree_iter0": 0.4276,
+      "sigma_seed_iter0": 0.02
+    },
+    {
+      "id": "bcu__Fe-N350__short-F4",
+      "gap_eV": 0.0142,
+      "label_run": "primary",
+      "split": "iteration_0",
+      "first_model_trained_on_it": 1,
+      "out_of_domain": false,
+      "mu_iter0": 0.5801,
+      "mu_iter1": 0.2455,
+      "mu_iter2": 0.1902,
+      "mu_iter3": 0.1988,
+      "sigma_tree_iter0": 0.4774,
+      "sigma_seed_iter0": 0.0454
+    },
+    {
+      "id": "bcu__Fe-N350__short-NH2",
+      "gap_eV": 0.0647,
+      "label_run": "primary",
+      "split": "iteration_0",
+      "first_model_trained_on_it": 1,
+      "out_of_domain": false,
+      "mu_iter0": 0.4572,
+      "mu_iter1": 0.2373,
+      "mu_iter2": 0.2402,
+      "mu_iter3": 0.2198,
+      "sigma_tree_iter0": 0.3092,
+      "sigma_seed_iter0": 0.0222
+    },
+    {
+      "id": "cds__Cu-N409__short-Nring1",
+      "gap_eV": 0.904,
+      "label_run": "sibling",
+      "split": "iteration_0",
+      "first_model_trained_on_it": 1,
+      "out_of_domain": false,
+      "mu_iter0": 0.5794,
+      "mu_iter1": 0.7599,
+      "mu_iter2": 0.7603,
+      "mu_iter3": 0.6939,
+      "sigma_tree_iter0": 0.3663,
+      "sigma_seed_iter0": 0.0172
+    },
+    {
+      "id": "cds__Cu-N409__short-NH2",
+      "gap_eV": 0.6866,
+      "label_run": "sibling",
+      "split": "iteration_0",
+      "first_model_trained_on_it": 1,
+      "out_of_domain": false,
+      "mu_iter0": 0.5559,
+      "mu_iter1": 0.6579,
+      "mu_iter2": 0.6527,
+      "mu_iter3": 0.6328,
+      "sigma_tree_iter0": 0.2879,
+      "sigma_seed_iter0": 0.0088
+    },
+    {
+      "id": "cds__Fe-N355__short-F4",
+      "gap_eV": 0.0457,
+      "label_run": "primary",
+      "split": "iteration_1",
+      "first_model_trained_on_it": 2,
+      "out_of_domain": false,
+      "mu_iter0": 0.5698,
+      "mu_iter1": 0.4444,
+      "mu_iter2": 0.1735,
+      "mu_iter3": 0.2021,
+      "sigma_tree_iter0": 0.4319,
+      "sigma_seed_iter0": 0.0288
+    },
+    {
+      "id": "cds__Co-N317__short-F4",
+      "gap_eV": 0.668,
+      "label_run": "sibling",
+      "split": "iteration_1",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": false,
+      "mu_iter0": 0.4837,
+      "mu_iter1": 0.4764,
+      "mu_iter2": 0.365,
+      "mu_iter3": 0.5101,
+      "sigma_tree_iter0": 0.3924,
+      "sigma_seed_iter0": 0.0228
+    },
+    {
+      "id": "bcu__Co-N35__short-Nring1",
+      "gap_eV": 0.3718,
+      "label_run": "primary",
+      "split": "iteration_1",
+      "first_model_trained_on_it": 2,
+      "out_of_domain": false,
+      "mu_iter0": 0.364,
+      "mu_iter1": 0.3801,
+      "mu_iter2": 0.362,
+      "mu_iter3": 0.3659,
+      "sigma_tree_iter0": 0.2649,
+      "sigma_seed_iter0": 0.0069
+    },
+    {
+      "id": "cds__Cu-N409__short-F4",
+      "gap_eV": 0.339,
+      "label_run": "sibling",
+      "split": "iteration_1",
+      "first_model_trained_on_it": 2,
+      "out_of_domain": false,
+      "mu_iter0": 0.6195,
+      "mu_iter1": 0.5994,
+      "mu_iter2": 0.3813,
+      "mu_iter3": 0.4408,
+      "sigma_tree_iter0": 0.4178,
+      "sigma_seed_iter0": 0.0171
+    },
+    {
+      "id": "pcu__Zn-N16__short-NH2",
+      "gap_eV": 2.5138,
+      "label_run": "primary",
+      "split": "iteration_1",
+      "first_model_trained_on_it": 2,
+      "out_of_domain": false,
+      "mu_iter0": 1.9293,
+      "mu_iter1": 1.919,
+      "mu_iter2": 2.2242,
+      "mu_iter3": 2.2705,
+      "sigma_tree_iter0": 0.4924,
+      "sigma_seed_iter0": 0.0157
+    },
+    {
+      "id": "pcu__Zn-N16__long-Nring2",
+      "gap_eV": 2.7502,
+      "label_run": "primary",
+      "split": "iteration_1",
+      "first_model_trained_on_it": 2,
+      "out_of_domain": true,
+      "mu_iter0": 1.5926,
+      "mu_iter1": 1.6005,
+      "mu_iter2": 2.1469,
+      "mu_iter3": 2.2333,
+      "sigma_tree_iter0": 0.5265,
+      "sigma_seed_iter0": 0.0424
+    },
+    {
+      "id": "bcu__Co-N35__short-H",
+      "gap_eV": 0.3793,
+      "label_run": "primary",
+      "split": "iteration_2",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": false,
+      "mu_iter0": 0.365,
+      "mu_iter1": 0.3778,
+      "mu_iter2": 0.3848,
+      "mu_iter3": 0.3806,
+      "sigma_tree_iter0": 0.2682,
+      "sigma_seed_iter0": 0.0097
+    },
+    {
+      "id": "bcu__Co-N35__short-NH2",
+      "gap_eV": 0.3318,
+      "label_run": "primary",
+      "split": "iteration_2",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": false,
+      "mu_iter0": 0.3632,
+      "mu_iter1": 0.3607,
+      "mu_iter2": 0.3519,
+      "mu_iter3": 0.3383,
+      "sigma_tree_iter0": 0.2067,
+      "sigma_seed_iter0": 0.0098
+    },
+    {
+      "id": "cds__Fe-N355__short-Nring1",
+      "gap_eV": 0.0351,
+      "label_run": "primary",
+      "split": "iteration_2",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": false,
+      "mu_iter0": 0.5085,
+      "mu_iter1": 0.532,
+      "mu_iter2": 0.5051,
+      "mu_iter3": 0.2631,
+      "sigma_tree_iter0": 0.3433,
+      "sigma_seed_iter0": 0.0069
+    },
+    {
+      "id": "cds__Cu-N409__long-F8",
+      "gap_eV": 0.8896,
+      "label_run": "sibling",
+      "split": "iteration_2",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": true,
+      "mu_iter0": 0.8026,
+      "mu_iter1": 0.7694,
+      "mu_iter2": 0.6967,
+      "mu_iter3": 0.8043,
+      "sigma_tree_iter0": 0.5771,
+      "sigma_seed_iter0": 0.0176
+    },
+    {
+      "id": "pcu__Zn-N16__short-Nring1",
+      "gap_eV": 3.1141,
+      "label_run": "primary",
+      "split": "iteration_2",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": false,
+      "mu_iter0": 2.2155,
+      "mu_iter1": 2.297,
+      "mu_iter2": 2.3365,
+      "mu_iter3": 2.7246,
+      "sigma_tree_iter0": 0.629,
+      "sigma_seed_iter0": 0.0129
+    },
+    {
+      "id": "pcu__Zn-N16__long-Nring1",
+      "gap_eV": 3.0292,
+      "label_run": "primary",
+      "split": "iteration_2",
+      "first_model_trained_on_it": 3,
+      "out_of_domain": true,
+      "mu_iter0": 1.8299,
+      "mu_iter1": 1.7975,
+      "mu_iter2": 1.9025,
+      "mu_iter3": 2.4678,
+      "sigma_tree_iter0": 0.5392,
+      "sigma_seed_iter0": 0.0347
+    },
+    {
+      "id": "cds__Co-N317__short-NH2",
+      "gap_eV": 0.6431,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": false,
+      "mu_iter0": 0.4101,
+      "mu_iter1": 0.4348,
+      "mu_iter2": 0.4241,
+      "mu_iter3": 0.4296,
+      "sigma_tree_iter0": 0.2575,
+      "sigma_seed_iter0": 0.0069
+    },
+    {
+      "id": "cds__Co-N317__short-Nring1",
+      "gap_eV": 0.7601,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": false,
+      "mu_iter0": 0.4391,
+      "mu_iter1": 0.5097,
+      "mu_iter2": 0.5027,
+      "mu_iter3": 0.4528,
+      "sigma_tree_iter0": 0.2878,
+      "sigma_seed_iter0": 0.0127
+    },
+    {
+      "id": "cds__Fe-N355__long-Nring1",
+      "gap_eV": 0.3737,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.6256,
+      "mu_iter1": 0.6058,
+      "mu_iter2": 0.6318,
+      "mu_iter3": 0.6294,
+      "sigma_tree_iter0": 0.6144,
+      "sigma_seed_iter0": 0.0252
+    },
+    {
+      "id": "cds__Fe-N355__long-F8",
+      "gap_eV": 0.3192,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.7451,
+      "mu_iter1": 0.6774,
+      "mu_iter2": 0.5838,
+      "mu_iter3": 0.6565,
+      "sigma_tree_iter0": 0.5779,
+      "sigma_seed_iter0": 0.0255
+    },
+    {
+      "id": "cds__Fe-N355__long-Nring2",
+      "gap_eV": 0.0499,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.6988,
+      "mu_iter1": 0.6776,
+      "mu_iter2": 0.6918,
+      "mu_iter3": 0.6819,
+      "sigma_tree_iter0": 0.6801,
+      "sigma_seed_iter0": 0.0318
+    },
+    {
+      "id": "cds__Co-N317__long-Nring1",
+      "gap_eV": 0.026,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.59,
+      "mu_iter1": 0.5971,
+      "mu_iter2": 0.6226,
+      "mu_iter3": 0.6263,
+      "sigma_tree_iter0": 0.571,
+      "sigma_seed_iter0": 0.0194
+    },
+    {
+      "id": "cds__Co-N317__long-Nring2",
+      "gap_eV": 0.7072,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.6746,
+      "mu_iter1": 0.6631,
+      "mu_iter2": 0.6705,
+      "mu_iter3": 0.6796,
+      "sigma_tree_iter0": 0.6584,
+      "sigma_seed_iter0": 0.0242
+    },
+    {
+      "id": "cds__Co-N317__long-H",
+      "gap_eV": 0.6403,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.6985,
+      "mu_iter1": 0.7035,
+      "mu_iter2": 0.7092,
+      "mu_iter3": 0.7309,
+      "sigma_tree_iter0": 0.6374,
+      "sigma_seed_iter0": 0.0244
+    },
+    {
+      "id": "cds__Fe-N355__long-H",
+      "gap_eV": 0.0884,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.74,
+      "mu_iter1": 0.7377,
+      "mu_iter2": 0.7373,
+      "mu_iter3": 0.7515,
+      "sigma_tree_iter0": 0.6492,
+      "sigma_seed_iter0": 0.0207
+    },
+    {
+      "id": "cds__Co-N317__long-F8",
+      "gap_eV": 0.6535,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.6601,
+      "mu_iter1": 0.6523,
+      "mu_iter2": 0.5922,
+      "mu_iter3": 0.6595,
+      "sigma_tree_iter0": 0.5289,
+      "sigma_seed_iter0": 0.0288
+    },
+    {
+      "id": "cds__Fe-N355__short-H",
+      "gap_eV": 0.165,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.5251,
+      "mu_iter1": 0.5044,
+      "mu_iter2": 0.4794,
+      "mu_iter3": 0.3943,
+      "sigma_tree_iter0": 0.3477,
+      "sigma_seed_iter0": 0.0117
+    },
+    {
+      "id": "cds__Cu-N409__long-Nring2",
+      "gap_eV": 0.462,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.8689,
+      "mu_iter1": 0.8582,
+      "mu_iter2": 0.8852,
+      "mu_iter3": 0.8809,
+      "sigma_tree_iter0": 0.7532,
+      "sigma_seed_iter0": 0.0298
+    },
+    {
+      "id": "cds__Co-N317__short-H",
+      "gap_eV": 0.7411,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.4643,
+      "mu_iter1": 0.5051,
+      "mu_iter2": 0.4857,
+      "mu_iter3": 0.4793,
+      "sigma_tree_iter0": 0.332,
+      "sigma_seed_iter0": 0.0171
+    },
+    {
+      "id": "cds__Cu-N409__long-H",
+      "gap_eV": 0.8348,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.8897,
+      "mu_iter1": 0.8982,
+      "mu_iter2": 0.9018,
+      "mu_iter3": 0.9163,
+      "sigma_tree_iter0": 0.6714,
+      "sigma_seed_iter0": 0.0135
+    },
+    {
+      "id": "cds__Cu-N409__short-H",
+      "gap_eV": 0.8934,
+      "label_run": "sibling",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 0.6672,
+      "mu_iter1": 0.7207,
+      "mu_iter2": 0.6978,
+      "mu_iter3": 0.6765,
+      "sigma_tree_iter0": 0.4004,
+      "sigma_seed_iter0": 0.0264
+    },
+    {
+      "id": "pcu__Zn-N16__short-F4",
+      "gap_eV": 3.1279,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": false,
+      "mu_iter0": 2.4454,
+      "mu_iter1": 2.5306,
+      "mu_iter2": 2.5118,
+      "mu_iter3": 2.5273,
+      "sigma_tree_iter0": 0.6021,
+      "sigma_seed_iter0": 0.0249
+    },
+    {
+      "id": "pcu__Zn-N16__long-F8",
+      "gap_eV": 3.0827,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 2.025,
+      "mu_iter1": 2.0047,
+      "mu_iter2": 2.0319,
+      "mu_iter3": 2.04,
+      "sigma_tree_iter0": 0.6218,
+      "sigma_seed_iter0": 0.0293
+    },
+    {
+      "id": "pcu__Zn-N16__long-H",
+      "gap_eV": 3.117,
+      "label_run": "primary",
+      "split": "pool_completion",
+      "first_model_trained_on_it": null,
+      "out_of_domain": true,
+      "mu_iter0": 2.4309,
+      "mu_iter1": 2.4251,
+      "mu_iter2": 2.4311,
+      "mu_iter3": 2.4637,
+      "sigma_tree_iter0": 0.3982,
+      "sigma_seed_iter0": 0.0204
+    }
+  ],
+  "statements": [
+    "the model retrained for iteration 1 against the frozen model of iteration 0 on the labels neither had seen: the model retrained for iteration 1 has the smaller error, mean difference of the absolute errors -0.017 eV (95 % interval -0.031 to -0.004; n = 30).",
+    "the model retrained for iteration 2 against the frozen model of iteration 0 on the labels neither had seen: no difference shown, mean difference of the absolute errors -0.011 eV (95 % interval -0.033 to +0.012; n = 25).",
+    "the model retrained for iteration 3 against the frozen model of iteration 0 on the labels neither had seen: no difference shown, mean difference of the absolute errors -0.017 eV (95 % interval -0.038 to +0.002; n = 18).",
+    "Retraining: on labels neither model had seen, the mean absolute error of the 3 retrained model(s) differs from that of the frozen model by -0.017 to -0.011 eV, at most 4 % of the error of the frozen model. The retrained model is closer to the label on 18 of 30, 16 of 25, 12 of 18 labels. For 1 of them the interval that allows for the 3 comparisons excludes zero in favour of the retrained model.",
+    "the model of iteration 0 against the baseline mean_of_the_evaluated_labels on the labels not in its training table: the model of iteration 0 has the smaller error, mean difference of the absolute errors -0.475 eV (95 % interval -0.615 to -0.348; n = 36).",
+    "the model of iteration 1 against the baseline mean_of_the_evaluated_labels on the labels not in its training table: the model of iteration 1 has the smaller error, mean difference of the absolute errors -0.502 eV (95 % interval -0.644 to -0.365; n = 30).",
+    "the model of iteration 1 against the baseline mean_of_labels_known_then on the labels not in its training table: the model of iteration 1 has the smaller error, mean difference of the absolute errors -0.456 eV (95 % interval -0.621 to -0.300; n = 30).",
+    "the model of iteration 1 against the baseline metal_mean_of_labels_known_then on the labels not in its training table: the baseline metal_mean_of_labels_known_then has the smaller error, mean difference of the absolute errors +0.135 eV (95 % interval +0.037 to +0.238; n = 30).",
+    "the model of iteration 2 against the baseline mean_of_the_evaluated_labels on the labels not in its training table: the model of iteration 2 has the smaller error, mean difference of the absolute errors -0.453 eV (95 % interval -0.630 to -0.288; n = 25).",
+    "the model of iteration 2 against the baseline mean_of_labels_known_then on the labels not in its training table: the model of iteration 2 has the smaller error, mean difference of the absolute errors -0.490 eV (95 % interval -0.650 to -0.340; n = 25).",
+    "the model of iteration 2 against the baseline metal_mean_of_labels_known_then on the labels not in its training table: the baseline metal_mean_of_labels_known_then has the smaller error, mean difference of the absolute errors +0.192 eV (95 % interval +0.062 to +0.327; n = 25).",
+    "the model of iteration 3 against the baseline mean_of_the_evaluated_labels on the labels not in its training table: the model of iteration 3 has the smaller error, mean difference of the absolute errors -0.359 eV (95 % interval -0.615 to -0.146; n = 18).",
+    "the model of iteration 3 against the baseline mean_of_labels_known_then on the labels not in its training table: the model of iteration 3 has the smaller error, mean difference of the absolute errors -0.488 eV (95 % interval -0.675 to -0.330; n = 18).",
+    "the model of iteration 3 against the baseline metal_mean_of_labels_known_then on the labels not in its training table: the baseline metal_mean_of_labels_known_then has the smaller error, mean difference of the absolute errors +0.171 eV (95 % interval +0.030 to +0.327; n = 18).",
+    "the model of iteration 2 against the archived QMOF median of the metal on the pool-completion labels: no difference shown, mean difference of the absolute errors -0.007 eV (95 % interval -0.062 to +0.052; n = 18).",
+    "Applicability flag, model of iteration 0: mean absolute error of the flagged labels minus that of the others +0.153 eV (95 % interval -0.064 to +0.378; n = 19 and 17): no difference shown.",
+    "Spread, model of iteration 0: rank correlation of sigma_tree with the absolute error +0.31 (95 % interval -0.03 to +0.61; n = 36): no relation shown. 21 of 36 labels lie within one sigma_tree of the prediction and 33 of 36 within two. An observation on selected frameworks, not a calibration."
+  ],
+  "cautions": [
+    "The labels are PBE-D3(BJ) gaps without a Hubbard U of frameworks with bare M(II) carboxylate nodes. No statement here extends beyond the labelled frameworks.",
+    "The labelled frameworks were chosen by the acquisition rule, by hand or by the pool completion; they are not a random sample of the candidates.",
+    "Gaps taken from a spin sibling run come from another start of the magnetic moments; the spin runs are not independent observations.",
+    "Labels near zero gap are fragile: they depend on the occupation convention of the parser.",
+    "'Not in the training table' refers to the DFT labels of the study. The training database (QMOF) holds relaxed structures of synthesised MOFs, among them frameworks that are also candidates.",
+    "The spreads are compared with errors on selected frameworks: an observation, not a calibration.",
+    "The comparisons share labels and are not independent of each other."
+  ]
+}

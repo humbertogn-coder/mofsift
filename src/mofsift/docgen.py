@@ -44,7 +44,9 @@ _GROUP_TITLES = {
     "describe.geometry": ("describe: pore geometry (Zeo++)", "describe.md"),
     "describe.xtb": ("describe: xTB", "describe.md"),
     "score": ("score", "score.md"),
+    "predict": ("predict (optional)", "machine-learning.md"),
     "filter": ("filter", "export.md"),
+    "select": ("select: candidate selection (optional)", "candidate-selection.md"),
 }
 
 

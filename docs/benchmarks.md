@@ -95,7 +95,8 @@ has to include the nine frameworks without a label.
 the archived CHGNet pre-relaxation would have flagged the five structural failures. It did not,
 with the rule mofsift applies.
 
-**3. Electronic benchmark: xTB against the DFT gaps.** Prepared, **not yet run**. Two scripts:
+**3. Electronic benchmark: xTB against the DFT gaps.** Run on 2026-12-25; the numbers are
+[below](#result-xtb-against-the-dft-gaps). Two scripts:
 
 ```bash
 python benchmarks/mof45/prepare_xtb_benchmark.py --source MOF_3D_Generator --out mof45_xtb \
@@ -114,7 +115,9 @@ python benchmarks/mof45/xtb_benchmark.py \
     --mapping mof45_xtb/as_assembled/id_map.csv \
     --table mof45_xtb/prerelaxed_chgnet/work/03_describe.csv \
     --mapping mof45_xtb/prerelaxed_chgnet/id_map.csv \
-    --columns xtb_gap --out xtb_benchmark.json
+    --columns xtb_gap xtb_gap_closed_shell xtb_frontier_separation \
+        xtb_singly_to_empty_separation xtb_filled_to_singly_separation \
+    --out xtb_benchmark.json --summary xtb_benchmark_mof45.json
 ```
 
 The first script writes, per geometry, the structures (45 as assembled; 44 from the CHGNet archive,
@@ -165,6 +168,50 @@ With 8 closed-shell labels and 28 open-shell ones, most strata are small. The ca
 (GFN1-xTB at the Gamma point; four cells of 50 to 68 atoms took under two seconds each on one
 core), but the largest cell has 304 atoms.
 
+### Result: xTB against the DFT gaps
+
+GFN1-xTB (tblite 0.8.0), periodic, Gamma point, `high_spin`, 500 K, on all 45 as-assembled and
+all 44 CHGNet-relaxed structures; no calculation failed. Reference: the accepted DFT gap, 36
+labels (35 for the relaxed set). Intervals are 95 % bootstrap intervals. "Constant" is the MAE of
+predicting each label by the mean of the other labels of the same class: a descriptor with a
+larger MAE says less about the size of the gap than no descriptor at all. The aggregates are in
+`docs/data/xtb_benchmark_mof45.json`.
+
+| Column | Structures | Labels | MAE (eV) | Constant (eV) | Mean signed error (eV) | Spearman |
+|---|---|---|---|---|---|---|
+| `xtb_gap_closed_shell` | as assembled | 8 | 0.47 [0.29, 0.66] | 0.23 | -0.37 | 0.48 [-0.33, 0.90] |
+| `xtb_gap_closed_shell` | CHGNet-relaxed | 8 | 0.18 [0.09, 0.27] | 0.23 | -0.15 | 0.88 [0.39, 1.00] |
+| `xtb_gap`, unpaired electrons | as assembled | 28 | 0.59 [0.51, 0.67] | 0.27 | +0.32 | -0.11 [-0.49, 0.40] |
+| `xtb_gap`, unpaired electrons | CHGNet-relaxed | 27 | 0.64 [0.53, 0.75] | 0.27 | +0.32 | -0.02 [-0.42, 0.38] |
+| `xtb_frontier_separation`, unpaired electrons | as assembled | 28 | 1.93 [1.71, 2.14] | 0.27 | +1.93 | -0.22 [-0.56, 0.20] |
+| `xtb_frontier_separation`, unpaired electrons | CHGNet-relaxed | 27 | 2.21 [1.97, 2.47] | 0.27 | +2.21 | -0.39 [-0.67, -0.00] |
+| `xtb_filled_to_singly_separation` | as assembled | 7 | 0.20 [0.14, 0.25] | 0.22 | -0.09 | not computed |
+| `xtb_filled_to_singly_separation` | CHGNet-relaxed | 6 | 0.16 [0.08, 0.24] | 0.23 | -0.07 | not computed |
+| `xtb_singly_to_empty_separation` | as assembled | 7 | 0.33 [0.16, 0.51] | 0.22 | +0.03 | not computed |
+| `xtb_singly_to_empty_separation` | CHGNet-relaxed | 6 | 0.17 [0.08, 0.26] | 0.23 | +0.11 | not computed |
+
+Picking low gaps with `xtb_gap` among the frameworks with unpaired electrons (15 of them have a
+DFT gap below 0.5 eV): the five smallest values hold 1 of them on the assembled structures, where
+2.7 are expected at random, and 4 on the relaxed ones, where 2.8 are expected (P = 0.24 for a
+random choice to do as well). ROC-AUC 0.55 and 0.67.
+
+What this says, on these frameworks only:
+
+- **With unpaired electrons, no xTB column available for all rows is shown to order the
+  frameworks by their DFT gap**, and the error is larger than that of a constant. A filter on
+  `xtb_gap` is not supported by these data for such frameworks.
+- For the eight closed-shell labels, all of one node (Zn4O) on one net, the relaxed geometry gives
+  a smaller error and a positive rank correlation; on the assembled geometry the error is above
+  that of a constant. Eight related frameworks do not establish an accuracy, and the
+  MAE interval on the relaxed geometry includes the constant.
+- The two separations around the singly occupied levels exist only for the copper frameworks
+  (6 or 7 labels); errors near or below a constant on so few rows are an observation, not a
+  validation. DFT gaps of open-shell cells also depend on the magnetic solution.
+- The other open-shell cells have fractionally occupied levels at 500 K and are marked
+  `unreliable` by `xtb_reliability`: 28 of the 45 as-assembled structures.
+- Most DFT relaxations started from the CHGNet structure, so the relaxed set is closer to the
+  geometry of the label; this is not evidence on the pre-relaxation itself.
+
 ### What the study itself found with xTB
 
 From the tables of the study (`results/xtb/xtb_summary.csv`,
@@ -181,6 +228,33 @@ These numbers use the gap definition that is `xtb_gap` in mofsift. For cells wit
 electrons that quantity is not a band gap (see [limitations.md](limitations.md)), and the initial
 audit of mofsift found that it is decided by occupation differences of about 1e-5. That is why the
 benchmark keeps the shell classes apart and takes the column names as arguments.
+
+## The surrogate of the study
+
+Two more scripts use the archive of the surrogate models (`data/al/iter0` to `iter3` of the
+reference, read at commit `3cadf19`, which holds the training labels of each model).
+
+**Archived predictions against the DFT labels.** `surrogate_evaluation.py` compares the archived
+predictions of the four models with the 36 accepted gaps of the manifest: errors on labels a
+model was not trained with, the frozen first model against the retrained ones on the same rows,
+spreads against errors, the applicability flag, and trivial baselines. Nothing is trained. The
+tables and what they do and do not show are on
+[uncertainty.md](uncertainty.md#what-the-archived-predictions-of-the-reference-study-show); the
+result file is `docs/data/surrogate_evaluation_mof45.json`.
+
+```bash
+python benchmarks/mof45/surrogate_evaluation.py --source MOF_3D_Generator --out mof45
+```
+
+**Reproduction of the first model.** `reproduce_surrogate.py` trains the preset
+`mofal_extra_trees` on the QMOF table as the study did and compares its predictions for the 131
+candidates with the archive of iteration 0, with a tolerance stated in the script. It needs
+`qmof.csv` (QMOF Database, not redistributed; nothing is downloaded) and has **not been run**:
+the table was not available on the development machine.
+
+```bash
+python benchmarks/mof45/reproduce_surrogate.py --qmof qmof.csv --source MOF_3D_Generator --out mof45
+```
 
 ## Licence and citation
 

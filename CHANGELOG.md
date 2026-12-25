@@ -52,6 +52,110 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
   the development machine (2.16.0). The adapter is tested against a stand-in package, and no
   `mace` extra is declared.
 
+### Selection
+
+- New optional stage `select` after `filter` (`mofsift select CONFIG`; run by `mofsift run` when
+  `select.enabled` is true; off by default). It chooses a batch among the eligible rows and writes
+  `work/06_select.csv`: no row is removed, and every row gets `select_selected`, its score, rank
+  and a reason (`select_reason`). Documentation: `docs/candidate-selection.md`.
+- Strategies: `greedy`, `random` (seeded), `lcb`, `ucb`, `maxmin`, `pareto`, `weighted_sum`,
+  `per_cost`, and `mofal_acquisition`, the acquisition rule of the reference study as a
+  compatibility preset. Constraints: batch size, caps per value of any column, forced rows,
+  eligibility conditions in the filter language, a cost budget. The order is total (score,
+  `select.tie_break`, record ID). A row with a missing value is never ranked as if it were zero.
+- Cost of a row from a column or from a power law with coefficients given in the config (none are
+  shipped), summed for the batch and reported with its unit.
+- With `select.enabled`, `mofsift export` carries the select columns; the exported rows and the
+  bundle format (`schema_version` 1.0.0) are unchanged.
+- `benchmarks/mof45/replay_selection.py`: the three batches of the reference study are chosen
+  again from the archived predictions and settings, using only what was known at each iteration;
+  all three are reproduced row for row (`docs/data/selection_replay_mof45.json`).
+- `benchmarks/mof45/selection_retrospective.py`: what the study's rule, greedy and a lower
+  confidence bound would have selected from the completed pool of iteration 2, against random
+  selection (exact, by enumeration). No rule is shown to do better than random selection
+  (`docs/data/selection_retrospective_mof45.json`).
+
+### Prediction
+
+#### Added
+- Package `mofsift.predict` and three commands: `mofsift train` (a model from a labelled table,
+  written as a folder with the estimator and a model card), `mofsift predict` (the optional stage
+  of a run, or any table) and `mofsift evaluate` (a model, a preset on a split, or existing
+  predictions against labels). They need scikit-learn (`pip install "mofsift[ml]"`); everything
+  else works without it. Guide: `docs/machine-learning.md`.
+- Optional stage `predict` between `score` and `filter` (config section `predict`, off by
+  default; table `work/04a_predict.csv`). When it is on, the filters read its table and can use
+  the prediction columns.
+- Feature registry and the compatibility preset `mofal_c`: the 64 descriptors of the reference
+  study, equal bit for bit to the study's code on its 131 catalogue frameworks.
+- Model preset `mofal_extra_trees` (5 ExtraTrees members of 300 trees, seeds 42, 123, 456, 789,
+  2024), equal to the study's training code on the same rows; baselines `mean` and `ridge`;
+  ensembles of other sizes through the training spec.
+- Prediction columns: `prediction` with unit, target and model; the two spreads
+  `prediction_sigma_tree` and `prediction_sigma_seed`, never merged; split conformal intervals
+  (`prediction_lower`, `prediction_upper`) from a calibration set kept apart from training; the
+  applicability flag `prediction_ood` with its reason (presets `mofal_range`, the study's rule,
+  and `zscore_distance`); `prediction_reliability`, a category from status, applicability and
+  interval.
+- Model cards (`model_card.json`, schema 1.0.0) with feature set, target and unit, checksums and
+  row counts of the training data, hyperparameters, seeds, library versions, calibration scores,
+  applicability bounds and the SHA-256 of the estimator file. A model is loaded only after its
+  card and checksum have been checked; another scikit-learn version is refused unless accepted.
+- Splits that keep rows of one structure on one side (random, by group, leave one group out),
+  and evaluation reports with bootstrap intervals, baselines on the same rows, results per
+  group, measured interval coverage, and a refusal to compute a statistic from fewer than a
+  stated number of rows.
+- `benchmarks/mof45/surrogate_evaluation.py`: the archived predictions of the reference study
+  against its 36 accepted DFT labels, without retraining (`docs/uncertainty.md`, result in
+  `docs/data/surrogate_evaluation_mof45.json`). `benchmarks/mof45/reproduce_surrogate.py`: the
+  study's surrogate trained again on the QMOF table and compared with the archive; it needs the
+  QMOF table and has not been run.
+- `examples/prediction/`: a script that writes synthetic tables and a training spec, for trying
+  the commands without any data set.
+
+#### Changed
+- `mofsift doctor` names what scikit-learn is used for. `CONTRIBUTING.md` and
+  `docs/limitations.md` no longer say that models trained by mofsift are out of scope: the
+  training code is part of the package; trained models and training data are not shipped.
+- A filter that names a prediction column while the `predict` stage is off is reported by
+  `mofsift doctor` and before `mofsift run` starts.
+
+### DFT interface
+
+#### Added
+- Command group `mofsift dft`, outside the pipeline (`mofsift run` does not call it):
+  `prepare` writes VASP input folders for chosen rows, `parse` reads finished runs into
+  `work/dft/results.csv` and `work/dft/labels.csv`, `compare` prints the magnetic solutions found
+  for each framework, `check-potcar` compares the titles of a POTCAR with a `POTCAR.spec`, `preset`
+  prints a preset with the source of every value. Pages `docs/dft.md` and `docs/magnetism.md`.
+- No POTCAR is written, stored or printed, and no job is submitted: `POTCAR.spec` names one dataset
+  per element, and `run.slurm` comes from a generic template whose site-specific values are
+  placeholders (`examples/slurm/vasp_run.slurm`).
+- Config section `dft` (optional): preset `mofal_v2`, which reproduces the inputs of the reference
+  study tag by tag; user tags per stage, with tags that contradict what mofsift writes refused;
+  Gamma-centred meshes by the rule of the preset, Gamma only, or a stated density rule; datasets
+  and initial moments per element, never guessed for an element the preset does not hold.
+- Magnetic configurations: ferromagnetic, alternating, isolated pairs (the broken-symmetry start
+  of the study), explicit moments, and an enumeration of flipped subsets with duplicates under
+  global spin inversion and, on request, under symmetry removed, in a fixed order and up to a cap.
+- Readers for `OSZICAR`, `EIGENVAL` and `CONTCAR` (validated against the archived runs of the
+  reference study) and for `OUTCAR` and `vasprun.xml` (tested on synthetic fragments only). A
+  missing or truncated file gives missing values and a recorded reason.
+- Acceptance rule set `mofal_labels_v1`, which reproduces the rules of the study with adjustable
+  thresholds, gives every run a category and its reasons, never assumes a quantity the files do
+  not hold (`undetermined`), and flags fragile cases separately (fractional occupations, a gap
+  near zero or dependent on the occupation rule, no ionic convergence, a non-uniform spin state).
+- `benchmarks/mof45/dft_validation.py` and `docs/data/dft_validation_mof45.json`: parsed values,
+  decisions and rewritten inputs compared with the archive of the reference study, every
+  disagreement listed with its likely cause.
+- Optional-dependency group `dft` (empty: the interface needs the core only).
+
+#### Changed
+- CONTRIBUTING and `docs/limitations.md`: writing DFT inputs and reading results are in scope;
+  submitting jobs, pseudopotential files and results of a study are not.
+- The config has a new section, so `config_hash` changed for every config; the hashes of the
+  stages did not.
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.
@@ -203,7 +307,9 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
   `docs/data/relaxation_validation_mof45.json`.
 - `benchmarks/mof45/prepare_xtb_benchmark.py` and `xtb_benchmark.py`: input and statistics of a
   comparison of xTB columns with the accepted DFT gaps, by geometry and shell class, with sample
-  sizes, intervals and a minimum number of rows. Prepared; not run on the full set.
+  sizes, intervals, a constant baseline and a minimum number of rows. Run on 45 as-assembled and
+  44 relaxed structures (`docs/data/xtb_benchmark_mof45.json`): for frameworks with unpaired
+  electrons `xtb_gap` does not order the DFT gaps (Spearman -0.11 and -0.02).
 - `docs/benchmarks.md`; pytest marker `reference` for the tests that need a checkout of the
   reference repository (`MOFSIFT_REFERENCE_REPO`); `benchmarks/` is part of the sdist.
 

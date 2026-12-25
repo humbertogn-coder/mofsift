@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -394,3 +396,38 @@ def test_the_input_of_the_electronic_benchmark_is_prepared_from_the_reference(tm
     config = yaml.safe_load((tmp_path / "as_assembled/mofsift.yaml").read_text(encoding="utf-8"))
     assert config["describe"]["xtb"]["max_atoms"] == max(f["n_atoms"] for f in manifest["frameworks"]) == 304
     assert git(checkout, "status", "--short") == ""
+
+
+def test_the_constant_baseline_leaves_the_row_out():
+    # labels 0, 1, 5: the others' means are 3, 2.5, 0.5, so the errors are 3, 1.5, 4.5
+    assert xtb_benchmark.leave_one_out_mean_mae(np.array([0.0, 1.0, 5.0])) == pytest.approx(3.0)
+
+
+def test_the_numbers_of_the_benchmark_page_are_those_of_the_result_file():
+    root = Path(__file__).parents[1]
+    page = (root / "docs" / "benchmarks.md").read_text(encoding="utf-8")
+    result = json.loads((root / "docs" / "data" / "xtb_benchmark_mof45.json").read_text(encoding="utf-8"))
+    names = {"as assembled": "as_assembled", "CHGNet-relaxed": "prerelaxed_chgnet"}
+    checked = 0
+    for line in page.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != 7 or cells[1] not in names:
+            continue
+        column = cells[0].split("`")[1]
+        shell = "closed_shell" if column == "xtb_gap_closed_shell" else "open_shell"
+        stats = result["columns"][column][names[cells[1]]]["shell_classes"][shell]["all"]["all"]
+        errors = stats["errors"]
+        assert int(cells[2]) == stats["n"], line
+        mae = errors["mae"]
+        found = [float(x) for x in re.findall(r"-?\d+\.\d+", cells[3])]
+        assert found == pytest.approx([mae["value"], mae["ci_low"], mae["ci_high"]], abs=0.0051), line
+        assert float(cells[4]) == pytest.approx(errors["baseline_mae"], abs=0.0051), line
+        assert float(cells[5]) == pytest.approx(errors["mean_signed_error"]["value"], abs=0.0051), line
+        if stats["correlation"]["computed"]:
+            rho = stats["correlation"]["spearman"]
+            found = [float(x) for x in re.findall(r"-?\d+\.\d+", cells[6])]
+            assert found == pytest.approx([rho["value"], rho["ci_low"], rho["ci_high"]], abs=0.0051), line
+        else:
+            assert cells[6] == "not computed", line
+        checked += 1
+    assert checked == 10

@@ -65,6 +65,28 @@ and `provenance` next to its values. `describe.cache.load` and `store` are uncha
 records of the slow sub-stages are read with `cache.read_record` and checked with
 `cache.check_record`.
 
+## DFT interface
+
+Nothing changes for an existing work folder, table or bundle. The DFT interface is a set of new
+commands (`mofsift dft prepare`, `parse`, `compare`, `check-potcar`, `preset`) and a new, optional
+config section `dft`; `mofsift run` and the six stages neither read the section nor call the
+commands, and no existing column, table or bundle changed its meaning ([dft.md](dft.md)).
+
+- **Config hash.** The config has a new section, so `config_hash` of every config changed (it
+  covers all keys with their defaults). The hashes of the stages (`stage_config_hash`) did not:
+  no table is reported as out of date because of it.
+- **New files**, only when you call the commands: `work/dft/runs/<id>/<run>/` (input folders),
+  `work/dft/results.csv` and `work/dft/labels.csv`. Their columns (`dft_...`) are documented in
+  [dft.md](dft.md); they are not columns of the pipeline tables and are not exported in a bundle.
+- **`mofsift dft prepare` without options** reads `work/06_select.csv` and its column
+  `select_selected`, which the select stage writes. Until that stage exists in your version, name
+  the rows with `--ids`, `--ids-file` or `--where`.
+- **POTCAR.** mofsift writes `POTCAR.spec` and never a `POTCAR`. `mofsift validate` rejects a bundle
+  that holds a `POTCAR`, as before.
+- **Scope.** CONTRIBUTING no longer puts all DFT automation out of scope: writing inputs and
+  reading results are in; submitting jobs, pseudopotential files and results of a study are not.
+- The optional-dependency group `dft` exists and is empty: the interface needs the core only.
+
 ## xTB descriptors
 
 - **Nothing you have changes value.** `xtb_gap`, `xtb_homo`, `xtb_lumo` and
@@ -286,3 +308,66 @@ New in this version: `qc.chemistry` ([chemistry.md](chemistry.md)). It is off by
 - **A filter on a `chem_` column** passes `mofsift doctor` whether or not the checks are
   enabled, because the column is known; with the checks disabled the filter step then stops,
   since the table has no such column.
+
+## Selection
+
+**Nothing changes unless you turn it on.** The new stage `select` ([candidate-selection.md](candidate-selection.md))
+is off by default (`select.enabled: false`): `mofsift run` does not run it, no table is written
+and the bundle is what it was.
+
+- **Config.** A new section `select`. Because the config has a new section, the `config_hash` in
+  manifests written from now on differs from the one of the same file under an earlier version.
+  The hashes of the other stages did not change, so no existing table is reported as out of date.
+- **With `select.enabled: true`:** `mofsift run` runs `select` between `filter` and `export`;
+  `mofsift select CONFIG` runs it alone. It reads `work/05_filter.csv` and writes
+  `work/06_select.csv` with every row and twelve new columns (`select_selected`,
+  `select_eligible`, `select_score`, `select_rank`, `select_batch_position`, `select_strategy`,
+  `select_batch`, `select_reason`, `select_cost`, `select_cost_unit`, `select_status`,
+  `select_skip_reason`). `mofsift export` then reads `06_select.csv` and needs it: run
+  `mofsift select` after `mofsift filter`. The exported rows are the same as before (those that
+  pass the filters); the selection is a column, not a filter.
+- **Bundles** keep `schema_version` 1.0.0. The new columns are in the column dictionary of the
+  manifest and in `candidate.schema.json`; a reader that does not know them can ignore them.
+- **Filters** cannot name a `select_` column: the selection runs after them. `mofsift doctor`
+  reports such a filter as an error, as it does for any column no earlier stage writes.
+- `mofsift doctor CONFIG` lists the stage `select` only when it is enabled.
+
+## Prediction
+
+**Nothing changes unless you turn it on.** The new stage `predict` is off by default
+(`predict.enabled: false`). With it off no table is written, `filter` reads `04_score.csv` as
+before, `mofsift run` and `mofsift doctor` behave and print as before, and bundles have the same
+content.
+
+**New commands**: `mofsift train`, `mofsift predict` and `mofsift evaluate`
+([machine-learning.md](machine-learning.md)). They need scikit-learn
+(`pip install "mofsift[ml]"`); without it they say so, and everything else works.
+
+**New config section** `predict` with the keys `enabled`, `model`, `on_missing_feature`,
+`interval_level`, `applicability` and `on_version_mismatch`. Because the config has a new
+section, the config hash recorded in manifests changed; the hashes of the single stages did not,
+so no table of an existing work folder is reported as out of date.
+
+**With `predict.enabled: true`:**
+
+- A new work table `work/04a_predict.csv` (the score table plus the prediction columns) and its
+  `.meta.json`, between `04_score.csv` and `05_filter.csv`.
+- `filter` reads `04a_predict.csv` instead of `04_score.csv`, so `05_filter.csv` and the bundle
+  carry the prediction columns, and filters can use them. Run `mofsift predict` before
+  `mofsift filter`; `mofsift run` does it in order.
+- The manifest of a bundle lists the stage `predict` with the name of the model, the SHA-256 of
+  its estimator file and model card, and the checksum of its training data.
+- 21 new columns, all starting with `prediction` or `predict_`
+  ([columns.md](columns.md)). No existing column changed.
+
+**What stays as it was:** `mofsift validate` rejects model files (`*.joblib`, `*.pkl`,
+`*.pickle`) in a bundle. A trained model is never part of a bundle; the manifest names it.
+
+**A filter on a prediction column with the stage off** used to be reported when `mofsift filter`
+ran ("unknown column"). `mofsift doctor` and `mofsift run` now report it before any stage runs.
+
+**`mofsift doctor`** lists scikit-learn as used by `predict, train, evaluate` (it said
+`surrogate (deferred)`).
+
+**Loading a model runs code.** A model folder holds a joblib (pickle) file. Use only models you
+trained yourself or received from a source you trust.

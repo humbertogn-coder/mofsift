@@ -280,6 +280,34 @@ Guide: [score.md](score.md).
 | `score_status` | string |  | Whether at least one component was computed: ok, skipped or failed. |
 | `score_skip_reason` | string |  | Why, when the status is not ok. |
 
+## predict (optional)
+
+Guide: [machine-learning.md](machine-learning.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `prediction` | number |  | Value predicted by the surrogate model named in prediction_model: for an ensemble the mean of the member means. In the unit named in prediction_unit. A model output, not a calculation or a measurement. |
+| `prediction_unit` | string |  | Unit of the prediction, its spreads and its interval, from the model card. |
+| `prediction_target` | string |  | Name of the quantity the model was trained to predict, from the model card. |
+| `prediction_model` | string |  | Name of the model and the first 12 characters of the SHA-256 of its estimator file. |
+| `prediction_feature_set` | string |  | Feature set and version the model reads, as name@version. |
+| `prediction_input_structure` | string |  | Structure the input descriptors of the row describe: generated or relaxed (from descriptor_structure). Empty when the table does not say. |
+| `prediction_imputed_features` | string |  | Features that were missing and were replaced by the training median, separated by ; . Filled only with predict.on_missing_feature: impute. |
+| `prediction_uncertainty` | number |  | The spread a decision rule may use; what it is stands in prediction_uncertainty_kind. In the unit named in prediction_unit. Not a calibrated uncertainty. |
+| `prediction_uncertainty_kind` | string |  | What prediction_uncertainty is: tree_spread = prediction_sigma_tree. Empty when the model has no spread. |
+| `prediction_sigma_tree` | number |  | Standard deviation of the predictions of all trees of all ensemble members pooled; it mixes trees and seeds. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty. |
+| `prediction_sigma_seed` | number |  | Standard deviation of the mean predictions of the ensemble members, which differ by their seed. In the unit named in prediction_unit. A spread of the model, not a calibrated uncertainty. |
+| `prediction_lower` | number |  | Lower bound of the split conformal interval. In the unit named in prediction_unit. Empty without a calibration that is large enough. Its coverage holds only for rows exchangeable with the calibration rows. |
+| `prediction_upper` | number |  | Upper bound of the split conformal interval. In the unit named in prediction_unit. |
+| `prediction_interval_level` | number |  | Nominal coverage of the interval (predict.interval_level), for rows exchangeable with the calibration rows. Not a probability for a single row. |
+| `prediction_interval_method` | string |  | How the interval was made: split_absolute (absolute residuals of a calibration set) or split_normalised (residuals divided by the tree spread). |
+| `prediction_ood` | boolean |  | The row lies outside the applicability domain fitted on the training rows of the model. A flag, never a rejection. Empty when no rule was applied or the rule could not be assessed. |
+| `prediction_ood_reason` | string |  | Rule and the descriptors that put the row outside the domain (mofal_range: density&lt;0.58;...), or why the flag could not be assessed. |
+| `prediction_reliability` | string |  | Category from status, applicability and interval, first that applies: not_predicted, imputed_inputs, out_of_domain, domain_not_assessed, in_domain_no_interval, in_domain_with_interval. Says what is known about the row, not how accurate the prediction is. |
+| `prediction_reliability_reason` | string |  | What prediction_reliability rests on. |
+| `predict_status` | string |  | Whether the row was predicted: ok, skipped or failed. |
+| `predict_skip_reason` | string |  | Why, when the status is not ok. |
+
 ## filter
 
 Guide: [export.md](export.md).
@@ -290,3 +318,22 @@ Guide: [export.md](export.md).
 | `filter_rejected_by` | string |  | The filters the row did not satisfy, with the missing columns when undecided. |
 | `filter_status` | string |  | Whether the filters were applied: ok, skipped or failed. |
 | `filter_skip_reason` | string |  | Why, when the status is not ok. |
+
+## select: candidate selection (optional)
+
+Guide: [candidate-selection.md](candidate-selection.md).
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `select_selected` | boolean |  | The row is in the batch. false for a row that was considered and not chosen, and for a row that was not eligible; empty when the selection did not run. |
+| `select_eligible` | boolean |  | The row could be chosen: it passed the filters (unless select.require_filter_pass is false) and every condition of select.eligible. |
+| `select_score` | number |  | Score of the strategy for the row, in the unit of the columns it is computed from. Whether smaller or larger is better depends on the strategy (docs/candidate-selection.md). Empty for a row that is not eligible or lacks a value the strategy needs. |
+| `select_rank` | integer |  | Position of the row among the eligible rows that have a score, 1 for the best. Ties are broken by select.tie_break and then by the record ID. |
+| `select_batch_position` | integer |  | Order in which the rows of the batch were taken: forced rows first, then by rank under the constraints. Empty for rows outside the batch. |
+| `select_strategy` | string |  | The strategy that produced the score (select.strategy). |
+| `select_batch` | string |  | Label of the batch (select.batch), for the rows in it. |
+| `select_reason` | string |  | Why the row is in the batch (its rank, or forced) or is not: not eligible and the condition, a missing value and the column, a cap that was reached and which, the budget, or the batch was full. |
+| `select_cost` | number |  | Cost of computing the row, from the source named in select.cost, in the unit of select_cost_unit. Empty when the source has no value for the row. |
+| `select_cost_unit` | string |  | Unit of select_cost (select.cost.unit). |
+| `select_status` | string |  | Whether the row took part in the selection: ok (ranked or forced), skipped (not eligible, or a value the strategy needs is missing) or failed. |
+| `select_skip_reason` | string |  | Why, when the status is not ok. |

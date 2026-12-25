@@ -23,7 +23,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from mofsift.chemistry.config import ChemistryConfig
+from mofsift.dft.config import DftConfig
 from mofsift.filters import validate_expression
+from mofsift.select.config import SelectConfig
 
 AutoBool = bool | Literal["auto"]
 """``auto`` runs a stage when its tool is installed and skips it (with a recorded reason) when not."""
@@ -629,6 +631,50 @@ class ScoreConfig(_Model):
         return self
 
 
+class PredictConfig(_Model):
+    """Prediction of a property with a trained surrogate model (optional stage, off by default)."""
+
+    enabled: bool = Field(
+        False,
+        description="Run the predict stage between score and filter: it writes work/04a_predict.csv "
+        "and the filters can then use the prediction columns.",
+    )
+    model: Path | None = Field(
+        None,
+        description="Folder of a model written by 'mofsift train' (model.joblib and model_card.json). "
+        "Required when enabled. Loading a model file runs code: use only a model from a source you trust.",
+    )
+    on_missing_feature: Literal["skip", "fail", "impute"] = Field(
+        "skip",
+        description="A row lacks a feature the model reads: skip = not predicted, with the reason; "
+        "fail = the same with status failed; impute = replaced by the training median and recorded "
+        "in prediction_imputed_features.",
+    )
+    interval_level: float | None = Field(
+        0.9,
+        gt=0,
+        lt=1,
+        description="Nominal coverage of the split conformal interval (prediction_lower, "
+        "prediction_upper); null = no interval. Needs a model trained with a calibration set.",
+    )
+    applicability: Literal["auto", "none", "mofal_range", "zscore_distance"] = Field(
+        "auto",
+        description="Applicability rule behind prediction_ood: auto = the first rule stored in the "
+        "model card; none = not assessed; or a rule by name, which the model card must hold.",
+    )
+    on_version_mismatch: Literal["error", "warn"] = Field(
+        "error",
+        description="The model was written with another scikit-learn version than the installed one: "
+        "error = do not load it; warn = load it and report the difference.",
+    )
+
+    @model_validator(mode="after")
+    def _model_given(self) -> PredictConfig:
+        if self.enabled and self.model is None:
+            raise ValueError("predict.enabled is true but predict.model (the model folder) is not set")
+        return self
+
+
 class ExportConfig(_Model):
     """The bundle written by the export: table, records for a viewer, structures, manifest."""
 
@@ -661,12 +707,15 @@ class Config(_Model):
     qc: QCConfig = Field(default_factory=QCConfig)
     describe: DescribeConfig = Field(default_factory=DescribeConfig)
     score: ScoreConfig = Field(default_factory=ScoreConfig)
+    predict: PredictConfig = Field(default_factory=PredictConfig)
     filter: list[str] = Field(
         default_factory=list,
         description="Row filters applied as an explicit step, e.g. 'qc_pass == True'. A row is "
         "exported when every filter is true for it.",
     )
+    select: SelectConfig = Field(default_factory=SelectConfig)
     export: ExportConfig = Field(default_factory=ExportConfig)
+    dft: DftConfig = Field(default_factory=DftConfig)
     tools: ToolsConfig = Field(default_factory=ToolsConfig)
 
     @field_validator("project")

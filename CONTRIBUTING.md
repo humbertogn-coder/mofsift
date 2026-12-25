@@ -64,7 +64,9 @@ They are what makes the output trustworthy, and a change that breaks one will no
   conductivity; no score is a probability of synthesis. This applies to column descriptions,
   messages and documentation.
 - **No data that is not ours to publish**: no unpublished results, no third-party datasets, no
-  VASP pseudopotentials or outputs, no trained models.
+  VASP pseudopotentials or outputs. Code that trains and applies models is part of mofsift;
+  trained models and the data they were trained on are not shipped, in the package or in a
+  bundle.
 
 ## Changing a config key or a column
 
@@ -99,6 +101,10 @@ what it says. If you change an output that the tutorial quotes, run the tutorial
 ## Scope
 
 mofsift screens: it builds or reads structures, checks them, describes them with fast methods
-and exports a table. DFT automation, trained property models, generative models and server-side
-computation are outside its scope for now ([docs/limitations.md](docs/limitations.md)). Open an
+and exports a table. It can train a property model on a table you provide and apply it
+([docs/machine-learning.md](docs/machine-learning.md)). For DFT it writes VASP input folders and
+reads finished runs ([docs/dft.md](docs/dft.md)). Outside its scope, and not accepted in the
+repository: trained models and training data, pseudopotential files (POTCAR), the results of a
+study inside the package, and code that submits jobs. Generative models and server-side
+computation are not planned ([docs/limitations.md](docs/limitations.md)). Open an
 issue before starting a large change, so that the work is not wasted.

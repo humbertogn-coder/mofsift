@@ -12,6 +12,11 @@ mofsift merge export/a export/b --out export/both --project both
 
 `mofsift run` runs every stage, these two included.
 
+Between them an optional stage can choose a batch among the rows that passed
+([candidate-selection.md](candidate-selection.md)). It is off by default. When it is on, the bundle
+holds the same rows with the `select_` columns added, and `mofsift export` reads
+`work/06_select.csv`.
+
 ## Filters
 
 ```yaml
@@ -65,6 +70,10 @@ A filter that names a column no stage writes is an error, with a suggestion when
 a typo. `mofsift doctor config.yaml` and `mofsift run` report it before anything is computed.
 (`mofsift filter` itself looks at the table it is given, so if you entered the pipeline with your
 own table, its extra columns can be used in filters.)
+
+With the optional `predict` stage on (`predict.enabled: true`), the filters read
+`work/04a_predict.csv` instead of `work/04_score.csv` and can use the prediction columns
+([machine-learning.md](machine-learning.md)).
 
 ## The bundle
 
