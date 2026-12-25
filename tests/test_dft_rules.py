@@ -84,7 +84,10 @@ def test_collapse_reason_and_adjustable_threshold():
         "framework collapse or shear: volume -14.8 %, largest angle change 24.8 degrees against the "
         "generated structure (limits 20 % and 10 degrees)"
     ]
-    assert decide(good(volume_change=-14.8), DftAcceptanceConfig(max_volume_change=10)).category == "collapse_or_shear"
+    assert (
+        decide(good(volume_change=-14.8), DftAcceptanceConfig(max_volume_change=10)).category
+        == "collapse_or_shear"
+    )
     assert decide(good(volume_change=-14.8), DftAcceptanceConfig(max_volume_change=15)).accepted is True
 
 
@@ -132,7 +135,9 @@ def test_unconverged_last_scf_of_a_relaxation_and_its_exception():
     assert ok.accepted is True and ok.relax_scf_checked_by_static
     assert "accepted through the static forces" in ok.fragile_reasons[0] and ok.fragile is True
     assert decide(good(relax_converged_electronic=False, static_fmax=0.05)).accepted is True
-    bad = decide(good(relax_converged_electronic=False, static_fmax=0.051, relax_steps_at_nelm=1, relax_ionic_steps=1))
+    bad = decide(
+        good(relax_converged_electronic=False, static_fmax=0.051, relax_steps_at_nelm=1, relax_ionic_steps=1)
+    )
     assert bad.accepted is False and bad.category == "electronic_nonconvergence"
     assert bad.reasons == [
         "relaxation not converged (the last SCF cycle used all NELM steps)",
@@ -148,7 +153,9 @@ def test_unconverged_last_scf_of_a_relaxation_and_its_exception():
 
 
 def test_unreadable_stages():
-    decision = decide(good(relax_problem="OSZICAR holds no finished ionic step", static_problem="no output file"))
+    decision = decide(
+        good(relax_problem="OSZICAR holds no finished ionic step", static_problem="no output file")
+    )
     assert decision.accepted is False and decision.category == "incomplete"
     assert decision.reasons == [
         "relaxation unreadable: OSZICAR holds no finished ionic step",
@@ -168,7 +175,10 @@ def test_static_scf_structure_and_ligand_moment():
     radical = decide(good(max_abs_nonmetal_moment=0.31))
     assert radical.category == "ligand_moment" and "0.310 muB (limit 0.3)" in radical.reasons[0]
     assert decide(good(max_abs_nonmetal_moment=0.30)).accepted is True
-    assert decide(good(max_abs_nonmetal_moment=0.31), DftAcceptanceConfig(max_ligand_moment=0.5)).accepted is True
+    assert (
+        decide(good(max_abs_nonmetal_moment=0.31), DftAcceptanceConfig(max_ligand_moment=0.5)).accepted
+        is True
+    )
 
 
 def test_checks_that_could_not_be_made_are_listed():
@@ -178,11 +188,15 @@ def test_checks_that_could_not_be_made_are_listed():
         "structural checks of the final structure",
         "magnetic moments on non-metal atoms (OUTCAR)",
     ]
-    assert decision.fragile is None and decision.fragile_unchecked == ["uniformity of the metal moments (OUTCAR)"]
+    assert decision.fragile is None and decision.fragile_unchecked == [
+        "uniformity of the metal moments (OUTCAR)"
+    ]
 
 
 def test_a_sibling_run_is_judged_on_its_static_stage():
-    decision = decide(good(has_relax_stage=False, relax_converged_ionic=None, relax_converged_electronic=None))
+    decision = decide(
+        good(has_relax_stage=False, relax_converged_ionic=None, relax_converged_electronic=None)
+    )
     assert decision.accepted is True and decision.fragile is False
 
 
@@ -211,11 +225,19 @@ def test_priority_and_the_note_of_an_exclusion_by_hand():
         )
     )
     assert decision.accepted is False and decision.category == "collapse_or_shear"
-    assert decision.categories == ["collapse_or_shear", "geometry_nonconvergence", "incomplete", "excluded_by_user"]
+    assert decision.categories == [
+        "collapse_or_shear",
+        "geometry_nonconvergence",
+        "incomplete",
+        "excluded_by_user",
+    ]
     assert decision.reasons[0] == "excluded: framework shear in DFT relaxation"
     only_note = decide(good(excluded_note="not needed"))
     assert only_note.accepted is False and only_note.category == "excluded_by_user"
-    assert rules.CATEGORY_PRIORITY[0] == "collapse_or_shear" and rules.CATEGORY_PRIORITY[-1] == "excluded_by_user"
+    assert (
+        rules.CATEGORY_PRIORITY[0] == "collapse_or_shear"
+        and rules.CATEGORY_PRIORITY[-1] == "excluded_by_user"
+    )
 
 
 # ----------------------------------------------------------------------------- fragile
@@ -254,8 +276,17 @@ def test_fragile_cases_are_flagged_and_change_no_decision():
 
 # ------------------------------------------------------------- the label of a framework
 def _solution(run, energy, gap, role="sibling", converged=True, accepted=True, **more):
-    return Solution(run=run, role=role, energy=energy, converged=converged, accepted=accepted,
-                    category="accepted" if accepted else "electronic_nonconvergence", gap=gap, **more)  # fmt: skip
+    category = "accepted" if accepted else "electronic_nonconvergence"
+    return Solution(
+        run=run,
+        role=role,
+        energy=energy,
+        converged=converged,
+        accepted=accepted,
+        category=category,
+        gap=gap,
+        **more,
+    )
 
 
 def test_the_lowest_converged_solution_gives_the_gap():

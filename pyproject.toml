@@ -52,6 +52,10 @@ xtb = ["tblite>=0.4.0; sys_platform != 'win32'"]
 relax = ["chgnet>=0.4"]
 ml = ["scikit-learn>=1.4", "shap>=0.45"]
 parquet = ["pyarrow>=15"]
+# The DFT interface (mofsift dft ...) needs nothing beyond the core: pymatgen and ASE read and
+# write the VASP files. The group exists so that "mofsift[dft]" can be asked for; VASP itself and
+# its pseudopotentials are licensed software that mofsift neither installs nor ships.
+dft = []
 all = ["mofsift[generate,zeo,xtb,ml,parquet]"]
 dev = ["pytest>=8", "ruff>=0.6", "build>=1.2"]
 

@@ -29,7 +29,9 @@ def oszicar_text(
     def electronic(count: int, energy: float) -> None:
         lines.append(head)
         for n in range(1, count + 1):
-            lines.append(f"{algorithm}: {n:3d}    {energy:19.12E}   -0.10000E-03   -0.10000E-04  1000   0.100E-02\n")
+            lines.append(
+                f"{algorithm}: {n:3d}    {energy:19.12E}   -0.10000E-03   -0.10000E-04  1000   0.100E-02\n"
+            )
 
     for index, (count, free, e0, mag) in enumerate(steps, start=1):
         electronic(count, free)
@@ -92,7 +94,9 @@ def outcar_text(
         out.append(" POSITION                                       TOTAL-FORCE (eV/Angst)\n")
         out.append(" -----------------------------------------------------------------------------------\n")
         for row in rows:
-            out.append("      0.00000      0.00000      0.00000    " + "".join(f"{x:14.6f}" for x in row) + "\n")
+            out.append(
+                "      0.00000      0.00000      0.00000    " + "".join(f"{x:14.6f}" for x in row) + "\n"
+            )
         out.append(" -----------------------------------------------------------------------------------\n")
         out.append("    total drift:                                0.000000      0.000000      0.000000\n")
 

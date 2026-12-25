@@ -75,7 +75,7 @@ def _inputs(folder: Path, name: str, atoms, stage: str, conf, write_structure: b
 
 
 def write_tree(root: Path) -> Path:
-    """A synthetic reference tree. Zn: accepted. Cu: stopped by hand, label from ``static_bs``. Mn: collapse."""
+    """A synthetic tree. Zn: accepted. Cu: stopped by hand, label from ``static_bs``. Mn: collapse."""
     built = {ZN: toy_framework("Zn"), CU: toy_framework("Cu", repeat=(2, 1, 1)), MN: toy_framework("Mn")}
     change = {ZN: 0.95, CU: 1.02, MN: 0.60}
     iteration = {ZN: 0, CU: 1, MN: 0}
@@ -106,8 +106,14 @@ def write_tree(root: Path) -> Path:
         else:
             (run / "relax" / "OSZICAR").write_text(oszicar_text([(25, -70.0, -70.0, 5.0)] * 2, unfinished=6))
             (run / "EXCLUDED").write_text("framework collapse in DFT relaxation (synthetic)\n")
-    accepted = {"relax_converged_electronic": True, "static_converged_electronic": True, "final_qc_passed": True,
-                "mag_max_abs_ligand": 0.0, "max_angle_change_deg": 0.0, "label_ok": True}  # fmt: skip
+    accepted = {
+        "relax_converged_electronic": True,
+        "static_converged_electronic": True,
+        "final_qc_passed": True,
+        "mag_max_abs_ligand": 0.0,
+        "max_angle_change_deg": 0.0,
+        "label_ok": True,
+    }
     rows = [
         {"name": ZN, "iteration": 0, **accepted, "relax_converged_ionic": True, "relax_ionic_steps": 1,
          "relax_stopped": False, "relax_fmax_final": 0.03, "gap_eV": 1.5, "vbm_eV": -1.0, "cbm_eV": 0.5,
@@ -117,9 +123,10 @@ def write_tree(root: Path) -> Path:
          "relax_stopped": True, "relax_fmax_final": 0.1, "gap_eV": 1.75, "vbm_eV": -1.0, "cbm_eV": 0.75,
          "is_direct": True, "energy_eV": -100.5, "total_magnetization": 0.0, "static_fmax": 0.3,
          "vol_change_pct": 2.0, "gap_fm_start_eV": 1.5, "spin_solution": "afmbs-start"},
-        {"name": f"{CU}__afmbs", "iteration": 1, "gap_eV": 1.75, "vbm_eV": -1.0, "cbm_eV": 0.75, "is_direct": True,
-         "energy_eV": -100.5, "static_converged_electronic": True, "total_magnetization": 0.0,
-         "mag_max_abs_ligand": 0.0, "label_ok": False, "label_reasons": "spin-state sensitivity run"},
+        {"name": f"{CU}__afmbs", "iteration": 1, "gap_eV": 1.75, "vbm_eV": -1.0, "cbm_eV": 0.75,
+         "is_direct": True, "energy_eV": -100.5, "static_converged_electronic": True,
+         "total_magnetization": 0.0, "mag_max_abs_ligand": 0.0, "label_ok": False,
+         "label_reasons": "spin-state sensitivity run"},
         {"name": MN, "iteration": 0, "relax_converged_ionic": False, "relax_converged_electronic": True,
          "relax_ionic_steps": 2, "relax_stopped": False, "relax_fmax_final": 0.9, "vol_change_pct": -40.0,
          "max_angle_change_deg": 0.0, "label_ok": False, "label_reasons": "excluded: collapse"},
@@ -251,8 +258,8 @@ def test_a_planted_difference_is_reported_with_both_values(tree):
     result = dft_validation.run(tree)
     found = {(d["run"], d["quantity"]): d for d in result["disagreements"]}
     assert set(found) == {
-        (f"{ZN} [fm]", "gap"), (f"{ZN} [fm]", "energy"), (f"{ZN} [fm]", "volume_change"), (f"{ZN} [fm]", "relax_ionic_steps"),
-    }  # fmt: skip
+        (f"{ZN} [fm]", quantity) for quantity in ("gap", "energy", "volume_change", "relax_ionic_steps")
+    }
     gap = found[(f"{ZN} [fm]", "gap")]
     assert (gap["mofsift"], gap["archive"], gap["likely_cause"]) == (1.5, 1.6, "not explained")
     assert found[(f"{ZN} [fm]", "relax_ionic_steps")]["mofsift"] == 1
@@ -265,7 +272,7 @@ def test_a_planted_difference_is_reported_with_both_values(tree):
 
 
 def test_a_gap_that_another_occupation_rule_gives_is_explained(tree):
-    # the lowest empty state holds 3e-6 electron: empty by the rule of the study, occupied when taken literally
+    # the lowest empty state holds 3e-6 electron: empty by the rule of the study, occupied as printed
     import numpy as np
 
     from dft_fixtures import EIGEN_ENERGIES, EIGEN_OCCUPATIONS, eigenval_text
@@ -307,7 +314,8 @@ def test_inputs_written_again_are_compared_file_by_file(tree):
     assert changed["files"]["INCAR"] == {"compared": 7, "identical": 6}
     assert changed["incar_difference_patterns"] == [
         {
-            "pattern": "LMAXMIX: None in the archive, 4 from the preset; NELM: 200 in the archive, 120 from the preset",
+            "pattern": "LMAXMIX: None in the archive, 4 from the preset; "
+            "NELM: 200 in the archive, 120 from the preset",
             "runs": 1,
         }
     ]
@@ -403,3 +411,43 @@ def test_the_real_archive_gives_the_committed_result(tmp_path):
         assert (
             git(source, "status", "--short", "--ignored").strip() == ""
         )  # nothing was written into the source
+
+
+# ------------------------------------------------- the page against the code it describes
+def test_the_page_shows_the_preset_and_the_column_dictionary_of_the_code():
+    from mofsift.dft import results
+    from mofsift.dft.presets import preset_table
+
+    page = PAGE.read_text(encoding="utf-8")
+    for row in preset_table(MOFAL_V2):
+        if row["stage"] == "rule":
+            assert f"| `{row['tag']}` | {row['value']} | `{row['source']}` |" in page, row["tag"]
+        else:
+            assert f"| {row['stage']} | `{row['tag']}` | `{row['value']}` | `{row['source']}` |" in page, row[
+                "tag"
+            ]
+    assert results.dictionary_markdown(results.RESULT_COLUMNS, results.RESULT_TYPES) in page
+    assert results.dictionary_markdown(results.LABEL_COLUMNS, results.LABEL_TYPES) in page
+    for dataset in MOFAL_V2.potcar_datasets.values():
+        assert f"`{dataset}`" in page
+    from mofsift.dft import rules
+
+    for category in rules.CATEGORY_PRIORITY:
+        assert f"| `{category}` |" in page, category
+    for message in rules.FATAL_MESSAGES:
+        assert message in page
+
+
+def test_the_pages_keep_the_wording_rules():
+    magnetism_page = " ".join((ROOT / "docs" / "magnetism.md").read_text(encoding="utf-8").split())
+    assert "It is not known to be the magnetic ground state" in magnetism_page
+    assert "`high_spin` and `low_spin` of the xTB sub-stage are not magnetic configurations" in magnetism_page
+    assert "mofsift ran none of these calculations" in magnetism_page
+    for page in (PAGE, ROOT / "docs" / "magnetism.md"):
+        text = page.read_text(encoding="utf-8").lower()
+        for claim in ("proves", "we recommend", "recommended value", "the ground state is", "is conducting"):
+            assert claim not in text, f"{page.name}: {claim}"
+    dft_page = " ".join(PAGE.read_text(encoding="utf-8").split())
+    assert "It never writes, copies, stores or prints a `POTCAR`" in dft_page
+    assert "It never submits a job and never contacts a cluster" in dft_page
+    assert "tested on synthetic fragments only" in dft_page

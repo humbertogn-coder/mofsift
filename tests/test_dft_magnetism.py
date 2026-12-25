@@ -21,7 +21,7 @@ def _ordered(atoms):
 
 
 def test_initial_moments_per_element_in_poscar_order():
-    ordered, base = _ordered(two_dimers("Fe"))
+    _, base = _ordered(two_dimers("Fe"))
     assert base == [4.0, 4.0, 4.0, 4.0, 0.0, 0.0, 0.0, 0.0]
     assert magnetism.magnetic_sites(base) == [0, 1, 2, 3]
     assert magnetism.magmom_text(base) == "4*4 4*0"
@@ -78,7 +78,12 @@ def test_pairs_is_not_defined_without_isolated_pairs():
     assert magnetism.pairs(square, moments, MOFAL_V2) is None
     trimer = Atoms("Mn3", positions=[(0, 0, 0), (2.5, 0, 0), (1.25, 2.2, 0)], cell=[15, 15, 15], pbc=True)
     assert magnetism.pairs(trimer, [5.0, 5.0, 5.0], MOFAL_V2) is None
-    assert magnetism.pairs(*_ordered(Atoms("ZnO", positions=[(0, 0, 0), (2, 0, 0)], cell=[9] * 3, pbc=True)), MOFAL_V2) is None
+    assert (
+        magnetism.pairs(
+            *_ordered(Atoms("ZnO", positions=[(0, 0, 0), (2, 0, 0)], cell=[9] * 3, pbc=True)), MOFAL_V2
+        )
+        is None
+    )
 
 
 def test_explicit_moments_go_to_the_magnetic_sites():
@@ -93,7 +98,9 @@ def test_enumeration_of_four_sites_counted_by_hand():
     found = magnetism.enumerate_flips(4, max_configurations=64)
     # 2**3 = 8 patterns up to a global inversion: none flipped, 4 single flips, 3 pairs without site 0
     assert found.flips == [(), (0,), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3)]
-    assert found.n_distinct_without_symmetry == 8 and not found.truncated and found.exhausted and not found.notes
+    assert (
+        found.n_distinct_without_symmetry == 8 and not found.truncated and found.exhausted and not found.notes
+    )
     assert [magnetism.flip_label(f) for f in found.flips[:3]] == ["fm", "flip_1", "flip_2"]
     assert magnetism.flip_label((1, 2)) == "flip_2_3"
 
@@ -105,7 +112,9 @@ def test_enumeration_finds_two_to_the_n_minus_one(n, total):
     assert len(set(found.flips)) == total and found.flips[0] == ()
     # no pattern is the inversion of another
     everything = set(range(n))
-    assert all(tuple(sorted(everything - set(f))) not in found.flips or 2 * len(f) != n for f in found.flips[1:])
+    assert all(
+        tuple(sorted(everything - set(f))) not in found.flips or 2 * len(f) != n for f in found.flips[1:]
+    )
 
 
 def test_the_cap_cuts_the_list_and_says_so():
@@ -171,7 +180,9 @@ def test_moments_uniform_within_one_element():
     assert magnetism.moments_uniform(symbols, [2.5, 2.5, -2.6, 2.5, 0.1, 0.0], 0.5) == (True, "")
     uneven = magnetism.moments_uniform(symbols, [2.5, 2.5, 2.5, 1.0, 0.1, 0.0], 0.5)
     assert uneven == (False, "Co: 1.00 to 2.50 muB")
-    assert magnetism.moments_uniform(symbols, [0.54, -0.54, 0.0, 0.0, 0.0, 0.0], 0.5)[0] is False  # one unit lost
+    assert (
+        magnetism.moments_uniform(symbols, [0.54, -0.54, 0.0, 0.0, 0.0, 0.0], 0.5)[0] is False
+    )  # one unit lost
     assert magnetism.moments_uniform(["Fe", "Cu", "O"], [3.5, 0.5, 0.0], 0.5) == (True, "")  # two elements
     assert magnetism.moments_uniform(["C", "O"], [0.0, 0.0], 0.5)[0] is None
     assert magnetism.moments_uniform(["Co"], [1.0, 2.0], 0.5)[0] is None

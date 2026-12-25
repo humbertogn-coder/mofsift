@@ -8,6 +8,42 @@ The extension towards a discovery platform (development branch `dev/platform`), 
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### DFT interface
+
+#### Added
+- Command group `mofsift dft`, outside the pipeline (`mofsift run` does not call it):
+  `prepare` writes VASP input folders for chosen rows, `parse` reads finished runs into
+  `work/dft/results.csv` and `work/dft/labels.csv`, `compare` prints the magnetic solutions found
+  for each framework, `check-potcar` compares the titles of a POTCAR with a `POTCAR.spec`, `preset`
+  prints a preset with the source of every value. Pages `docs/dft.md` and `docs/magnetism.md`.
+- No POTCAR is written, stored or printed, and no job is submitted: `POTCAR.spec` names one dataset
+  per element, and `run.slurm` comes from a generic template whose site-specific values are
+  placeholders (`examples/slurm/vasp_run.slurm`).
+- Config section `dft` (optional): preset `mofal_v2`, which reproduces the inputs of the reference
+  study tag by tag; user tags per stage, with tags that contradict what mofsift writes refused;
+  Gamma-centred meshes by the rule of the preset, Gamma only, or a stated density rule; datasets
+  and initial moments per element, never guessed for an element the preset does not hold.
+- Magnetic configurations: ferromagnetic, alternating, isolated pairs (the broken-symmetry start
+  of the study), explicit moments, and an enumeration of flipped subsets with duplicates under
+  global spin inversion and, on request, under symmetry removed, in a fixed order and up to a cap.
+- Readers for `OSZICAR`, `EIGENVAL` and `CONTCAR` (validated against the archived runs of the
+  reference study) and for `OUTCAR` and `vasprun.xml` (tested on synthetic fragments only). A
+  missing or truncated file gives missing values and a recorded reason.
+- Acceptance rule set `mofal_labels_v1`, which reproduces the rules of the study with adjustable
+  thresholds, gives every run a category and its reasons, never assumes a quantity the files do
+  not hold (`undetermined`), and flags fragile cases separately (fractional occupations, a gap
+  near zero or dependent on the occupation rule, no ionic convergence, a non-uniform spin state).
+- `benchmarks/mof45/dft_validation.py` and `docs/data/dft_validation_mof45.json`: parsed values,
+  decisions and rewritten inputs compared with the archive of the reference study, every
+  disagreement listed with its likely cause.
+- Optional-dependency group `dft` (empty: the interface needs the core only).
+
+#### Changed
+- CONTRIBUTING and `docs/limitations.md`: writing DFT inputs and reading results are in scope;
+  submitting jobs, pseudopotential files and results of a study are not.
+- The config has a new section, so `config_hash` changed for every config; the hashes of the
+  stages did not.
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.

@@ -44,7 +44,16 @@ def test_the_preset_holds_the_values_of_the_study():
         "EDIFF": "1E-6", "NELM": "300", "IBRION": "-1", "NSW": "0", "NEDOS": "3001",
     }  # fmt: skip
     assert "EDIFFG" not in static and "ISIF" not in static
-    assert MOFAL_V2.initial_moments == {"Mn": 5, "Fe": 4, "Co": 3, "Ni": 2, "Cu": 1, "Zn": 0, "Mg": 0, "Zr": 0}
+    assert MOFAL_V2.initial_moments == {
+        "Mn": 5,
+        "Fe": 4,
+        "Co": 3,
+        "Ni": 2,
+        "Cu": 1,
+        "Zn": 0,
+        "Mg": 0,
+        "Zr": 0,
+    }
     assert MOFAL_V2.potcar_datasets["Cu"] == "Cu_pv" and MOFAL_V2.potcar_datasets["Co"] == "Co"
     assert (MOFAL_V2.k_length, MOFAL_V2.gamma_relax_min_length, MOFAL_V2.max_relax_rounds) == (25.0, 12.0, 6)
     assert "LDAU" not in relax and "LDAU" not in static  # the study used no Hubbard U
@@ -101,7 +110,9 @@ def test_rules_of_the_preset():
 
 
 def test_user_tags_replace_append_and_remove():
-    user = DftIncarConfig(all={"ENCUT": 600, "NCORE": None}, relax={"EDIFFG": -0.02, "LWAVE": True, "SYMPREC": 1e-6})
+    user = DftIncarConfig(
+        all={"ENCUT": 600, "NCORE": None}, relax={"EDIFFG": -0.02, "LWAVE": True, "SYMPREC": 1e-6}
+    )
     incar = _incar(user=user)
     assert incar.tags["ENCUT"] == "600" and incar.origin["ENCUT"] == "user (dft.incar)"
     assert list(incar.tags).index("ENCUT") == 1  # in place
@@ -110,7 +121,9 @@ def test_user_tags_replace_append_and_remove():
     assert list(incar.tags)[-1] == "SYMPREC" and incar.tags["SYMPREC"] == "1e-06"
     assert _incar(stage="static", user=user).tags["EDIFF"] == "1E-6"  # 'relax' tags stay in the relaxation
     assert incar.origin["PREC"].startswith("preset mofal_v2 (src/mofal/vasp.py:29-32)")
-    assert incar.as_dict()["left_to_vasp_default"] == {"NCORE": "removed by the user (dft.incar): VASP default"}
+    assert incar.as_dict()["left_to_vasp_default"] == {
+        "NCORE": "removed by the user (dft.incar): VASP default"
+    }
 
 
 def test_a_rule_does_not_undo_a_choice_of_the_user():
@@ -124,7 +137,11 @@ def test_a_rule_does_not_undo_a_choice_of_the_user():
 @pytest.mark.parametrize(
     ("section", "tags", "message"),
     [
-        ("all", {"MAGMOM": "1 1"}, "MAGMOM cannot be set in dft.incar.all: mofsift writes it itself from dft.magnetism"),
+        (
+            "all",
+            {"MAGMOM": "1 1"},
+            "MAGMOM cannot be set in dft.incar.all: mofsift writes it itself from dft.magnetism",
+        ),
         ("static", {"SYSTEM": "mine"}, "SYSTEM cannot be set"),
         ("static", {"NSW": 10}, "NSW cannot be set in dft.incar.static"),
         ("static", {"IBRION": 2}, "IBRION cannot be set in dft.incar.static"),
@@ -138,7 +155,9 @@ def test_tags_that_contradict_what_mofsift_writes_are_refused(section, tags, mes
 
 
 def test_a_misspelt_tag_is_refused_when_inputs_are_planned():
-    with pytest.raises(inputs.InputError, match="ENCUTT is not an INCAR tag known to pymatgen; did you mean ENCUT"):
+    with pytest.raises(
+        inputs.InputError, match="ENCUTT is not an INCAR tag known to pymatgen; did you mean ENCUT"
+    ):
         inputs.check_user_tags(DftIncarConfig(all={"ENCUTT": 500}))
     inputs.check_user_tags(DftIncarConfig(all={"ENCUTT": 500}, allow_unknown_tags=["ENCUTT"]))
     inputs.check_user_tags(DftIncarConfig(all={"ENCUT": 500, "LDAU": True}))
@@ -222,7 +241,9 @@ def test_potcar_spec_names_one_dataset_per_element_in_order():
 
 
 def test_a_dataset_is_never_guessed():
-    with pytest.raises(inputs.InputError, match="no pseudopotential dataset is named for V, S.*does not guess"):
+    with pytest.raises(
+        inputs.InputError, match=r"no pseudopotential dataset is named for V, S.*does not guess"
+    ):
         inputs.potcar_datasets(["V", "O", "S"], MOFAL_V2, {})
     chosen = inputs.potcar_datasets(["V", "O", "Cu"], MOFAL_V2, {"V": "V_sv", "Cu": "Cu"})
     assert [(e, d, w.split(" ")[0]) for e, d, w in chosen] == [
@@ -244,10 +265,15 @@ def test_check_potcar_compares_titles_and_order_only(tmp_path):
     potcar.write_text(potcar_titles_text(["Cu", "O", "C"]))
     bad = inputs.check_potcar(potcar, spec)
     assert not bad.ok and len(bad.problems) == 3
-    assert "position 1: the spec names Cu_pv for Cu, the POTCAR holds Cu (another dataset of the element)" in bad.problems
+    assert (
+        "position 1: the spec names Cu_pv for Cu, the POTCAR holds Cu (another dataset of the element)"
+        in bad.problems
+    )
     assert "position 2: the spec names C for C, the POTCAR holds O (another element)" in bad.problems
     potcar.write_text(potcar_titles_text(["Cu_pv", "C"]))
-    assert inputs.check_potcar(potcar, spec).problems == ["2 dataset(s) in the POTCAR, 3 element(s) in the spec"]
+    assert inputs.check_potcar(potcar, spec).problems == [
+        "2 dataset(s) in the POTCAR, 3 element(s) in the spec"
+    ]
     potcar.write_text("not a potcar\n")
     assert "holds no TITEL line" in inputs.check_potcar(potcar, spec).problems[0]
     # the result holds names only, never a line of the file

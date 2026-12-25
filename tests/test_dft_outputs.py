@@ -38,7 +38,12 @@ def test_oszicar_number_formats_of_vasp(tmp_path):
         "   1 F= -.49363958E+03 E0= -.49363945E+03  d E =-.245708E-03  mag=    16.0000\n"
     )
     step = outputs.parse_oszicar(path).last
-    assert (step.free_energy, step.energy, step.magnetization, step.electronic_steps) == (-493.63958, -493.63945, 16.0, 48)
+    assert (step.free_energy, step.energy, step.magnetization, step.electronic_steps) == (
+        -493.63958,
+        -493.63945,
+        16.0,
+        48,
+    )
     assert step.energy_change == pytest.approx(-2.45708e-4)
     path.write_text("   1 F= -.10000000E+02 E0= -.10000000E+02  d E =0.000000E+00\n")  # ISPIN = 1: no mag
     assert outputs.parse_oszicar(path).last.magnetization is None
@@ -50,7 +55,9 @@ def test_oszicar_cut_inside_an_scf_cycle(tmp_path):
     osz = outputs.parse_oszicar(path)
     assert len(osz.steps) == 1 and osz.unfinished_electronic_steps == 9
     path.write_text(oszicar_text([], unfinished=37))
-    with pytest.raises(OutputError, match=r"no finished ionic step \(the run stopped after 37 electronic steps\)"):
+    with pytest.raises(
+        OutputError, match=r"no finished ionic step \(the run stopped after 37 electronic steps\)"
+    ):
         outputs.parse_oszicar(path)
     path.write_text("")
     with pytest.raises(OutputError, match="OSZICAR is empty"):
@@ -87,7 +94,12 @@ def test_eigenval_band_edges_overall_and_per_spin(tmp_path):
     assert eig.weights.tolist() == [0.5, 0.5]
     edges = outputs.band_edges(eig)
     # overall: vbm -1.0 (up, k2), cbm 0.5 (down, k1): gap 1.5, indirect
-    assert (edges["all"].vbm, edges["all"].cbm, edges["all"].gap, edges["all"].direct) == (-1.0, 0.5, 1.5, False)
+    assert (edges["all"].vbm, edges["all"].cbm, edges["all"].gap, edges["all"].direct) == (
+        -1.0,
+        0.5,
+        1.5,
+        False,
+    )
     # spin up: vbm -1.0 (k2), cbm 1.0 (k1): 2.0, indirect. spin down: vbm -4.5 (k2), cbm 0.5 (k1): 5.0
     assert (edges["up"].vbm, edges["up"].cbm, edges["up"].gap, edges["up"].direct) == (-1.0, 1.0, 2.0, False)
     assert (edges["down"].vbm, edges["down"].cbm, edges["down"].gap) == (-4.5, 0.5, 5.0)
@@ -102,7 +114,9 @@ def test_eigenval_agrees_with_the_reader_of_pymatgen(tmp_path):
     gap, cbm, vbm, direct = theirs.eigenvalue_band_properties
     ours = outputs.band_edges(eig, OccupationRule(1e-8, None))["all"]
     assert (ours.gap, ours.cbm, ours.vbm, ours.direct) == (gap, cbm, vbm, direct)
-    separate = Eigenval(str(tmp_path / "EIGENVAL"), occu_tol=1e-8, separate_spins=True).eigenvalue_band_properties
+    separate = Eigenval(
+        str(tmp_path / "EIGENVAL"), occu_tol=1e-8, separate_spins=True
+    ).eigenvalue_band_properties
     both = outputs.band_edges(eig, OccupationRule(1e-8, None))
     assert separate[0] == (both["up"].gap, both["down"].gap)
     assert theirs.nelect == eig.n_electrons and theirs.nkpt == eig.n_kpoints and theirs.nbands == eig.n_bands
@@ -125,7 +139,10 @@ def test_the_occupation_rule_is_exact(tmp_path):
     assert outputs.band_edges(eig, rule)["all"].gap == 1.5
     literal = outputs.band_edges(eig, OccupationRule(1e-8, None))["all"]
     assert (literal.vbm, literal.cbm, literal.gap) == (0.5, 0.75, 0.25)
-    assert outputs.fractional_states(eig, rule) == 0 and outputs.fractional_states(eig, OccupationRule(1e-8, None)) == 1
+    assert (
+        outputs.fractional_states(eig, rule) == 0
+        and outputs.fractional_states(eig, OccupationRule(1e-8, None)) == 1
+    )
 
 
 def test_fractional_occupations_and_the_half_rule(tmp_path):
@@ -251,10 +268,10 @@ def test_vasprun_fragment_through_pymatgen(tmp_path):
 def test_vasprun_cut_short_or_absent(tmp_path):
     path = tmp_path / "vasprun.xml"
     path.write_text(vasprun_text(cut=True))
-    with pytest.raises(OutputError, match="vasprun.xml cannot be read"):
+    with pytest.raises(OutputError, match=r"vasprun\.xml cannot be read"):
         outputs.parse_vasprun(path)
     path.write_text("<modeling>\n")
-    with pytest.raises(OutputError, match="vasprun.xml"):
+    with pytest.raises(OutputError, match=r"vasprun\.xml"):
         outputs.parse_vasprun(path)
-    with pytest.raises(OutputError, match="vasprun.xml not found"):
+    with pytest.raises(OutputError, match=r"vasprun\.xml not found"):
         outputs.parse_vasprun(tmp_path / "none.xml")

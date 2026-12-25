@@ -99,7 +99,9 @@ def test_parse_writes_the_two_tables_with_the_documented_columns(prepared):
     assert "dft parse: 3 run(s) of 2 record(s): 2 ok, 1 skipped (not run yet), 0 failed" in done.output
     table = results.read(dft_dir / "results.csv", results.RESULT_TYPES)
     labels = results.read(dft_dir / "labels.csv", results.LABEL_TYPES)
-    assert list(table.columns) == list(results.RESULT_COLUMNS) and list(labels.columns) == list(results.LABEL_COLUMNS)
+    assert list(table.columns) == list(results.RESULT_COLUMNS) and list(labels.columns) == list(
+        results.LABEL_COLUMNS
+    )
     assert {str(t) for t in table.dtypes} <= {"string", "Int64", "Float64", "boolean"}
     assert list(zip(table["id"], table["run"], strict=True)) == sorted(
         [(ids["cu2"], "fm"), (ids["cu2"], "afm"), (ids["zn"], "fm")], key=lambda k: (k[0], k[1] != "fm")
@@ -117,15 +119,26 @@ def test_values_of_the_reference_run(prepared):
     assert runner.invoke(cli.app, ["dft", "parse", str(config)]).exit_code == 0
     row = _row(results.read(dft_dir / "results.csv", results.RESULT_TYPES), ids["cu2"], "fm")
     assert row.dft_status == "ok" and row.dft_role == "reference" and row.dft_stages == "relax+static"
-    assert row.dft_preset == "mofal_v2" and row.dft_source_structure == "generated" and row.dft_configuration == "ferro"
+    assert (
+        row.dft_preset == "mofal_v2"
+        and row.dft_source_structure == "generated"
+        and row.dft_configuration == "ferro"
+    )
     assert row.dft_initial_magmom == "2*1 6*0"
-    assert (row.dft_relax_ionic_steps, row.dft_relax_scf_steps, row.dft_relax_nelm, row.dft_relax_steps_at_nelm) == (2, 8, 120, 0)
+    assert (
+        row.dft_relax_ionic_steps,
+        row.dft_relax_scf_steps,
+        row.dft_relax_nelm,
+        row.dft_relax_steps_at_nelm,
+    ) == (2, 8, 120, 0)
     assert row.dft_relax_energy == -100.0 and row.dft_relax_magnetization == 2.0
     assert row.dft_relax_converged_electronic and row.dft_relax_converged_ionic
     assert row.dft_relax_converged_ionic_source == "marker" and not row.dft_relax_stopped
     # cell 8 x 4 x 4 = 128 angstrom^3, final 1.02 times that; angles unchanged
     assert row.dft_volume_initial == pytest.approx(128.0) and row.dft_volume_final == pytest.approx(130.56)
-    assert row.dft_volume_change == pytest.approx(2.0) and row.dft_max_angle_change == pytest.approx(0.0, abs=1e-6)
+    assert row.dft_volume_change == pytest.approx(2.0) and row.dft_max_angle_change == pytest.approx(
+        0.0, abs=1e-6
+    )
     assert row.dft_volume_change_generated == pytest.approx(2.0)
     assert row.dft_structure_check_passed
     assert (row.dft_energy, row.dft_free_energy, row.dft_scf_steps, row.dft_nelm) == (-100.1, -100.1, 20, 300)
@@ -137,13 +150,17 @@ def test_values_of_the_reference_run(prepared):
     assert row.dft_gap_half_occupation == 1.5 and row.dft_gap_unrounded == 1.5
     assert row.dft_occupation_rule == "occupied when the occupation, rounded to 4 decimals, is above 1e-08"
     # nothing an OUTCAR would say is filled in
-    for column in ("dft_fmax", "dft_relax_fmax", "dft_abs_magnetization", "dft_metal_moments", "dft_wall_time",
-                   "dft_cores", "dft_core_hours", "dft_moments_uniform", "dft_gap_vasprun"):  # fmt: skip
+    only_in_outcar = "dft_fmax dft_relax_fmax dft_abs_magnetization dft_metal_moments dft_wall_time dft_cores"
+    for column in (*only_in_outcar.split(), "dft_core_hours", "dft_moments_uniform", "dft_gap_vasprun"):
         assert row.isna()[column], column
     assert row.dft_accepted and row.dft_category == "accepted" and row.isna()["dft_failure_category"]
     assert row.dft_unchecked == "magnetic moments on non-metal atoms (OUTCAR)"
-    assert row.isna()["dft_fragile"] and row.dft_fragile_unchecked == "uniformity of the metal moments (OUTCAR)"
-    assert row.dft_relative_energy == pytest.approx(0.4) and not row.dft_lowest_found and not row.dft_gives_label
+    assert (
+        row.isna()["dft_fragile"] and row.dft_fragile_unchecked == "uniformity of the metal moments (OUTCAR)"
+    )
+    assert (
+        row.dft_relative_energy == pytest.approx(0.4) and not row.dft_lowest_found and not row.dft_gives_label
+    )
 
 
 def test_values_of_the_sibling_run_and_the_label(prepared):
@@ -157,10 +174,17 @@ def test_values_of_the_sibling_run_and_the_label(prepared):
     assert row.dft_volume_change_generated == pytest.approx(2.0)  # the geometry of the reference run
     assert row.dft_fmax == pytest.approx(0.1) and row.dft_wall_time == 1800.0 and row.dft_cores == 48
     assert row.dft_core_hours == 24.0  # 1800 s x 48 / 3600
-    assert row.dft_abs_magnetization == pytest.approx(1.09) and row.dft_mag_sum_abs_metal == pytest.approx(1.06)
+    assert row.dft_abs_magnetization == pytest.approx(1.09) and row.dft_mag_sum_abs_metal == pytest.approx(
+        1.06
+    )
     assert row.dft_mag_max_abs_nonmetal == 0.02 and row.dft_metal_moments == "+0.52 -0.54"
     assert row.dft_moments_uniform and row.dft_moments_resemble_start and row.isna()["dft_moments_note"]
-    assert row.dft_accepted and row.isna()["dft_unchecked"] and row.dft_fragile == 0 and not row.isna()["dft_fragile"]
+    assert (
+        row.dft_accepted
+        and row.isna()["dft_unchecked"]
+        and row.dft_fragile == 0
+        and not row.isna()["dft_fragile"]
+    )
     assert row.dft_relative_energy == 0.0 and row.dft_lowest_found and row.dft_gives_label
 
     label = results.read(dft_dir / "labels.csv", results.LABEL_TYPES).set_index("id").loc[ids["cu2"]]
@@ -169,20 +193,30 @@ def test_values_of_the_sibling_run_and_the_label(prepared):
     assert label.dft_label_energy_gain == pytest.approx(-0.4)
     assert (label.dft_n_runs, label.dft_n_solutions, label.dft_lowest_found_run) == (2, 2, "afm")
     assert (label.dft_solution_gap_min, label.dft_solution_gap_max) == (1.5, 1.75)
-    assert label.dft_label_fragile == 0 and not label.isna()["dft_label_fragile"] and label.dft_rule_set == "mofal_labels_v1"
+    assert (
+        label.dft_label_fragile == 0
+        and not label.isna()["dft_label_fragile"]
+        and label.dft_rule_set == "mofal_labels_v1"
+    )
 
 
 def test_a_run_that_was_not_started_is_skipped_and_stays_empty(prepared):
-    config, dft_dir, ids = prepared
+    config, dft_dir, _ = prepared
     assert runner.invoke(cli.app, ["dft", "parse", str(config)]).exit_code == 0
     table = results.read(dft_dir / "results.csv", results.RESULT_TYPES)
     assert list(table["dft_status"]) == ["skipped"] * 3 and list(table["dft_category"]) == ["not_run"] * 3
-    assert table["dft_accepted"].isna().all() and table["dft_gap"].isna().all() and table["dft_energy"].isna().all()
+    assert (
+        table["dft_accepted"].isna().all()
+        and table["dft_gap"].isna().all()
+        and table["dft_energy"].isna().all()
+    )
     assert table["dft_fragile"].isna().all() and (table["dft_reason"] == "not run yet: no output file").all()
     labels = results.read(dft_dir / "labels.csv", results.LABEL_TYPES)
     assert labels["dft_label_accepted"].isna().all() and list(labels["dft_label_category"]) == ["not_run"] * 2
     text = (dft_dir / "results.csv").read_text()
-    assert ",0.0," not in text and "nan" not in text.lower().replace("unknown", "")  # missing is an empty cell
+    assert ",0.0," not in text and "nan" not in text.lower().replace(
+        "unknown", ""
+    )  # missing is an empty cell
 
 
 def test_a_job_cancelled_at_its_time_limit(prepared):
@@ -198,14 +232,23 @@ def test_a_job_cancelled_at_its_time_limit(prepared):
     assert payload["category"] == {"timeout": 1, "not_run": 2} and payload["rule_set"] == "mofal_labels_v1"
     row = _row(results.read(dft_dir / "results.csv", results.RESULT_TYPES), ids["zn"], "fm")
     assert row.dft_status == "failed" and row.dft_reason == "static: no output file"
-    assert row.dft_accepted == 0 and not row.isna()["dft_accepted"] and row.dft_category == "timeout" and row.dft_failure_category == "timeout"
+    assert (
+        row.dft_accepted == 0
+        and not row.isna()["dft_accepted"]
+        and row.dft_category == "timeout"
+        and row.dft_failure_category == "timeout"
+    )
     assert row.dft_categories == "timeout; incomplete"
     assert "the scheduler stopped the job at its time limit" in row.dft_reasons
     assert "not known: whether the relaxation reached ionic convergence" in row.dft_unchecked
     assert row.dft_relax_ionic_steps == 3 and row.isna()["dft_relax_converged_ionic"]
     assert row.dft_volume_change == pytest.approx(-3.0) and row.isna()["dft_gap"] and row.isna()["dft_energy"]
     label = results.read(dft_dir / "labels.csv", results.LABEL_TYPES).set_index("id").loc[ids["zn"]]
-    assert label.dft_label_accepted == 0 and label.dft_label_category == "timeout" and label.isna()["dft_label_gap"]
+    assert (
+        label.dft_label_accepted == 0
+        and label.dft_label_category == "timeout"
+        and label.isna()["dft_label_gap"]
+    )
 
 
 # ------------------------------------------------------------ single runs, by RunSpec
@@ -234,31 +277,45 @@ def _static(tmp_path, final, *, nelm=300, **more):
 
 
 def test_collapse_is_measured_against_the_generated_structure(tmp_path):
-    start, final = _relaxed(tmp_path, steps=[(10, -90.0, -90.0, 2.0)], factor=0.75)
+    _, final = _relaxed(tmp_path, steps=[(10, -90.0, -90.0, 2.0)], factor=0.75)
     _static(tmp_path, final, energy=-91.0)
     generated = toy_framework("Cu", repeat=(2, 1, 1))
     result = summarise_run(_spec(tmp_path, generated=generated), structure_check=CHECK)
-    assert result.row["dft_volume_change"] == pytest.approx(-25.0) and result.row["dft_volume_change_generated"] == pytest.approx(-25.0)
+    assert result.row["dft_volume_change"] == pytest.approx(-25.0) and result.row[
+        "dft_volume_change_generated"
+    ] == pytest.approx(-25.0)
     assert result.decision.accepted is False and result.decision.category == "collapse_or_shear"
-    assert "volume -25.0 %" in result.row["dft_reasons"] and "against the generated structure" in result.row["dft_reasons"]
+    assert (
+        "volume -25.0 %" in result.row["dft_reasons"]
+        and "against the generated structure" in result.row["dft_reasons"]
+    )
     # without the generated structure the rule cannot be applied, and that is said
     unknown = summarise_run(_spec(tmp_path), structure_check=CHECK)
-    assert unknown.row.get("dft_volume_change_generated") is None and unknown.row["dft_volume_change"] == pytest.approx(-25.0)
+    assert unknown.row.get("dft_volume_change_generated") is None and unknown.row[
+        "dft_volume_change"
+    ] == pytest.approx(-25.0)
     assert "change of the cell against the reference structure" in unknown.row["dft_unchecked"]
     from mofsift.dft.config import DftAcceptanceConfig
 
     by_poscar = summarise_run(_spec(tmp_path), DftAcceptanceConfig(collapse_reference="poscar"), CHECK)
-    assert by_poscar.decision.category == "collapse_or_shear" and "against the first POSCAR" in by_poscar.row["dft_reasons"]
+    assert (
+        by_poscar.decision.category == "collapse_or_shear"
+        and "against the first POSCAR" in by_poscar.row["dft_reasons"]
+    )
 
 
 def test_scf_convergence_is_the_step_count_against_nelm(tmp_path):
     _, final = _relaxed(tmp_path, steps=[(10, -90.0, -90.0, 2.0), (120, -90.5, -90.5, 2.0)])
     _static(tmp_path, final, energy=-91.0, scf_steps=300)
     result = summarise_run(_spec(tmp_path), structure_check=CHECK)
-    assert result.row["dft_relax_converged_electronic"] is False and result.row["dft_relax_steps_at_nelm"] == 1
+    assert (
+        result.row["dft_relax_converged_electronic"] is False and result.row["dft_relax_steps_at_nelm"] == 1
+    )
     assert result.row["dft_converged_electronic"] is False and result.row["dft_scf_steps"] == 300
     assert result.decision.categories == ["electronic_nonconvergence"]
-    assert result.row["dft_reasons"].startswith("relaxation not converged (the last SCF cycle used all NELM steps)")
+    assert result.row["dft_reasons"].startswith(
+        "relaxation not converged (the last SCF cycle used all NELM steps)"
+    )
     assert "static SCF not converged" in result.row["dft_reasons"]
     (tmp_path / "run" / "static" / "INCAR").unlink()  # NELM of the static stage is no longer known
     unknown = summarise_run(_spec(tmp_path), structure_check=CHECK)
@@ -270,7 +327,10 @@ def test_ionic_convergence_comes_from_outcar_marker_or_nsw_and_is_otherwise_unkn
     _static(tmp_path, final, energy=-91.0)
     spec = _spec(tmp_path)
     used_all = summarise_run(spec, structure_check=CHECK)
-    assert used_all.row["dft_relax_converged_ionic"] is False and used_all.row["dft_relax_converged_ionic_source"] == "nsw"
+    assert (
+        used_all.row["dft_relax_converged_ionic"] is False
+        and used_all.row["dft_relax_converged_ionic_source"] == "nsw"
+    )
     (tmp_path / "run" / "relax" / "INCAR").write_text("NELM = 120\nNSW = 300\n")
     unknown = summarise_run(spec, structure_check=CHECK)
     assert unknown.row["dft_relax_converged_ionic"] is None and unknown.decision.accepted is None
@@ -278,7 +338,10 @@ def test_ionic_convergence_comes_from_outcar_marker_or_nsw_and_is_otherwise_unkn
     relax = tmp_path / "run" / "relax"
     (relax / "OUTCAR").write_text(outcar_text(forces=[[0.0, 0.03, 0.04]] * 8, reached=True))
     by_outcar = summarise_run(spec, structure_check=CHECK)
-    assert by_outcar.row["dft_relax_converged_ionic"] is True and by_outcar.row["dft_relax_converged_ionic_source"] == "outcar"
+    assert (
+        by_outcar.row["dft_relax_converged_ionic"] is True
+        and by_outcar.row["dft_relax_converged_ionic_source"] == "outcar"
+    )
     assert by_outcar.row["dft_relax_fmax"] == pytest.approx(0.05) and by_outcar.decision.accepted is True
     (relax / "OUTCAR").write_text(outcar_text(forces=[[0.0, 0.3, 0.4]] * 8, reached=False, finished=False))
     (relax / "RELAX_DONE").write_text("stopped after 3 steps (allocation limit)\n")
@@ -305,9 +368,18 @@ def test_missing_and_truncated_files_give_missing_values_and_a_reason(tmp_path):
         "relax: CONTCAR is cut short (1 lines, no atom positions); "
         "static: EIGENVAL is cut short: band 1 of 3 at k-point 2 of 2"
     )
-    for column in ("dft_gap", "dft_vbm", "dft_n_kpoints", "dft_volume_final", "dft_volume_change", "dft_structure_check_passed"):
+    for column in (
+        "dft_gap",
+        "dft_vbm",
+        "dft_n_kpoints",
+        "dft_volume_final",
+        "dft_volume_change",
+        "dft_structure_check_passed",
+    ):
         assert row.get(column) is None, column
-    assert row["dft_energy"] == -91.0 and row["dft_volume_initial"] == pytest.approx(128.0)  # what was read stays
+    assert row["dft_energy"] == -91.0 and row["dft_volume_initial"] == pytest.approx(
+        128.0
+    )  # what was read stays
     assert row["dft_fragile"] is None and "gap and occupations (EIGENVAL)" in row["dft_fragile_unchecked"]
     (static / "OSZICAR").write_text(oszicar_text([], unfinished=50))
     cut = summarise_run(_spec(tmp_path), structure_check=CHECK)
@@ -321,7 +393,9 @@ def test_fragile_cases_from_the_files(tmp_path):
     occupations[0, 1, 1] = 0.69  # the highest occupied state, at -1.0 eV
     occupations[1, 0, 1] = 0.37  # the lowest empty state, at 0.5 eV
     static = _static(tmp_path, final, energy=-91.0, occupations=occupations)
-    (static / "OUTCAR").write_text(outcar_text(moments=[2.5, 1.0, 0.1, 0, 0, 0, 0, 0], forces=[[0.0, 0.0, 0.01]] * 8))
+    (static / "OUTCAR").write_text(
+        outcar_text(moments=[2.5, 1.0, 0.1, 0, 0, 0, 0, 0], forces=[[0.0, 0.0, 0.01]] * 8)
+    )
     result = summarise_run(_spec(tmp_path), structure_check=CHECK)
     row = result.row
     assert (row["dft_gap"], row["dft_gap_half_occupation"], row["dft_n_fractional_states"]) == (0.25, 1.5, 2)
@@ -341,15 +415,23 @@ def test_vasprun_is_a_cross_check_and_the_source_of_the_gap_only_without_eigenva
     spec = _spec(tmp_path, stages=("static",))
     both = summarise_run(spec, structure_check=CHECK)
     assert both.row["dft_gap"] == 1.5 and both.row["dft_gap_source"] == "EIGENVAL"
-    assert both.row["dft_gap_vasprun"] == 1.5 and both.row["dft_energy_vasprun"] == -1.25 and both.row["dft_status"] == "ok"
+    assert (
+        both.row["dft_gap_vasprun"] == 1.5
+        and both.row["dft_energy_vasprun"] == -1.25
+        and both.row["dft_status"] == "ok"
+    )
     (static / "EIGENVAL").unlink()
     only_xml = summarise_run(spec, structure_check=CHECK)
     assert only_xml.row["dft_gap"] == 1.5 and only_xml.row["dft_gap_source"] == "vasprun.xml"
-    assert only_xml.row["dft_vbm"] == -4.5 and "occupation of vasprun.xml" in only_xml.row["dft_occupation_rule"]
+    assert (
+        only_xml.row["dft_vbm"] == -4.5 and "occupation of vasprun.xml" in only_xml.row["dft_occupation_rule"]
+    )
     assert only_xml.row["dft_status"] == "failed" and "EIGENVAL not found" in only_xml.row["dft_reason"]
     (static / "vasprun.xml").write_text(vasprun_text(scf_steps=4, nelm=4, energy=-1.25))
     disagree = summarise_run(spec, structure_check=CHECK)
-    assert "OSZICAR and vasprun.xml disagree on the convergence of the SCF cycle" in disagree.row["dft_reason"]
+    assert (
+        "OSZICAR and vasprun.xml disagree on the convergence of the SCF cycle" in disagree.row["dft_reason"]
+    )
     (static / "vasprun.xml").write_text(vasprun_text(cut=True))
     cut = summarise_run(spec, structure_check=CHECK)
     assert cut.row.get("dft_gap") is None and "vasprun.xml cannot be read" in cut.row["dft_reason"]
@@ -362,7 +444,12 @@ def test_fatal_message_in_a_log_and_exclusion_by_hand(tmp_path):
     (tmp_path / "run" / "EXCLUDED").write_text("unstable relaxation\n")
     result = summarise_run(_spec(tmp_path), structure_check=CHECK)
     assert result.decision.category == "backend_failure"
-    assert result.decision.categories == ["backend_failure", "electronic_nonconvergence", "incomplete", "excluded_by_user"]
+    assert result.decision.categories == [
+        "backend_failure",
+        "electronic_nonconvergence",
+        "incomplete",
+        "excluded_by_user",
+    ]
     assert result.row["dft_reasons"].startswith("excluded: unstable relaxation; relaxation not converged")
     assert "VASP stopped with: ZBRENT: fatal" in result.row["dft_reasons"]
 
@@ -373,13 +460,27 @@ def test_energies_of_runs_with_other_settings_are_not_compared(tmp_path):
     for label, energy, encut in (("fm", -10.0, 520), ("afm", -10.4, 520), ("flip_2", -12.0, 400)):
         folder = tmp_path / label / "static"
         write_static_outputs(folder, energy=energy, geometry=final)
-        (folder / "INCAR").write_text(f"NELM = 300\nENCUT = {encut}\nMAGMOM = 2*1 6*0\nKPAR = {2 if label == 'fm' else 4}\n")
+        (folder / "INCAR").write_text(
+            f"NELM = 300\nENCUT = {encut}\nMAGMOM = 2*1 6*0\nKPAR = {2 if label == 'fm' else 4}\n"
+        )
         (folder / "KPOINTS").write_text("Automatic kpoint scheme\n0\nGamma\n3 6 6\n")
-        specs.append(RunSpec("rec", label, {"static": folder}, folder.parent, role="reference" if label == "fm" else "sibling"))
+        specs.append(
+            RunSpec(
+                "rec",
+                label,
+                {"static": folder},
+                folder.parent,
+                role="reference" if label == "fm" else "sibling",
+            )
+        )
     runs, labels = parsing.parse_runs(specs, structure_check=CHECK)
     by_label = {r.spec.label: r.row for r in runs}
-    assert by_label["afm"]["dft_relative_energy"] == 0.0 and by_label["fm"]["dft_relative_energy"] == pytest.approx(0.4)
-    assert by_label["flip_2"]["dft_relative_energy"] is None and by_label["flip_2"]["dft_lowest_found"] is False
+    assert by_label["afm"]["dft_relative_energy"] == 0.0 and by_label["fm"][
+        "dft_relative_energy"
+    ] == pytest.approx(0.4)
+    assert (
+        by_label["flip_2"]["dft_relative_energy"] is None and by_label["flip_2"]["dft_lowest_found"] is False
+    )
     assert labels[0]["dft_label_run"] == "afm" and labels[0]["dft_n_solutions"] == 2
     assert labels[0]["dft_label_notes"] == (
         "flip_2: INCAR differs from the reference run in ENCUT; "
@@ -390,10 +491,16 @@ def test_energies_of_runs_with_other_settings_are_not_compared(tmp_path):
 def test_a_poscar_that_is_not_the_prepared_one_is_not_taken_as_the_start(prepared):
     config, dft_dir, ids = prepared
     fm, _ = _fill_copper(dft_dir, ids["cu2"])
-    write_poscar(fm / "relax" / "POSCAR", scaled(sorted_structure(toy_framework("Cu", repeat=(2, 1, 1))), 1.01))
+    write_poscar(
+        fm / "relax" / "POSCAR", scaled(sorted_structure(toy_framework("Cu", repeat=(2, 1, 1))), 1.01)
+    )
     assert runner.invoke(cli.app, ["dft", "parse", str(config)]).exit_code == 0
     row = _row(results.read(dft_dir / "results.csv", results.RESULT_TYPES), ids["cu2"], "fm")
-    assert row.isna()["dft_volume_initial"] and row.isna()["dft_volume_change"] and "there is no POSCAR.start" in row.dft_reason
+    assert (
+        row.isna()["dft_volume_initial"]
+        and row.isna()["dft_volume_change"]
+        and "there is no POSCAR.start" in row.dft_reason
+    )
     assert row.dft_volume_change_generated == pytest.approx(2.0)
     write_poscar(fm / "relax" / "POSCAR.start", sorted_structure(toy_framework("Cu", repeat=(2, 1, 1))))
     assert runner.invoke(cli.app, ["dft", "parse", str(config)]).exit_code == 0
@@ -411,7 +518,11 @@ def test_compare_prints_the_solutions_with_the_wording_of_the_project(prepared):
     shown = runner.invoke(cli.app, ["dft", "compare", str(config), "--ids", ids["cu2"]])
     assert shown.exit_code == 0, shown.output
     assert "The lowest one found is not known to be the magnetic ground state." in shown.output
-    lines = {line.split()[0]: line for line in shown.output.splitlines() if line.startswith("  ") and "run " not in line}
+    lines = {
+        line.split()[0]: line
+        for line in shown.output.splitlines()
+        if line.startswith("  ") and "run " not in line
+    }
     assert "0.4000" in lines["fm"] and "1.5000" in lines["fm"] and "lowest found" not in lines["fm"]
     assert lines["fm"].split()[-2:] == ["yes", "-"]  # SCF converged; no moments to compare with the start
     assert "0.0000" in lines["afm"] and "1.7500" in lines["afm"] and "1.090" in lines["afm"]
@@ -429,8 +540,12 @@ def test_check_potcar_command(prepared):
     assert good.exit_code == 0 and "the 2 dataset(s) match POTCAR.spec, in order: Cu_pv O" in good.output
     potcar.write_text(potcar_titles_text(["O", "Cu_pv"]))
     bad = runner.invoke(cli.app, ["dft", "check-potcar", str(potcar), "--spec", str(run / "POTCAR.spec")])
-    assert bad.exit_code == 1 and "does NOT match" in bad.output and "expected, in order: Cu_pv O" in bad.output
-    assert "synthetic test file" not in bad.output and "01Jan1900" not in bad.output  # no line of the file is printed
+    assert (
+        bad.exit_code == 1 and "does NOT match" in bad.output and "expected, in order: Cu_pv O" in bad.output
+    )
+    assert (
+        "synthetic test file" not in bad.output and "01Jan1900" not in bad.output
+    )  # no line of the file is printed
     as_json = json.loads(runner.invoke(cli.app, ["dft", "check-potcar", str(potcar), "--json"]).output)
     assert as_json["ok"] is False and as_json["found"] == ["O", "Cu_pv"]
     assert runner.invoke(cli.app, ["dft", "check-potcar", str(run / "nothing")]).exit_code == 2
@@ -447,7 +562,9 @@ def test_parse_reports_a_folder_it_cannot_use_and_fails_without_runs(prepared, t
     empty = tmp_path / "empty.yaml"
     empty.write_text("project: x\nworkdir: elsewhere\ngenerate: {source: cifs, cif_dir: cifs}\n")
     none = runner.invoke(cli.app, ["dft", "parse", str(empty)])
-    assert none.exit_code == 1 and "no run folder under" in none.output and "mofsift dft prepare" in none.output
+    assert (
+        none.exit_code == 1 and "no run folder under" in none.output and "mofsift dft prepare" in none.output
+    )
 
 
 def test_preset_command_and_column_dictionary():
@@ -456,13 +573,23 @@ def test_preset_command_and_column_dictionary():
     payload = json.loads(runner.invoke(cli.app, ["dft", "preset", "mofal_v2", "--json"]).output)
     assert payload["name"] == "mofal_v2" and payload["potcar_datasets"][0]["Fe"] == "Fe_pv"
     assert runner.invoke(cli.app, ["dft", "preset", "other"]).exit_code == 2
-    for columns, types in ((results.RESULT_COLUMNS, results.RESULT_TYPES), (results.LABEL_COLUMNS, results.LABEL_TYPES)):
+    for columns, types in (
+        (results.RESULT_COLUMNS, results.RESULT_TYPES),
+        (results.LABEL_COLUMNS, results.LABEL_TYPES),
+    ):
         assert list(columns) == list(types)
         for name, info in columns.items():
             assert info.description.endswith(".") and info.group == "dft", name
             assert name in ("id", "run") or name.startswith("dft_"), name
     with_unit = {n for n, c in results.RESULT_COLUMNS.items() if c.unit}
-    for name in ("dft_gap", "dft_energy", "dft_fmax", "dft_volume_change", "dft_total_magnetization", "dft_wall_time"):
+    for name in (
+        "dft_gap",
+        "dft_energy",
+        "dft_fmax",
+        "dft_volume_change",
+        "dft_total_magnetization",
+        "dft_wall_time",
+    ):
         assert name in with_unit
     energy_like = [n for n in results.RESULT_TYPES if results.RESULT_TYPES[n] == "Float64"]
     assert all(results.RESULT_COLUMNS[n].unit for n in energy_like)  # every number has a unit

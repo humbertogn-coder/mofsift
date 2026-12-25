@@ -58,13 +58,17 @@ def _select(work: Path, chosen: list[str]) -> None:
 
 
 def _files(folder: Path) -> dict[str, bytes]:
-    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()
+    }
 
 
 # ------------------------------------------------------------------------- selection
 def test_default_selection_needs_the_table_of_the_select_stage(project):
     config, work, ids = project
-    with pytest.raises(PrepareError, match=r"06_select.csv does not exist: by default .* --ids, --ids-file or --where"):
+    with pytest.raises(
+        PrepareError, match=r"06_select.csv does not exist: by default .* --ids, --ids-file or --where"
+    ):
         select_rows(work)
     write_table(read_table(work / "01_generate.csv"), work / "06_select.csv")
     with pytest.raises(PrepareError, match="has no column select_selected"):
@@ -84,10 +88,10 @@ def test_selection_by_ids_and_by_expression(project):
     with pytest.raises(PrepareError, match="has no row with the ID nope"):
         select_rows(work, ids=["nope"])
     where = select_rows(work, where="n_atoms > 4")
-    assert list(where.rows.index) == [ids["cu2"]] and "'n_atoms > 4' is true in 01_generate.csv" == where.how
+    assert list(where.rows.index) == [ids["cu2"]] and where.how == "'n_atoms > 4' is true in 01_generate.csv"
     undecided = select_rows(work, where="node_rmsd < 1")  # the column is empty for structures from CIFs
     assert len(undecided.rows) == 0 and "3 row(s) of 01_generate.csv were not selected" in undecided.notes[0]
-    with pytest.raises(PrepareError, match="--where: .*no_such_column"):
+    with pytest.raises(PrepareError, match=r"--where: .*no_such_column"):
         select_rows(work, where="no_such_column > 1")
     with pytest.raises(PrepareError, match="not both"):
         select_rows(work, ids=["a"], where="n_atoms > 1")
@@ -100,22 +104,34 @@ def test_geometry_follows_descriptor_structure_and_can_be_overridden(project):
     table = read_table(work / "01_generate.csv")
     row = table.loc[cu]
     plain = source_structure(cu, row, work, "descriptor")
-    assert plain.kind == "generated" and plain.relative == row["cif_path"] and "no descriptor_structure" in plain.rule
+    assert (
+        plain.kind == "generated"
+        and plain.relative == row["cif_path"]
+        and "no descriptor_structure" in plain.rule
+    )
     relaxed = relaxed_path(work, cu)
     write_cif(relaxed, scaled(toy_framework("Cu", repeat=(2, 1, 1)), 1.05))
     described = row.copy()
     described["descriptor_structure"] = "relaxed"
     chosen = source_structure(cu, described, work, "descriptor")
-    assert chosen.kind == "relaxed" and chosen.path == relaxed and "descriptor_structure of the row is 'relaxed'" in chosen.rule
-    described["descriptor_structure"] = "generated"  # relaxed but did not pass: the describe stage used the generated one
+    assert (
+        chosen.kind == "relaxed"
+        and chosen.path == relaxed
+        and "descriptor_structure of the row is 'relaxed'" in chosen.rule
+    )
+    described["descriptor_structure"] = (
+        "generated"  # relaxed but did not pass: the describe stage used the generated one
+    )
     assert source_structure(cu, described, work, "descriptor").kind == "generated"
     assert source_structure(cu, described, work, "relaxed").kind == "relaxed"
     described["descriptor_structure"] = "relaxed"
     assert source_structure(cu, described, work, "generated").kind == "generated"
     relaxed.unlink()
-    with pytest.raises(PrepareError, match="no relaxed structure in the work folder although descriptor_structure says"):
+    with pytest.raises(
+        PrepareError, match="no relaxed structure in the work folder although descriptor_structure says"
+    ):
         source_structure(cu, described, work, "descriptor")
-    with pytest.raises(PrepareError, match="no relaxed structure in the work folder$"):
+    with pytest.raises(PrepareError, match=r"no relaxed structure in the work folder$"):
         source_structure(cu, row, work, "relaxed")
 
 
@@ -144,7 +160,9 @@ def test_run_folder_of_the_reference_configuration(project):
     relax = (folder / "relax" / "INCAR").read_text().splitlines()
     assert relax[0] == f"SYSTEM = {cu} fm (relax)" and relax[-2:] == ["MAGMOM = 2*1 6*0", "KPAR = 2"]
     static = (folder / "static" / "INCAR").read_text()
-    assert "ISMEAR = -5" in static and "SIGMA" not in static and "NSW = 0" in static  # 108 k-points, ALGO Normal
+    assert (
+        "ISMEAR = -5" in static and "SIGMA" not in static and "NSW = 0" in static
+    )  # 108 k-points, ALGO Normal
     poscar = (folder / "relax" / "POSCAR").read_text().splitlines()
     assert poscar[5].split() == ["Cu", "O"] and poscar[6].split() == ["2", "6"]
     spec = [ln for ln in (folder / "POTCAR.spec").read_text().splitlines() if not ln.startswith("#")]
@@ -153,7 +171,10 @@ def test_run_folder_of_the_reference_configuration(project):
     meta = json.loads((folder / METADATA_NAME).read_text())
     table = read_table(work / "01_generate.csv")
     assert meta["record_id"] == cu and meta["run"] == "fm" and meta["role"] == "reference"
-    assert meta["mofsift_version"] == mofsift.__version__ and meta["preset"] == {"name": "mofal_v2", "version": 1}
+    assert meta["mofsift_version"] == mofsift.__version__ and meta["preset"] == {
+        "name": "mofal_v2",
+        "version": 1,
+    }
     assert meta["source_structure"]["kind"] == "generated"
     assert meta["source_structure"]["path"] == table.loc[cu, "cif_path"]
     assert meta["source_structure"]["sha256"] == sha256_file(work / table.loc[cu, "cif_path"])
@@ -163,7 +184,10 @@ def test_run_folder_of_the_reference_configuration(project):
         "n_atoms": 8,
         "sha256": sha256_file(folder / "relax" / "POSCAR"),
     }
-    assert meta["magnetic_configuration"]["magmom"] == "2*1 6*0" and meta["magnetic_configuration"]["kind"] == "ferro"
+    assert (
+        meta["magnetic_configuration"]["magmom"] == "2*1 6*0"
+        and meta["magnetic_configuration"]["kind"] == "ferro"
+    )
     assert meta["magnetic_configuration"]["magnetic_sites"] == [1, 2]
     assert [s["name"] for s in meta["stages"]] == ["relax", "static"]
     assert meta["stages"][0]["kpoints"]["grid"] == [3, 6, 6]
@@ -177,7 +201,9 @@ def test_run_folder_of_the_reference_configuration(project):
     }
     for name, entry in meta["files"].items():
         assert entry == {"sha256": sha256_file(folder / name), "bytes": (folder / name).stat().st_size}
-    assert any("Build POTCAR" in step for step in meta["to_do"]) and any("mofsift never submits" in s for s in meta["to_do"])
+    assert any("Build POTCAR" in step for step in meta["to_do"]) and any(
+        "mofsift never submits" in s for s in meta["to_do"]
+    )
     assert "EDIT_TIME" in " ".join(meta["to_do"])
     assert not re.search(r"\d{4}-\d{2}-\d{2}", (folder / METADATA_NAME).read_text())  # no date in any input
 
@@ -187,7 +213,9 @@ def test_no_potcar_is_ever_written(project):
     _set(config, magnetism={"configurations": ["ferro", "alternating", "enumerate"]})
     prepare(load_config(config), work, ids=[ids["cu2"], ids["zn"]])
     names = {p.name for p in (work / "dft").rglob("*") if p.is_file()}
-    assert "POTCAR" not in names and not any(n.upper().startswith("POTCAR") and n != "POTCAR.spec" for n in names)
+    assert "POTCAR" not in names and not any(
+        n.upper().startswith("POTCAR") and n != "POTCAR.spec" for n in names
+    )
     assert names == {"POTCAR.spec", "mofsift_dft.json", "INCAR", "KPOINTS", "POSCAR", "run.slurm"}
 
 
@@ -220,7 +248,12 @@ def test_dry_run_lists_sizes_and_writes_nothing(project):
     assert real.exit_code == 0
     written = {str(p): p.stat().st_size for p in (work / "dft").rglob("*") if p.is_file()}
     assert listed == written
-    assert runner.invoke(cli.app, ["dft", "prepare", str(config), "--ids", ids["cu2"], "--dry-run"]).output.strip() == ""
+    assert (
+        runner.invoke(
+            cli.app, ["dft", "prepare", str(config), "--ids", ids["cu2"], "--dry-run"]
+        ).output.strip()
+        == ""
+    )
 
 
 def test_existing_folders_are_kept_reported_and_replaced_only_with_force(project):
@@ -232,7 +265,9 @@ def test_existing_folders_are_kept_reported_and_replaced_only_with_force(project
     _set(config, incar={"all": {"ENCUT": 600}})
     report = prepare(load_config(config), work, ids=[cu, zn])  # resumed with a changed config
     assert [(r.record_id, r.action) for r in report.runs] == [(cu, "exists"), (zn, "written")]
-    assert "use --force" in report.runs[0].detail and "ENCUT = 520" in (folder / "relax" / "INCAR").read_text()
+    assert (
+        "use --force" in report.runs[0].detail and "ENCUT = 520" in (folder / "relax" / "INCAR").read_text()
+    )
     forced = prepare(load_config(config), work, ids=[cu, zn], force=True)
     assert [(r.record_id, r.action) for r in forced.runs] == [(cu, "overwritten"), (zn, "up to date")]
     assert "ENCUT = 600" in (folder / "relax" / "INCAR").read_text()
@@ -249,14 +284,26 @@ def test_sibling_configurations_run_a_static_stage_on_the_reference_geometry(pro
     report = prepare(load_config(config), work, ids=[cu])
     assert [r.label for r in report.runs] == ["fm", "afm"]
     notes = " | ".join(report.notes)
-    assert "configuration pairs: the magnetic sites do not all form isolated pairs" in notes  # 4 angstrom in three directions
+    assert (
+        "configuration pairs: the magnetic sites do not all form isolated pairs" in notes
+    )  # 4 angstrom in three directions
     assert "configuration flip_2 has the initial moments of afm (or their inversion); prepared once" in notes
     afm = work / "dft" / "runs" / cu / "afm"
-    assert sorted(_files(afm)) == ["POTCAR.spec", "mofsift_dft.json", "run.slurm", "static/INCAR", "static/KPOINTS"]
+    assert sorted(_files(afm)) == [
+        "POTCAR.spec",
+        "mofsift_dft.json",
+        "run.slurm",
+        "static/INCAR",
+        "static/KPOINTS",
+    ]
     assert "MAGMOM = 1 -1 6*0" in (afm / "static" / "INCAR").read_text()
     assert "ISYM" not in (afm / "static" / "INCAR").read_text()
     meta = json.loads((afm / METADATA_NAME).read_text())
-    assert meta["role"] == "sibling" and meta["reference_run"] == "fm" and meta["geometry_from"] == "../fm/relax/CONTCAR"
+    assert (
+        meta["role"] == "sibling"
+        and meta["reference_run"] == "fm"
+        and meta["geometry_from"] == "../fm/relax/CONTCAR"
+    )
     assert meta["magnetic_configuration"]["flipped_magnetic_sites"] == [2]
     assert any("Run the reference run 'fm' first" in step for step in meta["to_do"])
     assert 'STATIC_GEOMETRY="../fm/relax/CONTCAR"' in (afm / "run.slurm").read_text()
@@ -281,13 +328,17 @@ def test_pairs_enumeration_cap_and_explicit_moments(project, tmp_path):
     report = prepare(load_config(config), work, ids=[dimers, ids["zn"]])
     labels = [r.label for r in report.runs if r.record_id == dimers]
     assert labels == ["fm", "afmbs", "flip_1", "flip_2", "ud_du"]  # fm of the enumeration is the reference
-    assert any("the cap of 3 configuration(s) cut the list for 4 magnetic sites: 8 exist" in n for n in report.notes)
+    assert any(
+        "the cap of 3 configuration(s) cut the list for 4 magnetic sites: 8 exist" in n for n in report.notes
+    )
     runs = work / "dft" / "runs" / dimers
     assert "MAGMOM = 2 -2 2 -2 4*0" in (runs / "afmbs" / "relax" / "INCAR").read_text()
     assert "ISYM = 0" in (runs / "afmbs" / "static" / "INCAR").read_text()
     assert "MAGMOM = -1 3*1 4*0" in (runs / "flip_1" / "relax" / "INCAR").read_text()
     assert "MAGMOM = 1 2*-1 1 4*0" in (runs / "ud_du" / "static" / "INCAR").read_text()
-    assert (runs / "afmbs" / "relax" / "POSCAR").read_bytes() == (runs / "fm" / "relax" / "POSCAR").read_bytes()
+    assert (runs / "afmbs" / "relax" / "POSCAR").read_bytes() == (
+        runs / "fm" / "relax" / "POSCAR"
+    ).read_bytes()
     # zinc has no magnetic site: only the reference run, and the reasons are given
     assert [r.label for r in report.runs if r.record_id == ids["zn"]] == ["fm"]
     zn_notes = [n for n in report.notes if n.startswith(ids["zn"])]
@@ -309,13 +360,21 @@ def test_elements_outside_the_preset_stop_their_structure_with_a_clear_message(p
     _set(config, magnetism={"initial_moments": {"V": 3.0}})
     report = prepare(load_config(config), work, ids=[ids["v"]])
     assert "no pseudopotential dataset is named for V" in report.skipped[0][1] and not report.runs
-    _set(config, magnetism={"initial_moments": {"V": 3.0}}, potcar={"datasets": {"V": "V_sv"}, "library": "potpaw_PBE.54"})
+    _set(
+        config,
+        magnetism={"initial_moments": {"V": 3.0}},
+        potcar={"datasets": {"V": "V_sv"}, "library": "potpaw_PBE.54"},
+    )
     report = prepare(load_config(config), work, ids=[ids["v"]])
     folder = work / "dft" / "runs" / ids["v"] / "fm"
-    assert [r.action for r in report.runs] == ["written"] and "MAGMOM = 3 3*0" in (folder / "relax" / "INCAR").read_text()
+    assert [r.action for r in report.runs] == ["written"] and "MAGMOM = 3 3*0" in (
+        folder / "relax" / "INCAR"
+    ).read_text()
     spec = (folder / "POTCAR.spec").read_text()
     assert "V V_sv\n" in spec and "potpaw_PBE.54" in spec
-    failed = runner.invoke(cli.app, ["dft", "prepare", str(config), "--ids", ids["v"], "--structure", "relaxed"])
+    failed = runner.invoke(
+        cli.app, ["dft", "prepare", str(config), "--ids", ids["v"], "--structure", "relaxed"]
+    )
     assert failed.exit_code == 1 and "no relaxed structure in the work folder" in failed.output
 
 
@@ -333,13 +392,19 @@ def test_user_settings_reach_the_files(project):
     assert sorted(p.name for p in (folder / "static").iterdir()) == ["INCAR", "KPOINTS", "POSCAR"]
     assert not (folder / "relax").exists()
     incar = (folder / "static" / "INCAR").read_text()
-    assert "ENCUT = 400" in incar and "NCORE" not in incar and "LCHARG = .TRUE." in incar and "KPAR" not in incar
+    assert (
+        "ENCUT = 400" in incar and "NCORE" not in incar and "LCHARG = .TRUE." in incar and "KPAR" not in incar
+    )
     assert (folder / "static" / "KPOINTS").read_text().splitlines()[3] == "1 1 1"
     script = (folder / "run.slurm").read_text()
-    assert "#SBATCH --time=02:00:00" in script and "#SBATCH --ntasks=16" in script and 'LAUNCH="srun"' in script
+    assert (
+        "#SBATCH --time=02:00:00" in script and "#SBATCH --ntasks=16" in script and 'LAUNCH="srun"' in script
+    )
     assert 'STATIC_GEOMETRY=""' in script and "EDIT_VASP_STD" in script
     meta = json.loads((folder / METADATA_NAME).read_text())
-    assert meta["stages"][0]["incar"]["left_to_vasp_default"] == {"NCORE": "removed by the user (dft.incar): VASP default"}
+    assert meta["stages"][0]["incar"]["left_to_vasp_default"] == {
+        "NCORE": "removed by the user (dft.incar): VASP default"
+    }
     assert any("EDIT_NODES" in s and "EDIT_TIME" not in s for s in meta["to_do"])
     _set(config, incar={"all": {"ENCUTT": 400}})
     report = prepare(load_config(config), work, ids=[ids["cu2"]])
@@ -366,7 +431,9 @@ def test_job_scripts_hold_no_account_user_or_absolute_path(name):
         assert match.group(1) == "YOUR_ACCOUNT", f"{name}: an account is written into the script"
     assert not re.search(r"^#SBATCH\s+(-A|--account)", text, re.M)
     assert not re.search(r"--(mail-user|uid|gid)\b|\$USER\b|\bwhoami\b|@[a-z0-9-]+\.(edu|com|org)", text)
-    assert not re.search(r"(?<![\w.$}\"-])/(home|scratch|sw|opt|usr|projects?|work|data|apps|tmp|users?)\b", text)
+    assert not re.search(
+        r"(?<![\w.$}\"-])/(home|scratch|sw|opt|usr|projects?|work|data|apps|tmp|users?)\b", text
+    )
     without_shebang = text.split("\n", 1)[1]
     assert not re.search(r"(^|[\s=\"'(:])/[A-Za-z]", without_shebang), f"{name}: an absolute path"
     assert not re.search(r"^\s*module\s+load\s+\S+/\d", text, re.M)  # no module versions of a cluster
@@ -396,7 +463,7 @@ def test_the_script_never_submits_and_guards_its_placeholders():
     assert not re.search(r"\b(sbatch|qsub|srun --|ssh|scp|rsync|curl|wget)\b", code)
     assert "grep -v '^#' \"$0\" | grep -q 'EDIT''_[A-Z]'" in template
     assert "ln -sf ../POTCAR relax/POTCAR" in template and "cp POTCAR" not in template
-    assert 'touch RELAX_DONE' in template and "STATIC_DONE" in template and "POSCAR.start" in template
+    assert "touch RELAX_DONE" in template and "STATIC_DONE" in template and "POSCAR.start" in template
 
 
 def test_a_template_of_the_user(project, tmp_path):
@@ -408,7 +475,7 @@ def test_a_template_of_the_user(project, tmp_path):
     script = (work / "dft" / "runs" / ids["zn"] / "fm" / "run.slurm").read_text()
     assert script == f"#!/bin/bash\n# {ids['zn']} fm on long\nvasp > log\n"
     _set(config, job={"template": str(tmp_path / "missing.slurm")})
-    with pytest.raises(PrepareError, match="dft.job.template: cannot read"):
+    with pytest.raises(PrepareError, match=r"dft\.job\.template: cannot read"):
         prepare(load_config(config), work, ids=[ids["zn"]])
 
 
@@ -427,7 +494,9 @@ def test_prepare_from_the_command_line(project, tmp_path):
     payload = json.loads(mixed.output)
     assert mixed.exit_code == 0 and payload["counts"] == {"written": 1}
     assert payload["skipped"][0]["id"] == ids["v"] and payload["runs"][0]["files"][0]["path"] == "POTCAR.spec"
-    by_expression = runner.invoke(cli.app, ["dft", "prepare", str(config), "--where", "n_atoms == 4", "--dry-run"])
+    by_expression = runner.invoke(
+        cli.app, ["dft", "prepare", str(config), "--where", "n_atoms == 4", "--dry-run"]
+    )
     assert by_expression.exit_code == 0 and ids["cu2"] not in by_expression.output
     assert runner.invoke(cli.app, ["dft", "prepare", str(config), "--structure", "best"]).exit_code == 1
     bad = tmp_path / "bad.yaml"

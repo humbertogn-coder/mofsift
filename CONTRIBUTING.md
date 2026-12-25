@@ -99,6 +99,9 @@ what it says. If you change an output that the tutorial quotes, run the tutorial
 ## Scope
 
 mofsift screens: it builds or reads structures, checks them, describes them with fast methods
-and exports a table. DFT automation, trained property models, generative models and server-side
-computation are outside its scope for now ([docs/limitations.md](docs/limitations.md)). Open an
+and exports a table. For DFT it writes VASP input folders and reads finished runs
+([docs/dft.md](docs/dft.md)); submitting jobs, pseudopotential files (POTCAR) and the results of a
+study are outside its scope and are not accepted in the repository. Trained property models,
+generative models and server-side computation are outside its scope for now
+([docs/limitations.md](docs/limitations.md)). Open an
 issue before starting a large change, so that the work is not wasted.

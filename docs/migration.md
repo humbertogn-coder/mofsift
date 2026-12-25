@@ -65,6 +65,28 @@ and `provenance` next to its values. `describe.cache.load` and `store` are uncha
 records of the slow sub-stages are read with `cache.read_record` and checked with
 `cache.check_record`.
 
+## DFT interface
+
+Nothing changes for an existing work folder, table or bundle. The DFT interface is a set of new
+commands (`mofsift dft prepare`, `parse`, `compare`, `check-potcar`, `preset`) and a new, optional
+config section `dft`; `mofsift run` and the six stages neither read the section nor call the
+commands, and no existing column, table or bundle changed its meaning ([dft.md](dft.md)).
+
+- **Config hash.** The config has a new section, so `config_hash` of every config changed (it
+  covers all keys with their defaults). The hashes of the stages (`stage_config_hash`) did not:
+  no table is reported as out of date because of it.
+- **New files**, only when you call the commands: `work/dft/runs/<id>/<run>/` (input folders),
+  `work/dft/results.csv` and `work/dft/labels.csv`. Their columns (`dft_...`) are documented in
+  [dft.md](dft.md); they are not columns of the pipeline tables and are not exported in a bundle.
+- **`mofsift dft prepare` without options** reads `work/06_select.csv` and its column
+  `select_selected`, which the select stage writes. Until that stage exists in your version, name
+  the rows with `--ids`, `--ids-file` or `--where`.
+- **POTCAR.** mofsift writes `POTCAR.spec` and never a `POTCAR`. `mofsift validate` rejects a bundle
+  that holds a `POTCAR`, as before.
+- **Scope.** CONTRIBUTING no longer puts all DFT automation out of scope: writing inputs and
+  reading results are in; submitting jobs, pseudopotential files and results of a study are not.
+- The optional-dependency group `dft` exists and is empty: the interface needs the core only.
+
 ## xTB descriptors
 
 - **Nothing you have changes value.** `xtb_gap`, `xtb_homo`, `xtb_lumo` and

@@ -26,6 +26,8 @@ config.yaml -> generate -> qc -> describe -> score -> filter -> export
 | [relax.md](relax.md) | Optional pre-relaxation with a machine-learned potential (CHGNet): which frameworks keep their shape, and descriptors on the relaxed structure |
 | [score.md](score.md) | The synthetic-accessibility components and the precedent reference |
 | [export.md](export.md) | Filters, the bundle, `validate` and `merge`, and the JSON Schemas |
+| [dft.md](dft.md) | Optional, outside the pipeline: VASP input folders for chosen rows (no POTCAR, no submission), reading finished runs, acceptance rules, validation against archived runs |
+| [magnetism.md](magnetism.md) | Initial magnetic moments, collinear configurations and their enumeration, comparison of the solutions found, and how to word what they show |
 | [reproducibility.md](reproducibility.md) | Stored results: what a record holds, when it is reused, archived or computed again, where a value came from, moving a work folder between machines |
 
 ## Reference

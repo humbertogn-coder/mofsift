@@ -144,6 +144,446 @@
       "title": "DescribeConfig",
       "type": "object"
     },
+    "DftAcceptanceConfig": {
+      "additionalProperties": false,
+      "description": "Thresholds of the acceptance rule set and of the flag for fragile results.",
+      "properties": {
+        "collapse_reference": {
+          "default": "generated",
+          "description": "The structure the final cell is compared with: generated = the structure as assembled (the rule of the study); poscar = the first POSCAR of the run.",
+          "enum": [
+            "generated",
+            "poscar"
+          ],
+          "title": "Collapse Reference",
+          "type": "string"
+        },
+        "fragile_gap_margin": {
+          "default": 0.1,
+          "description": "A gap below this, in eV, is flagged as close to zero. A choice of mofsift, not of the study.",
+          "minimum": 0,
+          "title": "Fragile Gap Margin",
+          "type": "number"
+        },
+        "fragile_gap_shift": {
+          "default": 0.001,
+          "description": "A gap that moves by more than this, in eV, between the occupation rules is flagged (1 meV is the criterion of the occupation check of the study).",
+          "minimum": 0,
+          "title": "Fragile Gap Shift",
+          "type": "number"
+        },
+        "max_angle_change": {
+          "default": 10.0,
+          "description": "A cell angle that changed by more than this, in degrees, excludes the run.",
+          "exclusiveMinimum": 0,
+          "title": "Max Angle Change",
+          "type": "number"
+        },
+        "max_ligand_moment": {
+          "default": 0.3,
+          "description": "A magnetic moment above this on a non-metal atom, in Bohr magnetons, excludes the run.",
+          "exclusiveMinimum": 0,
+          "title": "Max Ligand Moment",
+          "type": "number"
+        },
+        "max_volume_change": {
+          "default": 20.0,
+          "description": "A cell volume that changed by more than this, in percent, excludes the run.",
+          "exclusiveMinimum": 0,
+          "title": "Max Volume Change",
+          "type": "number"
+        },
+        "moment_min": {
+          "default": 0.15,
+          "description": "A site with a moment below this, in Bohr magnetons, counts as non-magnetic when final moments are compared with the start.",
+          "exclusiveMinimum": 0,
+          "title": "Moment Min",
+          "type": "number"
+        },
+        "moment_uniform_tolerance": {
+          "default": 0.5,
+          "description": "Metal atoms of one element whose moments differ in magnitude by this or more, in Bohr magnetons, are flagged as a non-uniform spin state.",
+          "exclusiveMinimum": 0,
+          "title": "Moment Uniform Tolerance",
+          "type": "number"
+        },
+        "occupation_decimals": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 4,
+          "description": "Occupations are rounded to this many decimals before the threshold is applied (4 is the precision of vasprun.xml, which the study read). null = as printed in EIGENVAL.",
+          "title": "Occupation Decimals"
+        },
+        "occupation_threshold": {
+          "default": 1e-08,
+          "description": "A state counts as occupied when its occupation is above this.",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Occupation Threshold",
+          "type": "number"
+        },
+        "rule_set": {
+          "const": "mofal_labels_v1",
+          "default": "mofal_labels_v1",
+          "description": "The named rule set; mofal_labels_v1 reproduces the rules of the reference study (docs/dft.md lists them).",
+          "title": "Rule Set",
+          "type": "string"
+        },
+        "solution_energy_margin": {
+          "default": 0.001,
+          "description": "Another magnetic solution replaces that of the reference run only when its energy is lower by more than this, in eV per cell.",
+          "minimum": 0,
+          "title": "Solution Energy Margin",
+          "type": "number"
+        },
+        "static_force_limit": {
+          "default": 0.05,
+          "description": "A relaxation whose last SCF cycle did not converge is accepted when the converged static calculation on its geometry has no force above this, in eV/angstrom.",
+          "exclusiveMinimum": 0,
+          "title": "Static Force Limit",
+          "type": "number"
+        },
+        "stopped_max_force": {
+          "default": 0.25,
+          "description": "A relaxation stopped by hand counts as finished when its last largest force is at most this, in eV/angstrom.",
+          "exclusiveMinimum": 0,
+          "title": "Stopped Max Force",
+          "type": "number"
+        }
+      },
+      "title": "DftAcceptanceConfig",
+      "type": "object"
+    },
+    "DftConfig": {
+      "additionalProperties": false,
+      "description": "Optional interface to VASP: input folders, magnetic configurations, parsing, acceptance.\n\nUsed only by the ``mofsift dft`` commands. No POTCAR is written and no job is submitted.",
+      "properties": {
+        "acceptance": {
+          "$ref": "#/$defs/DftAcceptanceConfig"
+        },
+        "incar": {
+          "$ref": "#/$defs/DftIncarConfig"
+        },
+        "job": {
+          "$ref": "#/$defs/DftJobConfig"
+        },
+        "kpoints": {
+          "$ref": "#/$defs/DftKpointsConfig"
+        },
+        "magnetism": {
+          "$ref": "#/$defs/DftMagnetismConfig"
+        },
+        "out_dir": {
+          "default": "dft",
+          "description": "Folder of the run folders and result tables, inside the work folder.",
+          "format": "path",
+          "title": "Out Dir",
+          "type": "string"
+        },
+        "potcar": {
+          "$ref": "#/$defs/DftPotcarConfig"
+        },
+        "preset": {
+          "const": "mofal_v2",
+          "default": "mofal_v2",
+          "description": "Named settings. mofal_v2 reproduces the inputs of the reference study (MOF_3D_Generator, protocol v2): PBE-D3(BJ), 520 eV, spin-polarised; see docs/dft.md.",
+          "title": "Preset",
+          "type": "string"
+        },
+        "stages": {
+          "description": "Stages of the reference run, in order: relax (cell and atoms), static (fixed geometry; gives the gap). The study ran both.",
+          "items": {
+            "enum": [
+              "relax",
+              "static"
+            ],
+            "type": "string"
+          },
+          "title": "Stages",
+          "type": "array"
+        },
+        "structure": {
+          "default": "descriptor",
+          "description": "The geometry a run starts from: descriptor = the rule of the describe stage (the relaxed structure where descriptor_structure says so, else the generated one); generated = always as built; relaxed = the pre-relaxed structure, and a row without one is skipped.",
+          "enum": [
+            "descriptor",
+            "generated",
+            "relaxed"
+          ],
+          "title": "Structure",
+          "type": "string"
+        }
+      },
+      "title": "DftConfig",
+      "type": "object"
+    },
+    "DftEnumerateConfig": {
+      "additionalProperties": false,
+      "description": "The budget of the enumeration of collinear configurations (configuration 'enumerate').",
+      "properties": {
+        "max_configurations": {
+          "default": 4,
+          "description": "Hard cap on the configurations kept, the ferromagnetic one included. The command says so when the cap cuts the list.",
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Max Configurations",
+          "type": "integer"
+        },
+        "remove_symmetry_equivalent": {
+          "default": false,
+          "description": "Also remove configurations that a symmetry operation of the structure maps onto one already kept.",
+          "title": "Remove Symmetry Equivalent",
+          "type": "boolean"
+        },
+        "symmetry_tolerance": {
+          "default": 0.01,
+          "description": "Distance tolerance (angstrom) of the symmetry search and of the matching of sites, used with remove_symmetry_equivalent.",
+          "exclusiveMinimum": 0,
+          "maximum": 1.0,
+          "title": "Symmetry Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "DftEnumerateConfig",
+      "type": "object"
+    },
+    "DftIncarConfig": {
+      "additionalProperties": false,
+      "description": "INCAR tags set by the user, on top of the preset. A tag set to null is left out of the file.",
+      "properties": {
+        "all": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Tags for every stage, as TAG: value. null removes a tag of the preset, which leaves it to the default of VASP. SYSTEM and MAGMOM cannot be set.",
+          "title": "All",
+          "type": "object"
+        },
+        "allow_unknown_tags": {
+          "description": "Tags that 'mofsift dft prepare' accepts although the tag list of pymatgen does not know them. Any other unknown tag is refused, because VASP ignores a misspelt tag.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Allow Unknown Tags",
+          "type": "array"
+        },
+        "relax": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Tags for the relaxation only; they win over 'all'.",
+          "title": "Relax",
+          "type": "object"
+        },
+        "static": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Tags for the static calculation only; they win over 'all'. IBRION and NSW cannot be set here.",
+          "title": "Static",
+          "type": "object"
+        }
+      },
+      "title": "DftIncarConfig",
+      "type": "object"
+    },
+    "DftJobConfig": {
+      "additionalProperties": false,
+      "description": "The job script written into every run folder. mofsift never submits it.",
+      "properties": {
+        "template": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A job-script template of your own, with {{name}} placeholders. null = the generic Slurm template of the package.",
+          "title": "Template"
+        },
+        "variables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Values for the placeholders of the template, for example {time: '12:00:00', ntasks: '48'}. A placeholder without a value is written as EDIT_<NAME>, and the script refuses to run while one is left. Account names do not belong here: give the account on the sbatch command line.",
+          "title": "Variables",
+          "type": "object"
+        }
+      },
+      "title": "DftJobConfig",
+      "type": "object"
+    },
+    "DftKpointsConfig": {
+      "additionalProperties": false,
+      "description": "The k-point mesh. Always centred on Gamma.",
+      "properties": {
+        "length": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The length of the density rule, in angstrom. Required with mode: density; not allowed otherwise.",
+          "title": "Length"
+        },
+        "mode": {
+          "default": "preset",
+          "description": "preset: the rule of the preset. gamma: the Gamma point only, in every stage. density: n_i = max(1, round(length / a_i)) along each lattice vector of length a_i, in every stage.",
+          "enum": [
+            "preset",
+            "gamma",
+            "density"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "title": "DftKpointsConfig",
+      "type": "object"
+    },
+    "DftMagnetismConfig": {
+      "additionalProperties": false,
+      "description": "Initial magnetic moments and the configurations a run is prepared for.",
+      "properties": {
+        "configurations": {
+          "description": "Configurations to prepare, the first one being the reference run: ferro (all moments parallel), alternating (signs alternate over the magnetic sites in POSCAR order), pairs (+m and -m on the two metals of every isolated pair), enumerate (flipped subsets within dft.magnetism.enumerate), or a label defined under 'explicit'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Configurations",
+          "type": "array"
+        },
+        "enumerate": {
+          "$ref": "#/$defs/DftEnumerateConfig"
+        },
+        "explicit": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "Configurations given by hand, as label: [moments of the magnetic sites in POSCAR order, in Bohr magnetons]. A structure with another number of magnetic sites is reported and skipped for that label.",
+          "title": "Explicit",
+          "type": "object"
+        },
+        "initial_moments": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Initial moment per element in Bohr magnetons, for example {V: 3.0}. Wins over the preset. A metal that neither names stops the preparation of its structure.",
+          "title": "Initial Moments",
+          "type": "object"
+        },
+        "sibling_stages": {
+          "default": "static",
+          "description": "What the configurations after the first one run: static = one static calculation at the relaxed geometry of the reference run; all = the same stages as the reference run, from the same start structure.",
+          "enum": [
+            "static",
+            "all"
+          ],
+          "title": "Sibling Stages",
+          "type": "string"
+        }
+      },
+      "title": "DftMagnetismConfig",
+      "type": "object"
+    },
+    "DftPotcarConfig": {
+      "additionalProperties": false,
+      "description": "Which pseudopotential dataset is named for each element in POTCAR.spec.",
+      "properties": {
+        "datasets": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Dataset per element, for example {V: V_sv}. Wins over the preset. An element that neither the preset nor this key names stops the preparation of its structure.",
+          "title": "Datasets",
+          "type": "object"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name of the PAW library the datasets are meant from, written into POTCAR.spec as a comment (for example potpaw_PBE.54). null = the library the preset names.",
+          "title": "Library"
+        }
+      },
+      "title": "DftPotcarConfig",
+      "type": "object"
+    },
     "DimensionalityConfig": {
       "additionalProperties": false,
       "description": "Periodic dimensionality of the bonded network, and which structures are accepted for it.",
@@ -953,6 +1393,9 @@
   "properties": {
     "describe": {
       "$ref": "#/$defs/DescribeConfig"
+    },
+    "dft": {
+      "$ref": "#/$defs/DftConfig"
     },
     "export": {
       "$ref": "#/$defs/ExportConfig"
