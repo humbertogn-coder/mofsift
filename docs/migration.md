@@ -103,6 +103,67 @@ records of the slow sub-stages are read with `cache.read_record` and checked wit
   occupation is now `failed` with the reason `xTB failed: non-finite orbital energies` (or
   `occupations`); before, such a value could reach the table.
 
+## Relaxation backends and orbital character
+
+**Relaxation: nothing you have changes.** `describe.relax` still runs the pretrained CHGNet model
+by default, with the same settings, and gives the same numbers: on the development machine a
+relaxation stored by the earlier version and the same relaxation computed again by this one have
+identical values and an identical relaxed structure file. A stored relaxation is found and
+reused; it is a result of the present algorithm version (`describe_relax_origin` stays
+`current`), and nothing is computed again.
+
+- **New config keys** of `describe.relax`, all optional: `backend` (`chgnet`, the default; `mace`;
+  `calculator`), `model_version`, `model_path`, `model_name`, `allow_model_download`, `device`,
+  `precision`, `calculator`, `calculator_kwargs` ([relax.md](relax.md)). A config that names none
+  of them has the same relaxation settings as before. `model: chgnet` keeps its meaning and its
+  only value; it is the potential of the chgnet backend and the other backends do not read it.
+- **A key that the chosen backend does not read is rejected**, for example `model_path` with
+  `backend: chgnet`. No earlier config can contain such a key.
+- **mofsift does not download model weights** unless the config says
+  `allow_model_download: true`. The CHGNet models are files of the chgnet package and were never
+  downloaded.
+- **Three new columns**, after `descriptor_structure`: `relax_backend` and
+  `relax_model_checksum`, read from the stored record (so they are also filled for relaxations
+  you already have, where the record tells: `chgnet` and the checksum of the checkpoint file for
+  every relaxation stored with provenance), and `relax_n_metal_coordination_changed`, a reported
+  quantity that is **not** part of `relax_pass` and not a validated criterion. `relax_pass` and
+  every existing column are computed as before.
+- **For code that calls mofsift:** `relax.compute_chgnet` and `relax.settings` are unchanged;
+  `relax.settings_of(cfg.describe.relax)` gives the settings of any backend, `relax.compute` runs
+  one, and `describe.run` and `describe.default_backends` take `config_dir`, the folder against
+  which `model_path` is resolved (default: the current folder).
+
+**xTB: the sub-stage is at algorithm version 3**, which adds 30 columns on where the frontier
+levels sit ([electronic-descriptors.md](electronic-descriptors.md#orbital-character-of-the-frontier-levels)):
+`xtb_orbital_analysis`, `xtb_orbital_analysis_reason`, `xtb_orbital_negative_population`, and
+for each of the level sets `filled`, `empty` and `singly` the columns `xtb_<set>_n_averaged`,
+`_metal_fraction`, `_metal_d_fraction`, `_carbon_fraction`, `_nitrogen_fraction`,
+`_oxygen_fraction`, `_other_fraction`, `_dominant_element` and `_ipr`.
+
+- **Nothing you have changes value, and nothing is computed again.** An xTB result stored by the
+  earlier version (algorithm version 2, or 1) is reused with every value it holds. The new
+  columns are empty for it, `xtb_orbital_analysis` included: they need the orbital coefficients
+  of the calculation, which were not kept.
+- **One cell does change:** `describe_xtb_origin` of such a row was `current` and is now
+  `archived`, because the result is one of an older algorithm version, and `mofsift describe`
+  prints one warning that says how many rows are. This is the designed meaning of the column,
+  not a change of the result.
+- **To fill the new columns** compute those rows again: `mofsift describe CONFIG --only xtb
+  --force` (about 15 s for 200 atoms), or set `describe.reuse.algorithm_changed: recompute`.
+  A table that mixes rows of both kinds is consistent: the values that both versions compute are
+  computed in the same way.
+- **One new config key**, `describe.xtb.orbital_character` (default `true`). It enters the
+  settings of a stored result only when it is `false`, so existing results are found. The
+  analysis added no measurable time or memory on a 204-atom framework.
+- **For code that calls mofsift:** `xtb.OPTIONAL_COLUMNS` now also holds the orbital-character
+  columns; `xtb.CLASS_COLUMNS` and `xtb.ORBITAL_COLUMNS` name the two groups.
+  `xtb.recompute_from_stored` returns the orbital-character columns as the result holds them: they
+  cannot be derived from the stored levels.
+
+The config has new keys, so its hash changed: as after every such update, `mofsift export` on a
+work folder made before it asks for `mofsift describe` and the stages after it to be run once.
+Nothing is computed; the tables get the new columns.
+
 ## Structural checks (dimensionality, identity)
 
 ### `qc_pass` now depends on the periodic dimensionality

@@ -37,6 +37,7 @@ nothing else.
 | A number that can be compared between open-shell rows | `xtb_frontier_separation` | same `xtb_spin_assumption`, `xtb_reliability` not `unreliable`; it is not a band gap |
 | Where do the singly occupied levels lie? | `xtb_filled_to_singly_separation`, `xtb_singly_to_empty_separation` | filled only when every partially occupied level holds one electron |
 | How was the number of unpaired electrons chosen? | `xtb_spin_assumption`, `xtb_unpaired_electrons` | |
+| Do the levels at the frontier sit on the metal or on the linker? | `xtb_filled_metal_fraction`, `xtb_empty_metal_fraction`, `xtb_singly_metal_fraction` and their neighbours ([below](#orbital-character-of-the-frontier-levels)) | `xtb_orbital_analysis == "ok"`; Mulliken populations of a minimal basis, to be compared between rows, not read as shares of a measured density |
 | Reproducing a table or a bundle written by an earlier version, or the reference study | `xtb_gap`, `xtb_homo`, `xtb_lumo` | they are unchanged, bit for bit |
 | Is this framework a conductor? | none | no column of mofsift answers this |
 
@@ -283,6 +284,173 @@ and 9.2586 eV, benzene 4.7695 eV in both, CH3 4.3355 eV in both. GFN2-xTB behave
 (water in a box 14.1774 eV, `ok`; O2 with U = 2 has `xtb_gap` 5.0671 eV, the doubly-to-singly
 occupied separation).
 
+## Orbital character of the frontier levels
+
+Where the levels at the edges of the occupation classes sit: on metal atoms or on the linker, on
+which elements, in which shells. The study mofsift comes from asked this of its band edges
+(metal d against ligand p); these columns ask it of the xTB calculation the stage already runs.
+They are **orbital characters of a semi-empirical, spin-restricted model at the Gamma point**.
+They are not observables, they say nothing about conduction, and every rule at the top of this
+page applies to them.
+
+### Definition
+
+tblite returns, for the Gamma-point calculation, real orbital coefficients C (atomic orbitals in
+rows, levels in columns) and the overlap matrix S of the atomic orbitals, summed over the
+periodic images. The **gross Mulliken population** of atomic orbital mu in level i is
+
+    q(mu, i) = C(mu, i) * sum_nu S(mu, nu) C(nu, i)        with   sum_mu q(mu, i) = 1
+
+The population of atom A in level i, Q(A, i), is the sum of q over the orbitals of A. The
+character of a **set** W of n levels is the mean over the set,
+
+    Q(A) = (1/n) * sum_{i in W} Q(A, i)
+
+and every column below is a sum of Q(A), or of the set mean of q, over a class of atoms or
+orbitals.
+
+**Negative and above-one populations are reported as they are.** A Mulliken population is not a
+probability: the overlap terms can make q or Q(A) slightly negative or larger than one, and a
+fraction can then lie a little outside 0 to 1. Nothing is clipped and nothing is renormalised, so
+the fractions of the five element classes always sum to one (to the rounding of 0.0001 per
+column). `xtb_orbital_negative_population` gives, for the row, the largest sum of negative
+atomic populations among its level sets; 0 means that every atomic population is non-negative.
+On the 204-atom copper framework of the tutorial the most negative atomic population of any
+single level, of all 780, is -0.0008, and the column is 0.0000.
+
+### Which levels: sets, a window, and the number averaged
+
+The character of "the" highest filled level is not defined when several levels lie within a
+small energy window: degenerate levels come out of the solver in an arbitrary mixture, and the
+population of one of them is that mixture. The mean over the whole set does not depend on it.
+Each column therefore belongs to a set of levels, and `..._n_averaged` says how many levels the
+set holds.
+
+With the occupation classes of this page (D filled, S partially occupied, E empty; energies
+rounded to 0.0001 eV) and the window w = 0.05 eV:
+
+| Set | Levels | Empty when |
+|---|---|---|
+| `filled` | the filled levels with e >= max e(D) - w | there is no filled level |
+| `empty` | the empty levels with e <= min e(E) + w | there is no empty level |
+| `singly` | every level of S, whatever its energy | S is empty or holds a fractional level (the condition of `xtb_filled_to_singly_separation`) |
+
+All three are empty, and `xtb_orbital_analysis` is `not_available`, when the levels are not
+occupied in order of energy. The window is a constant of the algorithm
+(`xtb_orbitals.WINDOW_EV`), about kT at the default electronic temperature (0.043 eV at 500 K)
+and far above the noise of the levels (2e-4 eV, above). It is a threshold like any other: a level
+0.0499 eV from the edge is averaged and one at 0.0501 eV is not, and `..._n_averaged` shows which
+case a row is. The study used 0.25 eV for the same purpose; the comparison below shows what the
+choice changes.
+
+### Columns
+
+For each set, with `<set>` one of `filled`, `empty`, `singly`. Fractions and the ratio are
+rounded to 0.0001.
+
+| Column | Definition |
+|---|---|
+| `xtb_<set>_n_averaged` | number of levels in the set |
+| `xtb_<set>_metal_fraction` | sum of Q(A) over the metal atoms (every element that is not H, He, B, C, N, O, F, Ne, Si, P, S, Cl, Ar, As, Se, Br, Kr, Te, I, Xe, At, Rn) |
+| `xtb_<set>_metal_d_fraction` | sum of the set mean of q over the d orbitals of metal atoms |
+| `xtb_<set>_carbon_fraction`, `..._nitrogen_fraction`, `..._oxygen_fraction` | sum of Q(A) over the atoms of that element |
+| `xtb_<set>_other_fraction` | sum of Q(A) over every other non-metal (H, B, F, Si, P, S, Cl, ...) |
+| `xtb_<set>_dominant_element` | the element with the largest summed Q(A); the first in alphabetical order when two are equal |
+| `xtb_<set>_ipr` | inverse participation ratio over the atoms, sum_A Q(A)^2: 1 when one atom holds the set, 1/N when N atoms share it equally |
+
+and for the row:
+
+| Column | Meaning |
+|---|---|
+| `xtb_orbital_analysis` | `ok`: computed (a set whose condition is not met is still empty). `off`: `describe.xtb.orbital_character: false`. `not_available`: the calculation does not give what the analysis needs. `failed`: one of its checks did not hold. Empty for a result stored by an earlier version |
+| `xtb_orbital_analysis_reason` | why, when the state is not `ok` |
+| `xtb_orbital_negative_population` | see above |
+
+Two things to keep in mind when reading them:
+
+- `metal + carbon + nitrogen + oxygen + other = 1`. `metal_d` is a part of `metal`.
+- The **`ipr` depends on the size of the cell and on the number of levels averaged**: 1/ipr is the
+  number of atoms the set is spread over, and a set of equivalent levels on equivalent sites of a
+  larger cell is spread over more atoms. Compare it between rows of the same cell content, or use
+  the fractions.
+
+### The convention check
+
+What the definition assumes about the matrices of tblite was verified on ethylene (tblite 0.8.0,
+GFN1-xTB, 500 K, in a periodic 12 angstrom box; `tests/test_xtb_orbitals_external.py` repeats it):
+
+| Statement | Measured |
+|---|---|
+| The levels are the **columns** of C and are orthonormal in the metric of S | max \|C^T S C - 1\| = 2.1e-15 (for the rows: 0.99) |
+| The density matrix is C n C^T | max deviation 2.2e-16 |
+| tr(P S) is the number of valence electrons | 12.000000000000007 |
+| S is symmetric with unit diagonal | diagonal within 1.6e-10 of 1 (the periodic images of the box) |
+| An orbital belongs to the atom `shell-map[orbital-map]` and has the angular momentum `angular-momenta[orbital-map]` | carbon: s, p, p, p; hydrogen: s, s |
+| The highest filled level (pi) and the lowest empty one (pi*) are made of carbon p orbitals only, half on each carbon | populations 0.5000000000000022 and 0.4999999999999997 on the two carbon atoms, 2e-31 on hydrogen, 1.000000000000002 in the p shells |
+
+The answer is fixed by symmetry: the pi levels are antisymmetric under reflection in the
+molecular plane and the hydrogen s orbitals are not. The 204-atom copper framework gives
+max \|C^T S C - 1\| = 7.8e-15. A calculation in which the populations of a level do not sum to
+one within 1e-6 is not analysed: its row keeps every other value and says
+`xtb_orbital_analysis` = `failed` with the sum that was found.
+
+### Measured examples
+
+tblite 0.8.0, GFN1-xTB, 500 K. Molecules in a periodic 12 angstrom box.
+
+| System | Set | Levels | Result | Known from |
+|---|---|---|---|---|
+| Ethylene | `filled`, `empty` | 1, 1 | carbon 1.0000, `ipr` 0.5000, C p 1.0000 | symmetry (pi, pi*) |
+| Benzene | `filled`, `empty` | 2, 2 | carbon 1.0000, `ipr` 0.1667 = 1/6 | the degenerate pairs e1g and e2u: each pair is spread evenly over the ring, one partner alone is not |
+| Water | `filled` | 1 | oxygen 1.0000, O p 1.0000 | the 1b1 lone pair, perpendicular to the plane |
+| Carbon monoxide | `filled`; `empty` | 1; 2 | carbon 0.8955; carbon 0.7517, oxygen 0.2483 | measured (the 5 sigma lone pair on carbon; the 2 pi* pair, larger on carbon) |
+| Copper atom | `filled`; `singly`; `empty` | 5; 1; 3 | Cu d 1.0000; Cu s 1.0000; Cu p 1.0000 | 3d10 4s1 |
+| Cu2(HCOO)4 paddlewheel | `singly` | 2 | metal 0.7669 (all of it d), oxygen 0.1900, `ipr` 0.2989 | measured (Cu d antibonding with the carboxylate oxygens) |
+| | `filled`; `empty` | 1; 2 | metal d 0.9476; carbon 0.6454, oxygen 0.3464 | measured |
+| Cu12 framework of the tutorial, 204 atoms | `singly` | 12 | metal 0.7578 (d 0.7564), oxygen 0.1716, carbon 0.0697, `ipr` 0.0486 | measured |
+| | `filled`; `empty` | 3; 3 | metal 0.9711 (d 0.9478); carbon 0.9080, oxygen 0.0848 | measured |
+
+How the two edges of the copper framework depend on the window (one calculation, the sets taken
+with other windows):
+
+| Window (eV) | `filled`: levels, metal, `ipr` | `empty`: levels, carbon, `ipr` |
+|---|---|---|
+| 0.001 | 1, 0.9728, 0.4733 | 1, 0.9097, 0.1530 |
+| 0.01 | 1, 0.9728, 0.4733 | 2, 0.9094, 0.0738 |
+| **0.05** (the columns) | 3, 0.9711, 0.1572 | 3, 0.9080, 0.0376 |
+| 0.1 | 4, 0.9669, 0.1750 | 8, 0.9006, 0.0200 |
+| 0.25 (the study) | 19, 0.9566, 0.1174 | 12, 0.9014, 0.0138 |
+| 0.5 | 45, 0.9588, 0.0770 | 22, 0.9461, 0.0126 |
+
+In this example the element fractions move by a few hundredths between a window of 0.001 and of
+0.5 eV, and the `ipr` by a factor of six to twelve: which elements carry the edge is a property of
+the edge, how many atoms carry the set is a property of the set. One framework is not a study;
+`..._n_averaged` is there so that this can be looked at row by row.
+
+### Cost, and the switch
+
+The analysis uses the coefficients and the overlap matrix of the calculation that is made anyway.
+Measured on the 204-atom copper framework (780 atomic orbitals; two cores, three runs each way,
+tblite 0.8.0): the single point took 13.1, 15.3 and 15.7 s without the analysis and 13.1, 13.6
+and 15.3 s with it; fetching the matrices took 0.003 s and the analysis 0.007 to 0.013 s; the peak
+memory of the process was 246 MB without and 246 to 247 MB with it; `stored_extra` grew from 1350
+to 2209 bytes. The values of every other column were identical. For the matrices alone the memory
+is 16 N^2 bytes for N atomic orbitals (10 MB here), which becomes the larger part only for cells
+far above the default `max_atoms`.
+
+`describe.xtb.orbital_character: false` switches it off. The row then says
+`xtb_orbital_analysis` = `off`. The key enters the settings of a stored result only when it is
+false, so a config that does not use it finds the results it stored before.
+
+### What is kept with the stored result
+
+`stored_extra.orbital_character` holds the definition (`mulliken_gross`), the window and, per
+set, the indices of its levels in order of energy (not listed above 64 levels) and the mean
+population per element and per element and shell (`"Cu d": 0.7564`), rounded to 0.0001: a few
+numbers per element of the structure, whatever the size of the cell. The coefficients and the
+overlap matrix are not stored, so another window, or another partition, needs the calculation
+again.
+
 ## Stored results
 
 Each stored xTB result keeps, next to its values, the levels around the frontier (`stored_extra`:
@@ -314,6 +482,12 @@ electrons only. It is reused as it is: the legacy columns keep their values, `xt
 is filled from the stored settings, `xtb_reliability` is `not_assessed`, and the columns that need
 the occupations stay empty. `mofsift describe CONFIG --only xtb --force` computes them.
 
+The sub-stage is at algorithm version 3. A result of version 2 (the columns of this page without
+the orbital character) is reused in the same way: every value it holds is shown as it was stored,
+the orbital-character columns are empty, `xtb_orbital_analysis` included, and
+`describe_xtb_origin` says `archived`. Nothing is computed again unless you ask for it
+([reproducibility.md](reproducibility.md)).
+
 ## Limits
 
 - **Gamma point only**, of the cell as given. For small cells this is a coarse sampling of the
@@ -330,6 +504,15 @@ the occupations stay empty. `mofsift describe CONFIG --only xtb --force` compute
 - **Tolerance and temperature.** The classes depend on a tolerance of 0.05 electron and on the
   electronic temperature of the calculation; rows for which this matters carry
   `xtb_fractional_occupation_flag`.
+- **Mulliken populations depend on the basis set.** The orbital-character columns divide the
+  overlap density equally between the two atoms of each pair of atomic orbitals. That choice is
+  a convention, its numbers change with the basis set, and here they belong to the minimal
+  basis of the GFN Hamiltonians (in GFN1-xTB as run here: two s functions on hydrogen; s, p and
+  d functions on copper; s and p only on zinc, whose 3d shell is not in the basis). They can be
+  compared between frameworks computed in the same way; they
+  cannot be compared with a projected density of states of a plane-wave calculation, with Bader
+  or Hirshfeld charges, or between GFN1-xTB and GFN2-xTB, without checking. The singly occupied
+  set of a spin-restricted calculation is not a spin density.
 - **Not validated here.** This page establishes what the columns are and when they are defined.
   How well any of them follows a DFT gap is a separate question; for open-shell
   transition-metal frameworks it is unanswered ([limitations.md](limitations.md)).

@@ -7,7 +7,7 @@ tool is not installed.
 | Sub-stage | Needs | Status columns |
 |---|---|---|
 | `describe.composition` | nothing extra | `describe_composition_status`, `..._skip_reason` |
-| `describe.relax` | chgnet; off unless the config turns it on | `describe_relax_status`, `..._skip_reason` |
+| `describe.relax` | chgnet by default, or a MACE model or a calculator of yours ([relax.md](relax.md)); off unless the config turns it on | `describe_relax_status`, `..._skip_reason` |
 | `describe.geometry` | pyzeo, or the Zeo++ `network` binary | `describe_geometry_status`, `..._skip_reason` |
 | `describe.xtb` | tblite | `describe_xtb_status`, `..._skip_reason` |
 
@@ -198,6 +198,9 @@ the row is `failed` and the reason names what was tried. `fallback: []` turns th
 | `xtb_occupation_sensitivity` | How far `xtb_gap` moves when its occupation threshold moves by 0.05 electron, in eV |
 | `xtb_spin_assumption` | The rule that fixed `xtb_unpaired_electrons`, and the metals it has no entry for |
 | `xtb_reliability`, `xtb_reliability_reason` | `ok`, `limited`, `unreliable` or `not_assessed`: how well the frontier of the calculation is defined, and why |
+| `xtb_orbital_analysis`, `xtb_orbital_analysis_reason` | Whether the orbital character below was computed (`ok`, `off`, `not_available`, `failed`), and why not |
+| `xtb_filled_*`, `xtb_empty_*`, `xtb_singly_*` | Orbital character of three level sets: the filled levels within 0.05 eV of the highest filled one, the empty levels within 0.05 eV of the lowest empty one, and the singly occupied levels. For each: `n_averaged` (levels in the set), `metal_fraction`, `metal_d_fraction`, `carbon_fraction`, `nitrogen_fraction`, `oxygen_fraction`, `other_fraction` (mean Mulliken population on those atoms or shells), `dominant_element`, `ipr` (inverse participation ratio over the atoms) |
+| `xtb_orbital_negative_population` | Largest sum of negative atomic Mulliken populations among the sets of the row |
 
 Definitions with formulas, the measurements behind them and a table "which column for which
 question" are in [electronic-descriptors.md](electronic-descriptors.md).
@@ -224,8 +227,12 @@ at most 500 SCF iterations by default, spin-restricted with a fixed number of un
 - xTB orbital energies are not experimental observables, and a small gap is not conductivity.
 - The structure is the one named in `descriptor_structure`: as generated, without relaxation,
   unless the [pre-relaxation](relax.md) is turned on.
-- A result stored by an earlier version of mofsift keeps its three legacy values; its new
-  columns are empty and `xtb_reliability` is `not_assessed` until it is computed again
-  (`--only xtb --force`).
+- The orbital-character columns are Mulliken populations of the same calculation: shares of a
+  level set on metal atoms, elements and metal d shells in the minimal basis of the method. They
+  depend on the basis set and are not observables; `describe.xtb.orbital_character: false` leaves
+  them empty ([electronic-descriptors.md](electronic-descriptors.md#orbital-character-of-the-frontier-levels)).
+- A result stored by an earlier version of mofsift keeps the values it holds; the columns added
+  since then are empty (for a result of the first version `xtb_reliability` is `not_assessed`)
+  until it is computed again (`--only xtb --force`).
 
 See also [limitations.md](limitations.md).

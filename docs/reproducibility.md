@@ -50,7 +50,8 @@ written by an xTB calculation:
 | `computed_because` | Why this calculation was made: a first calculation, a retry, a changed method, `--force` |
 | `provenance.algorithm_version` | Version of the method of the sub-stage in mofsift; raised whenever a change of the code changes a stored value |
 | `provenance.backend` | Program and version that computed, as installed where the calculation ran. `null` when that is not known |
-| `provenance.model` | Relaxation only: the CHGNet model, its version, and the SHA-256 of the checkpoint file from which the installed chgnet loads it |
+| `provenance.model` | Relaxation only: the model and the SHA-256 of its file. For the chgnet backend the CHGNet model, its version and the checkpoint file from which the installed chgnet loads it; for the mace backend, and for a calculator that was given a `model_path`, the name of the model file |
+| `provenance.relax_backend`, `device`, `precision`, `calculator` | Relaxation only: the backend of `describe.relax.backend` (absent in records of the chgnet backend, which are recognised by their package); the device and the precision where they are settings; for a calculator of the user its import path, its arguments, the class it returned and the checksum of the file that defines it ([relax.md](relax.md#what-is-recorded-and-what-is-compared)) |
 | `provenance.libraries` | Versions of the libraries the calculation went through (ASE, NumPy; PyTorch for the relaxation) |
 | `mofsift_version`, `python`, `platform`, `machine`, `threads`, `cpus_available` | The environment. `threads` lists the thread variables that were set; `null` means none was set and the libraries chose |
 | `started_utc`, `finished_utc` | When |
@@ -61,7 +62,8 @@ written by an xTB calculation:
 | `record_sha256` | Checksum of all the other fields |
 
 Three things are not in a record, because they are not settings of mofsift in this version: the
-numerical precision of a backend, its internal convergence thresholds, and the atomic radii of
+numerical precision of a backend (with one exception: `precision` of the mace relaxation backend
+is a setting and is recorded), its internal convergence thresholds, and the atomic radii of
 Zeo++. They are fixed by the backend version, which is recorded. The weights of the CHGNet model
 are identified by the checksum of their file, not by a checksum of the numbers in memory.
 
@@ -130,7 +132,7 @@ describe:
 |---|---|---|---|
 | `algorithm_changed` | was made by an older algorithm version that the sub-stage still reads | `keep` | A sub-stage reads an older version only when the values it stored are computed as they are today; what the new version adds is empty in such a row. Repeating hours of calculation is left to the user: `recompute` here, or `--force` |
 | `backend_changed` | was made by another backend (pyzeo, the Zeo++ binary) or another version of it than the one installed here | `keep` | A table is often assembled on another machine than the one that computed. The row and the manifest name the version that computed |
-| `model_changed` | is a relaxation with a model that the installed chgnet does not hold | `recompute` | Another potential is another method |
+| `model_changed` | is a relaxation with a model that the installed chgnet does not hold, or, for the mace and calculator backends, with a model file of another checksum than the one the config names | `recompute` | Another potential is another method |
 | `no_provenance` | was stored before mofsift recorded provenance | `keep` | Work folders of earlier versions keep working |
 | `backend_missing` | cannot be compared, because the backend is not installed here | `keep` | Tables can be assembled without the tools |
 
@@ -144,7 +146,10 @@ A model is compared through its checkpoint file: the file a stored relaxation na
 the installed chgnet package with the same checksum. If a later chgnet loads another model by
 default while it still ships the old file, that shows as a new backend version, not as a new
 model; set `backend_changed: recompute` if you want every relaxation made with the installed
-version.
+version, or name the model with `describe.relax.model_version`, which makes it a setting. For the
+mace and calculator backends the model is the file the config names, compared by its checksum
+wherever that file is; another backend is never compared at all, because the backend is part of
+the settings ([relax.md](relax.md#what-is-recorded-and-what-is-compared)).
 
 ## Where a value came from
 

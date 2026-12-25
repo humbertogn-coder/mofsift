@@ -21,7 +21,7 @@ Read this before using any number produced with mofsift.
   can contain compressed bonds at node-linker junctions (counted in `qc_n_short_bonds`). Pore
   descriptors and xTB gaps computed on unrelaxed geometries change after relaxation; the column
   `descriptor_structure` says which geometry a row was described on.
-- `relax_pass` comes from a machine-learned potential (CHGNet) trained mostly on inorganic
+- `relax_pass` comes, by default, from a machine-learned potential (CHGNet) trained mostly on inorganic
   crystals, without a dispersion correction. It is a screen for frameworks that lose their
   shape, not evidence of stability, and it can be wrong in both directions.
 - Bonds are detected from covalent radii. Unusual coordination (bridging hydrides, agostic

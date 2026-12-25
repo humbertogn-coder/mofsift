@@ -8,6 +8,50 @@ The extension towards a discovery platform (development branch `dev/platform`), 
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### Relaxation backends and orbital character
+
+#### Added
+- The pre-relaxation runs behind one interface built on ASE calculators
+  (`describe.relax.backend`): `chgnet` (the default, as before), `mace` (a MACE model file through
+  the calculator of mace-torch) and `calculator` (a function of the user, named as
+  `package.module:function` with keyword arguments, imported in the worker process only). One
+  worker runs the same optimisation, checks and outputs for all three. `docs/relax.md`.
+- Config keys `describe.relax.backend`, `model_version`, `model_path`, `model_name`,
+  `allow_model_download`, `device`, `precision`, `calculator`, `calculator_kwargs`. A key that
+  the chosen backend does not read is a config error.
+- mofsift never downloads model weights unless the config says `allow_model_download: true`; a
+  named MACE model without that permission is refused by the config and by the backend.
+- Provenance of every backend in the stored record: backend and package version, model with the
+  SHA-256 of its file, device and precision where they are settings, and for a user calculator
+  its import path, arguments, the class it returned and the checksum of its source file. A
+  changed model file is told from a changed package version (`describe.reuse.model_changed`,
+  `backend_changed`).
+- Columns `relax_backend` and `relax_model_checksum` (read from the stored record, also for
+  relaxations stored earlier) and `relax_n_metal_coordination_changed` (reported only: not part
+  of `relax_pass`, not a validated criterion).
+- Orbital character of the xTB frontier levels, 30 columns: mean Mulliken populations of three
+  level sets (the filled levels within 0.05 eV of the highest filled one, the empty levels within
+  0.05 eV of the lowest empty one, the singly occupied levels) on metal atoms, carbon, nitrogen,
+  oxygen, the other non-metals and the d shells of the metals, the dominant element, an inverse
+  participation ratio, the number of levels averaged, the state of the analysis and the negative
+  population. Definitions, the check of the conventions of tblite on ethylene and the measured
+  cost are in `docs/electronic-descriptors.md`. `describe.xtb.orbital_character: false` switches
+  the analysis off.
+
+#### Changed
+- The xTB sub-stage is at algorithm version 3; versions 1 and 2 are read. A stored result of an
+  older version keeps every value, its new columns are empty, and its `describe_xtb_origin` is
+  `archived` (it was `current` for a result of version 2). Nothing is computed again by default.
+- The relaxation stays at algorithm version 1: the chgnet backend computes what it computed, and
+  the settings of a config without the new keys are unchanged.
+- A calculator that returns a non-finite energy or force gives a failed relaxation with that
+  reason (category `backend_failure`).
+
+#### Not done
+- No MACE model was loaded or run: mace-torch 0.3.17 could not be imported with the PyTorch of
+  the development machine (2.16.0). The adapter is tested against a stand-in package, and no
+  `mace` extra is declared.
+
 ### Release readiness
 
 - The build needs `hatchling>=1.27`: the declared minimum (1.24) could not read the licence fields.

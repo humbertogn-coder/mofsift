@@ -1,9 +1,11 @@
-# Pre-relaxation (CHGNet)
+# Pre-relaxation
 
 A structure assembled from building blocks is a geometric construction. The bond lengths where a
 node meets a linker are off, and the cell is only roughly the right size. The pre-relaxation moves
-the atoms and the cell to the nearest minimum of a machine-learned interatomic potential. It does
-two things for a screening:
+the atoms and the cell to the nearest minimum of an interatomic potential: the pretrained CHGNet
+model by default, a MACE model or a calculator of your own through the same interface
+([backends](#backends-one-interface-three-sources-of-the-calculator)). It does two things for a
+screening:
 
 - **It finds frameworks that do not keep their shape.** A structure whose cell shrinks by a
   third, shears, or comes apart is marked (`relax_pass` is false) before any expensive
@@ -11,9 +13,14 @@ two things for a screening:
 - **It gives the descriptors a better geometry.** Pore geometry and xTB are then computed on the
   relaxed structure instead of the structure as built.
 
+**A relaxation is a screen, not a result.** A structure that relaxes without losing its shape has
+not been shown to be stable, with any backend. On the 45 frameworks of the reference study the
+CHGNet pre-relaxation passed all five that then collapsed or sheared in DFT
+([relaxation-validation.md](relaxation-validation.md)).
+
 It is a sub-stage of [describe](describe.md), run before pore geometry and xTB, and it is **off
-by default**: it takes minutes per structure, needs PyTorch, and changes the geometry every
-later number refers to. A run without it computes the same numbers as before this sub-stage
+by default**: it takes minutes per structure, needs PyTorch with the default backend, and changes
+the geometry every later number refers to. A run without it computes the same numbers as before this sub-stage
 existed; the `relax_` columns are then empty and `descriptor_structure` says `generated` for
 every row.
 
@@ -25,7 +32,8 @@ pip install -e ".[relax]"        # chgnet, which brings PyTorch (several GB on L
 
 It is not part of `all`, because of its size. chgnet and PyTorch publish builds for Linux, macOS
 and Windows; we have run the relaxation on Linux only. `mofsift doctor` lists `chgnet` with the
-other tools.
+other tools. The `mace` and `calculator` backends need their own packages, which mofsift does not
+declare (see [backends](#backends-one-interface-three-sources-of-the-calculator)).
 
 ## Turn it on
 
@@ -41,8 +49,8 @@ config.yaml` shows `describe.relax  run` when chgnet is installed.
 | `enabled` | Meaning |
 |---|---|
 | `false` (default) | Never relax |
-| `true` | The relaxation is wanted. If chgnet is missing, the run goes on without it and warns; with `on_missing: error` it stops instead |
-| `auto` | Relax when chgnet is installed, otherwise skip and record why |
+| `true` | The relaxation is wanted. If the package of the backend is missing, the run goes on without it and warns; with `on_missing: error` it stops instead |
+| `auto` | Relax when the package of the backend is installed, otherwise skip and record why |
 
 All keys, with their defaults:
 
@@ -52,7 +60,8 @@ describe:
   only_relax_passed: true     # no pore geometry or xTB for structures with relax_pass false
   relax:
     enabled: true
-    model: chgnet
+    backend: chgnet           # chgnet | mace | calculator; the keys of each are given below
+    model: chgnet             # the potential of the chgnet backend
     fmax: 0.05                # eV/angstrom: stop when the largest force is below this
     max_steps: 1500
     relax_cell: true          # false = atoms only, fixed cell
@@ -66,17 +75,21 @@ describe:
 
 ## What is computed
 
-The pretrained CHGNet model (Deng et al., *Nature Machine Intelligence* 5, 1031, 2023), on the
-CPU, with the FIRE optimiser of ASE. With `relax_cell: true` the cell is relaxed together with
-the atoms. The run stops when the largest force is below `fmax`, or after `max_steps` steps; with
-`relax_cell` the stress on the cell counts as a force in that test (see below). These are the settings of the pre-relaxation step of the study mofsift comes from.
+By default the pretrained CHGNet model (Deng et al., *Nature Machine Intelligence* 5, 1031, 2023),
+on the CPU, with the FIRE optimiser of ASE. With `relax_cell: true` the cell is relaxed together
+with the atoms. The run stops when the largest force is below `fmax`, or after `max_steps` steps;
+with `relax_cell` the stress on the cell counts as a force in that test (see below). These are
+the settings of the pre-relaxation step of the study mofsift comes from. Another backend replaces
+the potential and nothing else.
 
 The relaxed structure is written to `work/describe/relax/<id>.cif`, with the atoms in the same
 order as in the structure as built. The structure as built is not changed.
 
 | Column | Meaning |
 |---|---|
-| `relax_model` | The potential and its version, for example `CHGNet 0.3.0` |
+| `relax_model` | The potential and its version, for example `CHGNet 0.3.0`; `MACE` and the name of the model file for the mace backend; the class of the calculator for a calculator of yours |
+| `relax_backend` | The backend that supplied the calculator, as the stored record tells: `chgnet`, `mace` or `calculator`. Empty when the record does not tell |
+| `relax_model_checksum` | SHA-256 of the model file, as recorded with the relaxation; empty when the backend has no model file |
 | `relax_converged` | The optimiser reached `fmax` within `max_steps`, for the atoms and, with `relax_cell`, for the cell |
 | `relax_n_steps` | Optimiser steps taken |
 | `relax_fmax_initial`, `relax_fmax_final` | Largest force on an atom before and after, in eV/angstrom |
@@ -86,6 +99,7 @@ order as in the structure as built. The structure as built is not changed.
 | `relax_max_angle_change` | Largest change of a cell angle, in degrees |
 | `relax_pass` | The screen: see below |
 | `relax_reasons` | Why `relax_pass` is false |
+| `relax_n_metal_coordination_changed` | Reported only, not part of `relax_pass`: [see below](#a-reported-quantity-metal-coordination) |
 | `descriptor_structure` | `relaxed` or `generated`: the structure pore geometry and xTB read for this row |
 
 ## `relax_pass`: did the framework keep its shape
@@ -119,6 +133,186 @@ filter that wants both reads:
 filter:
   - "relax_pass == True and relax_converged == True"
 ```
+
+## A reported quantity: metal coordination
+
+`relax_n_metal_coordination_changed` is the number of metal atoms whose count of bonded
+neighbours differs between the structure as built and the relaxed structure. A bond is that of
+the structural checks: two atoms closer than `qc.bond_factor` (1.2) times the sum of their
+covalent radii. The column is empty for a structure without metal atoms.
+
+**It is not a criterion and it is not validated.** It does not enter `relax_pass`, no default
+filter uses it, and mofsift draws no conclusion from it. It is reported because of one
+observation: on the reference set a change of metal coordination between the assembled and the
+CHGNet structure was found in 4 of the 5 frameworks that failed structurally in DFT and in 2 of
+35 accepted ones ([relaxation-validation.md](relaxation-validation.md)). That observation rests on
+five failures, the four it found come from three node building blocks, both accepted frameworks
+it would have removed have a gap below 0.5 eV, and the count depends on the bond factor: a Cu-O
+contact that is 2.30 angstrom before and 2.45 after counts as lost with a factor of 1.2 (limit
+2.376) and as kept with 1.3. If you filter on it, you are testing a hypothesis, and the rows it
+removes should be looked at.
+
+## Backends: one interface, three sources of the calculator
+
+The relaxation is one procedure: read the structure, attach an
+[ASE](https://wiki.fysik.dtu.dk/ase/) calculator, optimise with FIRE, write the relaxed structure,
+report the columns above, apply `relax_pass`. A **backend** only supplies the calculator. Every
+backend runs in the same worker process per structure, is stored, reused, retried and reported in
+the same way, and gets the same checks.
+
+| `backend` | The calculator | Needs | Keys |
+|---|---|---|---|
+| `chgnet` (default) | a pretrained CHGNet model of the installed chgnet package, on the CPU | `mofsift[relax]` | `model`, `model_version` |
+| `mace` | a MACE model through `mace.calculators.MACECalculator` | mace-torch, installed by you | `model_path` (or `model_name` with `allow_model_download`), `device`, `precision` |
+| `calculator` | whatever a function of yours returns | the module of that function | `calculator`, `calculator_kwargs`, optionally `model_path` |
+
+A key that the chosen backend does not read is an error of the config, not a setting that is
+silently ignored.
+
+### chgnet
+
+```yaml
+describe:
+  relax:
+    enabled: true
+    backend: chgnet
+    # model_version: "0.3.0"     # null = the default model of the installed chgnet
+```
+
+Without `model_version` the installed chgnet loads its default model, as before this key existed,
+and the settings of the stored results are the same as before: a work folder relaxed by an
+earlier version is reused as it is. `model_version` names one of the pretrained models that ship
+inside the chgnet package (0.4.2 ships `0.3.0`, `0.2.0` and `r2scan`); it is part of the settings,
+so naming it is a new calculation. Nothing is downloaded: the models are files of the package.
+
+### mace
+
+```yaml
+describe:
+  relax:
+    enabled: true
+    backend: mace
+    model_path: models/my-mace.model     # relative to the folder of the config file
+    device: cpu                          # cpu | cuda | cuda:1 | mps
+    precision: float64                   # float32 | float64
+```
+
+The model is a file you provide. Its SHA-256 is recorded with every relaxation and shown in
+`relax_model_checksum`.
+
+A named MACE-MP foundation model can be used instead of a file, and mace-torch then fetches it
+into its cache, **only** when the config says so:
+
+```yaml
+    backend: mace
+    model_name: small
+    allow_model_download: true
+```
+
+Without `allow_model_download: true` a config with `model_name` is rejected, and the backend
+itself refuses as well, whether or not a copy already lies in the cache: download the model
+yourself and give the file with `model_path`.
+
+**What was and was not run.** The adapter was written against mace-torch 0.3.17 (the calls
+`MACECalculator(model_paths=..., device=..., default_dtype=...)` and
+`foundations_models.download_mace_mp_checkpoint`) and is tested against a stand-in package with
+that call surface. **No MACE model has been loaded or run by mofsift:** on the development
+machine mace-torch 0.3.17 (with e3nn 0.4.4) could not be imported with the only PyTorch available
+there (2.16.0: `torch.jit` has no `script`). For the same reason mofsift declares no `mace`
+extra: which versions of mace-torch and PyTorch work together could not be established here.
+Install mace-torch with a PyTorch it supports, and check one relaxation by hand before a run. A
+mace-torch that is installed and cannot be imported gives a `failed` row with the category
+`missing_dependency` and the error of the import.
+
+### calculator
+
+```yaml
+describe:
+  relax:
+    enabled: true
+    backend: calculator
+    calculator: "ase.calculators.emt:EMT"        # package.module:function
+    calculator_kwargs: {}                        # passed to the function
+```
+
+`calculator` names a function that returns an ASE calculator; a calculator class is such a
+function. This is how another machine-learned potential, a classical force field or a
+semi-empirical method is used:
+
+```python
+# my_potentials.py, importable by the Python that runs mofsift
+def make(model_path, device="cpu"):
+    from some_package import SomeCalculator
+
+    return SomeCalculator(model=model_path, device=device)
+```
+
+```yaml
+    calculator: "my_potentials:make"
+    calculator_kwargs: {device: cpu}
+    model_path: models/weights.pt        # passed to the function as model_path; its SHA-256 is recorded
+```
+
+Rules:
+
+- **It is code you choose to run.** mofsift imports the module and calls the function with your
+  arguments. It does not inspect, restrict or sandbox it. Do not name a function from a source
+  you do not trust.
+- The module is imported **in the worker process only**, once per structure, never in the process
+  that reads the config. `mofsift doctor` and the plan only look whether its top-level package
+  can be found. The worker runs in a temporary folder, so the module must be installed or on
+  `PYTHONPATH`; the folder of the config file is not added to the path.
+- The function must return an object with `get_potential_energy` and `get_forces`. With
+  `relax_cell: true` the calculator must also give the stress; one that declares that it does not
+  fails before the first step with the advice to set `relax_cell: false`.
+- `calculator_kwargs` must be values that JSON can hold. The function name and the arguments are
+  part of the settings: changing either is a new calculation.
+- `relax_model` is the class of the calculator the function returned
+  (`ase.calculators.emt.EMT`).
+- A function that cannot be imported, raises, or returns something else gives a `failed` row with
+  the reason and a failure category (`missing_dependency` for the import, `backend_failure`
+  otherwise). Nothing falls back to another backend.
+
+### What is recorded, and what is compared
+
+Every relaxation stores, in the provenance of its record
+([reproducibility.md](reproducibility.md)):
+
+| | chgnet | mace | calculator |
+|---|---|---|---|
+| `backend` (package, version) | chgnet | mace-torch | the distribution that provides the module of the function; a module that belongs to none is named without a version |
+| `relax_backend` | derived from the package | `mace` | `calculator` |
+| `model` | name, version, checkpoint file, SHA-256 | file name, SHA-256 (and the name, for a named model) | file name and SHA-256 of `model_path`, when given |
+| `device`, `precision` | `cpu`; no precision setting | as configured | not recorded: the function chooses them |
+| `calculator` | | | `factory`, `kwargs`, the class returned and its package and version, SHA-256 of the file that defines the function |
+
+`describe_relax_backend` shows the package and version, `relax_backend`, `relax_model` and
+`relax_model_checksum` the rest, for every row.
+
+What happens to a stored relaxation when something changed:
+
+| What changed | Seen as | Decided by |
+|---|---|---|
+| `backend`, `model_version`, `model_name`, `calculator`, `calculator_kwargs`, `device`, `precision`, `fmax`, `max_steps`, `relax_cell` | other settings | always a new calculation |
+| the model file: other content (another checksum) | a changed model | `describe.reuse.model_changed` (default `recompute`) |
+| the model file: another name or folder, same content | nothing | reused |
+| the version of chgnet, of mace-torch, or of the package of your function | a changed backend | `describe.reuse.backend_changed` (default `keep`) |
+| the source file of your function, in a module without a version | nothing | not detected: the checksum is recorded, not compared. Use `--force` |
+
+The model file is deliberately not part of the settings: a model is identified by its checksum,
+which can be compared, and whether a result made with other weights is kept is a setting. A
+model that is only named (`model_name`) is part of the settings, and the checksum of the file
+that mace-torch fetched for it is recorded with the result.
+
+### Limits of the interface
+
+- One optimiser (FIRE) and one set of stopping rules for every backend.
+- The calculator is built once per structure, in a new process: a model that takes long to load
+  pays that for every structure.
+- GPU use is a setting of the mace backend only, and was not tried. The chgnet backend runs on
+  the CPU.
+- The checks of `relax_pass` do not know the potential. A potential that is wrong for your
+  chemistry gives a wrong structure that can pass them.
 
 ## Which structure the descriptors read
 
@@ -195,21 +389,28 @@ A row whose relaxation is still to come is never described on the wrong structur
 relaxation has run, pore geometry and xTB skip it with the reason
 `the relaxation of this structure has not run yet`.
 
-A stored relaxation is reused while its settings (`model`, `fmax`, `max_steps`, `relax_cell`),
-the structure as built and the relaxed file are unchanged. Its record names the CHGNet model
-with the checksum of its checkpoint file; a relaxation made with a model that the installed
-chgnet no longer holds is computed again (`describe.reuse.model_changed`,
-[reproducibility.md](reproducibility.md)).
+A stored relaxation is reused while its settings (the backend and its keys, `fmax`, `max_steps`,
+`relax_cell`), the structure as built and the relaxed file are unchanged. Its record names the
+model with the checksum of its file; a relaxation made with a model that is no longer the one
+installed or configured is computed again (`describe.reuse.model_changed`,
+[reproducibility.md](reproducibility.md), and the table above).
 
 ## What it does not tell you
 
-- **It is a screen, not a proof of stability.** CHGNet was trained on the relaxation
-  trajectories of the Materials Project, which is made mostly of inorganic crystals. Frameworks
-  with large pores and organic linkers are at the edge of what it has seen. A framework that
-  passes can still collapse in DFT or in the laboratory, and one that fails can be an error of
-  the potential.
-- **The training data has no dispersion correction**, so the weak attraction between linkers
-  is not described.
+- **It is a screen, not a proof of stability**, with every backend. A converged optimisation
+  says that a minimum of the potential was reached, not that the framework is thermodynamically
+  stable or can be made. A framework that passes can still collapse in DFT or in the laboratory
+  (five of five did on the reference set, [relaxation-validation.md](relaxation-validation.md)),
+  and one that fails can be an error of the potential.
+- **CHGNet** was trained on the relaxation trajectories of the Materials Project, which is made
+  mostly of inorganic crystals. Frameworks with large pores and organic linkers are at the edge
+  of what it has seen.
+- **The training data of CHGNet has no dispersion correction**, so the weak attraction between
+  linkers is not described.
+- **Another backend is another method.** Nothing on this page, and no measurement in this
+  documentation, says how a MACE model or a calculator of yours behaves on frameworks. Numbers
+  from different backends, or from different models, do not belong in one comparison;
+  `relax_backend` and `relax_model` are there to keep them apart.
 - **It finds the nearest minimum.** There is no search over conformations, no temperature and no
   solvent or guest.
 - **The relaxed structure has no symmetry imposed.** A cubic cell can come out slightly
@@ -221,6 +422,6 @@ chgnet no longer holds is computed again (`describe.reuse.model_changed`,
   bit for bit. Another machine, another number of threads or another version of PyTorch can take
   a slightly different path and end a little elsewhere; values then agree closely but not
   exactly. Relax once and reuse the `work/` folder, as for the generated structures.
-- **CPU only** in this version.
+- **CPU only** for the chgnet backend in this version.
 
 See also [limitations.md](limitations.md).

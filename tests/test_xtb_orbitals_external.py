@@ -198,3 +198,55 @@ def test_the_unpaired_electrons_of_copper_formate_sit_on_the_copper_d_shells(tmp
     assert off["xtb_orbital_analysis"] == "off"
     assert off["xtb_orbital_analysis_reason"] == "switched off (describe.xtb.orbital_character: false)"
     assert all(off[c] is None for c in xtb.ORBITAL_COLUMNS if not c.startswith("xtb_orbital_analysis"))
+
+
+def test_the_columns_reach_the_table_and_the_record_through_the_stage(tmp_path):
+    import json
+
+    from mofsift import describe, generate, qc
+    from mofsift.config import parse_config
+    from mofsift.describe import cache
+    from mofsift.plan import plan_stages
+
+    write_cif(tmp_path / "cifs" / "cu2.cif", _boxed(copper_formate()))
+
+    def run(**xtb_keys):
+        data = {
+            "project": "t",
+            "generate": {"source": "cifs", "cif_dir": str(tmp_path / "cifs")},
+            "describe": {
+                "only_qc_passed": False,  # a molecule in a box, described whatever qc says
+                "geometry": {"enabled": False},
+                "xtb": {"enabled": True, **xtb_keys},
+            },
+        }
+        cfg = parse_config(data)
+        work = tmp_path / "work"
+        table = qc.run(generate.run(cfg, work).table, cfg, work)
+        plans = {p.stage: p for p in plan_stages(cfg, {"tblite": True, "pyzeo": False, "chgnet": False})}
+        result = describe.run(table, cfg, work, plans=plans)
+        record = json.loads(cache.cache_path(work, "xtb", str(table.index[0])).read_text("utf-8"))
+        return result, record
+
+    result, record = run()
+    row = result.table.iloc[0]
+    assert row["describe_xtb_status"] == "ok", row["describe_xtb_skip_reason"]
+    assert row["describe_xtb_origin"] == "current" and record["provenance"]["algorithm_version"] == 3
+    types = {c: str(result.table[c].dtype) for c in xtb.ORBITAL_COLUMNS}
+    assert types == {c: xtb.OPTIONAL_COLUMNS[c] for c in xtb.ORBITAL_COLUMNS}
+    assert row["xtb_orbital_analysis"] == "ok" and row["xtb_singly_n_averaged"] == 2
+    assert row["xtb_singly_metal_d_fraction"] == pytest.approx(0.7669, abs=MEASURED)
+    assert row["xtb_singly_dominant_element"] == "Cu"
+    assert record["settings"] == xtb.settings("GFN1-xTB", True, "high_spin", 500.0, 500)
+    assert "orbital_character" not in record["settings"]  # the settings of a config without the key
+    kept = record["stored_extra"]["orbital_character"]
+    assert set(kept["sets"]) == {"filled", "empty", "singly"} and len(json.dumps(kept)) < 1500
+    assert kept["sets"]["singly"]["by_shell"]["Cu d"] == row["xtb_singly_metal_d_fraction"]
+    assert result.reports["xtb"].reuse["new"] == 1 and run()[0].reports["xtb"].reuse["compatible"] == 1
+    # switched off: other settings, so a result of its own, with the reason in the row
+    off, off_record = run(orbital_character=False)
+    assert off.reports["xtb"].reuse["new"] == 1 and off_record["settings"]["orbital_character"] is False
+    off_row = off.table.iloc[0]
+    assert off_row["xtb_orbital_analysis"] == "off" and off_row["xtb_gap"] == row["xtb_gap"]
+    assert off_row["xtb_reliability"] == row["xtb_reliability"]
+    assert off.table[[c for c in xtb.ORBITAL_COLUMNS if "analysis" not in c]].isna().all().all()

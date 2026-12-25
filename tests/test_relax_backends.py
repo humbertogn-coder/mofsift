@@ -104,6 +104,10 @@ def test_every_other_choice_is_named_in_the_settings(tmp_path):
         _relax_cfg(backend="mace", model_path=tmp_path / "b.model", precision="float32")
     )
     assert other == mace
+    named = _relax_cfg(backend="mace", model_name="small", allow_model_download=True)
+    assert (
+        relax.settings_of(named)["model_name"] == "small" and "model_name" not in mace
+    )  # a name is a setting
     own = _relax_cfg(backend="calculator", calculator=LJ_FACTORY, calculator_kwargs={"sigma": 3.4})
     assert relax.settings_of(own) == {
         "backend": "calculator",

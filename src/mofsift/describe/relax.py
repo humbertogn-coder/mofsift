@@ -113,14 +113,16 @@ def settings_of(cfg: RelaxConfig) -> dict[str, Any]:
     version of the CHGNet model, adds its keys. The model file of the mace and calculator
     backends is not part of the key: a model is identified by its checksum, which is recorded
     with the result and compared when the result is read again
-    (``describe.reuse.model_changed``).
+    (``describe.reuse.model_changed``). The name of a MACE foundation model is part of the key.
     """
     common = settings(cfg.model, cfg.fmax, cfg.max_steps, cfg.relax_cell)
     if cfg.backend == relax_backends.CHGNET:
         return {**common, **({"model_version": cfg.model_version} if cfg.model_version else {})}
     del common["model"]  # the key of the chgnet backend; the other backends name theirs below
     if cfg.backend == relax_backends.MACE:
-        return {"backend": cfg.backend, **common, "device": cfg.device, "precision": cfg.precision}
+        # a model that is only named has no checksum before it is fetched: the name is a setting
+        named = {"model_name": cfg.model_name} if cfg.model_name else {}
+        return {"backend": cfg.backend, **named, **common, "device": cfg.device, "precision": cfg.precision}
     return {
         "backend": cfg.backend,
         "calculator": cfg.calculator,
