@@ -144,6 +144,8 @@ def test_the_example_command_and_the_example_function_give_the_same_rows(folder)
     assert CliRunner().invoke(cli.app, ["example", "demo"]).exit_code == 0
     refused = CliRunner().invoke(cli.app, ["example", "demo"])
     assert refused.exit_code == 1 and "exists; choose another folder" in refused.output
+    spaced = CliRunner().invoke(cli.app, ["example", "two words"])
+    assert f'mofsift run "{Path("two words") / "example.yaml"}"' in spaced.output  # can be pasted as it is
     config = yaml.safe_load((folder / "demo/example.yaml").read_text("utf-8"))
     for tool in ("geometry", "xtb"):  # the same answer on a machine that has the tools
         config["describe"][tool]["enabled"] = False

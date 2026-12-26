@@ -71,7 +71,32 @@ downloading PyTorch twice.
 
 ## Tests
 
-@@TESTS@@
+All on Linux, on this machine, on the commit before the last (which changed one printed line and this page).
+
+| What | Command | Result |
+|---|---|---|
+| Core tier as in CI, `.[dev]` only | `pytest -m "not external"` on Python 3.11, 3.12, 3.13 | 1341 passed, 36 skipped, on each |
+| Core tier with the optional tools, as on GitHub and with 60 columns | `GITHUB_ACTIONS=true COLUMNS=60 pytest -m "not external and not relax"` | 1403 passed, 17 skipped |
+| The same with pandas 2.2.3 | | 1402 passed, 18 skipped |
+| The same with CRLF on write and `core.autocrlf=true` | emulation, not Windows | 1400 passed, 3 failed: Unix scripts with CRLF, skipped or written otherwise on Windows |
+| Real PORMAKE, pyzeo, tblite; the tutorial; the advanced campaign | `pytest -m "external and not relax"` | 34 passed |
+| Real CHGNet | `pytest -m relax` | 6 passed, 5 skipped (modules that need scikit-learn, not installed there) |
+| Reference repository at v1.1 | `pytest -m reference` | 16 passed, 1 skipped |
+| Surrogate of the study on QMOF | `test_bench_reproduce.py` with `qmof.csv` | 4 passed |
+| Lint, format | `ruff check .`, `ruff format --check .` | clean |
+| Wheel and sdist, `twine check`, clean environment | `python -m build` | built, passed; first example and `mofsift example` run |
+| `examples/slurm/smoke_test.slurm` | with `bash`, not submitted | passed |
+
+Skips are optional packages, the reference repository and `qmof.csv` where the run did not give them. Three kinds of evidence,
+not to be mixed: tests with stand-ins (most of the core tier, all of MACE), integration with the real program (external,
+relax), and validation against DFT (the benchmark only).
+
+| Platform | State |
+|---|---|
+| Linux, Python 3.11 to 3.13 | verified here; GitHub pending |
+| Windows | two causes corrected and emulated; **not run** |
+| macOS | **not run**, cancelled in the last known CI run |
+| WSL, Grace, Slurm, VASP, Zeo++ binary, MACE, GPU | **not run** |
 
 ## Redistribution
 

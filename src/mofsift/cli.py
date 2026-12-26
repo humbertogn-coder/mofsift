@@ -103,7 +103,8 @@ def example(
     cifs = example_cifs(folder / "cifs")
     config.write_text(EXAMPLE_CIFS_CONFIG, encoding="utf-8", newline="\n")
     typer.echo(f"wrote {config} and {len(list(cifs.glob('*.cif')))} CIF files in {cifs}")
-    typer.echo(f"next: mofsift run {config}")
+    shown = f'"{config}"' if " " in str(config) else str(config)
+    typer.echo(f"next: mofsift run {shown}")
 
 
 def _table(rows: list[list[str]], header: list[str]) -> list[str]:
