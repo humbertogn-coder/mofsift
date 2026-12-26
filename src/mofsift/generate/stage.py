@@ -123,10 +123,24 @@ def _cif_files(cfg: Config, config_dir: Path) -> tuple[Path, list[Path]]:
     gen = cfg.generate
     assert gen.cif_dir is not None  # guaranteed by the config model
     cif_dir = gen.cif_dir if gen.cif_dir.is_absolute() else config_dir / gen.cif_dir
+    if cif_dir.is_file():
+        if cif_dir.suffix.lower() != ".cif":
+            raise GenerateError(f"generate.cif_dir: neither a folder nor a .cif file: {cif_dir}")
+        return cif_dir.parent, [cif_dir]
     if not cif_dir.is_dir():
         raise GenerateError(f"generate.cif_dir: folder not found: {cif_dir}")
+    # A work folder or a bundle that lies among the CIF files holds copies of them, not candidates.
+    root = cif_dir.resolve()
+    own = [config_dir / cfg.workdir, config_dir / (cfg.export.out_dir or Path("export") / cfg.project)]
+    own = [p for p in (q.resolve() for q in own) if p != root and p.is_relative_to(root)]
     files = sorted(
-        (p for p in cif_dir.rglob("*") if p.is_file() and p.suffix.lower() == ".cif"),
+        (
+            p
+            for p in cif_dir.rglob("*")
+            if p.is_file()
+            and p.suffix.lower() == ".cif"
+            and not any(p.resolve().is_relative_to(folder) for folder in own)
+        ),
         key=lambda p: p.relative_to(cif_dir).as_posix(),
     )
     if not files:

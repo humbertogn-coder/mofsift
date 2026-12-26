@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from mofsift.config import ToolsConfig
+from mofsift.config import Config, ToolsConfig
 
 _VERSION_RE = re.compile(r"(\d+\.\d+(?:\.\d+)?(?:[\w.\-]*)?)")
 
@@ -247,6 +247,28 @@ def default_tools(cfg: ToolsConfig | None = None) -> list[Tool]:
             configured=cfg.xtb,
         ),
     ]
+
+
+def available_tools(cfg: Config, tools: list[Tool] | None = None) -> dict[str, bool]:
+    """Which tools are there, by name, for a run of ``cfg``.
+
+    A tool the config uses is checked by importing it, so that a broken installation is found
+    before anything is computed. The others are only looked for: importing chgnet loads PyTorch,
+    which a run without a relaxation must not wait for.
+    """
+    desc = cfg.describe
+    used = {
+        "pormake": cfg.generate.source == "pormake",
+        "pyzeo": desc.geometry.enabled is not False and desc.geometry.tool == "pyzeo",
+        "tblite": desc.xtb.enabled is not False,
+        "chgnet": desc.relax.enabled is not False and desc.relax.backend == "chgnet",
+        "scikit-learn": cfg.predict.enabled,
+        "pyarrow": cfg.export.table_format == "parquet",
+    }
+    return {
+        tool.name: tool.check()[0] if used.get(tool.name) else tool.available()
+        for tool in (tools if tools is not None else default_tools(cfg.tools))
+    }
 
 
 def collect_status(tools: list[Tool] | None = None) -> list[ToolStatus]:

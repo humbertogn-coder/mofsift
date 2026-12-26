@@ -113,7 +113,7 @@ class GenerateConfig(_Model):
     building_block_dir: Path | None = Field(
         None, description="Optional folder with extra building blocks in PORMAKE .xyz format."
     )
-    cif_dir: Path | None = Field(None, description="Folder with CIF files (source: cifs).")
+    cif_dir: Path | None = Field(None, description="Folder with CIF files, or one CIF file (source: cifs).")
     max_atoms: int | None = Field(
         None, gt=0, description="Skip structures larger than this. null = no limit."
     )
