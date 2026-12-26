@@ -236,12 +236,20 @@ def test_arguments_that_make_no_sense_are_named(folder):
         ms.screen("cifs", workdir="mine")
 
 
-def test_a_work_folder_inside_the_cif_folder_is_not_read_as_input(folder):
-    ms.example_cifs(".")
-    first = ms.screen(".", workdir="work").table
-    ms.load(".", workdir="work").export()
-    pd.testing.assert_frame_equal(ms.screen(".", workdir="work").table, first)
-    assert len(first) == 4
+def test_what_a_run_wrote_among_the_cif_files_is_not_read_as_input(folder):
+    ms.example_cifs("cifs")
+    first = ms.screen("cifs", workdir="cifs/work").table
+    ms.load("cifs", workdir="cifs/work").export("cifs/results")
+    assert (folder / "cifs/work/structures").is_dir() and (folder / "cifs/results/structures").is_dir()
+    again = ms.screen("cifs", workdir="elsewhere")
+    pd.testing.assert_frame_equal(again.table, first)
+    notes = again.outcomes["generate"].notes
+    assert any("an earlier run wrote into work were not read" in note for note in notes)
+    # the work folder can be the folder of the CIF files itself, on every call
+    for _ in range(2):
+        pd.testing.assert_frame_equal(ms.screen("cifs", workdir="cifs").table, first)
+    # and a bundle is a good source when it is the source
+    assert len(ms.screen("cifs/results", workdir="from_bundle").table) == 3
 
 
 # ------------------------------------------------------ a second run, and a run with another config

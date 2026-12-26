@@ -66,19 +66,16 @@ def main(argv: list[str]) -> int:
     if relax_cell and can["stress"] is False:
         emit(failure(no_stress))
         return 0
-    if relax_cell:  # some calculators say nothing about themselves and refuse when asked
-        try:
-            atoms.calc = loaded.calculator
-            atoms.get_stress()
-        except NotImplementedError:
-            emit(failure(no_stress))
-            return 0
-        except Exception:  # any other problem is reported below, where the calculation starts
-            pass
     try:
         atoms.calc = loaded.calculator
         energy_start = float(atoms.get_potential_energy())
         fmax_start = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
+        if relax_cell and can["stress"] is None:  # it says nothing about itself: ask for the stress
+            try:
+                atoms.get_stress()
+            except NotImplementedError:
+                emit(failure(no_stress))
+                return 0
         moved = FrechetCellFilter(atoms) if relax_cell else atoms
         optimizer = FIRE(moved, logfile=None)
         converged = bool(optimizer.run(fmax=float(payload["fmax"]), steps=int(payload["max_steps"])))

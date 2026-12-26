@@ -862,8 +862,16 @@ class Declared(EMT):
 class NoForces(EMT):
     implemented_properties = ["energy"]
 
-class SilentAboutStress(EMT):
-    implemented_properties = []
+class SilentAboutStress:
+    # says nothing about what it can do, and refuses when it is asked for the stress
+    def _emt(self, atoms):
+        copy = atoms.copy()
+        copy.calc = EMT()
+        return copy
+    def get_potential_energy(self, atoms=None, force_consistent=False):
+        return self._emt(atoms).get_potential_energy()
+    def get_forces(self, atoms=None):
+        return self._emt(atoms).get_forces()
     def get_stress(self, atoms=None):
         raise NotImplementedError
 """
@@ -882,6 +890,10 @@ def test_an_engine_that_cannot_do_the_job_says_which_job_it_can_do(tmp_path, mon
     assert "does not know Cu" in reason("Declared")
     assert "gives no forces; no relaxation is possible" in reason("NoForces", relax_cell=False)
     assert "relax_cell: false to relax the atoms in the fixed cell" in reason("SilentAboutStress")
+    # an element the potential does not know is not called a missing stress
+    zinc = Atoms("Zn2", positions=[[0, 0, 0], [2, 2, 2]], cell=[4] * 3, pbc=True)
+    with pytest.raises(WorkerError, match="No EMT-potential for Zn"):
+        _compute(tmp_path, zinc, name="zinc", backend="calculator", calculator=EMT_FACTORY)
 
 
 def test_bonds_are_followed_across_the_faces_of_the_cell():

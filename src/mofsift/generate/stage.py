@@ -119,33 +119,54 @@ def _reuse(workdir: Path, combo: Combination) -> dict[str, Any] | None:
         return None  # unreadable record: build again
 
 
-def _cif_files(cfg: Config, config_dir: Path) -> tuple[Path, list[Path]]:
+def _written_by_a_run(path: Path, cif_dir: Path, cfg: Config, config_dir: Path) -> str | None:
+    """The work folder or bundle that ``path`` belongs to, when that folder lies among the CIF files.
+
+    Such a file is a copy, not a candidate. A work folder is told by its first table, a bundle by its
+    manifest. ``cif_dir`` itself can be a bundle, which is a fine source, but not the work folder of
+    this very run.
+    """
+    root, own = cif_dir.resolve(), (config_dir / cfg.workdir).resolve()
+    for name in ("structures", "describe"):
+        for folder in path.parents:
+            if folder == cif_dir or not folder.is_relative_to(cif_dir):
+                break
+            if folder.name != name:
+                continue
+            run = folder.parent
+            marked = (run / "01_generate.meta.json").is_file() or (run / "manifest.json").is_file()
+            if run == cif_dir:
+                marked = root == own
+            if marked:
+                return "." if run == cif_dir else run.relative_to(cif_dir).as_posix()
+    return None
+
+
+def _cif_files(cfg: Config, config_dir: Path) -> tuple[Path, list[Path], list[str]]:
     gen = cfg.generate
     assert gen.cif_dir is not None  # guaranteed by the config model
     cif_dir = gen.cif_dir if gen.cif_dir.is_absolute() else config_dir / gen.cif_dir
     if cif_dir.is_file():
         if cif_dir.suffix.lower() != ".cif":
             raise GenerateError(f"generate.cif_dir: neither a folder nor a .cif file: {cif_dir}")
-        return cif_dir.parent, [cif_dir]
+        return cif_dir.parent, [cif_dir], []
     if not cif_dir.is_dir():
         raise GenerateError(f"generate.cif_dir: folder not found: {cif_dir}")
-    # A work folder or a bundle that lies among the CIF files holds copies of them, not candidates.
-    root = cif_dir.resolve()
-    own = [config_dir / cfg.workdir, config_dir / (cfg.export.out_dir or Path("export") / cfg.project)]
-    own = [p for p in (q.resolve() for q in own) if p != root and p.is_relative_to(root)]
-    files = sorted(
-        (
-            p
-            for p in cif_dir.rglob("*")
-            if p.is_file()
-            and p.suffix.lower() == ".cif"
-            and not any(p.resolve().is_relative_to(folder) for folder in own)
-        ),
-        key=lambda p: p.relative_to(cif_dir).as_posix(),
-    )
+    files, copies = [], {}
+    for path in sorted(cif_dir.rglob("*"), key=lambda p: p.relative_to(cif_dir).as_posix()):
+        if path.is_file() and path.suffix.lower() == ".cif":
+            owner = _written_by_a_run(path, cif_dir, cfg, config_dir)
+            if owner is None:
+                files.append(path)
+            else:
+                copies[owner] = copies.get(owner, 0) + 1
+    notes = [
+        f"{n} CIF file(s) that an earlier run wrote into {folder} were not read as input"
+        for folder, n in copies.items()
+    ]
     if not files:
         raise GenerateError(f"generate.cif_dir: no .cif files in {cif_dir}")
-    return cif_dir, files
+    return cif_dir, files, notes
 
 
 def _resolve(
@@ -249,7 +270,8 @@ def preview(cfg: Config, config_dir: str | Path = ".", adapter: Any = None) -> t
     """
     config_dir = Path(config_dir)
     if cfg.generate.source == "cifs":
-        return len(_cif_files(cfg, config_dir)[1]), []
+        _, files, notes = _cif_files(cfg, config_dir)
+        return len(files), notes
     _, combos, notes, _, _ = _resolve(cfg, config_dir, adapter)
     return len(combos), notes
 
@@ -360,13 +382,12 @@ def _from_pormake(
 # ----------------------------------------------------------------------- cifs
 def _from_cifs(cfg: Config, workdir: Path, config_dir: Path, progress: Progress | None) -> GenerateResult:
     gen = cfg.generate
-    cif_dir, files = _cif_files(cfg, config_dir)
+    cif_dir, files, notes = _cif_files(cfg, config_dir)
 
     (workdir / STRUCTURE_DIR).mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
     ids: list[str] = []
     first_seen: dict[str, str] = {}
-    notes: list[str] = []
     for pos, path in enumerate(files, start=1):
         rel = path.relative_to(cif_dir).as_posix()
         content = path.read_bytes()
