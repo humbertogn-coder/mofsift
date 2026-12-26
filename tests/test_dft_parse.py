@@ -445,7 +445,32 @@ def test_vasprun_is_a_cross_check_and_the_source_of_the_gap_only_without_eigenva
     )
     (static / "vasprun.xml").write_text(vasprun_text(cut=True), newline="\n")
     cut = summarise_run(spec, structure_check=CHECK)
-    assert cut.row.get("dft_gap") is None and "vasprun.xml cannot be read" in cut.row["dft_reason"]
+    assert (
+        cut.row.get("dft_gap") is None and "vasprun.xml holds no finished ionic step" in cut.row["dft_reason"]
+    )
+
+
+def test_without_an_oszicar_the_steps_come_from_vasprun_and_the_row_says_so(tmp_path):
+    """Two relaxations of the reference archive kept OUTCAR and vasprun.xml and no OSZICAR."""
+    static = tmp_path / "run" / "static"
+    write_static_outputs(static, energy=-1.25, scf_steps=2, geometry=sorted_structure(toy_framework("Cu")))
+    (static / "INCAR").write_text("NELM = 4\n", newline="\n")
+    (static / "vasprun.xml").write_text(vasprun_text(scf_steps=2, nelm=4, energy=-1.25), newline="\n")
+    spec = _spec(tmp_path, stages=("static",))
+    with_both = summarise_run(spec, structure_check=CHECK)
+    assert with_both.row["dft_energy_source"] == "OSZICAR"
+    (static / "OSZICAR").unlink()
+    result = summarise_run(spec, structure_check=CHECK)
+    row = result.row
+    assert row["dft_energy_source"] == "vasprun.xml" and row["dft_status"] == "ok", row["dft_reason"]
+    for column in ("dft_energy", "dft_scf_steps", "dft_converged_electronic", "dft_gap"):
+        assert row[column] == with_both.row[column], column
+    assert row["dft_total_magnetization"] is None  # vasprun.xml does not hold it; nothing is made up
+    assert result.decision.accepted == with_both.decision.accepted
+    # an OSZICAR that is there and cannot be read is a problem, not a reason to look elsewhere
+    (static / "OSZICAR").write_text("", newline="\n")
+    broken = summarise_run(spec, structure_check=CHECK)
+    assert "OSZICAR" in broken.row["dft_reason"] and broken.row.get("dft_energy") is None
 
 
 def test_fatal_message_in_a_log_and_exclusion_by_hand(tmp_path):

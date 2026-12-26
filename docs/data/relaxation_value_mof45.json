@@ -29,7 +29,11 @@
       "walltime_or_budget": 1
     },
     "labels_with_dft_volume": 36,
-    "labels_with_dft_structure": 18,
+    "labels_with_dft_structure": 36,
+    "labels_with_dft_structure_by_source": {
+      "repository": 18,
+      "raw outputs": 18
+    },
     "labels_by_dft_start": {
       "prerelaxed": 34,
       "as_assembled": 2
@@ -177,118 +181,118 @@
   },
   "geometry_against_dft": {
     "rmsd": {
-      "n_pairs": 18,
+      "n_pairs": 36,
       "n_missing": 0,
-      "mae_before": 0.5856,
-      "mae_after": 0.4021,
-      "median_before": 0.496,
-      "median_after": 0.2509,
-      "mean_change": -0.1835,
+      "mae_before": 0.437,
+      "mae_after": 0.2798,
+      "median_before": 0.2897,
+      "median_after": 0.1633,
+      "mean_change": -0.1572,
       "mean_change_ci95": [
-        -0.2297,
-        -0.1392
+        -0.1858,
+        -0.1293
       ],
-      "n_closer_after": 18
+      "n_closer_after": 36
     },
     "metal_bond_error": {
-      "n_pairs": 18,
+      "n_pairs": 36,
       "n_missing": 0,
-      "mae_before": 0.0923,
-      "mae_after": 0.0541,
-      "median_before": 0.0398,
-      "median_after": 0.0212,
-      "mean_change": -0.0382,
+      "mae_before": 0.0813,
+      "mae_after": 0.0554,
+      "median_before": 0.0401,
+      "median_after": 0.0339,
+      "mean_change": -0.0258,
       "mean_change_ci95": [
-        -0.0631,
-        -0.0179
+        -0.0401,
+        -0.0146
       ],
-      "n_closer_after": 16
+      "n_closer_after": 31
     },
     "organic_bond_error": {
-      "n_pairs": 18,
+      "n_pairs": 36,
       "n_missing": 0,
-      "mae_before": 0.0537,
-      "mae_after": 0.0062,
-      "median_before": 0.0419,
+      "mae_before": 0.0632,
+      "mae_after": 0.0058,
+      "median_before": 0.0477,
       "median_after": 0.0051,
-      "mean_change": -0.0476,
+      "mean_change": -0.0574,
       "mean_change_ci95": [
-        -0.0615,
-        -0.0349
+        -0.0688,
+        -0.0462
       ],
-      "n_closer_after": 18
+      "n_closer_after": 36
     },
     "bonds_unlike_dft": {
-      "n_pairs": 18,
+      "n_pairs": 36,
       "n_missing": 0,
-      "mae_before": 2.9444,
-      "mae_after": 2.2778,
+      "mae_before": 1.4722,
+      "mae_after": 1.1389,
       "median_before": 0.0,
       "median_after": 0.0,
-      "mean_change": -0.6667,
+      "mean_change": -0.3333,
       "mean_change_ci95": [
-        -1.3889,
-        -0.0556
+        -0.7222,
+        -0.0278
       ],
       "n_closer_after": 4
     }
   },
   "descriptors_against_the_same_at_the_dft_geometry": {
     "pld": {
-      "n_pairs": 18,
+      "n_pairs": 36,
       "n_missing": 0,
-      "mae_before": 0.5443,
-      "mae_after": 0.4676,
-      "median_before": 0.2731,
-      "median_after": 0.3085,
-      "mean_change": -0.0768,
+      "mae_before": 0.4809,
+      "mae_after": 0.3246,
+      "median_before": 0.2982,
+      "median_after": 0.189,
+      "mean_change": -0.1564,
       "mean_change_ci95": [
-        -0.2536,
-        0.0981
+        -0.2605,
+        -0.0511
       ],
-      "n_closer_after": 11
+      "n_closer_after": 27
     },
     "lcd": {
-      "n_pairs": 18,
+      "n_pairs": 36,
       "n_missing": 0,
-      "mae_before": 0.4509,
-      "mae_after": 0.2914,
-      "median_before": 0.3392,
-      "median_after": 0.2118,
-      "mean_change": -0.1595,
+      "mae_before": 0.4561,
+      "mae_after": 0.2321,
+      "median_before": 0.3716,
+      "median_after": 0.159,
+      "mean_change": -0.224,
       "mean_change_ci95": [
-        -0.3636,
-        -0.003
+        -0.3447,
+        -0.1192
       ],
-      "n_closer_after": 14
+      "n_closer_after": 31
     },
     "xtb_gap_closed_shell": {
-      "n_pairs": 5,
+      "n_pairs": 8,
       "n_missing": 0,
-      "mae_before": 0.304,
-      "mae_after": 0.1566,
-      "median_before": 0.1366,
-      "median_after": 0.157,
-      "mean_change": -0.1474,
+      "mae_before": 0.3937,
+      "mae_after": 0.1388,
+      "median_before": 0.3981,
+      "median_after": 0.1569,
+      "mean_change": -0.2549,
       "mean_change_ci95": [
-        -0.3918,
-        0.097
+        -0.48,
+        -0.0309
       ],
-      "n_closer_after": 2
+      "n_closer_after": 5
     },
     "xtb_gap_open_shell": {
-      "n_pairs": 13,
+      "n_pairs": 28,
       "n_missing": 0,
-      "mae_before": 0.3869,
-      "mae_after": 0.1474,
-      "median_before": 0.5638,
-      "median_after": 0.1108,
-      "mean_change": -0.2395,
+      "mae_before": 0.3535,
+      "mae_after": 0.2158,
+      "median_before": 0.3494,
+      "median_after": 0.1472,
+      "mean_change": -0.1378,
       "mean_change_ci95": [
-        -0.3983,
-        -0.0926
+        -0.2268,
+        -0.0536
       ],
-      "n_closer_after": 10
+      "n_closer_after": 21
     }
   },
   "xtb_gap_against_the_dft_gap": {
@@ -329,6 +333,27 @@
           "n": 8,
           "nodes": 1,
           "spearman_after_removing_the_node_means": 0.881
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.229,
+          "spearman": null
+        }
+      },
+      "high_spin_dft_geometry": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_eV": 0.119,
+        "mae_ci95": [
+          0.0624,
+          0.1747
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.229,
+        "mean_signed_error_eV": -0.0104,
+        "spearman": 0.9286,
+        "within_node": {
+          "n": 8,
+          "nodes": 1,
+          "spearman_after_removing_the_node_means": 0.9286
         },
         "mean_dft_gap_of_the_others_with_the_same_node": {
           "mae_eV": 0.229,
@@ -421,6 +446,27 @@
           "spearman": 0.5125
         }
       },
+      "high_spin_dft_geometry": {
+        "n_pairs": 28,
+        "n_missing": 0,
+        "mae_eV": 0.6744,
+        "mae_ci95": [
+          0.5316,
+          0.8081
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.2746,
+        "mean_signed_error_eV": 0.3664,
+        "spearman": -0.0914,
+        "within_node": {
+          "n": 26,
+          "nodes": 4,
+          "spearman_after_removing_the_node_means": 0.0434
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.1589,
+          "spearman": 0.5125
+        }
+      },
       "low_spin_as_assembled": {
         "n_pairs": 28,
         "n_missing": 0,
@@ -462,6 +508,104 @@
           "mae_eV": 0.1589,
           "spearman": 0.5125
         }
+      }
+    }
+  },
+  "open_shell_if_the_lower_solutions_were_the_labels": {
+    "replaced_gaps_eV": {
+      "cds__Cu-N409__short-F4": 0.8855,
+      "cds__Cu-N409__long-Nring2": 0.788,
+      "cds__Co-N317__long-Nring1": 0.6957
+    },
+    "note": "looked at after the fact; only five frameworks were controlled, chosen for their labels",
+    "xtb_gap_relaxed": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_eV": 0.6473,
+      "mae_ci95": [
+        0.5542,
+        0.7377
+      ],
+      "mae_of_the_mean_of_the_others_eV": 0.2838,
+      "mean_signed_error_eV": 0.2236,
+      "spearman": -0.1675,
+      "within_node": {
+        "n": 26,
+        "nodes": 4,
+        "spearman_after_removing_the_node_means": 0.2075
+      },
+      "mean_dft_gap_of_the_others_with_the_same_node": {
+        "mae_eV": 0.081,
+        "spearman": 0.812
+      }
+    },
+    "xtb_gap_low_spin_relaxed": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_eV": 0.4177,
+      "mae_ci95": [
+        0.3271,
+        0.5051
+      ],
+      "mae_of_the_mean_of_the_others_eV": 0.2838,
+      "mean_signed_error_eV": -0.4171,
+      "spearman": 0.8435,
+      "within_node": {
+        "n": 26,
+        "nodes": 4,
+        "spearman_after_removing_the_node_means": -0.2397
+      },
+      "mean_dft_gap_of_the_others_with_the_same_node": {
+        "mae_eV": 0.081,
+        "spearman": 0.812
+      }
+    },
+    "xtb_gap_dft": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_eV": 0.6817,
+      "mae_ci95": [
+        0.5476,
+        0.8069
+      ],
+      "mae_of_the_mean_of_the_others_eV": 0.2838,
+      "mean_signed_error_eV": 0.3114,
+      "spearman": -0.214,
+      "within_node": {
+        "n": 26,
+        "nodes": 4,
+        "spearman_after_removing_the_node_means": -0.0844
+      },
+      "mean_dft_gap_of_the_others_with_the_same_node": {
+        "mae_eV": 0.081,
+        "spearman": 0.812
+      }
+    },
+    "gap_spread_by_node_eV": {
+      "bcu__Co-N35": {
+        "n": 4,
+        "sd_of_the_labels": 0.0887,
+        "sd_with_the_lower_solutions": 0.0887
+      },
+      "bcu__Fe-N350": {
+        "n": 2,
+        "sd_of_the_labels": 0.0357,
+        "sd_with_the_lower_solutions": 0.0357
+      },
+      "cds__Co-N317": {
+        "n": 8,
+        "sd_of_the_labels": 0.2382,
+        "sd_with_the_lower_solutions": 0.0452
+      },
+      "cds__Cu-N409": {
+        "n": 7,
+        "sd_of_the_labels": 0.2304,
+        "sd_with_the_lower_solutions": 0.0793
+      },
+      "cds__Fe-N355": {
+        "n": 7,
+        "sd_of_the_labels": 0.1395,
+        "sd_with_the_lower_solutions": 0.1395
       }
     }
   },
@@ -713,7 +857,6 @@
   },
   "not_measured": [
     "DFT savings: no framework was computed twice under the same conditions from both starts",
-    "geometry errors for the 18 labels whose final DFT structure is not in the repository",
     "a rejection rate for unfinished DFT runs: whether those frameworks keep their shape is unknown"
   ]
 }

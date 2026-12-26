@@ -301,6 +301,9 @@ archive could not be reached from the development machine and nothing here was c
   reference in `docs/development/audit/reference.md`).
 - **Acceptance had exceptions**: relaxations stopped by hand are among the accepted labels.
 - **Final DFT geometries of the 18 pool frameworks are not in the repository**, only in the
-  archive of raw outputs; the manifest says `null` for them.
+  record of raw outputs (10.5281/zenodo.25618593, CC BY 4.0); the manifest says `null` for them, and
+  `relaxation_value.py prepare --raw` reads them from there.
+- **At least three labels are not the lowest solution.** The magnetic controls of the study found lower ones
+  ([magnetism.md](magnetism.md#lower-solutions-found-after-the-labels)); the benchmark keeps the labels as published.
 - **Cost** is in core-hours of two clusters with nodes of different size.
 - **The name is provisional.**

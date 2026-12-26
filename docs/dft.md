@@ -19,10 +19,10 @@ electrical conductivity, and a converged relaxation does not establish that a fr
 or can be made ([limitations.md](limitations.md)). A magnetic solution is the one a calculation
 reached from the start it was given; see [magnetism.md](magnetism.md).
 
-**Status.** Writing inputs, and reading `OSZICAR`, `EIGENVAL` and `CONTCAR`, are validated against
-the archived runs of the reference study ([below](#validation-against-the-archived-runs-of-the-reference-study)).
-Reading `OUTCAR` and `vasprun.xml` is implemented and tested on synthetic fragments only, because
-the archive that can be reached holds neither file. No calculation was run for this page.
+**Status.** Writing inputs, and reading `OSZICAR`, `EIGENVAL`, `CONTCAR`, `OUTCAR` and `vasprun.xml`, are
+validated against the archived runs of one study ([its repository](#validation-against-the-archived-runs-of-the-reference-study)
+and [its raw outputs](#validation-against-the-raw-outputs)): one code version, VASP 6.3.2, and one protocol.
+No calculation was run for this page.
 
 ## The commands
 
@@ -271,8 +271,10 @@ a run without output is a `skipped` row.
 | `vasprun.xml`, when present | SCF convergence, final energy and gap as pymatgen reads them (`parse_potcar_file=False`), as a cross-check. The gap is taken from it only when there is no `EIGENVAL`, and `dft_gap_source` says so |
 
 A file that is absent, empty or cut short gives missing values and a reason in `dft_reason`
-(`static: EIGENVAL is cut short: band 2 of 3 at k-point 2 of 2`). Nothing is taken from another
-file instead, and nothing is estimated: without `OUTCAR` the forces, the moments per atom and the
+(`static: EIGENVAL is cut short: band 2 of 3 at k-point 2 of 2`). Two quantities have a second source, and
+the row says which one was used: the gap (`dft_gap_source`) and, when there is no `OSZICAR` at all, the steps
+and energies of `vasprun.xml` (`dft_energy_source`, `dft_relax_steps_source`). An `OSZICAR` that is there and
+cannot be read is a problem and is not replaced. Nothing is estimated: without `OUTCAR` the forces, the moments per atom and the
 wall time are empty, and the checks that need them are listed in `dft_unchecked`.
 
 **The occupation rule, exactly.** A state is occupied when its occupation, rounded half up to four
@@ -305,6 +307,7 @@ part of the pipeline tables or of a bundle. An empty cell is a value that was no
 | `dft_reason` | string | - | Why dft_status is not ok: one entry per file, separated by ; . |
 | `dft_failure_category` | string | - | For a run that is not accepted: the category, in the vocabulary of the describe stage where it applies. |
 | `dft_relax_ionic_steps` | Int64 | - | Finished ionic steps in the OSZICAR of the relaxation (its last round). |
+| `dft_relax_steps_source` | string | - | File the steps of the relaxation were read from: OSZICAR, or vasprun.xml without one. |
 | `dft_relax_energy` | Float64 | eV | E0 of the last ionic step of the relaxation, per cell. |
 | `dft_relax_scf_steps` | Int64 | - | Electronic steps of the last ionic step of the relaxation. |
 | `dft_relax_nelm` | Int64 | - | NELM of the relaxation (from its INCAR). |
@@ -323,6 +326,7 @@ part of the pipeline tables or of a bundle. An empty cell is a value that was no
 | `dft_max_angle_change_generated` | Float64 | degree | Largest change of a cell angle, final against the structure as assembled. |
 | `dft_structure_check_passed` | boolean | - | The final structure passes the structural checks of the qc section. |
 | `dft_structure_check_reasons` | string | - | Why it does not, separated by ; . |
+| `dft_energy_source` | string | - | File the energies and SCF counts of the final stage come from: OSZICAR, or vasprun.xml. |
 | `dft_energy` | Float64 | eV | E0 (energy extrapolated to zero smearing) of the final stage, per cell. |
 | `dft_free_energy` | Float64 | eV | F (free energy) of the final stage, per cell. |
 | `dft_scf_steps` | Int64 | - | Electronic steps of the final stage. |
@@ -502,8 +506,8 @@ The three disagreements, each with its likely cause:
 
 - **Total magnetisation of `cds__Cu-N409__short-Nring1` (run `afm`)**: 1.9999 from `OSZICAR`, 1.9997784
   in the table (from `OUTCAR`); the difference is 1.2e-4 Bohr magneton. Likely cause: the two files
-  print the magnetisation at different points of the last electronic step. This cannot be checked
-  without the `OUTCAR`.
+  print the magnetisation at different points of the last electronic step. The
+  [raw outputs](#validation-against-the-raw-outputs) confirm it: the `OUTCAR` says 1.9997784.
 - **Total magnetisation of `cds__Cu-N409__long-Nring1` (run `fm`)**: 1.8047 against 1.6753085. The SCF
   cycle of this run did not converge (300 of 300 steps), so the magnetisation was still changing
   between the two prints. Both sources agree that the run is not converged.
@@ -570,18 +574,75 @@ cell lengths and angles and fractional coordinates agree for all 45 relaxations.
 that started from a CIF the lattice vectors are rotated as a whole in Cartesian space, because
 mofsift reads a CIF with ASE and the study read it with pymatgen; the crystal is the same.
 
-**What could not be checked.**
+**What could not be checked from the repository** (the first three are checked with the
+[raw outputs](#validation-against-the-raw-outputs)):
 
 - The 18 frameworks of the pool completion (33 table rows): the repository holds their input files
   only. Their inputs are among the 117 compared above; nothing of their results is.
 - Everything read from `OUTCAR` and `vasprun.xml`: ionic convergence, forces, moments per atom,
-  wall time, and with them the rules on ligand moments and on non-uniform spin states. These
-  readers are tested on synthetic fragments.
+  wall time, and with them the rules on ligand moments and on non-uniform spin states.
 - The gaps of the broken-symmetry static runs, and so the gap of the labels taken from them.
 - `timeout` and `backend_failure`: the archive keeps no scheduler output and no VASP log.
 - The data set is small and selected (27 frameworks, four metals with labels, one code, one
   protocol). Agreement here says that the readers and the rules reproduce this archive; it is not a
   statement about other systems or VASP versions.
+
+## Validation against the raw outputs
+
+The complete VASP outputs of the study are a Zenodo record (10.5281/zenodo.25618593, version 1.1, CC BY 4.0;
+10.1 GB unpacked, and 4.7 GB of magnetic controls). `benchmarks/mof45/raw_outputs.py` reads them and writes
+`docs/data/raw_outputs_mof45.json`. Unlike the section above, **nothing is supplied from a table**.
+
+```bash
+python benchmarks/mof45/raw_outputs.py --raw RAW --controls CONTROLS --source /path/to/MOF_3D_Generator
+```
+
+| File | In the record | Read |
+|---|---|---|
+| `OUTCAR` | 136 | 136 |
+| `vasprun.xml` | 136 | 134 |
+| `OSZICAR` | 134 | 132 |
+| `EIGENVAL` | 82 | 82 |
+| `CONTCAR` | 50 | 50 |
+
+The files that were not read belong to two relaxations without one finished ionic step
+(`pcu__Mn-N548__short-H`, `bcu__Fe-N350__short-H`); the message says so.
+
+**Files of one run against each other** (103 stages): the energies of `OSZICAR` and `vasprun.xml` differ by 5e-5 eV
+at most; the number of ionic steps and the convergence of the last SCF cycle agree in all. The gap of `EIGENVAL`
+and that of `vasprun.xml` differ by 3e-5 eV in the median and by 0.15 eV at most, in a run whose SCF cycle did not
+converge. The total moment and the sum over the sites differ by 0.05 Bohr magneton in the median, which is expected:
+the spheres of the sites do not fill the cell.
+
+**Against the tables of the study** (72 runs of 45 frameworks):
+
+| Quantity | Compared | Agree |
+|---|---|---|
+| Final energy | 62 | 62 |
+| Gap | 62 | 60 |
+| Highest occupied, lowest empty state | 37, 37 | 37, 37 |
+| Total magnetisation | 62 | 59 |
+| Direct or indirect gap | 37 | 31 |
+| SCF convergence, static and last relaxation step | 62, 43 | 62, 43 |
+| Ionic steps, volume change, angle change | 43 each | 43 each |
+| Structural check | 37 | 37 |
+
+- The two gaps are broken-symmetry solutions of `cds__Fe-N355__short-H` and `cds__Fe-N355__long-H` whose SCF cycle did
+  not converge; `EIGENVAL` and `vasprun.xml` then hold different states. No label comes from them.
+- The three magnetisations are now explained, not supposed: the table holds the value of `OUTCAR`, and `OSZICAR`
+  prints another one for the same step.
+- The six direct or indirect gaps are edges degenerate between k-points within four decimals.
+
+**Decisions: 45 of 45**, from the files alone. The 36 labels come from the same run and with the same gap; the class
+of the exclusion agrees for 8 of 9, the ninth being the one that the study gave by hand (above).
+
+**What this found.** Two labels, `cds__Co-N317__short-H` and `cds__Co-N317__long-F8`, were first *rejected*: their
+relaxations hold `OUTCAR` and `vasprun.xml` and no `OSZICAR`, and mofsift asked for `OSZICAR`. The synthetic
+files had not shown it, because they always came together. Since then the steps are taken from `vasprun.xml`
+when there is no `OSZICAR`. The 45 of 45 is therefore the result after a correction made on these same data.
+
+**Still not checked**: `timeout` and `backend_failure` (no scheduler output in the record); any other VASP version,
+functional or protocol.
 
 ## Before you submit: a checklist
 

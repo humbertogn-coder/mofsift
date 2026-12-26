@@ -22,7 +22,6 @@ campaigns announced as experimental. The numbers 0.2 to 1.0 of the brief mark va
 
 ## Needs data that is not on the development machine
 
-- The Zenodo archive (10.5281/zenodo.25618593, version 1.1): the readers of OUTCAR and `vasprun.xml`; the 18 pool frameworks.
 - A working pair of mace-torch and PyTorch, and a MACE model.
 
 ## Needs new DFT calculations

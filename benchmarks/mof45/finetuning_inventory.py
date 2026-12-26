@@ -9,7 +9,8 @@ stress. OSZICAR holds the energy and the moment of every ionic step and nothing 
 holds no OUTCAR, no vasprun.xml and no XDATCAR, which are in the raw-data record on Zenodo
 (10.5281/zenodo.25618593, version 1.1). This script therefore says how many steps *exist*, how many
 of them had a converged electronic step, how many are nearly the same as the step before, and how
-they fall into parent structures; the geometries, forces and stresses remain to be read.
+they fall into parent structures. ``raw_outputs.py`` counts the same in the raw outputs, where the
+geometries, forces and stresses are.
 """
 
 from __future__ import annotations

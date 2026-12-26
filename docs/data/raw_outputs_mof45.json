@@ -1,0 +1,971 @@
+{
+ "schema_version": "1.0",
+ "analysis": "Raw VASP outputs of MOF45 read by mofsift, and compared with the tables of the study",
+ "generated_by": "benchmarks/mof45/raw_outputs.py",
+ "source": {
+  "record": "10.5281/zenodo.25618593",
+  "licence": "CC BY 4.0",
+  "tables": "17fea4aeeb4bd99bb22f65ba12de76451fd9cbb5"
+ },
+ "runs": 72,
+ "files": {
+  "OUTCAR": {
+   "files": 136,
+   "read": 136,
+   "not_read": []
+  },
+  "vasprun.xml": {
+   "files": 136,
+   "read": 134,
+   "not_read": [
+    {
+     "file": "iter0/pcu__Mn-N548__short-H/relax/vasprun.xml",
+     "why": "vasprun.xml holds no finished ionic step"
+    },
+    {
+     "file": "iter1/bcu__Fe-N350__short-H/relax/vasprun.xml",
+     "why": "vasprun.xml holds no finished ionic step"
+    }
+   ]
+  },
+  "OSZICAR": {
+   "files": 134,
+   "read": 132,
+   "not_read": [
+    {
+     "file": "iter0/pcu__Mn-N548__short-H/relax/OSZICAR",
+     "why": "OSZICAR holds no finished ionic step"
+    },
+    {
+     "file": "iter1/bcu__Fe-N350__short-H/relax/OSZICAR",
+     "why": "OSZICAR holds no finished ionic step (the run stopped after 37 electronic steps)"
+    }
+   ]
+  },
+  "EIGENVAL": {
+   "files": 82,
+   "read": 82,
+   "not_read": []
+  },
+  "CONTCAR": {
+   "files": 50,
+   "read": 50,
+   "not_read": []
+  }
+ },
+ "files_of_one_run_against_each_other": {
+  "differences": {
+   "energy_OSZICAR_minus_vasprun_eV": {
+    "n": 103,
+    "median": 2.6e-06,
+    "largest": 4.7e-05,
+    "largest_in": "iter0/bcu__Fe-N350__short-NH2/relax"
+   },
+   "total_moment_minus_sum_of_sites_muB": {
+    "n": 103,
+    "median": 0.049,
+    "largest": 1.8707,
+    "largest_in": "iter2/cds__Cu-N409__long-Nring1/static"
+   },
+   "gap_EIGENVAL_minus_vasprun_eV": {
+    "n": 56,
+    "median": 3.25e-05,
+    "largest": 0.1532,
+    "largest_in": "pool_completion/cds__Fe-N355__long-H/static_bs/static"
+   }
+  },
+  "agreements": {
+   "ionic_steps_OSZICAR_equal_vasprun": {
+    "n": 103,
+    "agree": 103
+   },
+   "last_scf_converged_OSZICAR_equal_vasprun": {
+    "n": 103,
+    "agree": 103
+   }
+  }
+ },
+ "values_against_the_tables": {
+  "energy": {
+   "compared": 62,
+   "agree": 62,
+   "disagree": 0
+  },
+  "total_magnetization": {
+   "compared": 62,
+   "agree": 59,
+   "disagree": 3
+  },
+  "gap": {
+   "compared": 62,
+   "agree": 60,
+   "disagree": 2
+  },
+  "vbm": {
+   "compared": 37,
+   "agree": 37,
+   "disagree": 0
+  },
+  "cbm": {
+   "compared": 37,
+   "agree": 37,
+   "disagree": 0
+  },
+  "gap_is_direct": {
+   "compared": 37,
+   "agree": 31,
+   "disagree": 6
+  },
+  "static_scf_converged": {
+   "compared": 62,
+   "agree": 62,
+   "disagree": 0
+  },
+  "relax_ionic_steps": {
+   "compared": 43,
+   "agree": 43,
+   "disagree": 0
+  },
+  "relax_scf_converged": {
+   "compared": 43,
+   "agree": 43,
+   "disagree": 0
+  },
+  "volume_change": {
+   "compared": 43,
+   "agree": 43,
+   "disagree": 0
+  },
+  "max_angle_change": {
+   "compared": 43,
+   "agree": 43,
+   "disagree": 0
+  },
+  "structure_check": {
+   "compared": 37,
+   "agree": 37,
+   "disagree": 0
+  }
+ },
+ "values_not_checkable": {
+  "energy": 10,
+  "total_magnetization": 10,
+  "gap": 10,
+  "static_scf_converged": 10,
+  "structure_check": 8,
+  "relax_ionic_steps": 2,
+  "cell_change": 2
+ },
+ "values_that_differ": [
+  {
+   "run": "cds__Cu-N409__short-Nring1 [afm]",
+   "quantity": "total_magnetization",
+   "mofsift": 1.9999,
+   "archive": 1.9997784,
+   "tolerance": 0.0001,
+   "likely_cause": "verified: the table holds the value of OUTCAR, and OSZICAR prints another one for the same step",
+   "scf_converged": true,
+   "outcar": 1.9997784
+  },
+  {
+   "run": "cds__Cu-N409__long-Nring1 [fm]",
+   "quantity": "total_magnetization",
+   "mofsift": 1.8047,
+   "archive": 1.6753085,
+   "tolerance": 0.0001,
+   "likely_cause": "verified: the table holds the value of OUTCAR, and OSZICAR prints another one for the same step; the SCF cycle had not converged",
+   "scf_converged": false,
+   "outcar": 1.6753085
+  },
+  {
+   "run": "cds__Fe-N355__short-Nring1 [fm]",
+   "quantity": "gap_is_direct",
+   "mofsift": false,
+   "archive": true,
+   "tolerance": null,
+   "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+   "scf_converged": true
+  },
+  {
+   "run": "cds__Co-N317__long-F8 [afmbs]",
+   "quantity": "gap_is_direct",
+   "mofsift": false,
+   "archive": true,
+   "tolerance": null,
+   "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+   "scf_converged": true
+  },
+  {
+   "run": "cds__Co-N317__long-H [afmbs]",
+   "quantity": "gap_is_direct",
+   "mofsift": false,
+   "archive": true,
+   "tolerance": null,
+   "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+   "scf_converged": true
+  },
+  {
+   "run": "cds__Co-N317__long-Nring1 [fm]",
+   "quantity": "gap_is_direct",
+   "mofsift": false,
+   "archive": true,
+   "tolerance": null,
+   "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+   "scf_converged": true
+  },
+  {
+   "run": "cds__Co-N317__long-Nring2 [afmbs]",
+   "quantity": "gap_is_direct",
+   "mofsift": false,
+   "archive": true,
+   "tolerance": null,
+   "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+   "scf_converged": true
+  },
+  {
+   "run": "cds__Cu-N409__long-H [afmbs]",
+   "quantity": "total_magnetization",
+   "mofsift": 0.0,
+   "archive": 0.0001421,
+   "tolerance": 0.0001,
+   "likely_cause": "verified: the table holds the value of OUTCAR, and OSZICAR prints another one for the same step",
+   "scf_converged": true,
+   "outcar": 0.0001421
+  },
+  {
+   "run": "cds__Fe-N355__long-H [afmbs]",
+   "quantity": "gap",
+   "mofsift": 0.0,
+   "archive": 0.1532,
+   "tolerance": 0.00010000100000000001,
+   "likely_cause": "the SCF cycle did not converge, and EIGENVAL and vasprun.xml hold different eigenvalues and occupations; no label comes from this run",
+   "scf_converged": false
+  },
+  {
+   "run": "cds__Fe-N355__long-Nring1 [fm]",
+   "quantity": "gap_is_direct",
+   "mofsift": false,
+   "archive": true,
+   "tolerance": null,
+   "likely_cause": "an edge is degenerate between k-points within the four decimals of vasprun.xml (the source of the table); with the eigenvalues of EIGENVAL rounded to four decimals the archived answer is found, with its six decimals the edge lies at another k-point",
+   "scf_converged": true
+  },
+  {
+   "run": "cds__Fe-N355__short-H [afmbs]",
+   "quantity": "gap",
+   "mofsift": 0.0,
+   "archive": 0.0982,
+   "tolerance": 0.00010000100000000001,
+   "likely_cause": "the SCF cycle did not converge, and EIGENVAL and vasprun.xml hold different eigenvalues and occupations; no label comes from this run",
+   "scf_converged": false
+  }
+ ],
+ "labels": {
+  "mode": "raw outputs only",
+  "frameworks": 45,
+  "decision": {
+   "agree": 45,
+   "disagree": 0,
+   "undetermined": 0
+  },
+  "label_run": {
+   "compared": 36,
+   "agree": 36
+  },
+  "label_gap": {
+   "compared": 36,
+   "agree": 36,
+   "not_checkable": 0
+  },
+  "exclusion_class": {
+   "compared": 9,
+   "agree": 8
+  },
+  "disagreements": [
+   {
+    "framework": "dia__Ni-N649__short-NH2",
+    "quantity": "class of the exclusion",
+    "mofsift": "geometry_nonconvergence (unfinished)",
+    "archive": "SCF not converged (relaxation) (electronic or stability)",
+    "mofsift_reasons": "relaxation not converged (no ionic convergence); the SCF cycle used all NELM steps in 5 of 8 ionic steps; static unreadable: no output file; a calculation was stopped before it ended",
+    "likely_cause": "the class of the study was given by hand (file EXCLUDED: the SCF cycle reached NELM in most ionic steps); in the files the last SCF cycle converged and the relaxation is unfinished, which the rule set calls geometry_nonconvergence or incomplete"
+   }
+  ],
+  "undetermined": []
+ },
+ "frames": {
+  "ionic_steps": 2130,
+  "with_energy_forces_and_stress": 2130,
+  "and_a_converged_electronic_step": 2084,
+  "runs": 42,
+  "parents": 41,
+  "families": 10,
+  "runs_with_one_step": 13,
+  "distinct_geometries": 274,
+  "steps_away_from_the_end": 536,
+  "largest_force_quantiles_eV_per_A": {
+   "0.05": 0.061,
+   "0.5": 0.148,
+   "0.95": 0.822,
+   "1.0": 13.914
+  },
+  "runs_whose_moment_changed": 2,
+  "steps_in_runs_whose_moment_changed": 211,
+  "by_family": {
+   "bcu__Co-N35": {
+    "parents": 3,
+    "steps": 357,
+    "distinct": 54,
+    "far": 114
+   },
+   "bcu__Fe-N350": {
+    "parents": 2,
+    "steps": 284,
+    "distinct": 33,
+    "far": 123
+   },
+   "cds__Co-N317": {
+    "parents": 8,
+    "steps": 683,
+    "distinct": 75,
+    "far": 152
+   },
+   "cds__Cu-N409": {
+    "parents": 8,
+    "steps": 231,
+    "distinct": 31,
+    "far": 12
+   },
+   "cds__Fe-N355": {
+    "parents": 8,
+    "steps": 342,
+    "distinct": 33,
+    "far": 41
+   },
+   "cds__Mn-N288": {
+    "parents": 1,
+    "steps": 126,
+    "distinct": 35,
+    "far": 91
+   },
+   "cds__Zn-N153": {
+    "parents": 1,
+    "steps": 22,
+    "distinct": 2,
+    "far": 0
+   },
+   "dia__Ni-N649": {
+    "parents": 1,
+    "steps": 3,
+    "distinct": 1,
+    "far": 3
+   },
+   "pcu__Mn-N548": {
+    "parents": 1,
+    "steps": 25,
+    "distinct": 2,
+    "far": 0
+   },
+   "pcu__Zn-N16": {
+    "parents": 8,
+    "steps": 11,
+    "distinct": 8,
+    "far": 0
+   }
+  },
+  "by_run": [
+   {
+    "run": "iter0/bcu__Co-N35__short-F4/relax",
+    "parent": "bcu__Co-N35__short-F4",
+    "family": "bcu__Co-N35",
+    "class": "accepted",
+    "steps": 239,
+    "distinct": 46,
+    "far": 114,
+    "fmax_first": 2.212,
+    "fmax_last": 0.128,
+    "volume_change_pct": -12.04,
+    "energy_change_meV_per_atom": -24.75,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter0/bcu__Fe-N350__short-F4/relax",
+    "parent": "bcu__Fe-N350__short-F4",
+    "family": "bcu__Fe-N350",
+    "class": "accepted",
+    "steps": 96,
+    "distinct": 6,
+    "far": 3,
+    "fmax_first": 0.62,
+    "fmax_last": 0.224,
+    "volume_change_pct": -2.67,
+    "energy_change_meV_per_atom": -6.63,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter0/bcu__Fe-N350__short-NH2/relax",
+    "parent": "bcu__Fe-N350__short-NH2",
+    "family": "bcu__Fe-N350",
+    "class": "accepted",
+    "steps": 188,
+    "distinct": 27,
+    "far": 120,
+    "fmax_first": 3.216,
+    "fmax_last": 0.172,
+    "volume_change_pct": -9.28,
+    "energy_change_meV_per_atom": -37.59,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter0/cds__Cu-N409__short-NH2/relax",
+    "parent": "cds__Cu-N409__short-NH2",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 183,
+    "distinct": 23,
+    "far": 9,
+    "fmax_first": 0.968,
+    "fmax_last": 0.082,
+    "volume_change_pct": -2.07,
+    "energy_change_meV_per_atom": -7.21,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter0/cds__Cu-N409__short-Nring1/relax",
+    "parent": "cds__Cu-N409__short-Nring1",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.028,
+    "fmax_last": 0.028,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter0/cds__Zn-N153__short-H/relax",
+    "parent": "cds__Zn-N153__short-H",
+    "family": "cds__Zn-N153",
+    "class": "collapse/shear",
+    "steps": 22,
+    "distinct": 2,
+    "far": 0,
+    "fmax_first": 0.034,
+    "fmax_last": 0.047,
+    "volume_change_pct": 0.73,
+    "energy_change_meV_per_atom": -0.27,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter0/dia__Ni-N649__short-NH2/relax",
+    "parent": "dia__Ni-N649__short-NH2",
+    "family": "dia__Ni-N649",
+    "class": "SCF not converged (relaxation)",
+    "steps": 3,
+    "distinct": 1,
+    "far": 3,
+    "fmax_first": 1.406,
+    "fmax_last": 1.427,
+    "volume_change_pct": -0.13,
+    "energy_change_meV_per_atom": -1.65,
+    "moment_spread_per_metal": 0.018
+   },
+   {
+    "run": "iter0/pcu__Mn-N548__short-Nring1/relax",
+    "parent": "pcu__Mn-N548__short-Nring1",
+    "family": "pcu__Mn-N548",
+    "class": "collapse/shear",
+    "steps": 25,
+    "distinct": 2,
+    "far": 0,
+    "fmax_first": 0.042,
+    "fmax_last": 0.034,
+    "volume_change_pct": 0.49,
+    "energy_change_meV_per_atom": -0.14,
+    "moment_spread_per_metal": 0.001
+   },
+   {
+    "run": "iter0/pcu__Zn-N16__short-H/relax",
+    "parent": "pcu__Zn-N16__short-H",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.027,
+    "fmax_last": 0.027,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/bcu__Co-N35__short-Nring1/relax",
+    "parent": "bcu__Co-N35__short-Nring1",
+    "family": "bcu__Co-N35",
+    "class": "accepted",
+    "steps": 29,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.093,
+    "fmax_last": 0.043,
+    "volume_change_pct": 0.85,
+    "energy_change_meV_per_atom": -0.29,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/cds__Co-N317__short-F4/relax",
+    "parent": "cds__Co-N317__short-F4",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 85,
+    "distinct": 6,
+    "far": 4,
+    "fmax_first": 0.653,
+    "fmax_last": 0.105,
+    "volume_change_pct": -0.2,
+    "energy_change_meV_per_atom": -4.25,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/cds__Cu-N409__short-F4/relax",
+    "parent": "cds__Cu-N409__short-F4",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 9,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.16,
+    "fmax_last": 0.029,
+    "volume_change_pct": 0.03,
+    "energy_change_meV_per_atom": -0.09,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/cds__Fe-N355__short-F4/relax",
+    "parent": "cds__Fe-N355__short-F4",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.049,
+    "fmax_last": 0.049,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/cds__Mn-N288__short-F4/relax",
+    "parent": "cds__Mn-N288__short-F4",
+    "family": "cds__Mn-N288",
+    "class": "collapse/shear",
+    "steps": 126,
+    "distinct": 35,
+    "far": 91,
+    "fmax_first": 0.506,
+    "fmax_last": 0.254,
+    "volume_change_pct": -22.03,
+    "energy_change_meV_per_atom": -13.26,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/pcu__Zn-N16__long-Nring2/relax",
+    "parent": "pcu__Zn-N16__long-Nring2",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.046,
+    "fmax_last": 0.046,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter1/pcu__Zn-N16__short-NH2/relax",
+    "parent": "pcu__Zn-N16__short-NH2",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.048,
+    "fmax_last": 0.048,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter2/bcu__Co-N35__short-NH2/relax",
+    "parent": "bcu__Co-N35__short-NH2",
+    "family": "bcu__Co-N35",
+    "class": "accepted",
+    "steps": 89,
+    "distinct": 7,
+    "far": 0,
+    "fmax_first": 0.236,
+    "fmax_last": 0.05,
+    "volume_change_pct": 0.65,
+    "energy_change_meV_per_atom": -1.33,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter2/cds__Cu-N409__long-F8/relax",
+    "parent": "cds__Cu-N409__long-F8",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 14,
+    "distinct": 2,
+    "far": 1,
+    "fmax_first": 0.28,
+    "fmax_last": 0.044,
+    "volume_change_pct": -0.39,
+    "energy_change_meV_per_atom": -0.26,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter2/cds__Cu-N409__long-Nring1/relax",
+    "parent": "cds__Cu-N409__long-Nring1",
+    "family": "cds__Cu-N409",
+    "class": "SCF not converged (static)",
+    "steps": 9,
+    "distinct": 1,
+    "far": 1,
+    "fmax_first": 0.283,
+    "fmax_last": 0.03,
+    "volume_change_pct": 0.05,
+    "energy_change_meV_per_atom": -0.1,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter2/cds__Fe-N355__short-NH2/relax",
+    "parent": "cds__Fe-N355__short-NH2",
+    "family": "cds__Fe-N355",
+    "class": "relaxation unfinished",
+    "steps": 235,
+    "distinct": 21,
+    "far": 33,
+    "fmax_first": 1.263,
+    "fmax_last": 0.233,
+    "volume_change_pct": -0.09,
+    "energy_change_meV_per_atom": -19.4,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter2/cds__Fe-N355__short-Nring1/relax",
+    "parent": "cds__Fe-N355__short-Nring1",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 28,
+    "distinct": 2,
+    "far": 0,
+    "fmax_first": 0.156,
+    "fmax_last": 0.046,
+    "volume_change_pct": 0.18,
+    "energy_change_meV_per_atom": -0.73,
+    "moment_spread_per_metal": 0.001
+   },
+   {
+    "run": "iter2/pcu__Zn-N16__long-Nring1/relax",
+    "parent": "pcu__Zn-N16__long-Nring1",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.049,
+    "fmax_last": 0.049,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "iter2/pcu__Zn-N16__short-Nring1/relax",
+    "parent": "pcu__Zn-N16__short-Nring1",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.049,
+    "fmax_last": 0.049,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__long-F8/relax",
+    "parent": "cds__Co-N317__long-F8",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 31,
+    "distinct": 3,
+    "far": 10,
+    "fmax_first": 4.246,
+    "fmax_last": 0.048,
+    "volume_change_pct": -0.45,
+    "energy_change_meV_per_atom": -38.15,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__long-H/relax",
+    "parent": "cds__Co-N317__long-H",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 27,
+    "distinct": 5,
+    "far": 9,
+    "fmax_first": 2.845,
+    "fmax_last": 0.05,
+    "volume_change_pct": -2.56,
+    "energy_change_meV_per_atom": -8.9,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__long-Nring1/relax",
+    "parent": "cds__Co-N317__long-Nring1",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 128,
+    "distinct": 12,
+    "far": 9,
+    "fmax_first": 2.106,
+    "fmax_last": 0.038,
+    "volume_change_pct": -0.22,
+    "energy_change_meV_per_atom": -17.55,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__long-Nring2/relax",
+    "parent": "cds__Co-N317__long-Nring2",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.044,
+    "fmax_last": 0.044,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__short-H/relax",
+    "parent": "cds__Co-N317__short-H",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 25,
+    "distinct": 6,
+    "far": 8,
+    "fmax_first": 2.945,
+    "fmax_last": 0.043,
+    "volume_change_pct": -4.98,
+    "energy_change_meV_per_atom": -28.24,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__short-NH2/relax",
+    "parent": "cds__Co-N317__short-NH2",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 175,
+    "distinct": 23,
+    "far": 54,
+    "fmax_first": 2.554,
+    "fmax_last": 0.077,
+    "volume_change_pct": -2.55,
+    "energy_change_meV_per_atom": -19.12,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Co-N317__short-Nring1/relax",
+    "parent": "cds__Co-N317__short-Nring1",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 86,
+    "distinct": 9,
+    "far": 15,
+    "fmax_first": 3.146,
+    "fmax_last": 0.061,
+    "volume_change_pct": -1.1,
+    "energy_change_meV_per_atom": -42.36,
+    "moment_spread_per_metal": 1.5
+   },
+   {
+    "run": "pool_completion/cds__Cu-N409__long-H/relax",
+    "parent": "cds__Cu-N409__long-H",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 4,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.126,
+    "fmax_last": 0.038,
+    "volume_change_pct": 0.04,
+    "energy_change_meV_per_atom": -0.03,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Cu-N409__long-Nring2/relax",
+    "parent": "cds__Cu-N409__long-Nring2",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.038,
+    "fmax_last": 0.038,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Cu-N409__short-H/relax",
+    "parent": "cds__Cu-N409__short-H",
+    "family": "cds__Cu-N409",
+    "class": "accepted",
+    "steps": 10,
+    "distinct": 1,
+    "far": 1,
+    "fmax_first": 0.362,
+    "fmax_last": 0.045,
+    "volume_change_pct": -0.08,
+    "energy_change_meV_per_atom": -0.19,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Fe-N355__long-F8/relax",
+    "parent": "cds__Fe-N355__long-F8",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 3,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.051,
+    "fmax_last": 0.041,
+    "volume_change_pct": 0.02,
+    "energy_change_meV_per_atom": -0.01,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Fe-N355__long-H/relax",
+    "parent": "cds__Fe-N355__long-H",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 16,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.148,
+    "fmax_last": 0.047,
+    "volume_change_pct": -0.15,
+    "energy_change_meV_per_atom": -0.2,
+    "moment_spread_per_metal": 0.001
+   },
+   {
+    "run": "pool_completion/cds__Fe-N355__long-Nring1/relax",
+    "parent": "cds__Fe-N355__long-Nring1",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.046,
+    "fmax_last": 0.046,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Fe-N355__long-Nring2/relax",
+    "parent": "cds__Fe-N355__long-Nring2",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.041,
+    "fmax_last": 0.041,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/cds__Fe-N355__short-H/relax",
+    "parent": "cds__Fe-N355__short-H",
+    "family": "cds__Fe-N355",
+    "class": "accepted",
+    "steps": 57,
+    "distinct": 5,
+    "far": 8,
+    "fmax_first": 1.684,
+    "fmax_last": 0.049,
+    "volume_change_pct": -2.91,
+    "energy_change_meV_per_atom": -22.97,
+    "moment_spread_per_metal": 0.062
+   },
+   {
+    "run": "pool_completion/pcu__Zn-N16__long-F8/relax",
+    "parent": "pcu__Zn-N16__long-F8",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.048,
+    "fmax_last": 0.048,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/pcu__Zn-N16__long-H/relax",
+    "parent": "pcu__Zn-N16__long-H",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 4,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.056,
+    "fmax_last": 0.043,
+    "volume_change_pct": 0.05,
+    "energy_change_meV_per_atom": -0.02,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion/pcu__Zn-N16__short-F4/relax",
+    "parent": "pcu__Zn-N16__short-F4",
+    "family": "pcu__Zn-N16",
+    "class": "accepted",
+    "steps": 1,
+    "distinct": 1,
+    "far": 0,
+    "fmax_first": 0.044,
+    "fmax_last": 0.044,
+    "volume_change_pct": 0.0,
+    "energy_change_meV_per_atom": 0.0,
+    "moment_spread_per_metal": 0.0
+   },
+   {
+    "run": "pool_completion_earlier_rounds/cds__Co-N317__long-F8/relax",
+    "parent": "cds__Co-N317__long-F8",
+    "family": "cds__Co-N317",
+    "class": "accepted",
+    "steps": 125,
+    "distinct": 10,
+    "far": 43,
+    "fmax_first": 1.44,
+    "fmax_last": 0.11,
+    "volume_change_pct": 0.01,
+    "energy_change_meV_per_atom": -26.32,
+    "moment_spread_per_metal": 2.0
+   }
+  ],
+  "definitions": {
+   "distinct_geometries": "steps moved by more than 0.05 angstrom (atoms RMS or a cell component) from the last one kept in the same run",
+   "steps_away_from_the_end": "largest force above 0.5 eV/angstrom, or volume 5.0 % or energy 5.0 meV/atom from the last step of the run"
+  }
+ }
+}

@@ -462,4 +462,4 @@ def test_the_pages_keep_the_wording_rules():
     dft_page = " ".join(PAGE.read_text(encoding="utf-8").split())
     assert "It never writes, copies, stores or prints a `POTCAR`" in dft_page
     assert "It never submits a job and never contacts a cluster" in dft_page
-    assert "tested on synthetic fragments only" in dft_page
+    assert "The 45 of 45 is therefore the result after a correction made on these same data" in dft_page

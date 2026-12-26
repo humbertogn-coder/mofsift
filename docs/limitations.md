@@ -189,11 +189,9 @@ reads finished runs. What it does not tell you:
 - **Gaps near zero are fragile.** They depend on which occupations count as occupied (the rule acts
   on four-decimal occupations) and on the smearing; mofsift reports the gap under three rules and
   flags the difference, it does not decide which is right.
-- **What was validated**: reading `OSZICAR`, `EIGENVAL` and `CONTCAR`, the rule set and the written
-  inputs, against the archived runs of 27 frameworks of one study, one code version and one
-  protocol. **Not validated**: reading `OUTCAR` and `vasprun.xml` (synthetic fragments only), the
-  categories `timeout` and `backend_failure`, and anything about the 18 frameworks whose outputs are
-  not in the reachable archive.
+- **What was validated**: reading the five output files, the rule set and the written inputs, against the
+  runs of 45 frameworks of one study, one code version (VASP 6.3.2) and one protocol. **Not validated**: the
+  categories `timeout` and `backend_failure`, and any other version or protocol.
 - **Nothing was run.** mofsift ran no DFT calculation; the job script template has not been run on
   a cluster; whether a calculation fits a time limit or a memory limit is for you to find out. In
   the study 9 of 27 frameworks ended without a label, and those runs cost as much as the others.

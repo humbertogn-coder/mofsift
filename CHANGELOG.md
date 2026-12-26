@@ -36,6 +36,19 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
 #### Fixed
 - CIF files in a work folder or a bundle that lies inside `cif_dir` were read as new candidates.
 
+### Raw VASP outputs of the reference study
+
+#### Added
+- `benchmarks/mof45/raw_outputs.py`: the readers and the acceptance rules on the 45 frameworks of the Zenodo record, with
+  nothing supplied from a table; `benchmarks/mof45/potential_errors.py`: forces, pressure and energies of CHGNet, with
+  and without D3(BJ), against DFT along the relaxations. Results in `docs/data`.
+- `relaxation_value.py prepare --raw`: the 18 DFT geometries that the repository does not hold.
+- Columns `dft_energy_source` and `dft_relax_steps_source`.
+
+#### Fixed
+- A run with a complete `vasprun.xml` and no `OSZICAR` was rejected as unreadable. Its steps and energies are now
+  read from `vasprun.xml`, and the row says so.
+
 ### Portability
 
 #### Fixed

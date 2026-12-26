@@ -25,10 +25,10 @@ against what. A task can be TESTED as software and unvalidated as science; the l
 | P4-COST cost records | P2 | TESTED | - | [progress/P4-SEL.md](progress/P4-SEL.md) |
 | P5-PREP VASP inputs | P2 | VALIDATED (inputs) | archived inputs of the study; never run with VASP | [progress/P5-DFT.md](progress/P5-DFT.md) |
 | P5-MAG magnetic configurations | P2 | TESTED | archived MAGMOM lines | [progress/P5-DFT.md](progress/P5-DFT.md) |
-| P5-PARSE DFT parsing | P2 | VALIDATED in part | 27 frameworks; OUTCAR and vasprun.xml on synthetic fragments only | [progress/P5-DFT.md](progress/P5-DFT.md) |
+| P5-PARSE DFT parsing | P2 | VALIDATED | 45 frameworks, from the raw outputs alone; one VASP version, one protocol | [progress/P5-DFT.md](progress/P5-DFT.md) |
 | P6-CAMP campaigns | P2 | TESTED | synthetic tables; one real round up to the VASP inputs | [../campaigns.md](../campaigns.md) |
 | P7-API Python interface, example structures, portability | P0 | TESTED | same files as the command line, byte for byte; Windows and macOS not run | [PYTHON_API_REPORT.md](PYTHON_API_REPORT.md) |
-| P7-VALUE value of the relaxation, count for fine-tuning | P1 | VALIDATED (computation) | 45 frameworks relaxed again, against 36 DFT volumes and 18 DFT structures; 5 collapses only; mace never run | [../relaxation-value.md](../relaxation-value.md) |
+| P7-VALUE value of the relaxation, count for fine-tuning | P1 | VALIDATED (computation) | 45 frameworks relaxed again, against 36 DFT structures; forces and pressure at 301 DFT geometries; 5 collapses only; mace never run | [../relaxation-value.md](../relaxation-value.md) |
 | P7-CAMP advanced campaign example | P2 | TESTED | synthetic data only | [../../examples/advanced_campaign](../../examples/advanced_campaign/README.md) |
 | F-AUDIT final audit | P0 | TESTED | 24 findings, all addressed | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 

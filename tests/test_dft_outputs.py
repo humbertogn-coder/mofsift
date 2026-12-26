@@ -1,6 +1,6 @@
 """Readers of VASP output files, on synthetic files with hand-checkable content (``dft_fixtures``).
 
-OUTCAR and ``vasprun.xml`` are tested on synthetic fragments only: the reference study keeps
+OUTCAR and ``vasprun.xml`` are tested here on synthetic fragments: the reference study keeps
 none of these files in its repository.
 """
 
@@ -276,7 +276,7 @@ def test_vasprun_fragment_through_pymatgen(tmp_path):
 def test_vasprun_cut_short_or_absent(tmp_path):
     path = tmp_path / "vasprun.xml"
     path.write_text(vasprun_text(cut=True), newline="\n")
-    with pytest.raises(OutputError, match=r"vasprun\.xml cannot be read"):
+    with pytest.raises(OutputError, match=r"vasprun\.xml holds no finished ionic step"):
         outputs.parse_vasprun(path)
     path.write_text("<modeling>\n", newline="\n")
     with pytest.raises(OutputError, match=r"vasprun\.xml"):

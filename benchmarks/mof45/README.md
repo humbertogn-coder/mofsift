@@ -31,6 +31,8 @@ gap of such a run, and the manifest names it.
 | `relaxation_value.py` | All 45 frameworks relaxed again with mofsift from the assembled structures; geometry, pores and xTB against the DFT geometry, the five collapses, by task; results in `docs/data/relaxation_value_mof45.json` and `..._chgnet_d3.json`, discussed in `docs/relaxation-value.md` |
 | `chgnet_d3.py` | CHGNet plus the D3(BJ) term as a calculator for `describe.relax` (needs `dftd3`) |
 | `finetuning_inventory.py` | What the archived runs hold for training a potential: a count; result in `docs/data/finetuning_inventory_mof45.json` |
+| `raw_outputs.py` | The readers and rules of `mofsift.dft` on the raw VASP outputs of the study (Zenodo 10.5281/zenodo.25618593), against its tables, and a count of the steps usable for a potential; result in `docs/data/raw_outputs_mof45.json` |
+| `potential_errors.py` | CHGNet, alone and with D3(BJ), against DFT forces, pressure and energies along the relaxations; result in `docs/data/potential_errors_mof45.json` |
 | `mof45_stats.py` | Exact binomial intervals, bootstrap intervals, ROC-AUC, enrichment |
 | `replay_selection.py` | The three batch selections of the study chosen again with `mofsift.select`, from what was known at each iteration; result in `docs/data/selection_replay_mof45.json` |
 | `selection_retrospective.py` | What other selection rules would have chosen from the completed pool of iteration 2, against random selection; result in `docs/data/selection_retrospective_mof45.json` |

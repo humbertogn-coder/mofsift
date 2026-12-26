@@ -20,11 +20,13 @@ Two sources, two commits of the reference repository:
 
 * the 45 frameworks, their labels and structures: the commit of the benchmark (tag v1.1);
 * the volume of the geometry behind each of the 36 labels: ``results/checks/
-  label_geometry_coordination.csv`` of a later commit. The repository holds a final DFT structure
-  for 18 of the labels only; for these the two sources are compared, and must agree.
+  label_geometry_coordination.csv`` of a later commit.
 
-What needs coordinates of the DFT geometry (bond lengths, displacements, pores) is therefore known
-for 18 labels, and is ``null`` for the other 18.
+The repository holds a final DFT structure for 18 of the labels. The other 18 are in the raw outputs of
+the Zenodo record 10.5281/zenodo.25618593 (CC BY 4.0): ``prepare --raw`` reads them from there. Every
+structure is compared with the volume of the table, and those in both places with each other, and must
+agree. Without ``--raw`` what needs coordinates of the DFT geometry (bond lengths, displacements, pores)
+is ``null`` for these 18.
 """
 
 from __future__ import annotations
@@ -48,6 +50,15 @@ SCHEMA_VERSION = "1.0"
 LABEL_GEOMETRY = "results/checks/label_geometry_coordination.csv"
 LABEL_GEOMETRY_COMMIT = "17fea4aeeb4bd99bb22f65ba12de76451fd9cbb5"
 STRUCTURAL = "structural"
+IN_REPOSITORY, IN_RECORD = "repository", "raw outputs"
+"""Where the final DFT structure of a label is: the reference repository, or the record on Zenodo."""
+LOWER_SOLUTIONS_EV = {
+    "cds__Cu-N409__short-F4": 0.8855,
+    "cds__Cu-N409__long-Nring2": 0.7880,
+    "cds__Co-N317__long-Nring1": 0.6957,
+}
+"""Gap of the lowest solution of the study's magnetic controls (``data/dft/magnetic_controls.csv`` at
+``LABEL_GEOMETRY_COMMIT``) where it lies below the label. Five frameworks were controlled, no others."""
 BOND_FACTOR = 1.2
 PERTURBATIONS = 1
 RATTLE_A, STRAIN = 0.10, 0.03
@@ -88,7 +99,18 @@ def _write(atoms, path: Path) -> None:
     write(str(path), atoms, format="cif")
 
 
-def prepare(source_dir: str | Path, out: Path) -> dict[str, Any]:
+def label_geometry(raw: Path, name: str):
+    """The geometry of a label in the raw outputs of the study: the input of its static run."""
+    from ase.io import read
+
+    for fold in ("iter0", "iter1", "iter2", "pool_completion"):
+        path = raw / fold / name / "static" / "POSCAR"
+        if path.is_file():
+            return read(str(path), format="vasp")
+    raise source.BenchmarkError(f"{name}: no static/POSCAR in {raw}")
+
+
+def prepare(source_dir: str | Path, out: Path, raw: Path | None = None) -> dict[str, Any]:
     tree = source.open_source(source_dir, source.DEFAULT_COMMIT)
     frameworks = source.build(tree).frameworks
     later = source.ArchiveTree(Path(source_dir), LABEL_GEOMETRY_COMMIT, (LABEL_GEOMETRY,))
@@ -125,19 +147,30 @@ def prepare(source_dir: str | Path, out: Path) -> dict[str, Any]:
             "dft_gap_eV": framework["label"]["gap_eV"] if name in accepted else None,
             "volume_as_assembled": float(assembled.cell.volume),
             "dft_volume_change_pct": float(volumes[name]["volume_change_pct"]) if name in accepted else None,
-            "dft_structure": False,
+            "dft_structure": None,
         }
         if geometry["dft_final"] is not None:
             final = in_order_of(assembled, source.read_structure(tree, geometry["dft_final"]["path"]))
             change, _ = source.cell_change(assembled, final)
             if name in accepted:
-                fact["dft_structure"] = True
+                fact["dft_structure"] = IN_REPOSITORY
                 if abs(change - fact["dft_volume_change_pct"]) > 0.01:
                     raise source.BenchmarkError(f"{name}: the two commits give another label geometry")
             fact["dft_last_volume_change_pct"] = change
             if name in accepted:
                 _write(final, out / "cifs" / "dft_final" / f"{name}.cif")
             ends[name] = final
+        if name in accepted and raw is not None:
+            read = in_order_of(assembled, label_geometry(raw, name))
+            change, _ = source.cell_change(assembled, read)
+            if abs(change - fact["dft_volume_change_pct"]) > 0.01:
+                raise source.BenchmarkError(f"{name}: the raw outputs give another label geometry")
+            if fact["dft_structure"] == IN_REPOSITORY:
+                if displacement(ends[name], read)[1] > 1e-3:
+                    raise source.BenchmarkError(f"{name}: the raw outputs hold another structure")
+            else:
+                fact["dft_structure"] = IN_RECORD
+                _write(read, out / "cifs" / "dft_final" / f"{name}.cif")
         if geometry["prerelaxed"] is not None:
             archived = source.read_structure(tree, geometry["prerelaxed"]["path"])
             fact["archived_chgnet_volume_change_pct"] = source.cell_change(assembled, archived)[0]
@@ -164,7 +197,9 @@ def controls(facts: Mapping[str, Mapping[str, Any]]) -> list[str]:
         fit = [
             (abs(f["n_atoms"] - facts[name]["n_atoms"]), other)
             for other, f in facts.items()
-            if f["dft_structure"] and f["topology"] == facts[name]["topology"] and other not in chosen
+            if f["dft_structure"] == IN_REPOSITORY
+            and f["topology"] == facts[name]["topology"]
+            and other not in chosen
         ]
         if fit:
             chosen.append(min(fit)[1])
@@ -501,6 +536,9 @@ def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dic
             },
             "labels_with_dft_volume": len(labels),
             "labels_with_dft_structure": len(known),
+            "labels_with_dft_structure_by_source": {
+                where: sum(r["dft_structure"] == where for r in known) for where in (IN_REPOSITORY, IN_RECORD)
+            },
             "labels_by_dft_start": {
                 s: sum(r["dft_started_from"] == s for r in labels) for s in ("prerelaxed", "as_assembled")
             },
@@ -554,11 +592,33 @@ def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dic
                 for spin, geometry, column in (
                     ("high_spin", "as_assembled", "xtb_gap_as_assembled"),
                     ("high_spin", "relaxed", "xtb_gap_relaxed"),
+                    ("high_spin", "dft_geometry", "xtb_gap_dft"),
                     ("low_spin", "as_assembled", "xtb_gap_low_spin_as_assembled"),
                     ("low_spin", "relaxed", "xtb_gap_low_spin_relaxed"),
                 )
             }
             for group, subset in (("closed_shell", closed), ("open_shell", opened))
+        },
+        "open_shell_if_the_lower_solutions_were_the_labels": {
+            "replaced_gaps_eV": LOWER_SOLUTIONS_EV,
+            "note": "looked at after the fact; only five frameworks were controlled, chosen for their labels",
+            **{
+                column: gap_agreement(
+                    [r | {"dft_gap_eV": LOWER_SOLUTIONS_EV.get(r["id"], r["dft_gap_eV"])} for r in opened],
+                    column,
+                )
+                for column in ("xtb_gap_relaxed", "xtb_gap_low_spin_relaxed", "xtb_gap_dft")
+            },
+            "gap_spread_by_node_eV": {
+                f"{topology}__{metal}-{node}": {
+                    "n": len(group),
+                    "sd_of_the_labels": stats.tidy(np.std([r["dft_gap_eV"] for r in group], ddof=1)),
+                    "sd_with_the_lower_solutions": stats.tidy(
+                        np.std([LOWER_SOLUTIONS_EV.get(r["id"], r["dft_gap_eV"]) for r in group], ddof=1)
+                    ),
+                }
+                for (topology, metal, node), group in _by_node(opened).items()
+            },
         },
         "structural_failures": {
             "flagged": {name: flagged(failed, test) for name, test in rules.items()},
@@ -581,7 +641,11 @@ def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dic
         "probes": probes(out, rows, engine),
         "not_measured": [
             "DFT savings: no framework was computed twice under the same conditions from both starts",
-            "geometry errors for the 18 labels whose final DFT structure is not in the repository",
+            *(
+                [f"geometry errors for the {missing} labels whose final DFT structure was not read"]
+                if (missing := len(labels) - len(known))
+                else []
+            ),
             "a rejection rate for unfinished DFT runs: whether those frameworks keep their shape is unknown",
         ],
     }
@@ -646,6 +710,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--source", help="prepare: local checkout of the reference repository")
     parser.add_argument("--out", required=True, type=Path, help="work folder of this analysis")
     parser.add_argument(
+        "--raw",
+        type=Path,
+        help="prepare: folder with the unpacked raw outputs (Zenodo 10.5281/zenodo.25618593); without it the "
+        "final DFT structure is known for 18 of the 36 labels",
+    )
+    parser.add_argument(
         "--engine",
         default="chgnet",
         metavar="NAME[=module:function]",
@@ -661,7 +731,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.step == "prepare":
             if not args.source:
                 parser.error("prepare needs --source")
-            prepare(args.source, args.out)
+            prepare(args.source, args.out, args.raw)
         elif args.step == "run":
             run(
                 args.out.resolve(),

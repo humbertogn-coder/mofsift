@@ -82,7 +82,12 @@ def test_a_number_that_only_tells_the_metals_apart_is_found_out():
 
 def test_the_controls_are_chosen_by_net_and_size_only():
     def fact(kind, topology, n, known=True):
-        return {"class": kind, "topology": topology, "n_atoms": n, "dft_structure": known}
+        return {
+            "class": kind,
+            "topology": topology,
+            "n_atoms": n,
+            "dft_structure": "repository" if known else None,
+        }
 
     facts = {
         "bad": fact("structural", "pcu", 50, False),

@@ -10,12 +10,12 @@ the pores and xTB were compared with those at the DFT geometry.
 
 | Task | Relax first? | Why, on these data |
 |---|---|---|
-| Repair the bonds of an assembled structure, start a DFT relaxation | **Yes** | Error of the carbon, oxygen and nitrogen bond lengths 0.054 to 0.006 angstrom, of the metal bonds 0.092 to 0.054; 18 of 18 structures closer to DFT |
+| Repair the bonds of an assembled structure, start a DFT relaxation | **Yes** | Error of the carbon, oxygen and nitrogen bond lengths 0.063 to 0.006 angstrom, of the metal bonds 0.081 to 0.055; 36 of 36 structures closer to DFT |
 | Cell volume, density | **Yes for Zn4O and the paddlewheels, no for the Co4 and Fe4 clusters** | Mean error 6.8 % to 3.5 % over 36 labels, with opposite signs by node: from 6.4 % to 1.8 % for 30 of them, from 9.1 % to 12.4 % for the 6 on the `bcu` net |
-| Pore diameters | **A little** | LCD error 0.45 to 0.29 angstrom; the change for PLD (0.54 to 0.47) is not distinguishable from zero |
+| Pore diameters | **Yes** | PLD error 0.48 to 0.32 angstrom, LCD 0.46 to 0.23; both changes are distinguishable from zero |
 | xTB gap, closed shell | **Yes** | MAE against the DFT gap 0.47 to 0.18 eV. Eight frameworks of one node |
-| xTB gap, unpaired electrons | **It does not help** | No order before or after; do not filter on it automatically |
-| Find the frameworks that collapse in DFT | **No** | 0 of 5 found. The [reason](#the-five-collapses) is in the search, and it can be measured |
+| xTB gap, unpaired electrons | **It does not help** | No order before or after, nor at the DFT geometry itself; do not filter on it automatically |
+| Find the frameworks that collapse in DFT | **No** | 0 of 5 found. CHGNet has a [minimum where DFT has none](#the-five-collapses) |
 | Decide that a framework is stable | **Never** | No relaxation answers this |
 
 CHGNet is a preparation of the geometry. It is not a filter for stability, and the pipeline does not use it as one.
@@ -26,9 +26,10 @@ Fixed before the results were looked at, except where a line says otherwise.
 
 - **Start**: for every framework the same file, the structure as assembled. FIRE, 0.05 eV/angstrom, at most 1500
   steps, atoms and cell. CHGNet 0.3.0 (chgnet 0.4.2). `relax_pass` with the default limits of mofsift.
-- **The DFT geometry is used for the evaluation only.** Its volume is known for the 36 labels. Its coordinates are
-  in the reference repository for 18 of them; bond lengths, displacements and pores are therefore compared for 18,
-  and are *not known* for the other 18, whose structures are in the raw-data record on Zenodo.
+- **The DFT geometry is used for the evaluation only.** Its volume and its coordinates are known for the
+  36 labels: 18 structures are in the reference repository and 18 in the raw outputs on Zenodo
+  (10.5281/zenodo.25618593, CC BY 4.0). All agree with the volumes of the study's table within 0.01 %. A first
+  version of this page had the 18 of the repository only; what changed is said where it matters.
 - **The unit is the framework.** The 25 further magnetic solutions belong to 23 of the 45 frameworks and are not
   counted as observations.
 - **A comparison that favours CHGNet**: 34 of the 36 accepted DFT relaxations started from an archived CHGNet
@@ -47,14 +48,15 @@ reference repository does not state ([benchmarks.md](benchmarks.md)).
 | Against the DFT geometry | Frameworks | As assembled | After CHGNet | Change (95 % interval) | Closer after |
 |---|---|---|---|---|---|
 | Volume error, % | 36 | 6.83 | 3.55 | -3.28 (-4.91 to -1.67) | 24 of 36 |
-| Displacement of the atoms (RMS), angstrom | 18 | 0.586 | 0.402 | -0.184 (-0.230 to -0.139) | 18 of 18 |
-| Metal bonds, angstrom | 18 | 0.092 | 0.054 | -0.038 (-0.063 to -0.018) | 16 of 18 |
-| Bonds of C, N and O, angstrom | 18 | 0.054 | 0.006 | -0.048 (-0.062 to -0.035) | 18 of 18 |
-| PLD, angstrom | 18 | 0.54 | 0.47 | -0.08 (-0.25 to 0.10) | 11 of 18 |
-| LCD, angstrom | 18 | 0.45 | 0.29 | -0.16 (-0.36 to -0.00) | 14 of 18 |
+| Displacement of the atoms (RMS), angstrom | 36 | 0.437 | 0.280 | -0.157 (-0.186 to -0.129) | 36 of 36 |
+| Metal bonds, angstrom | 36 | 0.081 | 0.055 | -0.026 (-0.040 to -0.015) | 31 of 36 |
+| Bonds of C, N and O, angstrom | 36 | 0.063 | 0.006 | -0.057 (-0.069 to -0.046) | 36 of 36 |
+| PLD, angstrom | 36 | 0.48 | 0.32 | -0.16 (-0.26 to -0.05) | 27 of 36 |
+| LCD, angstrom | 36 | 0.46 | 0.23 | -0.22 (-0.34 to -0.12) | 31 of 36 |
 
 Displacements are taken between matching atoms and the nearest periodic image, after removing the common shift of
-the whole cell, and measured in the DFT cell.
+the whole cell, and measured in the DFT cell. With 18 structures the change of the PLD could not be told from zero; with
+36 it can.
 
 **The mean hides two groups.** This split was made after seeing the results, so it is a description and not a test:
 
@@ -92,10 +94,15 @@ atom displaced (0.1 angstrom RMS) and the cell strained at random (up to 3 %).
 
 (volume change against the assembled structure)
 
-**The potential has the collapsed structures, and puts all five lower in energy than the open ones.** What fails is the
-search: a relaxation goes downhill to the nearest minimum, and in CHGNet the open framework is one. A small
+**The potential has the collapsed structures, and puts all five lower in energy than the open ones.** It does not get
+there: a relaxation goes downhill to the nearest minimum, and in CHGNet the open framework is one. A small
 disturbance does not leave it. So "CHGNet passed it" means "there is a minimum near the start", and nothing about a
 lower one elsewhere.
+
+**That minimum is an error of the potential, for two of the five at least.** The DFT relaxations of
+`cds__Mn-N288__short-F4` and `bcu__Fe-N350__short-H` started from a CHGNet structure and went downhill from there, with an
+optimiser that is as local as the one used here. For the first the whole way is in the raw outputs
+([below](#forces-and-pressure-against-dft)). An earlier version of this page blamed the search alone; that was wrong.
 
 What this does **not** show:
 
@@ -125,10 +132,10 @@ above were known.
 | Against the DFT geometry | Frameworks | As assembled | CHGNet | CHGNet + D3(BJ) |
 |---|---|---|---|---|
 | Volume error, % | 36 | 6.83 | 3.55 | 2.80 |
-| Displacement of the atoms (RMS), angstrom | 18 | 0.586 | 0.402 | 0.376 |
-| Metal bonds, angstrom | 18 | 0.092 | 0.054 | 0.050 |
-| PLD, angstrom | 18 | 0.54 | 0.47 | 0.44 |
-| LCD, angstrom | 18 | 0.45 | 0.29 | 0.27 |
+| Displacement of the atoms (RMS), angstrom | 36 | 0.437 | 0.280 | 0.269 |
+| Metal bonds, angstrom | 36 | 0.081 | 0.055 | 0.051 |
+| PLD, angstrom | 36 | 0.48 | 0.32 | 0.30 |
+| LCD, angstrom | 36 | 0.46 | 0.23 | 0.21 |
 
 **In part, for the volume; not for the collapses.** The volume error falls by a further 0.75 points (0.13 to 1.60) and is
 smaller for 23 of 36 frameworks. Of the cobalt clusters one now contracts as in DFT (-9.5 %, DFT -10.3 %) and the
@@ -150,6 +157,10 @@ It is an untrained baseline and a second engine for `describe.relax`, not a defa
 
 No label is missing: every structure gave a number in all four calculations.
 
+**The geometry is not what is missing.** At the DFT geometry itself the closed-shell gaps are off by 0.12 eV (Spearman
+0.93), so CHGNet recovers most of what a better geometry can give. The open-shell gaps are off by 0.67 eV with `high_spin`
+even there (Spearman -0.09). `low_spin` was not computed at the DFT geometry.
+
 **The occupation decides more than the geometry.** With `spin: low_spin` the 28 open-shell frameworks look ordered.
 They are ordered *by their metal*: copper above cobalt above iron. Among frameworks of the same node the rank
 correlation is 0.13 as assembled and -0.11 after the relaxation, and the mean DFT gap of the *other* frameworks with
@@ -168,40 +179,63 @@ of them then gave a label. That is what the study reports and is not a compariso
 well. "Relaxing first saves DFT steps" is a hypothesis with a plausible mechanism (bonds of 1.1 angstrom and forces up to
 31 eV/angstrom are gone). Testing it needs the same frameworks relaxed with VASP from both starts.
 
-## Fine-tuning a potential with these data: not now
+## Forces and pressure against DFT
 
-`benchmarks/mof45/finetuning_inventory.py` counts what exists (`docs/data/finetuning_inventory_mof45.json`).
+The raw outputs of the study hold every step of 42 relaxations with energy, forces and stress.
+`benchmarks/mof45/potential_errors.py` evaluates CHGNet, alone and with D3(BJ), at the 301 distinct geometries among
+them (`docs/data/potential_errors_mof45.json`). Averages are over relaxations, not over steps.
+
+<!-- table:potential -->
+| Over 42 relaxations | CHGNet | CHGNet + D3(BJ) |
+|---|---|---|
+| Error of a force component (MAE), eV/angstrom | 0.116 | 0.116 |
+| Error of the pressure, mean, kB | +2.48 | +1.23 |
+| Error of the pressure at the end of the DFT relaxation, kB | +2.55 | +1.28 |
+| Error of energy differences within a relaxation (20 runs), meV/atom | 4.0 | 3.7 |
+
+- **At the geometry where DFT stops, CHGNet wants to expand the cell**, in all 42 relaxations. The error of the volume goes
+  with it (Spearman 0.56 over 35 labels) and is not decided by it alone: the iron paddlewheels come out slightly too
+  small. D3 removes half of the pressure, and does nothing for the forces.
+- **Near a minimum its forces are noise.** Where the mean DFT force component is below 0.05 eV/angstrom, an answer of zero
+  everywhere would be wrong by 0.025 and CHGNet is wrong by 0.118. Where it is above 0.3, zero is wrong by 0.41 and
+  CHGNet by 0.15, with a correlation of 0.92. It repairs a bad structure and cannot refine a good one, which is what the
+  table by task says.
+- **A collapse, step by step.** DFT started `cds__Mn-N288__short-F4` from CHGNet's own minimum. After the first trial step of the
+  optimiser it lost energy at every geometry while the cell shrank by 22 %: 13.3 meV/atom in total. At the same geometries
+  the energy of CHGNet stays *above* the start, by up to 1.4 meV/atom, until the cell has shrunk by 2.6 %, and ends 0.5
+  below it (3.2 with D3). The minimum in which CHGNet stays is not one of the DFT surface. The 1.4 is an upper bound of
+  the barrier: another way may be lower.
+
+## Fine-tuning a potential with these data: a test, not a product
 
 | | |
 |---|---|
-| Frames with geometry, energy, forces and stress in the repository | **0** (no OUTCAR, vasprun.xml or XDATCAR) |
-| Relaxations with an OSZICAR | 31, of 25 frameworks in 11 families (net, metal, node) |
-| Ionic steps; with a converged electronic step | 1,599; 1,569 |
-| Steps that differ by more than 1 meV/atom from the last one kept | 124, 22 % of them from one run |
-| Relaxations along which the total moment changed by more than 0.5 Bohr magneton per metal | 6 of 31 |
+| Steps with geometry, energy, forces and stress in the raw outputs | 2,130; with a converged electronic step 2,084 |
+| Relaxations; parent structures; families (net, metal, node) | 42; 41; 10 |
+| Distinct geometries (atoms or cell moved by more than 0.05 angstrom) | 274 |
+| Steps away from the end of their run (force, volume or energy) | 536, of which 389 in two families of `bcu` and one of `cds` |
+| Runs along which the moment changed by more than 0.5 Bohr magneton per metal | 2, with 211 steps |
 | Method | one for all: PBE-D3(BJ), 520 eV, spin-polarised, no U |
 
-The steps of the relaxations of the 18 pool frameworks are not in the repository. The raw outputs of all runs are in the
-Zenodo record 10.5281/zenodo.25618593 (9.8 GB), which was not read for this page.
+The counts are in `docs/data/raw_outputs_mof45.json`. What the repository alone holds (energies only) is in
+`finetuning_inventory_mof45.json`. Earlier rounds of a relaxation were overwritten in most runs, so the way from the
+assembled structure is missing for many frameworks, and with it four of the five collapses.
 
-**Recommendation: do not train yet.**
+**Recommendation: do not put a fine-tuned potential into mofsift. A small test is now possible and has a question.**
 
-- *Where it could help, there are few parents.* Zn4O and the paddlewheels are already within 1 to 3 % in volume. The gain
-  would have to come from the cobalt and iron clusters (6 labels, 2 nodes) and from frameworks that collapse (5).
-- *A relaxation is one path.* 1,599 steps are a few dozen different geometries of 25 frameworks, close to minima.
-  Neighbouring steps are nearly copies, so a random split would report an error that no new framework will show.
-- *The collapses are a problem of the search* (above). Better forces near the open minimum do not give a way over the
-  barrier.
-- *What it has to beat*: CHGNet 0.3.0 as it is, CHGNet with D3 (no training), and a newer pretrained potential with
-  dispersion, on families it was not trained on. If fine-tuned models do not beat the second, there is nothing to ship.
+- *For a test*: the errors above are systematic (one sign of the pressure in every run) and not covered by D3. That is
+  the kind of error a fit can remove.
+- *Against a product*: 274 geometries of 41 frameworks are ten families, and one collapse. Whatever is found holds for
+  these nodes. Neighbouring steps are copies, so a random split would report an error that no new framework will show.
+- *The rule, before any training*: leave one family out at a time, with all steps and magnetic solutions of a framework on
+  one side; remove the D3 energy, forces and stress from the targets and add D3 back afterwards; leave out the two runs
+  whose moment changed. The baseline is CHGNet with D3 and no training. Stop if it is not beaten in the volume error on
+  the families left out, `bcu` included.
+- *What would help more than training*: single points at compressed, sheared and stretched cells, which are new DFT
+  calculations and exist for no framework.
 
-What would change the answer, in this order: read the raw outputs and count frames with forces and stress at a converged
-electronic step; remove near copies and separate the runs whose moment changed; take the D3 part out or keep it on both
-sides, since CHGNet has none; split **by family, or at least by parent structure, before any step is chosen**, with
-the magnetic solutions of a framework on one side; add single points away from the minima (compressed, sheared and
-stretched cells), which are new DFT calculations. Training itself waits for the owner's decision.
-
-Nothing in mofsift needs a trained or fine-tuned potential: the introductory path works without any.
+Training itself waits for the owner's decision. Nothing in mofsift needs a trained or fine-tuned potential: the
+introductory path works without any.
 
 ## MACE
 
@@ -218,7 +252,11 @@ python benchmarks/mof45/relaxation_value.py analyse --out DIR --engine mace --wr
 ```bash
 git clone https://github.com/humbertogn-coder/MOF_3D_Generator
 pip install -e ".[relax,zeo,xtb]"
-python benchmarks/mof45/relaxation_value.py prepare --source MOF_3D_Generator --out DIR
+python benchmarks/mof45/relaxation_value.py prepare --source MOF_3D_Generator --raw RAW --out DIR
 python benchmarks/mof45/relaxation_value.py run --out DIR            # about three hours on two cores
 python benchmarks/mof45/relaxation_value.py analyse --out DIR --write docs/data
+python benchmarks/mof45/potential_errors.py --raw RAW --write docs/data   # needs chgnet and dftd3
 ```
+
+`RAW` holds the unpacked archives `iter0`, `iter1`, `iter2`, `pool_completion` and `pool_completion_earlier_rounds` of the
+Zenodo record: 600 MB to download, 10.1 GB unpacked. Without `--raw`, `prepare` uses the 18 structures of the repository.
