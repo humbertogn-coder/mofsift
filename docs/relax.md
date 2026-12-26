@@ -462,7 +462,8 @@ installed or configured is computed again (`describe.reuse.model_changed`,
   documentation, says how a MACE model or a calculator of yours behaves on frameworks. Numbers
   from different backends, or from different models, do not belong in one comparison;
   `relax_backend` and `relax_model` are there to keep them apart.
-- **It finds the nearest minimum.** There is no search over conformations, no temperature and no
+- **It finds the nearest minimum**, which was the open framework for all five that collapsed in DFT although
+  CHGNet has a lower, collapsed one ([relaxation-value.md](relaxation-value.md#the-five-collapses)). There is no search over conformations, no temperature and no
   solvent or guest.
 - **The relaxed structure has no symmetry imposed.** A cubic cell can come out slightly
   non-cubic.

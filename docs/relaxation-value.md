@@ -121,7 +121,23 @@ D3(BJ) term to CHGNet needs no training: `benchmarks/mof45/chgnet_d3.py` sums th
 `relax="chgnet_d3:make"`. Same start, same protocol, all 45 frameworks. This run was added after the results
 above were known.
 
-@@D3@@
+<!-- table:d3 -->
+| Against the DFT geometry | Frameworks | As assembled | CHGNet | CHGNet + D3(BJ) |
+|---|---|---|---|---|
+| Volume error, % | 36 | 6.83 | 3.55 | 2.80 |
+| Displacement of the atoms (RMS), angstrom | 18 | 0.586 | 0.402 | 0.376 |
+| Metal bonds, angstrom | 18 | 0.092 | 0.054 | 0.050 |
+| PLD, angstrom | 18 | 0.54 | 0.47 | 0.44 |
+| LCD, angstrom | 18 | 0.45 | 0.29 | 0.27 |
+
+**In part, for the volume; not for the collapses.** The volume error falls by a further 0.75 points (0.13 to 1.60) and is
+smaller for 23 of 36 frameworks. Of the cobalt clusters one now contracts as in DFT (-9.5 %, DFT -10.3 %) and the
+others remain too large; the mean error of the four goes from 15.1 to 9.8 %. All 45 relaxations converged, all have
+`relax_pass` true, and **none of the five collapses was found**: the collapsed structures are again lower in energy
+(5 to 63 meV/atom) and again not reached. xTB gaps are no better on this geometry (closed shell 0.19 eV). The dispersion
+term costs nothing; the runs took 40 % more time because they took more steps.
+
+It is an untrained baseline and a second engine for `describe.relax`, not a default of mofsift.
 
 ## xTB before and after
 

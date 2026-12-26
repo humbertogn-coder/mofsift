@@ -179,6 +179,32 @@ def test_the_page_shows_the_numbers_of_the_result_file():
         assert [float(c) for c in cells[2:]] == pytest.approx(wanted, abs=0.0051)
 
 
+def test_the_second_engine_started_from_the_same_place():
+    one, two = (
+        json.loads((DATA_DOCS / f"relaxation_value_mof45{suffix}.json").read_text("utf-8"))
+        for suffix in ("", "_chgnet_d3")
+    )
+    assert two["engine"] == "chgnet_d3" and one["protocol"] == two["protocol"]
+    for result in (one, two):
+        assert result["population"]["relaxed"] == 45
+        assert result["structural_failures"]["flagged"]["relax_pass_false"]["k"] == 0
+
+    def found(result, name):
+        if name == "volume":
+            return result["volume_error_pct"]["all_labels"]
+        return {
+            **result["geometry_against_dft"],
+            **result["descriptors_against_the_same_at_the_dft_geometry"],
+        }[name]
+
+    for cells, name in zip(_rows("d3"), ("volume", "rmsd", "metal_bond_error", "pld", "lcd"), strict=True):
+        a, b = found(one, name), found(two, name)
+        assert a["mae_before"] == b["mae_before"] and int(cells[1]) == a["n_pairs"]
+        digits = len(cells[2].split(".")[1])
+        wanted = [a["mae_before"], a["mae_after"], b["mae_after"]]
+        assert [float(c) for c in cells[2:]] == pytest.approx(wanted, abs=0.51 * 10**-digits), name
+
+
 @pytest.mark.reference
 def test_the_inventory_is_that_of_the_reference_repository():
     import import_mof45 as source

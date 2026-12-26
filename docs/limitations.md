@@ -23,7 +23,9 @@ Read this before using any number produced with mofsift.
   `descriptor_structure` says which geometry a row was described on.
 - `relax_pass` comes, by default, from a machine-learned potential (CHGNet) trained mostly on inorganic
   crystals, without a dispersion correction. It is a screen for frameworks that lose their
-  shape, not evidence of stability, and it can be wrong in both directions.
+  shape, not evidence of stability, and it can be wrong in both directions. A relaxation stops in the nearest
+  minimum: for the five frameworks of the reference study that collapsed in DFT, CHGNet itself puts the collapsed
+  structure lower in energy, and does not reach it ([relaxation-value.md](relaxation-value.md)).
 - Bonds are detected from covalent radii. Unusual coordination (bridging hydrides, agostic
   contacts, disordered sites in experimental CIFs) can fail the valence check without being wrong;
   the thresholds and the individual checks can be switched in the `qc` section.

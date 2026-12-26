@@ -27,6 +27,9 @@ against what. A task can be TESTED as software and unvalidated as science; the l
 | P5-MAG magnetic configurations | P2 | TESTED | archived MAGMOM lines | [progress/P5-DFT.md](progress/P5-DFT.md) |
 | P5-PARSE DFT parsing | P2 | VALIDATED in part | 27 frameworks; OUTCAR and vasprun.xml on synthetic fragments only | [progress/P5-DFT.md](progress/P5-DFT.md) |
 | P6-CAMP campaigns | P2 | TESTED | synthetic tables; one real round up to the VASP inputs | [../campaigns.md](../campaigns.md) |
+| P7-API Python interface, example structures, portability | P0 | TESTED | same files as the command line, byte for byte; Windows and macOS not run | [PYTHON_API_REPORT.md](PYTHON_API_REPORT.md) |
+| P7-VALUE value of the relaxation, count for fine-tuning | P1 | VALIDATED (computation) | 45 frameworks relaxed again, against 36 DFT volumes and 18 DFT structures; 5 collapses only; mace never run | [../relaxation-value.md](../relaxation-value.md) |
+| P7-CAMP advanced campaign example | P2 | TESTED | synthetic data only | [../../examples/advanced_campaign](../../examples/advanced_campaign/README.md) |
 | F-AUDIT final audit | P0 | TESTED | 24 findings, all addressed | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 
 ## Tests
@@ -58,3 +61,5 @@ external 16 passed, 2 failed.
 - 2026-12-25: electronic benchmark run (89 calculations); selection, prediction, DFT interface, relaxation
   backends and orbital character merged; building units, linker strain and campaigns added; final audit and
   corrections.
+- 2026-12-26: branch `feat/python-api`: causes of the Windows failures isolated, `mofsift.screen`, the relaxation study with
+  CHGNet and CHGNet + D3(BJ), the advanced campaign example, installation from the wheel measured.

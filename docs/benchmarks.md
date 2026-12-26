@@ -199,7 +199,9 @@ What this says, on these frameworks only:
 
 - **With unpaired electrons, no xTB column available for all rows is shown to order the
   frameworks by their DFT gap**, and the error is larger than that of a constant. A filter on
-  `xtb_gap` is not supported by these data for such frameworks.
+  `xtb_gap` is not supported by these data for such frameworks. With `spin: low_spin` a rank correlation of 0.70
+  appears, which comes from the metals and vanishes among frameworks of one node
+  ([relaxation-value.md](relaxation-value.md#xtb-before-and-after)).
 - For the eight closed-shell labels, all of one node (Zn4O) on one net, the relaxed geometry gives
   a smaller error and a positive rank correlation; on the assembled geometry the error is above
   that of a constant. Eight related frameworks do not establish an accuracy, and the

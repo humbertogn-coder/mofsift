@@ -1,5 +1,8 @@
 # Remaining work
 
+The newest list of what is pending is at the end of [PYTHON_API_REPORT.md](PYTHON_API_REPORT.md#pending); this page is older
+(2026-12-25) and still holds where the two do not differ.
+
 ## Before a release 0.1.0
 
 1. Decisions of the owner (list in [PROGRESS.md](PROGRESS.md)); above all, whether the items derived from folders
@@ -19,7 +22,7 @@ campaigns announced as experimental. The numbers 0.2 to 1.0 of the brief mark va
 
 ## Needs data that is not on the development machine
 
-- The Zenodo archive (10.5281/zenodo.25217915): the readers of OUTCAR and `vasprun.xml`; the 18 pool frameworks.
+- The Zenodo archive (10.5281/zenodo.25618593, version 1.1): the readers of OUTCAR and `vasprun.xml`; the 18 pool frameworks.
 - A working pair of mace-torch and PyTorch, and a MACE model.
 
 ## Needs new DFT calculations
