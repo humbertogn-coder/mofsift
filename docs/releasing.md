@@ -6,6 +6,9 @@ For maintainers. The version on `main` is a development version (`X.Y.Z.dev0`) b
 
 These have not been done yet and should be, because the tests cannot cover them:
 
+- [ ] The continuous integration green on all five core jobs, macOS included, for the commit that is released. A
+      green run on one machine says nothing about the others.
+- [ ] `examples/slurm/smoke_test.slurm` submitted once, by a person.
 - [ ] One real run on a cluster, with the job array of [describe.md](describe.md#on-a-cluster),
       and one under WSL.
 - [ ] The `zeopp` backend of the geometry stage run against the real Zeo++ binary. Until then

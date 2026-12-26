@@ -34,7 +34,8 @@ import yaml
 from mofsift import __version__, runner
 from mofsift.columns import COLUMN_INFO, ID_DESCRIPTION
 from mofsift.config import Config, ConfigError, parse_config
-from mofsift.describe import SUBSTAGES, Retry
+from mofsift.describe import STORED, SUBSTAGES, Retry
+from mofsift.describe.cache import cache_path, read_record
 from mofsift.describe.relax import GENERATED, RELAXED, relaxed_path
 from mofsift.generate import GenerateError
 from mofsift.io.structures import read_structure
@@ -551,6 +552,30 @@ class Screening:
         if self._last in (None, "filter", "select"):
             found += runner.chain_warnings(self._run, runner.read_stage_metas(self._run))
         return list(dict.fromkeys(found))
+
+    def record(self, record_id: str, stage: str) -> dict[str, Any]:
+        """The stored record of one calculation: ``stage`` is ``relax``, ``zeo`` or ``xtb``.
+
+        Settings, program and model with versions and checksums, device, times, and the values or
+        the failure with its category. This is what a value of the table rests on.
+        """
+        names = {k: v for k, v in {**DESCRIPTORS, "relax": "relax"}.items() if v != "composition"}
+        (substage,) = _choose(stage, names, "stage")
+        found = read_record(cache_path(self.workdir, substage, record_id))
+        if found is None:
+            raise RunnerError(f"{record_id}: no {substage} calculation is stored in {self.workdir}")
+        return found
+
+    @property
+    def timings(self) -> pd.DataFrame:
+        """Seconds of every stored calculation of the structures in the table."""
+        rows = []
+        for row in self.table.itertuples():
+            for substage in STORED:
+                found = read_record(cache_path(self.workdir, substage, row.id))
+                if found is not None:
+                    rows.append((row.id, row.name, substage, found["status"], found.get("seconds")))
+        return pd.DataFrame(rows, columns=[ID_COLUMN, "name", "stage", "status", "seconds"])
 
     def structure(self, record_id: str, which: str = "descriptor") -> Atoms:
         """One structure as an ``ase.Atoms`` object.

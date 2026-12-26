@@ -8,6 +8,34 @@ The extension towards a discovery platform, by topic, and
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### Python interface
+
+#### Added
+- `mofsift.screen` and `mofsift.load`: a folder of CIF files, one CIF file, a config file or a set of
+  PORMAKE blocks in, a `Screening` out, with `table`, `selected`, `excluded`, `problems`, `summary()`,
+  `columns`, `structure()` and `export()`, and one method per stage. The call writes its arguments as a config
+  (`work/screen.yaml`) and runs the stages of the command line; the tables are the same byte for byte.
+  `docs/python.md`.
+- Four example structures with their expected results inside the package (`mofsift.example_cifs`,
+  `mofsift.example_expected`), assembled for this purpose and free to redistribute, and `mofsift example`.
+- `generate.cif_dir` accepts one CIF file.
+- Relaxation: columns `relax_n_bonds_broken`, `relax_n_bonds_formed`, `relax_cell_mode`, `relax_warnings`; the
+  worker asks the calculator for forces, stress and elements before the first step and says which relaxation is
+  possible; the record names the optimiser, the precision and the capabilities.
+- `predict`: the model card records on which geometry (as built or relaxed) the training rows were described, and a
+  run with descriptors of another geometry says so.
+- `examples/advanced_campaign`: training, uncertainty, batch, VASP inputs, archived outcomes and a second round, on
+  synthetic data; and random, frozen and retrained choices at equal budget.
+- `benchmarks/mof45/relaxation_value.py` and `finetuning_inventory.py`; `docs/relaxation-value.md`.
+- `examples/slurm/smoke_test.slurm`, a table of what each extra installs, and steps for WSL (`docs/install.md`).
+
+#### Changed
+- `mofsift run` and `mofsift describe` import only the optional tools the config uses. PyTorch is not loaded for
+  a run without a relaxation.
+
+#### Fixed
+- CIF files in a work folder or a bundle that lies inside `cif_dir` were read as new candidates.
+
 ### Portability
 
 #### Fixed

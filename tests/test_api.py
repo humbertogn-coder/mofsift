@@ -16,6 +16,7 @@ from typer.testing import CliRunner
 
 import mofsift as ms
 from conftest import write_cif
+from docs_helpers import fenced_blocks
 from mofsift import api, cli, runner
 from mofsift.columns import COLUMN_INFO
 from mofsift.export import validate_bundle
@@ -278,6 +279,13 @@ def test_both_geometries_are_kept_and_named(folder):
     kept = folder / "results" / "structures" / f"{row['id']}.cif"
     assert bundle.n_structures == 1
     assert kept.read_bytes() == run.structure_path(row["id"], "relaxed").read_bytes()
+    record = run.record(row["id"], "relax")
+    assert record["settings"]["fmax"] == 0.05 and record["provenance"]["optimizer"]["name"] == "FIRE"
+    assert record["provenance"]["capabilities"] == {"energy": True, "forces": True, "stress": True}
+    timings = run.timings
+    assert timings["stage"].tolist() == ["relax"] and timings["seconds"][0] == record["seconds"]
+    with pytest.raises(ms.RunnerError, match="no xtb calculation is stored"):
+        run.record(row["id"], "xtb")
     with pytest.raises(KeyError):
         run.structure("msf-0")
     with pytest.raises(ValueError, match="which must be"):
@@ -394,3 +402,35 @@ def _compare(run, columns, tolerance):
         for column, reference in columns.items():
             wanted = pytest.approx(expected.loc[name, reference], abs=tolerance[column])
             assert table.loc[name, column] == wanted, (name, column)
+
+
+# ------------------------------------------------------------------- the page docs/python.md
+def _python_page() -> list[str]:
+    page = Path(__file__).resolve().parents[1] / "docs" / "python.md"
+    return [body for language, body in fenced_blocks(page.read_text("utf-8")) if language == "python"]
+
+
+def test_the_code_of_the_python_page_runs_with_the_core_install(folder, without_tools, capsys):
+    blocks = _python_page()
+    first = next(b for b in blocks if "ms.example_cifs" in b)
+    exec(compile(first, "docs/python.md", "exec"), {})
+    assert "left out: damaged_zn4o_bdc: 1 pair(s) closer than 0.7 A" in capsys.readouterr().out
+    assert validate_bundle("results").ok
+    stages = next(b for b in blocks if "ms.load(" in b)
+    names: dict = {}
+    exec(compile(stages, "docs/python.md", "exec"), names)
+    assert len(names["run"].selected) == 3
+
+
+def test_the_other_code_of_the_python_page_names_real_settings(folder, monkeypatch):
+    """What needs the optional tools is prepared, which validates every argument, and not run."""
+    ms.example_cifs("cifs")
+    monkeypatch.setattr(ms, "screen", ms.load, raising=False)
+    done = 0
+    for block in _python_page():
+        if "ms.example_cifs" in block or "ms.load(" in block:
+            continue
+        code = block.split("print(")[0]  # there is nothing to print before a run
+        exec(compile(code.replace("run.columns ", "# "), "docs/python.md", "exec"), {"ms": ms})
+        done += 1
+    assert done == 3

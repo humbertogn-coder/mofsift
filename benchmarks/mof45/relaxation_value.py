@@ -42,13 +42,14 @@ from typing import Any
 import import_mof45 as source
 import mof45_stats as stats
 import numpy as np
+import pandas as pd
 
 SCHEMA_VERSION = "1.0"
 LABEL_GEOMETRY = "results/checks/label_geometry_coordination.csv"
 LABEL_GEOMETRY_COMMIT = "17fea4aeeb4bd99bb22f65ba12de76451fd9cbb5"
 STRUCTURAL = "structural"
 BOND_FACTOR = 1.2
-PERTURBATIONS = 3
+PERTURBATIONS = 1
 RATTLE_A, STRAIN = 0.10, 0.03
 SEED = 20261226
 COMMON = {"describe": {"only_qc_passed": False, "xtb": {"max_atoms": 304}}}
@@ -99,6 +100,7 @@ def prepare(source_dir: str | Path, out: Path) -> dict[str, Any]:
         )
 
     facts: dict[str, Any] = {}
+    ends: dict[str, Any] = {}  # the last DFT geometry, where the repository has one
     for framework in frameworks:
         name, geometry = framework["id"], framework["geometry"]
         path = geometry["as_assembled"]["path"]
@@ -133,13 +135,16 @@ def prepare(source_dir: str | Path, out: Path) -> dict[str, Any]:
                 if abs(change - fact["dft_volume_change_pct"]) > 0.01:
                     raise source.BenchmarkError(f"{name}: the two commits give another label geometry")
             fact["dft_last_volume_change_pct"] = change
-            _write(final, out / "cifs" / ("dft_final" if name in accepted else "dft_last") / f"{name}.cif")
+            if name in accepted:
+                _write(final, out / "cifs" / "dft_final" / f"{name}.cif")
+            ends[name] = final
         if geometry["prerelaxed"] is not None:
             archived = source.read_structure(tree, geometry["prerelaxed"]["path"])
             fact["archived_chgnet_volume_change_pct"] = source.cell_change(assembled, archived)[0]
         facts[name] = fact
     for name in controls(facts):
         assembled = source.read_structure(tree, f"data/catalogue/cifs/{name}.cif")
+        _write(ends[name], out / "cifs" / "dft_end" / f"{name}.cif")
         for k in range(PERTURBATIONS):
             _write(perturbed(assembled, SEED + k), out / "cifs" / "perturbed" / f"{name}--{k}.cif")
     payload = {"benchmark_commit": tree.commit, "label_geometry_commit": later.commit, "frameworks": facts}
@@ -150,7 +155,8 @@ def prepare(source_dir: str | Path, out: Path) -> dict[str, Any]:
 def controls(facts: Mapping[str, Mapping[str, Any]]) -> list[str]:
     """The structural failures and, for each, the accepted framework closest to it in size on the same net.
 
-    Chosen by net and size only. A framework serves once; ties go to the name.
+    Chosen by net and size only, among those whose final DFT structure is in the repository. A
+    framework serves once; ties go to the name.
     """
     failed = sorted(n for n, f in facts.items() if f["class"] == STRUCTURAL)
     chosen = list(failed)
@@ -158,7 +164,7 @@ def controls(facts: Mapping[str, Mapping[str, Any]]) -> list[str]:
         fit = [
             (abs(f["n_atoms"] - facts[name]["n_atoms"]), other)
             for other, f in facts.items()
-            if f["class"] == "accepted" and f["topology"] == facts[name]["topology"] and other not in chosen
+            if f["dft_structure"] and f["topology"] == facts[name]["topology"] and other not in chosen
         ]
         if fit:
             chosen.append(min(fit)[1])
@@ -166,7 +172,11 @@ def controls(facts: Mapping[str, Mapping[str, Any]]) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------ run
-def run(out: Path, mace_model: str | None = None) -> None:
+def run(out: Path, engine: str = "chgnet", relax: Any = "chgnet") -> None:
+    """Everything one engine needs. ``relax`` is the argument of the same name of ``mofsift.screen``.
+
+    The structures as assembled and at the DFT geometry are described once and reused.
+    """
     import mofsift as ms
 
     def screen(cifs: str, work: str, descriptors: Sequence[str] = (), relax: Any = None, **xtb: Any) -> Any:
@@ -183,53 +193,48 @@ def run(out: Path, mace_model: str | None = None) -> None:
 
     both = ("zeo", "xtb")
     screen("as_assembled", "as_assembled", both)
-    relaxed = {"chgnet": screen("as_assembled", "chgnet", both, "chgnet")}
-    if mace_model:
-        mace = {"backend": "mace", "model_path": mace_model}
-        relaxed["mace"] = screen("as_assembled", "mace", both, mace)
     screen("dft_final", "dft_final", both)
     screen("as_assembled", "as_assembled_low_spin", ("xtb",), spin="low_spin")
-    for engine, result in relaxed.items():
-        folder = out / "cifs" / f"{engine}_relaxed"
-        folder.mkdir(parents=True, exist_ok=True)
-        for row in result.table.itertuples():
-            if row.describe_relax_status == "ok":
-                path = result.structure_path(row.id, "relaxed")
-                (folder / f"{row.name}.cif").write_bytes(path.read_bytes())
+    result = screen("as_assembled", engine, both, relax)
+    folder = out / "cifs" / f"{engine}_relaxed"
+    folder.mkdir(parents=True, exist_ok=True)
+    for row in result.table.itertuples():
+        if row.describe_relax_status == "ok":
+            path = result.structure_path(row.id, "relaxed")
+            (folder / f"{row.name}.cif").write_bytes(path.read_bytes())
+    if engine == "chgnet":  # the occupation test and the disturbed starts belong to the main comparison
         screen(f"{engine}_relaxed", f"{engine}_low_spin", ("xtb",), spin="low_spin")
-    # the probes: where does CHGNet go from the geometry DFT ended at, and from a disturbed start?
-    screen("dft_final", "chgnet_from_dft_final", (), "chgnet")
-    screen("dft_last", "chgnet_from_dft_last", (), "chgnet")
-    screen("perturbed", "chgnet_perturbed", (), "chgnet")
-    energies(out)
+        screen("perturbed", f"{engine}_perturbed", (), relax)
+    # where does the potential go from the geometry DFT ended at?
+    screen("dft_end", f"{engine}_from_dft_end", (), relax)
+    energies(out, engine, relax)
 
 
-def energies(out: Path) -> None:
-    """CHGNet energy per atom of each structure at each geometry: one single point each."""
-    from mofsift.describe.relax_backends import load_chgnet
+def energies(out: Path, engine: str, relax: Any) -> None:
+    """Energy per atom from the potential for each structure at each geometry: one single point each."""
+    import mofsift as ms
+    from mofsift.describe.relax_backends import load, spec_of
     from mofsift.io.structures import read_structure
 
-    calculator, found = load_chgnet().calculator, {}
-    places = {
-        "as_assembled": out / "cifs/as_assembled",
-        "chgnet": out / "cifs/chgnet_relaxed",
-        "dft_final": out / "cifs/dft_final",
-        "dft_last": out / "cifs/dft_last",
-    }
-    for place, folder in places.items():
-        for path in sorted(folder.glob("*.cif")):
-            atoms = read_structure(path)
-            atoms.calc = calculator
-            found.setdefault(path.stem, {})[place] = float(atoms.get_potential_energy()) / len(atoms)
-    for work in ("chgnet_from_dft_final", "chgnet_from_dft_last"):
-        result = load_result(out, work)
-        for name, row in result.items():
-            if row["describe_relax_status"] == "ok":
-                atoms = read_structure(row["_relaxed"])
-                atoms.calc = calculator
-                found.setdefault(name, {})[work] = float(atoms.get_potential_energy()) / len(atoms)
+    chosen = ms.load(
+        out / "cifs" / "dft_end", workdir=out / f"{engine}_from_dft_end", relax=relax, filters=[]
+    )
+    calculator = load(spec_of(chosen.config.describe.relax, chosen.workdir)).calculator
+    found: dict[str, dict[str, float]] = {}
+
+    def add(name: str, place: str, path: Path) -> None:
+        atoms = read_structure(path)
+        atoms.calc = calculator
+        found.setdefault(name, {})[place] = float(atoms.get_potential_energy()) / len(atoms)
+
+    for path in sorted((out / "cifs" / "dft_end").glob("*.cif")):
+        add(path.stem, "dft_end", path)
+        add(path.stem, "open", out / "cifs" / f"{engine}_relaxed" / path.name)
+    for name, row in load_result(out, f"{engine}_from_dft_end").items():
+        if row["describe_relax_status"] == "ok":
+            add(name, "from_dft_end", row["_relaxed"])
     text = json.dumps(found, indent=1, sort_keys=True) + "\n"
-    (out / "chgnet_energies.json").write_text(text, encoding="utf-8", newline="\n")
+    (out / f"{engine}_energies.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def load_result(out: Path, work: str) -> dict[str, dict[str, Any]]:
@@ -242,9 +247,7 @@ def load_result(out: Path, work: str) -> dict[str, dict[str, Any]]:
         return {}
     rows = {}
     for rid, row in read_table(folder / "05_filter.csv").iterrows():
-        values = {
-            k: (None if v is None or v != v else v) for k, v in row.astype(object).items() if v is not None
-        }
+        values = {k: None if pd.isna(v) else v for k, v in row.astype(object).items()}
         values["_given"], values["_relaxed"] = folder / str(row["cif_path"]), relaxed_path(folder, str(rid))
         record = folder / "describe" / "relax" / f"{rid}.json"
         values["_seconds"] = json.loads(record.read_text("utf-8"))["seconds"] if record.is_file() else None
@@ -337,6 +340,38 @@ def gap_agreement(rows: Sequence[Mapping[str, Any]], column: str) -> dict[str, A
         "mae_of_the_mean_of_the_others_eV": stats.tidy(np.abs(rest - y).mean()),
         "mean_signed_error_eV": stats.tidy((x - y).mean()),
         "spearman": stats.tidy(stats.spearman(x, y)),
+        **_within_nodes([r for r in rows if _both(r, "dft_gap_eV", column)], column),
+    }
+
+
+def _within_nodes(rows: Sequence[dict[str, Any]], column: str) -> dict[str, Any]:
+    """The same order asked among frameworks of one metal node, and what the node alone tells.
+
+    A number that only separates the metals correlates with the gap over all frameworks and is of no
+    use for choosing among frameworks of one node. Nodes with fewer than three rows are left out.
+    """
+    groups = [g for g in _by_node(rows).values() if len(g) >= 3]
+    x, y, mean_error, node_mean = [], [], [], []
+    for group in groups:
+        values = np.array([[r[column], r["dft_gap_eV"]] for r in group], dtype=float)
+        x += list(values[:, 0] - values[:, 0].mean())
+        y += list(values[:, 1] - values[:, 1].mean())
+        others = (values[:, 1].sum() - values[:, 1]) / (len(values) - 1)
+        mean_error += list(np.abs(others - values[:, 1]))
+        node_mean += list(others)
+    known = [r["dft_gap_eV"] for group in groups for r in group]
+    return {
+        "within_node": {
+            "n": len(x),
+            "nodes": len(groups),
+            "spearman_after_removing_the_node_means": stats.tidy(stats.spearman(x, y))
+            if len(groups)
+            else None,
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+            "mae_eV": stats.tidy(float(np.mean(mean_error))) if mean_error else None,
+            "spearman": stats.tidy(stats.spearman(node_mean, known)) if len(groups) > 1 else None,
+        },
     }
 
 
@@ -406,6 +441,13 @@ def _where(rows: Sequence[dict[str, Any]], test: Callable[[dict[str, Any]], bool
     return [row for row in rows if test(row)]
 
 
+def _by_node(rows: Sequence[dict[str, Any]]) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for row in rows:
+        groups.setdefault((row["topology"], row["metal"], row["node_block"]), []).append(row)
+    return dict(sorted(groups.items()))
+
+
 def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dict[str, Any]]]:
     rows = per_structure(out, engine)
     source_facts = json.loads((out / "facts.json").read_text("utf-8"))
@@ -468,6 +510,16 @@ def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dic
             "dft_started_from_chgnet": paired(
                 _where(labels, lambda r: r["dft_started_from"] == "prerelaxed"), *volume
             ),
+            "by_node_after_seeing_the_data": {
+                f"{topology}__{metal}-{node}": paired(group, *volume)
+                | {
+                    "mean_signed_error_after": stats.tidy(np.mean([r[volume[1]] for r in group])),
+                    "mean_abs_errors": [
+                        stats.tidy(np.mean([abs(r[column]) for r in group])) for column in volume
+                    ],
+                }
+                for (topology, metal, node), group in _by_node(labels).items()
+            },
             "dft_started_as_assembled": [
                 {
                     "id": r["id"],
@@ -526,7 +578,7 @@ def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dic
         }
         if archived
         else None,
-        "probes": probes(out, rows) if engine == "chgnet" else None,
+        "probes": probes(out, rows, engine),
         "not_measured": [
             "DFT savings: no framework was computed twice under the same conditions from both starts",
             "geometry errors for the 18 labels whose final DFT structure is not in the repository",
@@ -536,51 +588,54 @@ def analyse(out: Path, engine: str = "chgnet") -> tuple[dict[str, Any], list[dic
     return result, rows
 
 
-def probes(out: Path, rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def probes(out: Path, rows: Sequence[Mapping[str, Any]], engine: str) -> dict[str, Any]:
     """Why no collapse was seen: the same potential from the geometry DFT ended at, and disturbed."""
-    file = out / "chgnet_energies.json"
+    file = out / f"{engine}_energies.json"
     energy = json.loads(file.read_text("utf-8")) if file.is_file() else {}
     facts = {r["id"]: r for r in rows}
-    disturbed = load_result(out, "chgnet_perturbed")
+    disturbed = load_result(out, f"{engine}_perturbed")
 
-    def one(name: str, work: str, place: str) -> dict[str, Any]:
-        fact, row, e = facts[name], load_result(out, work).get(name, {}), energy.get(name, {})
+    ended = load_result(out, f"{engine}_from_dft_end")
+
+    def one(name: str) -> dict[str, Any]:
+        fact, row, e = facts[name], ended.get(name, {}), energy.get(name, {})
         last = fact["dft_last_volume_change_pct"]
         after = row.get("relax_volume")
         starts = [v for k, v in sorted(disturbed.items()) if k.startswith(f"{name}--")]
 
         def above(geometry: str) -> float | None:
-            if "chgnet" not in e or geometry not in e:
+            if "open" not in e or geometry not in e:
                 return None
-            return stats.tidy(1000 * (e[geometry] - e["chgnet"]), 1)
+            return stats.tidy(1000 * (e[geometry] - e["open"]), 1)
 
         return {
             "id": name,
             "volume_change_pct": {
-                "chgnet_from_as_assembled": stats.tidy(fact["volume_change_pct"], 2),
+                "potential_from_as_assembled": stats.tidy(fact["volume_change_pct"], 2),
                 "dft": stats.tidy(last, 1),
-                "chgnet_from_the_dft_geometry": stats.tidy(
+                "potential_from_the_dft_geometry": stats.tidy(
                     100 * (after / fact["volume_as_assembled"] - 1) if after else None, 1
                 ),
-                "chgnet_from_disturbed_starts": [
+                "potential_from_disturbed_starts": [
                     stats.tidy(100 * (v["relax_volume"] / fact["volume_as_assembled"] - 1), 1)
                     for v in starts
                     if v.get("relax_volume") is not None
                 ],
             },
-            "chgnet_energy_above_its_open_minimum_meV_per_atom": {
-                "at_the_dft_geometry": above(place),
-                "relaxed_from_the_dft_geometry": above(work),
+            "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+                "at_the_dft_geometry": above("dft_end"),
+                "relaxed_from_the_dft_geometry": above("from_dft_end"),
             },
             "relaxed_from_the_dft_geometry_converged": row.get("relax_converged"),
         }
 
-    failed = [r["id"] for r in rows if r["class"] == STRUCTURAL]
-    kept = [r["id"] for r in rows if r["class"] == "accepted" and r["dft_structure"]]
+    names = controls(facts)
+    failed = [n for n in names if facts[n]["class"] == STRUCTURAL]
+    kept = [n for n in names if n not in failed]
     return {
         "cell_could_deform": "yes: the cell was variable in every run (FrechetCellFilter)",
-        "structural_failures": [one(n, "chgnet_from_dft_last", "dft_last") for n in failed],
-        "accepted": [one(n, "chgnet_from_dft_final", "dft_final") for n in kept],
+        "structural_failures": [one(n) for n in failed],
+        "accepted_controls": [one(n) for n in kept],
         "disturbed_starts": {"per_framework": PERTURBATIONS, "rattle_A": RATTLE_A, "largest_strain": STRAIN},
     }
 
@@ -590,10 +645,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("step", choices=("prepare", "run", "analyse"))
     parser.add_argument("--source", help="prepare: local checkout of the reference repository")
     parser.add_argument("--out", required=True, type=Path, help="work folder of this analysis")
-    parser.add_argument("--mace-model", help="run: also relax with this MACE model file")
-    parser.add_argument("--engine", default="chgnet", choices=("chgnet", "mace"), help="analyse: which one")
+    parser.add_argument(
+        "--engine",
+        default="chgnet",
+        metavar="NAME[=module:function]",
+        help="chgnet (default); mace=PATH, the file of a MACE model; or a name of yours and the function "
+        "that returns the calculator, such as chgnet_d3=chgnet_d3:make (this folder on PYTHONPATH)",
+    )
     parser.add_argument("--write", type=Path, help="analyse: folder for relaxation_value_mof45.json")
     args = parser.parse_args(argv)
+    engine, _, how = args.engine.partition("=")
+    how = how or engine
     start = time.time()
     try:
         if args.step == "prepare":
@@ -601,10 +663,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 parser.error("prepare needs --source")
             prepare(args.source, args.out)
         elif args.step == "run":
-            run(args.out.resolve(), args.mace_model)
+            run(
+                args.out.resolve(),
+                engine,
+                {"backend": "mace", "model_path": how} if engine == "mace" else how,
+            )
         else:
-            result, rows = analyse(args.out, args.engine)
-            suffix = "" if args.engine == "chgnet" else f"_{args.engine}"
+            result, rows = analyse(args.out, engine)
+            suffix = "" if engine == "chgnet" else f"_{engine}"
             name = f"relaxation_value_mof45{suffix}"
             for folder in (args.out, *([args.write] if args.write else [])):
                 text = json.dumps(result, indent=2) + "\n"
