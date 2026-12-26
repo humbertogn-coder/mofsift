@@ -380,3 +380,22 @@ trained yourself or received from a source you trust.
   section. With both off, which is the default, the score table has the same columns as before; the hash
   of the `score` section changed, so `mofsift export` reports `04_score.csv` as made with another config
   until `mofsift score` is run again. Nothing slow is repeated.
+
+## The Python interface, and more columns of the relaxation
+
+- `import mofsift` used to load nothing but the version. It still loads nothing else; `mofsift.screen`,
+  `load`, `example_cifs` and the names in `mofsift.__all__` are loaded when they are first used
+  ([python.md](python.md)). The functions of `mofsift.runner` are as before.
+- `generate.cif_dir` also accepts one `.cif` file. CIF files inside the work folder or the export folder of the
+  run are no longer read as input when these lie within `cif_dir`.
+- Two new columns in the DFT tables: `dft_energy_source` and `dft_relax_steps_source`. A run without `OSZICAR` whose
+  `vasprun.xml` is complete is now read from that file; before, it was rejected.
+- Four new columns: `relax_n_bonds_broken`, `relax_n_bonds_formed`, `relax_cell_mode`, `relax_warnings`, all
+  empty without a relaxation. They are worked out from the stored structures: nothing is relaxed again.
+- `only_relax_passed` is `true` in a config file as before. `mofsift.screen` sets it to `false`, so a deformed
+  structure is described as given, with a warning; `exclude_deformed=True` gives the behaviour of the config.
+- The record of a new relaxation also names the optimiser with its version, the precision and what the calculator
+  can do. Records without them stay valid and are reused.
+- A tool the config does not use is no longer imported by `mofsift run` and `mofsift describe`; with chgnet
+  installed and no relaxation asked for, they start several seconds sooner.
+- A model card holds `training_data.input_structures`. A model trained before has none and works as before.

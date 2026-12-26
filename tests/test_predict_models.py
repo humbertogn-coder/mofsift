@@ -598,3 +598,28 @@ def test_the_preset_equals_the_surrogate_code_of_the_reference_on_the_same_train
     assert flags.out_of_domain == expected["is_ood"]
     assert [r or "" for r in flags.reason] == expected["ood_reasons"]
     assert git(checkout, "status", "--short", "--ignored") == ""
+
+
+# ------------------------------------------------------------ the geometry behind the descriptors
+def test_descriptors_of_another_kind_of_geometry_are_noted():
+    """A density of a relaxed structure is not the density of the structure as built."""
+    table = synthetic_table(80, unlabelled=0)
+    silent = train(build_dataset(table, TARGET, "eV"), ModelSpec(**SMALL_MODEL), seed=1)
+    assert silent.card["training_data"]["input_structures"] == {"not stated": 80}
+    table["descriptor_structure"] = "relaxed"
+    for column in ("density", "volume"):  # what the feature set reads for a relaxed row
+        table[f"relax_{column}"] = table[column]
+    result = train(build_dataset(table, TARGET, "eV"), ModelSpec(**SMALL_MODEL), seed=1)
+    assert result.card["training_data"]["input_structures"] == {"relaxed": 80}
+    assert inference.geometry_protocol_note(result.card, ["relaxed", "relaxed"]) is None
+    note = inference.geometry_protocol_note(result.card, ["relaxed", "generated", "generated"])
+    assert note.startswith("2 of 3 row(s) are described on the generated structure") and "relaxed one" in note
+    # a card of an earlier version, or a table that does not say: nothing can be compared
+    assert inference.geometry_protocol_note(silent.card, ["generated"]) is None
+    older = {
+        "training_data": {k: v for k, v in silent.card["training_data"].items() if k != "input_structures"}
+    }
+    assert inference.geometry_protocol_note(older, ["generated"]) is None
+    table.loc[table.index[:10], "descriptor_structure"] = "generated"
+    mixed = train(build_dataset(table, TARGET, "eV"), ModelSpec(**SMALL_MODEL), seed=1)
+    assert any("different geometries (10 generated, 70 relaxed)" in n for n in mixed.notes)

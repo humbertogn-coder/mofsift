@@ -25,13 +25,46 @@ deserves a DFT calculation, not for replacing one.
 > `generate`, `qc`, `describe` (composition, pore geometry, xTB, and an optional pre-relaxation),
 > `score` (synthetic-accessibility components), `filter` and `export`. The automated tests cover
 > Linux (Python 3.11 to 3.13; with PORMAKE, pyzeo and tblite on 3.12) and, for the parts that need
-> none of the optional tools, Windows. What has not been run anywhere yet (a cluster job array,
+> none of the optional tools, Windows and macOS. What has not been run anywhere yet (a cluster job array,
 > WSL, the Zeo++ binary, the CI job with CHGNet) is listed in [docs/releasing.md](docs/releasing.md).
-> The branch `dev/platform` extends the package towards a discovery platform; its state is in
-> [docs/development/PROGRESS.md](docs/development/PROGRESS.md).
+> Prediction, selection, the DFT interface and campaigns are **experimental**: what is validated, and
+> against what, is in [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md).
 
-**Start with the [tutorial](docs/tutorial.md)**: nine candidates from config to bundle in about
-two minutes of computing. All the documentation: [docs/](docs/README.md).
+## From a folder of CIF files to a decision
+
+```bash
+git clone https://github.com/humbertogn-coder/mofsift && pip install ./mofsift
+```
+
+```python
+import mofsift as ms
+
+ms.example_cifs("cifs")  # four small structures that ship with mofsift; or use your own folder
+run = ms.screen("cifs/", workdir="work", descriptors=["composition"])
+
+print(run.table[["id", "formula", "qc_pass"]])
+print(run.summary())  # what passed, what was left out, and why
+run.export("results/")  # table, structures and a manifest that explains itself
+```
+
+The core install is enough for that, on Linux, macOS and Windows, without a network. With the
+optional tools, the same call relaxes the structures first and adds pore geometry and electronic proxies:
+
+```python
+run = ms.screen("cifs/", workdir="work_relaxed", relax="chgnet", descriptors=["zeo", "xtb"])
+```
+
+No code to connect PORMAKE, ASE, Zeo++, tblite or CHGNet is needed. The call and the command line are one
+pipeline: `mofsift run work/screen.yaml` repeats it. All arguments: **[docs/python.md](docs/python.md)**.
+
+| You want to | Go to |
+|---|---|
+| Check a first set of structures | the example above, then [docs/python.md](docs/python.md) |
+| Assemble MOFs and learn what each number means | the [tutorial](docs/tutorial.md): nine candidates in about two minutes of computing |
+| Know whether relaxing first is worth it | [docs/relaxation-value.md](docs/relaxation-value.md) |
+| Run a campaign: model, batch, VASP inputs, next round | [examples/advanced_campaign](examples/advanced_campaign/README.md) (experimental) |
+
+All the documentation: [docs/](docs/README.md).
 
 ## Read this first
 
@@ -56,7 +89,8 @@ More in [docs/limitations.md](docs/limitations.md).
 
 ## Install
 
-Python 3.11–3.13. On Linux, macOS or WSL, install everything:
+Python 3.11–3.13. What each extra adds, its size, and what still needs a binary or model weights:
+[docs/install.md](docs/install.md#what-each-extra-installs). On Linux, macOS or WSL, everything but PyTorch:
 
 ```bash
 pip install -e ".[all]"          # PORMAKE, pyzeo (Zeo++), tblite (xTB), pyarrow, and the ml extra
@@ -78,7 +112,7 @@ pip install -e ".[all,dev]"      # everything except chgnet, plus pytest and ruf
 run the geometry and xTB stages under WSL or on a cluster. Conda users: `environment.yml`
 (everything, Linux) and `environment-min.yml` (core only, any OS).
 
-## Quickstart
+## Quickstart on the command line
 
 ```bash
 mofsift init                  # writes a commented example config: mofsift.yaml
@@ -149,7 +183,7 @@ without touching what succeeded: [docs/reproducibility.md](docs/reproducibility.
 Optionally, the structures are **relaxed first** with a machine-learned potential (CHGNet). The
 relaxation marks the frameworks that do not keep their shape (`relax_pass`), and pore geometry
 and xTB are then computed on the relaxed structure; `descriptor_structure` says for every row
-which geometry was used. It is off unless the config sets `describe.relax.enabled: true`, and it
+which geometry was used, and `relax_warnings` what to look at. It is off unless the config sets `describe.relax.enabled: true`, and it
 needs `pip install -e ".[relax]"`. See [docs/relax.md](docs/relax.md).
 Installing the tools (Linux, Windows with WSL, clusters): [docs/install.md](docs/install.md).
 
@@ -272,10 +306,11 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 | 6 | Viewer for bundles: the Bundles section of [MOF Discovery Studio](https://github.com/humbertogn-coder/MOF_Discovery_Studio) | done |
 | 7 | Tutorial, reference pages, contribution guide, release checklist | done |
 | 8 | Optional pre-relaxation with a machine-learned potential (CHGNet) | done |
-| 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | on `dev/platform` |
+| 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | done |
 | 10 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
-| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | import, CHGNet analysis and xTB benchmark on `dev/platform` |
-| 12 | Relaxation backends, orbital character, prediction, candidate selection, DFT preparation and parsing, campaigns | on `dev/platform`; what is validated and what is not: [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md) |
+| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | done: import, CHGNet analysis, xTB benchmark |
+| 12 | Relaxation backends, orbital character, prediction, candidate selection, DFT preparation and parsing, campaigns | written, experimental; what is validated and what is not: [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md) |
+| 13 | Python interface (`mofsift.screen`), example structures in the package, value of the relaxation by task, advanced campaign example | done; see [docs/development](docs/development/PYTHON_API_REPORT.md) |
 
 ## Development
 

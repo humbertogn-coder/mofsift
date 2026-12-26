@@ -881,7 +881,7 @@
             }
           ],
           "default": null,
-          "description": "Folder with CIF files (source: cifs).",
+          "description": "Folder with CIF files, or one CIF file (source: cifs).",
           "title": "Cif Dir"
         },
         "edges": {

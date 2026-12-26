@@ -56,6 +56,10 @@ SECURITY_NOTE = (
 )
 
 
+NOT_STATED = "not stated"
+"""Structure of a training row whose table has no descriptor_structure."""
+
+
 class TrainError(ValueError):
     """A model cannot be trained on this data set as asked."""
 
@@ -199,6 +203,14 @@ def train(
         model.predict(x_all[train_rows]).mean, y_train, min_rows=min_rows, seed=seed
     )
     fset = dataset.feature_set
+    described = dataset.feature_table.input_structure.astype(object).iloc[train_rows]
+    structures = {str(k): int(v) for k, v in described.fillna(NOT_STATED).value_counts().sort_index().items()}
+    if len(set(structures) - {NOT_STATED}) > 1:
+        counted = ", ".join(f"{n} {name}" for name, n in structures.items())
+        notes.append(
+            f"the training rows are described on different geometries ({counted}); their pore and density "
+            "descriptors are not computed by one protocol"
+        )
     card: dict[str, Any] = {
         "schema_version": CARD_SCHEMA_VERSION,
         "kind": CARD_KIND,
@@ -232,6 +244,7 @@ def train(
             "group_columns": list(dataset.groups.columns),
             "structure_columns": list(dataset.structure_columns),
             "target_summary": summary(y_train),
+            "input_structures": structures,
         },
         "calibration": calibration_card,
         "applicability": fitted_rules,

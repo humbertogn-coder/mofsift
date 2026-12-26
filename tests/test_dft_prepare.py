@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -39,7 +40,9 @@ def project(tmp_path):
     write_cif(tmp_path / "cifs" / "zn.cif", toy_framework("Zn"))
     write_cif(tmp_path / "cifs" / "v.cif", toy_framework("V"))
     config = tmp_path / "run.yaml"
-    config.write_text(yaml.safe_dump({"project": "dft", "generate": {"source": "cifs", "cif_dir": "cifs"}}))
+    config.write_text(
+        yaml.safe_dump({"project": "dft", "generate": {"source": "cifs", "cif_dir": "cifs"}}), newline="\n"
+    )
     done = runner.invoke(cli.app, ["generate", str(config), "-q"])
     assert done.exit_code == 0, done.output
     table = read_table(tmp_path / "work" / "01_generate.csv")
@@ -50,7 +53,7 @@ def project(tmp_path):
 def _set(config: Path, **dft) -> None:
     data = yaml.safe_load(config.read_text())
     data["dft"] = dft
-    config.write_text(yaml.safe_dump(data))
+    config.write_text(yaml.safe_dump(data), newline="\n")
 
 
 def _select(work: Path, chosen: list[str]) -> None:
@@ -261,7 +264,7 @@ def test_existing_folders_are_kept_reported_and_replaced_only_with_force(project
     cu, zn = ids["cu2"], ids["zn"]
     prepare(load_config(config), work, ids=[cu])
     folder = work / "dft" / "runs" / cu / "fm"
-    (folder / "relax" / "OSZICAR").write_text("an output of the user\n")
+    (folder / "relax" / "OSZICAR").write_text("an output of the user\n", newline="\n")
     _set(config, incar={"all": {"ENCUT": 600}})
     report = prepare(load_config(config), work, ids=[cu, zn])  # resumed with a changed config
     assert [(r.record_id, r.action) for r in report.runs] == [(cu, "exists"), (zn, "written")]
@@ -469,7 +472,7 @@ def test_the_script_never_submits_and_guards_its_placeholders():
 def test_a_template_of_the_user(project, tmp_path):
     config, work, ids = project
     mine = tmp_path / "my.slurm"
-    mine.write_text("#!/bin/bash\n# {{record}} {{run}} on {{queue}}\nvasp > log\n")
+    mine.write_text("#!/bin/bash\n# {{record}} {{run}} on {{queue}}\nvasp > log\n", newline="\n")
     _set(config, job={"template": str(mine), "variables": {"queue": "long"}})
     prepare(load_config(config), work, ids=[ids["zn"]])
     script = (work / "dft" / "runs" / ids["zn"] / "fm" / "run.slurm").read_text()
@@ -489,7 +492,7 @@ def test_prepare_from_the_command_line(project, tmp_path):
     assert "geometry: descriptor" in done.output and "start structures: 1 generated" in done.output
     assert f"runs/{ids['cu2']}/fm: written" in done.output and "mofsift submits nothing" in done.output
     listed = tmp_path / "ids.txt"
-    listed.write_text(f"# two rows\n{ids['zn']}\n{ids['v']}  # vanadium\n")
+    listed.write_text(f"# two rows\n{ids['zn']}\n{ids['v']}  # vanadium\n", newline="\n")
     mixed = runner.invoke(cli.app, ["dft", "prepare", str(config), "--ids-file", str(listed), "--json"])
     payload = json.loads(mixed.output)
     assert mixed.exit_code == 0 and payload["counts"] == {"written": 1}
@@ -500,7 +503,9 @@ def test_prepare_from_the_command_line(project, tmp_path):
     assert by_expression.exit_code == 0 and ids["cu2"] not in by_expression.output
     assert runner.invoke(cli.app, ["dft", "prepare", str(config), "--structure", "best"]).exit_code == 1
     bad = tmp_path / "bad.yaml"
-    bad.write_text("project: x\ngenerate: {source: cifs, cif_dir: cifs}\ndft: {presett: mofal_v2}\n")
+    bad.write_text(
+        "project: x\ngenerate: {source: cifs, cif_dir: cifs}\ndft: {presett: mofal_v2}\n", newline="\n"
+    )
     wrong = runner.invoke(cli.app, ["dft", "prepare", str(bad)])
     assert wrong.exit_code == 2 and "dft.presett: unknown key; did you mean 'preset'?" in wrong.output
 
@@ -520,6 +525,21 @@ def test_the_pipeline_does_not_know_the_dft_section(project):
 
 
 # ------------------------------------------------- the job script, run with a stand-in program
+def _find_bash() -> str | None:
+    """A bash that runs scripts. On Windows ``bash`` on the PATH is often the launcher of WSL, which fails
+    without a distribution; the one of Git for Windows is looked for instead."""
+    if sys.platform != "win32":
+        return shutil.which("bash")
+    git = shutil.which("git")
+    if git is None:
+        return None
+    inside = subprocess.run([git, "--exec-path"], capture_output=True, text=True, check=True).stdout.strip()
+    found = (folder / "bin" / "bash.exe" for folder in Path(inside).parents)
+    return next((str(path) for path in found if path.is_file()), None)
+
+
+BASH = _find_bash()
+needs_bash = pytest.mark.skipif(BASH is None, reason="needs bash (on Windows: Git for Windows)")
 _FAKE_VASP = """#!/bin/bash
 # Stand-in for VASP in the tests: writes the files the job script looks at. Synthetic content.
 cp POSCAR CONTCAR
@@ -530,12 +550,12 @@ echo "fake vasp ran in $(basename "$PWD")"
 """
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@needs_bash
 def test_the_job_script_runs_its_stages_with_a_stand_in_for_vasp(project, tmp_path):
     """No scheduler and no VASP: the script is run by bash, and a small program plays VASP."""
     config, work, ids = project
     fake = tmp_path / "fake_vasp"
-    fake.write_text(_FAKE_VASP)
+    fake.write_text(_FAKE_VASP, newline="\n")
     fake.chmod(0o755)
     variables = {
         "time": "00:10:00",
@@ -547,36 +567,39 @@ def test_the_job_script_runs_its_stages_with_a_stand_in_for_vasp(project, tmp_pa
     _set(
         config,
         magnetism={"configurations": ["ferro", "alternating"]},
-        job={"variables": {**variables, "vasp_std": str(fake), "vasp_gam": str(fake)}},
+        job={"variables": {**variables, "vasp_std": fake.as_posix(), "vasp_gam": fake.as_posix()}},
     )
     prepare(load_config(config), work, ids=[ids["cu2"]])
     fm, afm = (work / "dft" / "runs" / ids["cu2"] / label for label in ("fm", "afm"))
-    assert subprocess.run(["bash", "-n", "run.slurm"], cwd=fm).returncode == 0  # valid shell syntax
+    assert subprocess.run([BASH, "-n", "run.slurm"], cwd=fm).returncode == 0  # valid shell syntax
 
-    no_potcar = subprocess.run(["bash", "run.slurm"], cwd=fm, capture_output=True, text=True)
+    no_potcar = subprocess.run([BASH, "run.slurm"], cwd=fm, capture_output=True, text=True)
     assert no_potcar.returncode == 2 and "POTCAR is missing: build it as POTCAR.spec says" in no_potcar.stderr
-    early = subprocess.run(["bash", "run.slurm"], cwd=afm, capture_output=True, text=True)
+    early = subprocess.run([BASH, "run.slurm"], cwd=afm, capture_output=True, text=True)
     assert early.returncode == 2  # no POTCAR there either
     for run in (fm, afm):
-        (run / "POTCAR").write_text("synthetic stand-in, no pseudopotential data\n")
-    waiting = subprocess.run(["bash", "run.slurm"], cwd=afm, capture_output=True, text=True)
+        (run / "POTCAR").write_text("synthetic stand-in, no pseudopotential data\n", newline="\n")
+    waiting = subprocess.run([BASH, "run.slurm"], cwd=afm, capture_output=True, text=True)
     assert waiting.returncode == 1 and "no finished relaxation at ../fm/relax/CONTCAR" in waiting.stderr
     assert not (afm / "static" / "OSZICAR").exists()  # the sibling does not run on an unrelaxed geometry
 
-    done = subprocess.run(["bash", "run.slurm"], cwd=fm, capture_output=True, text=True)
+    done = subprocess.run([BASH, "run.slurm"], cwd=fm, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert "relaxation converged in round 1" in done.stdout
     assert (fm / "relax" / "RELAX_DONE").is_file() and (fm / "static" / "STATIC_DONE").is_file()
     assert (fm / "relax" / "POSCAR.start").read_bytes() == (fm / "relax" / "POSCAR").read_bytes()
     assert (fm / "static" / "POSCAR").read_bytes() == (fm / "relax" / "CONTCAR").read_bytes()
-    assert (fm / "relax" / "POTCAR").is_symlink() and (fm / "relax" / "OUTCAR.round1").is_file()
-    again = subprocess.run(["bash", "run.slurm"], cwd=fm, capture_output=True, text=True)
+    assert (fm / "relax" / "POTCAR").read_bytes() == (fm / "POTCAR").read_bytes()
+    if sys.platform != "win32":  # the bash of Git for Windows copies where others link
+        assert (fm / "relax" / "POTCAR").is_symlink()
+    assert (fm / "relax" / "OUTCAR.round1").is_file()
+    again = subprocess.run([BASH, "run.slurm"], cwd=fm, capture_output=True, text=True)
     assert again.returncode == 0
     assert (
         "-- relax round" not in again.stdout and "-- static" not in again.stdout
     )  # finished stages are skipped
 
-    sibling = subprocess.run(["bash", "run.slurm"], cwd=afm, capture_output=True, text=True)
+    sibling = subprocess.run([BASH, "run.slurm"], cwd=afm, capture_output=True, text=True)
     assert sibling.returncode == 0 and (afm / "static" / "STATIC_DONE").is_file()
     assert (afm / "static" / "POSCAR").read_bytes() == (fm / "relax" / "CONTCAR").read_bytes()
 
@@ -584,12 +607,12 @@ def test_the_job_script_runs_its_stages_with_a_stand_in_for_vasp(project, tmp_pa
     assert parsed.exit_code == 0 and "2 run(s) of 1 record(s)" in parsed.output
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@needs_bash
 def test_the_job_script_refuses_to_run_with_placeholders_left(project):
     config, work, ids = project
     prepare(load_config(config), work, ids=[ids["zn"]])
     run = work / "dft" / "runs" / ids["zn"] / "fm"
-    (run / "POTCAR").write_text("synthetic stand-in, no pseudopotential data\n")
-    result = subprocess.run(["bash", "run.slurm"], cwd=run, capture_output=True, text=True)
+    (run / "POTCAR").write_text("synthetic stand-in, no pseudopotential data\n", newline="\n")
+    result = subprocess.run([BASH, "run.slurm"], cwd=run, capture_output=True, text=True)
     assert result.returncode == 2 and "run.slurm still holds EDIT_ values" in result.stderr
     assert not (run / "relax" / "OSZICAR").exists() and not (run / "relax" / "POTCAR").exists()

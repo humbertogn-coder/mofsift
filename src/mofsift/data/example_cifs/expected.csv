@@ -1,0 +1,8 @@
+# Results of the example structures, computed on Linux x86_64 with mofsift 0.1.0.dev0, ase 3.30.0,
+# pymatgen 2026.10.24, pyzeo 0.2.0, tblite 0.8.0, chgnet 0.4.2 (model 0.3.0) and torch 2.16.0.
+# lcd, pld and xtb_gap: on the structures as given. relaxed_*: after a relaxation with CHGNet.
+name,id,formula,n_atoms,density,qc_pass,qc_dimensionality,lcd,pld,xtb_gap,relax_volume_change,relax_converged,relax_pass,relaxed_lcd,relaxed_pld,relaxed_xtb_gap
+damaged_zn4o_bdc,msf-8e5f19d995e2f4f3,C24H12O13Zn4,53,0.55006,False,2D,,,,,,,,,
+zn4o_bdc,msf-5d2c71888d0e0ca1,C24H12O13Zn4,53,0.55006,True,3D,13.6119,9.9498,2.8584,-4.83,True,True,13.4977,9.5643,3.3725
+zn4o_bdc_nh2,msf-92f24c0963681d3c,C24H15N3O13Zn4,59,0.61992,True,3D,11.0309,7.6583,2.7369,1.55,True,True,11.1526,7.9135,2.5034
+zn4o_bpdc,msf-d26952b1ddf85ae6,C42H24O13Zn4,83,0.2907,True,3D,20.0156,14.5361,2.1841,-7.6,True,True,18.9185,13.7495,2.9216

@@ -32,12 +32,14 @@ What is done, and what the numbers are:
 
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 from ase import Atoms
 
 from mofsift.chem import is_metal
@@ -84,9 +86,15 @@ RECORDED = {
 provenance was recorded, or made by a backend that a caller supplied without naming it."""
 REPORTED = {
     "relax_n_metal_coordination_changed": "Int64",
+    "relax_n_bonds_broken": "Int64",
+    "relax_n_bonds_formed": "Int64",
+    "relax_cell_mode": "string",
+    "relax_warnings": "string",
 }
-"""Worked out from the two structure files and ``qc.bond_factor`` each time the table is
-written, and used by no rule (:func:`metal_coordination_change`)."""
+"""Worked out from the two structure files, the config and the stored numbers each time the table
+is written, and used by no rule (:func:`metal_coordination_change`, :func:`bond_changes`,
+:func:`warnings_of`)."""
+CELL_VARIABLE, CELL_FIXED = "variable", "fixed"
 BACKENDS = relax_backends.BACKENDS
 
 GENERATED, RELAXED = "generated", "relaxed"
@@ -239,7 +247,22 @@ def record_provenance(values: dict[str, Any]) -> dict[str, Any]:
     The other backends say these things themselves (``relax_backends``), and what a backend
     says replaces what is returned here.
     """
-    return {"model": model_identity(values.get("relax_model")), "device": "cpu"}
+    return {
+        "model": model_identity(values.get("relax_model")),
+        "device": "cpu",
+        "precision": "float32",  # the parameters of the pretrained models, and PyTorch's default
+        "capabilities": {"energy": True, "forces": True, "stress": True},
+        "optimizer": optimizer_provenance(),
+    }
+
+
+def optimizer_provenance() -> dict[str, Any]:
+    """The optimiser behind every backend; its tolerances are in the ``settings`` of the record."""
+    try:
+        version = importlib.metadata.version("ase")
+    except importlib.metadata.PackageNotFoundError:  # pragma: no cover - ase is a core dependency
+        version = None
+    return {"name": OPTIMIZER, "package": "ase", "version": version}
 
 
 def recorded_columns(record: Mapping[str, Any]) -> dict[str, Any]:
@@ -289,6 +312,55 @@ def metal_coordination_change(before: Atoms, after: Atoms, bond_factor: float) -
         return np.bincount(np.asarray(first, dtype=int), minlength=len(symbols))
 
     return int((coordination(before)[metal] != coordination(after)[metal]).sum())
+
+
+def bond_changes(before: Atoms, after: Atoms, bond_factor: float) -> tuple[int, int]:
+    """(bonds that are gone, bonds that are new) in ``after``, for the same atoms in the same order.
+
+    A bond is that of the structural checks and is counted once per cell. It is followed across
+    cell boundaries: an atom that left the cell on one side and came back on the other keeps its
+    bonds. No atom may move by half a cell, which no relaxation of a framework does.
+    """
+    if before.get_chemical_symbols() != after.get_chemical_symbols():
+        raise ValueError("the two structures must hold the same atoms in the same order")
+    moved = np.rint(before.get_scaled_positions(wrap=False) - after.get_scaled_positions(wrap=False))
+    moved = moved.astype(int)
+
+    def bonds(atoms: Atoms, shift: np.ndarray) -> set[tuple[int, ...]]:
+        first, second, _, offsets = periodic_bonds(atoms, bond_factor)
+        first, second = np.asarray(first, dtype=int), np.asarray(second, dtype=int)
+        offsets = np.asarray(offsets, dtype=int) - shift[second] + shift[first]
+        return {
+            (int(i), int(j), *(int(x) for x in s)) for i, j, s in zip(first, second, offsets, strict=True)
+        }
+
+    old, new = bonds(before, np.zeros_like(moved)), bonds(after, moved)
+    return len(old - new) // 2, len(new - old) // 2  # every bond is listed from both ends
+
+
+def warnings_of(values: Mapping[str, Any], max_steps: int) -> list[str]:
+    """What to look at in a relaxed row; empty when nothing stands out.
+
+    Three separate things: the optimiser did not finish (numerical), the cell or the contacts
+    changed beyond the limits (``relax_pass`` false), and the bond network is not the one that
+    went in. None of them says that a framework is stable, or that it is not.
+    """
+
+    def given(name: str) -> Any:
+        value = values.get(name)
+        return None if value is None or pd.isna(value) else value
+
+    out = []
+    if given("relax_converged") is not None and not given("relax_converged"):
+        out.append(f"not converged within {max_steps} steps")
+    if given("relax_pass") is not None and not given("relax_pass"):
+        out.append(f"deformed: {given('relax_reasons')}")
+    broken, formed = given("relax_n_bonds_broken") or 0, given("relax_n_bonds_formed") or 0
+    if broken or formed:
+        text = f"bond network changed: {broken} bond(s) gone, {formed} new"
+        metals = given("relax_n_metal_coordination_changed")
+        out.append(text + (f" ({metals} metal atom(s) affected)" if metals else ""))
+    return out
 
 
 def compute_chgnet(

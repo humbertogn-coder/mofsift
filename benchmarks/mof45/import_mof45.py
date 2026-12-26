@@ -201,11 +201,20 @@ class BenchmarkError(RuntimeError):
 
 # ----------------------------------------------------------------- source
 def _git(source: Path, *args: str) -> bytes:
-    """Output of a read-only git command in ``source``. Nothing in the repository is written."""
+    """Output of a read-only git command in ``source``. Nothing in the repository is written.
+
+    Files come out as they are stored in the commit. Without the two settings Git for Windows, whose
+    default is ``core.autocrlf=true``, turns the line ends of text files in ``git archive`` into
+    CRLF, and every checksum differs from the one of the same commit on another system.
+    """
     env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
     try:
         done = subprocess.run(
-            ["git", "-C", str(source), *args], check=True, capture_output=True, env=env, timeout=600
+            ["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", str(source), *args],
+            check=True,
+            capture_output=True,
+            env=env,
+            timeout=600,
         )
     except FileNotFoundError as err:
         raise BenchmarkError("git is not installed; it is needed to read a commit") from err
@@ -350,7 +359,8 @@ class WorkTree(SourceTree):
             shown = ", ".join(differing[:5]) + (" ..." if len(differing) > 5 else "")
             raise BenchmarkError(
                 f"{len(differing)} file(s) of the working tree differ from commit {self.commit}: {shown}. "
-                "Read the commit itself instead (omit --worktree)."
+                "Read the commit itself instead (omit --worktree). On Windows a checkout with converted line "
+                "ends always differs."
             )
         self.files_match_commit = True
 

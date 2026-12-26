@@ -574,7 +574,7 @@
     ]
   },
   "not_checked": {
-    "outcar_and_vasprun": "no OUTCAR and no vasprun.xml is in the repository: the readers of these files, and everything read from them (ionic convergence, forces, moments per atom, wall time), are tested on synthetic fragments only",
+    "outcar_and_vasprun": "no OUTCAR and no vasprun.xml is in the repository; what is read from them (ionic convergence, forces, moments per atom, wall time) is checked with the raw outputs of the Zenodo record in raw_outputs_mof45.json",
     "pool_completion": {
       "frameworks": 18,
       "rows": 33,

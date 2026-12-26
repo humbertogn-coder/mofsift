@@ -33,7 +33,7 @@ is a probability: ``in_domain_with_interval`` does not mean that the prediction 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -48,6 +48,8 @@ from mofsift.predict.models import ModelError
 from mofsift.predict.registry import LoadedModel
 from mofsift.stages import STATUS_FAILED, STATUS_OK, STATUS_SKIPPED
 
+GENERATED, RELAXED = "generated", "relaxed"
+"""The values of descriptor_structure (mofsift.describe.relax)."""
 ON_MISSING = ("skip", "fail", "impute")
 DIGITS = 6
 """Decimals of the numbers written into the table."""
@@ -76,6 +78,25 @@ def chosen_rule(card: Mapping[str, Any], applicability: str) -> dict[str, Any] |
     raise ModelError(
         f"the model card holds no applicability rule {applicability!r} (it holds: {held}); the rule is "
         "fitted when the model is trained"
+    )
+
+
+def geometry_protocol_note(card: Mapping[str, Any], structures: Sequence[str]) -> str | None:
+    """A warning when rows are described on another kind of geometry than the training rows.
+
+    A density or a pore diameter computed on a relaxed structure is not the same descriptor as one
+    computed on the structure as built, although it has the same name. Nothing is said when the
+    model card or the table does not tell.
+    """
+    trained = card["training_data"].get("input_structures") or {}
+    known = {name for name in trained if name in (GENERATED, RELAXED)}
+    other = [name for name in structures if name not in known]
+    if not known or not other:
+        return None
+    return (
+        f"{len(other)} of {len(structures)} row(s) are described on the {' and '.join(sorted(set(other)))} "
+        f"structure, and the model was trained on descriptors of the {' and '.join(sorted(known))} one: "
+        "the two are not the same descriptors, and the interval of the model does not cover the difference"
     )
 
 
@@ -135,6 +156,9 @@ def predict_table(
         put("prediction_feature_set", [fset.label] * len(rows))
         structure = features.input_structure.to_numpy(dtype=object)[rows]
         put("prediction_input_structure", [None if pd.isna(s) else s for s in structure])
+        protocol = geometry_protocol_note(card, [s for s in structure if not pd.isna(s)])
+        if protocol:
+            notes.append(protocol)
         if imputed.any():
             names = np.array(fset.feature_names, dtype=object)
             lists = [";".join(names[np.isnan(values[i])]) or None for i in rows]

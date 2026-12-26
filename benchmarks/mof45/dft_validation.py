@@ -889,11 +889,9 @@ def run(source: Path) -> dict[str, Any]:
                 "why": "the repository holds the input files of these runs only; their outputs are in the "
                 "Zenodo record",
             },
-            "outcar_and_vasprun": "no OUTCAR and no vasprun.xml is in the repository: the readers of these "
-            "files, and "
-            "everything read from them (ionic convergence, forces, moments per atom, wall time), are tested "
-            "on "
-            "synthetic fragments only",
+            "outcar_and_vasprun": "no OUTCAR and no vasprun.xml is in the repository; what is read from them "
+            "(ionic convergence, forces, moments per atom, wall time) is checked with the raw outputs of the "
+            "Zenodo record in raw_outputs_mof45.json",
             "static_bs_gaps": "EIGENVAL was not collected for the broken-symmetry static runs: their gaps, "
             "and the "
             "labels that take their gap from such a run, cannot be read from the repository",

@@ -85,6 +85,8 @@ class StageFacts:
     kpoints_text: str | None = None
     nelm: int | None = None
     oszicar: outputs.Oszicar | None = None
+    steps_source: str = "OSZICAR"
+    """File the ionic steps were read from: vasprun.xml only when there is no OSZICAR."""
     eigenval: outputs.Eigenval | None = None
     start: Atoms | None = None
     start_note: str | None = None
@@ -159,6 +161,11 @@ def read_stage(folder: Path, name: str, *, final_stage: bool, poscar_sha256: str
         facts.vasprun = attempt(lambda: outputs.parse_vasprun(folder / "vasprun.xml"))
         if facts.vasprun is not None:
             facts.problems += facts.vasprun.notes
+            if not present["OSZICAR"] and facts.vasprun.steps:
+                # The same steps, energies and SCF counts are in vasprun.xml. The row names the source.
+                facts.oszicar = outputs.Oszicar(facts.vasprun.steps, 0)
+                facts.steps_source = "vasprun.xml"
+                facts.problems = [p for p in facts.problems if p != "OSZICAR not found"]
     if facts.nelm is None and facts.incar is None:
         facts.nelm = (facts.outcar.nelm if facts.outcar else None) or (
             facts.vasprun.nelm if facts.vasprun else None
@@ -269,6 +276,7 @@ def summarise_run(
         else:
             osz = relax.oszicar
             row.update(
+                dft_relax_steps_source=relax.steps_source,
                 dft_relax_ionic_steps=len(osz.steps),
                 dft_relax_energy=osz.last.energy,
                 dft_relax_scf_steps=osz.last.electronic_steps,
@@ -334,6 +342,7 @@ def summarise_run(
     if final.oszicar is not None:
         osz = final.oszicar
         row.update(
+            dft_energy_source=final.steps_source,
             dft_energy=osz.last.energy,
             dft_free_energy=osz.last.free_energy,
             dft_scf_steps=osz.last.electronic_steps,

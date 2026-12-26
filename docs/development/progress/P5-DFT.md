@@ -14,7 +14,7 @@ Date 2026-12-24. Nothing was pushed, no job was submitted, no POTCAR exists anyw
 | B. Enumeration (inversion, symmetry, order, cap), explicit moments | TESTED | hand-counted cases (2^(n-1); a square of four sites gives 4 patterns under its 8 operations). No DFT |
 | B. Comparison of solutions | TESTED; the choice of the label run VALIDATED | 18 of 18 label runs of the three iterations (with the OUTCAR-only quantities from the table); `moments_resemble_start` and `moments_uniform` on synthetic moments only |
 | C. Readers of `OSZICAR`, `EIGENVAL`, `CONTCAR` | VALIDATED | 37 archived runs against the study's tables (numbers below) |
-| C. Readers of `OUTCAR`, `vasprun.xml` | IMPLEMENTED, tested on synthetic fragments; **not validated** | no such file can be reached from this machine |
+| C. Readers of `OUTCAR`, `vasprun.xml` | VALIDATED (2026-12-26) | the raw outputs of the study, 136 files of each kind: [../../dft.md](../../dft.md#validation-against-the-raw-outputs) |
 | C. Acceptance rule set `mofal_labels_v1`, labels | VALIDATED (decisions); categories `timeout`, `backend_failure` IMPLEMENTED only | 27 frameworks: 21 agree and 6 undetermined from the files alone, 27 of 27 with the OUTCAR-only quantities from the table |
 | C. Fragile flag | TESTED | reproduces the two occupation cases the audit describes (0.0647 / 0.0023 eV and 0.0142 / 0.0059 eV); uniformity of moments not checkable here |
 | D. `benchmarks/mof45/dft_validation.py`, result file, tests | TESTED; reference test passes | reference checkout at `3cadf19` |

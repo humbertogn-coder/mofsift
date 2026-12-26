@@ -199,7 +199,9 @@ What this says, on these frameworks only:
 
 - **With unpaired electrons, no xTB column available for all rows is shown to order the
   frameworks by their DFT gap**, and the error is larger than that of a constant. A filter on
-  `xtb_gap` is not supported by these data for such frameworks.
+  `xtb_gap` is not supported by these data for such frameworks. With `spin: low_spin` a rank correlation of 0.70
+  appears, which comes from the metals and vanishes among frameworks of one node
+  ([relaxation-value.md](relaxation-value.md#xtb-before-and-after)).
 - For the eight closed-shell labels, all of one node (Zn4O) on one net, the relaxed geometry gives
   a smaller error and a positive rank correlation; on the assembled geometry the error is above
   that of a constant. Eight related frameworks do not establish an accuracy, and the
@@ -299,6 +301,9 @@ archive could not be reached from the development machine and nothing here was c
   reference in `docs/development/audit/reference.md`).
 - **Acceptance had exceptions**: relaxations stopped by hand are among the accepted labels.
 - **Final DFT geometries of the 18 pool frameworks are not in the repository**, only in the
-  archive of raw outputs; the manifest says `null` for them.
+  record of raw outputs (10.5281/zenodo.25618593, CC BY 4.0); the manifest says `null` for them, and
+  `relaxation_value.py prepare --raw` reads them from there.
+- **At least three labels are not the lowest solution.** The magnetic controls of the study found lower ones
+  ([magnetism.md](magnetism.md#lower-solutions-found-after-the-labels)); the benchmark keeps the labels as published.
 - **Cost** is in core-hours of two clusters with nodes of different size.
 - **The name is provisional.**
