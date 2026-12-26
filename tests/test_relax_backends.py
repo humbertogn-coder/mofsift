@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import textwrap
 from pathlib import Path
@@ -839,3 +840,72 @@ def test_the_coordination_column_does_not_enter_relax_pass(project, monkeypatch)
     assert (
         describe.run(table, cfg, work, plans=plans).table.iloc[0]["relax_n_metal_coordination_changed"] == 4
     )
+
+
+# --------------------------------------------------------- what an engine can do, and what changed
+def test_an_engine_is_asked_what_it_can_do(tmp_path):
+    assert relax_backends.capabilities(EMT()) == {"energy": True, "forces": True, "stress": True}
+    assert relax_backends.capabilities(object()) == {"energy": None, "forces": None, "stress": None}
+    assert relax_backends.symbols_of([1, 6, 30]) == {"H", "C", "Zn"}
+    assert relax_backends.symbols_of(["x"]) is None and relax_backends.symbols_of([]) is None
+    known = relax_backends.Loaded(None, "x", elements=frozenset({"C", "H"}))
+    assert known.missing_elements(["C", "Zn", "H", "Zn"]) == ["Zn"]
+    assert relax_backends.Loaded(None, "x").missing_elements(["Zn"]) == []  # it does not tell
+
+
+ENGINES = """
+from ase.calculators.emt import EMT
+
+class Declared(EMT):
+    supported_elements = ("H", "C", "O")
+
+class NoForces(EMT):
+    implemented_properties = ["energy"]
+
+class SilentAboutStress(EMT):
+    implemented_properties = []
+    def get_stress(self, atoms=None):
+        raise NotImplementedError
+"""
+
+
+def test_an_engine_that_cannot_do_the_job_says_which_job_it_can_do(tmp_path, monkeypatch):
+    (tmp_path / "engines_of_mine.py").write_text(ENGINES, "utf-8")
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(tmp_path), os.environ.get("PYTHONPATH", "")]))
+
+    def reason(name, **keys):
+        with pytest.raises(WorkerError) as err:
+            _compute(tmp_path, copper(), backend="calculator", calculator=f"engines_of_mine:{name}", **keys)
+        assert err.value.category == failures.BACKEND_FAILURE
+        return err.value.reason
+
+    assert "does not know Cu" in reason("Declared")
+    assert "gives no forces; no relaxation is possible" in reason("NoForces", relax_cell=False)
+    assert "relax_cell: false to relax the atoms in the fixed cell" in reason("SilentAboutStress")
+
+
+def test_bonds_are_followed_across_the_faces_of_the_cell():
+    chain = Atoms("C4", positions=[[0.1 + 1.4 * i, 5, 5] for i in range(4)], cell=[5.6, 10, 10], pbc=True)
+    assert relax.bond_changes(chain, chain, 1.2) == (0, 0)
+    shifted = chain.copy()
+    shifted.positions[:, 0] -= 0.3  # the first atom leaves the cell and comes back on the other side
+    shifted.wrap()
+    assert shifted.positions[0, 0] > 5 and relax.bond_changes(chain, shifted, 1.2) == (0, 0)
+    broken = shifted.copy()
+    broken.positions[0, 1] += 2.0
+    assert relax.bond_changes(chain, broken, 1.2) == (2, 0)
+    assert relax.bond_changes(broken, chain, 1.2) == (0, 2)
+    with pytest.raises(ValueError, match="same order"):
+        relax.bond_changes(chain, chain[:3], 1.2)
+
+
+def test_the_warnings_keep_three_things_apart():
+    good = {"relax_converged": True, "relax_pass": True, "relax_n_bonds_broken": 0, "relax_n_bonds_formed": 0}
+    assert relax.warnings_of(good, 9) == [] == relax.warnings_of({}, 9)
+    assert relax.warnings_of({**good, "relax_converged": False}, 9) == ["not converged within 9 steps"]
+    deformed = {**good, "relax_pass": False, "relax_reasons": "volume changed by -30 % (limit 20 %)"}
+    assert relax.warnings_of(deformed, 9) == ["deformed: volume changed by -30 % (limit 20 %)"]
+    changed = {**good, "relax_n_bonds_broken": 3, "relax_n_metal_coordination_changed": 2}
+    assert relax.warnings_of(changed, 9) == [
+        "bond network changed: 3 bond(s) gone, 0 new (2 metal atom(s) affected)"
+    ]

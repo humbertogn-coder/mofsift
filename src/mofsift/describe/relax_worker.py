@@ -20,7 +20,7 @@ def main(argv: list[str]) -> int:
     from mofsift.describe.failures import GEOMETRY_NONCONVERGENCE, MISSING_DEPENDENCY
     from mofsift.describe.isolate import failure, worker_io
     from mofsift.describe.relax import cell_change, density
-    from mofsift.describe.relax_backends import CHGNET, BackendError, load
+    from mofsift.describe.relax_backends import CHGNET, BackendError, capabilities, load
     from mofsift.io.structures import read_structure
 
     payload, emit = worker_io(argv)
@@ -46,15 +46,35 @@ def main(argv: list[str]) -> int:
         emit(failure(f"the relaxation failed: {text[:200] or type(err).__name__}", error=err))
         return 0
     relax_cell = bool(payload["relax_cell"])
-    properties = getattr(loaded.calculator, "implemented_properties", None)
-    if relax_cell and isinstance(properties, (list, tuple)) and "stress" not in properties:
+    can = capabilities(loaded.calculator)
+    unknown = loaded.missing_elements(start.get_chemical_symbols())
+    if unknown:
+        emit(failure(f"the relaxation failed: {loaded.relax_model} does not know {', '.join(unknown)}"))
+        return 0
+    if can["forces"] is False:
         emit(
             failure(
-                f"the relaxation failed: the calculator {loaded.relax_model} gives no stress, which "
-                "relax_cell: true needs; set describe.relax.relax_cell: false"
+                f"the relaxation failed: the calculator {loaded.relax_model} gives no forces; no "
+                "relaxation is possible with it"
             )
         )
         return 0
+    no_stress = (
+        f"the relaxation failed: the calculator {loaded.relax_model} gives no stress, which "
+        "relax_cell: true needs; set describe.relax.relax_cell: false to relax the atoms in the fixed cell"
+    )
+    if relax_cell and can["stress"] is False:
+        emit(failure(no_stress))
+        return 0
+    if relax_cell:  # some calculators say nothing about themselves and refuse when asked
+        try:
+            atoms.calc = loaded.calculator
+            atoms.get_stress()
+        except NotImplementedError:
+            emit(failure(no_stress))
+            return 0
+        except Exception:  # any other problem is reported below, where the calculation starts
+            pass
     try:
         atoms.calc = loaded.calculator
         energy_start = float(atoms.get_potential_energy())
@@ -105,7 +125,7 @@ def main(argv: list[str]) -> int:
         }
     )
     if payload.get("report_provenance"):
-        emit({"provenance": loaded.provenance})
+        emit({"provenance": {**loaded.provenance, "capabilities": can}})
     emit({"done": True})
     return 0
 

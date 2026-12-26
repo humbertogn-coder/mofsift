@@ -1253,6 +1253,13 @@
         "null"
       ]
     },
+    "relax_cell_mode": {
+      "description": "variable = cell and atoms were relaxed (needs the stress); fixed = the atoms only. In a fixed cell the volume cannot change, so a shrinking framework is not seen.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "relax_converged": {
       "description": "The optimiser reached relax.fmax within relax.max_steps, for the atoms and, when the cell is relaxed, for the cell as well.",
       "type": [
@@ -1309,6 +1316,20 @@
         "null"
       ]
     },
+    "relax_n_bonds_broken": {
+      "description": "Bonds of the structure as built that the relaxed structure does not have, per cell (bonds: covalent radii times qc.bond_factor). Reported only.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "relax_n_bonds_formed": {
+      "description": "Bonds of the relaxed structure that the structure as built does not have, per cell. Reported only.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "relax_n_metal_coordination_changed": {
       "description": "Number of metal atoms whose count of bonded neighbours differs between the structure as built and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is not part of relax_pass and not a validated criterion, and it depends on the bond factor (docs/relaxation-validation.md). Empty without metal atoms.",
       "type": [
@@ -1348,6 +1369,13 @@
       "description": "Change of the cell volume in the relaxation. Unit: percent.",
       "type": [
         "number",
+        "null"
+      ]
+    },
+    "relax_warnings": {
+      "description": "What to look at in this relaxation, separated by ; : not converged, deformed beyond the limits, bond network changed. Empty when nothing stands out, which is not a sign of stability.",
+      "type": [
+        "string",
         "null"
       ]
     },

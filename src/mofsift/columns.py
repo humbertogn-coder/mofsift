@@ -335,6 +335,25 @@ COLUMN_INFO: dict[str, ColumnInfo] = {
         "not part of relax_pass and not a validated criterion, and it depends on the bond factor "
         "(docs/relaxation-validation.md). Empty without metal atoms.",
     ),
+    "relax_n_bonds_broken": ColumnInfo(
+        "describe.relax",
+        "Bonds of the structure as built that the relaxed structure does not have, per cell (bonds: "
+        "covalent radii times qc.bond_factor). Reported only.",
+    ),
+    "relax_n_bonds_formed": ColumnInfo(
+        "describe.relax",
+        "Bonds of the relaxed structure that the structure as built does not have, per cell. Reported only.",
+    ),
+    "relax_cell_mode": ColumnInfo(
+        "describe.relax",
+        "variable = cell and atoms were relaxed (needs the stress); fixed = the atoms only. In a fixed "
+        "cell the volume cannot change, so a shrinking framework is not seen.",
+    ),
+    "relax_warnings": ColumnInfo(
+        "describe.relax",
+        "What to look at in this relaxation, separated by ; : not converged, deformed beyond the limits, "
+        "bond network changed. Empty when nothing stands out, which is not a sign of stability.",
+    ),
     **_status("describe.relax", "the relaxation ran"),
     **_stored("describe.relax"),
     # ---------------------------------------------------- describe.geometry
