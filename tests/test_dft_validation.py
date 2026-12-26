@@ -50,7 +50,7 @@ def _csv(path: Path, columns: list[str], rows: list[dict]) -> None:
     writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n", restval="")
     writer.writeheader()
     writer.writerows(rows)
-    path.write_text(buffer.getvalue(), encoding="utf-8")
+    path.write_text(buffer.getvalue(), encoding="utf-8", newline="\n")
 
 
 def _inputs(folder: Path, name: str, atoms, stage: str, conf, write_structure: bool) -> None:
@@ -68,10 +68,10 @@ def _inputs(folder: Path, name: str, atoms, stage: str, conf, write_structure: b
         user=DftIncarConfig(),
     )
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "INCAR").write_text(incar.text())
-    (folder / "KPOINTS").write_text(inputs.kpoints_text(mesh.grid))
+    (folder / "INCAR").write_text(incar.text(), newline="\n")
+    (folder / "KPOINTS").write_text(inputs.kpoints_text(mesh.grid), newline="\n")
     if write_structure:
-        (folder / "POSCAR").write_text(inputs.poscar_text(atoms))
+        (folder / "POSCAR").write_text(inputs.poscar_text(atoms), newline="\n")
 
 
 def write_tree(root: Path) -> Path:
@@ -91,21 +91,29 @@ def write_tree(root: Path) -> Path:
         _inputs(run / "static", name, ordered, "static", magnetism.ferro(base), False)
         write_poscar(run / "relax" / "CONTCAR", final)
         if name == ZN:
-            (run / "relax" / "OSZICAR").write_text(oszicar_text([(20, -50.0, -50.0, 0.0)]))
-            (run / "relax" / "RELAX_DONE").write_text("")
+            (run / "relax" / "OSZICAR").write_text(oszicar_text([(20, -50.0, -50.0, 0.0)]), newline="\n")
+            (run / "relax" / "RELAX_DONE").write_text("", newline="\n")
             write_static_outputs(run / "static", energy=-50.5, geometry=final)
         elif name == CU:
-            (run / "relax" / "OSZICAR").write_text(oszicar_text([(15, -99.0, -99.0, 2.0)] * 3, unfinished=4))
-            (run / "relax" / "RELAX_DONE").write_text("stopped after 3 ionic steps (synthetic)\n")
+            (run / "relax" / "OSZICAR").write_text(
+                oszicar_text([(15, -99.0, -99.0, 2.0)] * 3, unfinished=4), newline="\n"
+            )
+            (run / "relax" / "RELAX_DONE").write_text(
+                "stopped after 3 ionic steps (synthetic)\n", newline="\n"
+            )
             write_static_outputs(run / "static", energy=-100.1, magnetization=2.0, geometry=final)
             alternating = magnetism.alternating(base)  # stands in for the broken-symmetry start of the study
             bs = magnetism.Configuration("afmbs", "pairs", alternating.moments, "synthetic", isym_zero=True)
             _inputs(run / "static_bs", name, ordered, "static_bs", bs, False)
-            (run / "static_bs" / "OSZICAR").write_text(oszicar_text([(30, -100.5, -100.5, 0.0)]))
+            (run / "static_bs" / "OSZICAR").write_text(
+                oszicar_text([(30, -100.5, -100.5, 0.0)]), newline="\n"
+            )
             write_poscar(run / "static_bs" / "POSCAR", final)
         else:
-            (run / "relax" / "OSZICAR").write_text(oszicar_text([(25, -70.0, -70.0, 5.0)] * 2, unfinished=6))
-            (run / "EXCLUDED").write_text("framework collapse in DFT relaxation (synthetic)\n")
+            (run / "relax" / "OSZICAR").write_text(
+                oszicar_text([(25, -70.0, -70.0, 5.0)] * 2, unfinished=6), newline="\n"
+            )
+            (run / "EXCLUDED").write_text("framework collapse in DFT relaxation (synthetic)\n", newline="\n")
     accepted = {
         "relax_converged_electronic": True,
         "static_converged_electronic": True,
@@ -280,7 +288,7 @@ def test_a_gap_that_another_occupation_rule_gives_is_explained(tree):
     occupations = EIGEN_OCCUPATIONS.copy()
     occupations[1, 0, 1] = 0.000003
     (tree / "runs/iter0" / ZN / "static" / "EIGENVAL").write_text(
-        eigenval_text(np.array(EIGEN_ENERGIES), occupations)
+        eigenval_text(np.array(EIGEN_ENERGIES), occupations), newline="\n"
     )
     _edit(tree / "data/dft/dft_results.csv", ZN, gap_eV=0.25, vbm_eV=0.5, cbm_eV=0.75, is_direct=False)
     result = dft_validation.run(tree)
@@ -308,8 +316,12 @@ def test_inputs_written_again_are_compared_file_by_file(tree):
     ]
     assert report["start_structures"] == {"as assembled": 3}
     incar = tree / "runs/iter0" / ZN / "relax" / "INCAR"
-    incar.write_text(incar.read_text().replace("NELM = 120", "NELM = 200").replace("LMAXMIX = 4\n", ""))
-    (tree / "runs/iter0" / ZN / "relax" / "KPOINTS").write_text("Automatic kpoint scheme\n0\nGamma\n2 2 2\n")
+    incar.write_text(
+        incar.read_text().replace("NELM = 120", "NELM = 200").replace("LMAXMIX = 4\n", ""), newline="\n"
+    )
+    (tree / "runs/iter0" / ZN / "relax" / "KPOINTS").write_text(
+        "Automatic kpoint scheme\n0\nGamma\n2 2 2\n", newline="\n"
+    )
     changed = dft_validation.regenerate_inputs(tree)
     assert changed["files"]["INCAR"] == {"compared": 7, "identical": 6}
     assert changed["incar_difference_patterns"] == [

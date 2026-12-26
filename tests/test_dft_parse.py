@@ -53,7 +53,8 @@ def prepared(tmp_path):
                 "generate": {"source": "cifs", "cif_dir": "cifs"},
                 "dft": {"magnetism": {"configurations": ["ferro", "alternating"]}},
             }
-        )
+        ),
+        newline="\n",
     )
     assert runner.invoke(cli.app, ["generate", str(config), "-q"]).exit_code == 0
     table = read_table(tmp_path / "work" / "01_generate.csv")
@@ -68,9 +69,11 @@ def _fill_copper(dft_dir, cu):
     fm, afm = dft_dir / "runs" / cu / "fm", dft_dir / "runs" / cu / "afm"
     start = sorted_structure(toy_framework("Cu", repeat=(2, 1, 1)))
     final = scaled(start, 1.02)
-    (fm / "relax" / "OSZICAR").write_text(oszicar_text([(30, -99.5, -99.5, 2.0), (8, -100.0, -100.0, 2.0)]))
+    (fm / "relax" / "OSZICAR").write_text(
+        oszicar_text([(30, -99.5, -99.5, 2.0), (8, -100.0, -100.0, 2.0)]), newline="\n"
+    )
     write_poscar(fm / "relax" / "CONTCAR", final)
-    (fm / "relax" / "RELAX_DONE").write_text("")
+    (fm / "relax" / "RELAX_DONE").write_text("", newline="\n")
     write_static_outputs(fm / "static", energy=-100.1, magnetization=2.0, geometry=final)
     write_static_outputs(afm / "static", energy=-100.5, magnetization=0.0, cbm_shift=0.5, geometry=final)
     (afm / "static" / "OUTCAR").write_text(
@@ -79,7 +82,8 @@ def _fill_copper(dft_dir, cu):
             moments=[0.52, -0.54, 0.01, 0.0, 0.0, -0.02, 0.0, 0.0],
             elapsed=1800.0,
             cores=48,
-        )
+        ),
+        newline="\n",
     )
     return fm, afm
 
@@ -222,11 +226,14 @@ def test_a_run_that_was_not_started_is_skipped_and_stays_empty(prepared):
 def test_a_job_cancelled_at_its_time_limit(prepared):
     config, dft_dir, ids = prepared
     zn = dft_dir / "runs" / ids["zn"] / "fm"
-    (zn / "relax" / "OSZICAR").write_text(oszicar_text([(40, -50.0, -50.0, 0.0)] * 3, unfinished=11))
+    (zn / "relax" / "OSZICAR").write_text(
+        oszicar_text([(40, -50.0, -50.0, 0.0)] * 3, unfinished=11), newline="\n"
+    )
     write_poscar(zn / "relax" / "CONTCAR", scaled(toy_framework("Zn"), 0.97))
     (zn / "slurm-4242.out").write_text(
         "== synthetic scheduler output\n"
-        "slurmstepd: error: *** JOB 4242 ON node01 CANCELLED AT 2026-01-01T00:00:00 DUE TO TIME LIMIT ***\n"
+        "slurmstepd: error: *** JOB 4242 ON node01 CANCELLED AT 2026-01-01T00:00:00 DUE TO TIME LIMIT ***\n",
+        newline="\n",
     )
     payload = json.loads(runner.invoke(cli.app, ["dft", "parse", str(config), "--json"]).output)
     assert payload["category"] == {"timeout": 1, "not_run": 2} and payload["rule_set"] == "mofal_labels_v1"
@@ -262,17 +269,17 @@ def _relaxed(tmp_path, *, steps, marker: str | None = "", nelm=120, nsw=300, fac
     relax = tmp_path / "run" / "relax"
     write_poscar(relax / "POSCAR", start)
     write_poscar(relax / "CONTCAR", scaled(start, factor))
-    (relax / "INCAR").write_text(f"NELM = {nelm}\nNSW = {nsw}\nMAGMOM = 2*1 6*0\n")
-    (relax / "OSZICAR").write_text(oszicar_text(steps))
+    (relax / "INCAR").write_text(f"NELM = {nelm}\nNSW = {nsw}\nMAGMOM = 2*1 6*0\n", newline="\n")
+    (relax / "OSZICAR").write_text(oszicar_text(steps), newline="\n")
     if marker is not None:
-        (relax / "RELAX_DONE").write_text(marker)
+        (relax / "RELAX_DONE").write_text(marker, newline="\n")
     return start, scaled(start, factor)
 
 
 def _static(tmp_path, final, *, nelm=300, **more):
     static = tmp_path / "run" / "static"
     write_static_outputs(static, geometry=final, **more)
-    (static / "INCAR").write_text(f"NELM = {nelm}\nMAGMOM = 2*1 6*0\n")
+    (static / "INCAR").write_text(f"NELM = {nelm}\nMAGMOM = 2*1 6*0\n", newline="\n")
     return static
 
 
@@ -331,25 +338,29 @@ def test_ionic_convergence_comes_from_outcar_marker_or_nsw_and_is_otherwise_unkn
         used_all.row["dft_relax_converged_ionic"] is False
         and used_all.row["dft_relax_converged_ionic_source"] == "nsw"
     )
-    (tmp_path / "run" / "relax" / "INCAR").write_text("NELM = 120\nNSW = 300\n")
+    (tmp_path / "run" / "relax" / "INCAR").write_text("NELM = 120\nNSW = 300\n", newline="\n")
     unknown = summarise_run(spec, structure_check=CHECK)
     assert unknown.row["dft_relax_converged_ionic"] is None and unknown.decision.accepted is None
     assert unknown.decision.category == "undetermined"
     relax = tmp_path / "run" / "relax"
-    (relax / "OUTCAR").write_text(outcar_text(forces=[[0.0, 0.03, 0.04]] * 8, reached=True))
+    (relax / "OUTCAR").write_text(outcar_text(forces=[[0.0, 0.03, 0.04]] * 8, reached=True), newline="\n")
     by_outcar = summarise_run(spec, structure_check=CHECK)
     assert (
         by_outcar.row["dft_relax_converged_ionic"] is True
         and by_outcar.row["dft_relax_converged_ionic_source"] == "outcar"
     )
     assert by_outcar.row["dft_relax_fmax"] == pytest.approx(0.05) and by_outcar.decision.accepted is True
-    (relax / "OUTCAR").write_text(outcar_text(forces=[[0.0, 0.3, 0.4]] * 8, reached=False, finished=False))
-    (relax / "RELAX_DONE").write_text("stopped after 3 steps (allocation limit)\n")
+    (relax / "OUTCAR").write_text(
+        outcar_text(forces=[[0.0, 0.3, 0.4]] * 8, reached=False, finished=False), newline="\n"
+    )
+    (relax / "RELAX_DONE").write_text("stopped after 3 steps (allocation limit)\n", newline="\n")
     stopped = summarise_run(spec, structure_check=CHECK)
     assert stopped.row["dft_relax_stopped"] is True and stopped.row["dft_relax_converged_ionic"] is False
     assert stopped.decision.category == "geometry_nonconvergence"  # 0.5 eV/angstrom is above 0.25
     assert "stopped by hand with a largest force of 0.500" in stopped.row["dft_reasons"]
-    (relax / "OUTCAR").write_text(outcar_text(forces=[[0.0, 0.12, 0.16]] * 8, reached=False, finished=False))
+    (relax / "OUTCAR").write_text(
+        outcar_text(forces=[[0.0, 0.12, 0.16]] * 8, reached=False, finished=False), newline="\n"
+    )
     accepted = summarise_run(spec, structure_check=CHECK)
     assert accepted.decision.accepted is True and accepted.decision.fragile is True
     assert "relaxation without ionic convergence (stopped by hand)" in accepted.row["dft_fragile_reasons"]
@@ -359,8 +370,8 @@ def test_missing_and_truncated_files_give_missing_values_and_a_reason(tmp_path):
     _, final = _relaxed(tmp_path, steps=[(10, -90.0, -90.0, 2.0)])
     static = _static(tmp_path, final, energy=-91.0)
     text = (static / "EIGENVAL").read_text().splitlines(keepends=True)
-    (static / "EIGENVAL").write_text("".join(text[:-3]))
-    (tmp_path / "run" / "relax" / "CONTCAR").write_text("cut\n")
+    (static / "EIGENVAL").write_text("".join(text[:-3]), newline="\n")
+    (tmp_path / "run" / "relax" / "CONTCAR").write_text("cut\n", newline="\n")
     result = summarise_run(_spec(tmp_path), structure_check=CHECK)
     row = result.row
     assert row["dft_status"] == "failed"
@@ -381,7 +392,7 @@ def test_missing_and_truncated_files_give_missing_values_and_a_reason(tmp_path):
         128.0
     )  # what was read stays
     assert row["dft_fragile"] is None and "gap and occupations (EIGENVAL)" in row["dft_fragile_unchecked"]
-    (static / "OSZICAR").write_text(oszicar_text([], unfinished=50))
+    (static / "OSZICAR").write_text(oszicar_text([], unfinished=50), newline="\n")
     cut = summarise_run(_spec(tmp_path), structure_check=CHECK)
     assert cut.row.get("dft_energy") is None and cut.decision.category == "interrupted"
     assert "static unreadable: OSZICAR holds no finished ionic step" in cut.row["dft_reasons"]
@@ -394,7 +405,7 @@ def test_fragile_cases_from_the_files(tmp_path):
     occupations[1, 0, 1] = 0.37  # the lowest empty state, at 0.5 eV
     static = _static(tmp_path, final, energy=-91.0, occupations=occupations)
     (static / "OUTCAR").write_text(
-        outcar_text(moments=[2.5, 1.0, 0.1, 0, 0, 0, 0, 0], forces=[[0.0, 0.0, 0.01]] * 8)
+        outcar_text(moments=[2.5, 1.0, 0.1, 0, 0, 0, 0, 0], forces=[[0.0, 0.0, 0.01]] * 8), newline="\n"
     )
     result = summarise_run(_spec(tmp_path), structure_check=CHECK)
     row = result.row
@@ -410,8 +421,8 @@ def test_fragile_cases_from_the_files(tmp_path):
 def test_vasprun_is_a_cross_check_and_the_source_of_the_gap_only_without_eigenval(tmp_path):
     static = tmp_path / "run" / "static"
     write_static_outputs(static, energy=-1.25, scf_steps=2, geometry=sorted_structure(toy_framework("Cu")))
-    (static / "INCAR").write_text("NELM = 4\n")
-    (static / "vasprun.xml").write_text(vasprun_text(scf_steps=2, nelm=4, energy=-1.25))
+    (static / "INCAR").write_text("NELM = 4\n", newline="\n")
+    (static / "vasprun.xml").write_text(vasprun_text(scf_steps=2, nelm=4, energy=-1.25), newline="\n")
     spec = _spec(tmp_path, stages=("static",))
     both = summarise_run(spec, structure_check=CHECK)
     assert both.row["dft_gap"] == 1.5 and both.row["dft_gap_source"] == "EIGENVAL"
@@ -427,12 +438,12 @@ def test_vasprun_is_a_cross_check_and_the_source_of_the_gap_only_without_eigenva
         only_xml.row["dft_vbm"] == -4.5 and "occupation of vasprun.xml" in only_xml.row["dft_occupation_rule"]
     )
     assert only_xml.row["dft_status"] == "failed" and "EIGENVAL not found" in only_xml.row["dft_reason"]
-    (static / "vasprun.xml").write_text(vasprun_text(scf_steps=4, nelm=4, energy=-1.25))
+    (static / "vasprun.xml").write_text(vasprun_text(scf_steps=4, nelm=4, energy=-1.25), newline="\n")
     disagree = summarise_run(spec, structure_check=CHECK)
     assert (
         "OSZICAR and vasprun.xml disagree on the convergence of the SCF cycle" in disagree.row["dft_reason"]
     )
-    (static / "vasprun.xml").write_text(vasprun_text(cut=True))
+    (static / "vasprun.xml").write_text(vasprun_text(cut=True), newline="\n")
     cut = summarise_run(spec, structure_check=CHECK)
     assert cut.row.get("dft_gap") is None and "vasprun.xml cannot be read" in cut.row["dft_reason"]
 
@@ -440,8 +451,10 @@ def test_vasprun_is_a_cross_check_and_the_source_of_the_gap_only_without_eigenva
 def test_fatal_message_in_a_log_and_exclusion_by_hand(tmp_path):
     _relaxed(tmp_path, steps=[(120, -90.0, -90.0, 34.0)], marker=None)
     relax = tmp_path / "run" / "relax"
-    (relax / "vasp_round1.log").write_text(" synthetic log\n ZBRENT: fatal error in bracketing\n")
-    (tmp_path / "run" / "EXCLUDED").write_text("unstable relaxation\n")
+    (relax / "vasp_round1.log").write_text(
+        " synthetic log\n ZBRENT: fatal error in bracketing\n", newline="\n"
+    )
+    (tmp_path / "run" / "EXCLUDED").write_text("unstable relaxation\n", newline="\n")
     result = summarise_run(_spec(tmp_path), structure_check=CHECK)
     assert result.decision.category == "backend_failure"
     assert result.decision.categories == [
@@ -461,9 +474,10 @@ def test_energies_of_runs_with_other_settings_are_not_compared(tmp_path):
         folder = tmp_path / label / "static"
         write_static_outputs(folder, energy=energy, geometry=final)
         (folder / "INCAR").write_text(
-            f"NELM = 300\nENCUT = {encut}\nMAGMOM = 2*1 6*0\nKPAR = {2 if label == 'fm' else 4}\n"
+            f"NELM = 300\nENCUT = {encut}\nMAGMOM = 2*1 6*0\nKPAR = {2 if label == 'fm' else 4}\n",
+            newline="\n",
         )
-        (folder / "KPOINTS").write_text("Automatic kpoint scheme\n0\nGamma\n3 6 6\n")
+        (folder / "KPOINTS").write_text("Automatic kpoint scheme\n0\nGamma\n3 6 6\n", newline="\n")
         specs.append(
             RunSpec(
                 "rec",
@@ -535,10 +549,10 @@ def test_check_potcar_command(prepared):
     _, dft_dir, ids = prepared
     run = dft_dir / "runs" / ids["cu2"] / "fm"
     potcar = run / "POTCAR"
-    potcar.write_text(potcar_titles_text(["Cu_pv", "O"]))
+    potcar.write_text(potcar_titles_text(["Cu_pv", "O"]), newline="\n")
     good = runner.invoke(cli.app, ["dft", "check-potcar", str(potcar)])
     assert good.exit_code == 0 and "the 2 dataset(s) match POTCAR.spec, in order: Cu_pv O" in good.output
-    potcar.write_text(potcar_titles_text(["O", "Cu_pv"]))
+    potcar.write_text(potcar_titles_text(["O", "Cu_pv"]), newline="\n")
     bad = runner.invoke(cli.app, ["dft", "check-potcar", str(potcar), "--spec", str(run / "POTCAR.spec")])
     assert (
         bad.exit_code == 1 and "does NOT match" in bad.output and "expected, in order: Cu_pv O" in bad.output
@@ -555,12 +569,14 @@ def test_check_potcar_command(prepared):
 def test_parse_reports_a_folder_it_cannot_use_and_fails_without_runs(prepared, tmp_path):
     config, dft_dir, ids = prepared
     meta = dft_dir / "runs" / ids["zn"] / "fm" / "mofsift_dft.json"
-    meta.write_text("{not json")
+    meta.write_text("{not json", newline="\n")
     done = runner.invoke(cli.app, ["dft", "parse", str(config)])
     assert done.exit_code == 0 and "mofsift_dft.json cannot be used" in done.output
     assert "2 run(s) of 1 record(s)" in done.output
     empty = tmp_path / "empty.yaml"
-    empty.write_text("project: x\nworkdir: elsewhere\ngenerate: {source: cifs, cif_dir: cifs}\n")
+    empty.write_text(
+        "project: x\nworkdir: elsewhere\ngenerate: {source: cifs, cif_dir: cifs}\n", newline="\n"
+    )
     none = runner.invoke(cli.app, ["dft", "parse", str(empty)])
     assert (
         none.exit_code == 1 and "no run folder under" in none.output and "mofsift dft prepare" in none.output

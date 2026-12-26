@@ -8,6 +8,16 @@ The extension towards a discovery platform, by topic, and
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### Portability
+
+#### Fixed
+- `benchmarks/mof45` reads a commit with the line ends stored in it. Git for Windows
+  (`core.autocrlf=true`) converted them in `git archive`, so every checksum of a text file differed
+  from the one of the same commit on another system.
+- The tests do not depend on the terminal (forced colours, width) or on the line ends the system
+  writes. The job script of the DFT interface is run by the bash of Git for Windows in the tests on
+  Windows, not skipped there.
+
 ### Relaxation backends and orbital character
 
 #### Added

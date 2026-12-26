@@ -338,11 +338,11 @@ def write_static_outputs(
     """Synthetic OSZICAR and EIGENVAL (and POSCAR) of a static stage. ``cbm_shift`` raises the lowest
     empty state (0.5 eV), so the gap is ``min(1.5 + cbm_shift, 1.75)``: the next empty state is at 0.75."""
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "OSZICAR").write_text(oszicar_text([(scf_steps, energy, energy, magnetization)]))
+    (folder / "OSZICAR").write_text(oszicar_text([(scf_steps, energy, energy, magnetization)]), newline="\n")
     energies = EIGEN_ENERGIES.copy()
     energies[1, 0, 1] += cbm_shift
     (folder / "EIGENVAL").write_text(
-        eigenval_text(energies, EIGEN_OCCUPATIONS if occupations is None else occupations)
+        eigenval_text(energies, EIGEN_OCCUPATIONS if occupations is None else occupations), newline="\n"
     )
     if geometry is not None:
         write_poscar(folder / "POSCAR", geometry)

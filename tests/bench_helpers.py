@@ -264,14 +264,14 @@ def _accepted(gap: float, energy: float, **values: Any) -> dict[str, Any]:
 def write_reference(root: Path) -> Path:
     """Write the synthetic reference tree into ``root`` (see the module docstring) and return it."""
     root.mkdir(parents=True, exist_ok=True)
-    (root / "LICENSE").write_text(_LICENCE, encoding="utf-8")
-    (root / "CITATION.cff").write_text(_CITATION, encoding="utf-8")
+    (root / "LICENSE").write_text(_LICENCE, encoding="utf-8", newline="\n")
+    (root / "CITATION.cff").write_text(_CITATION, encoding="utf-8", newline="\n")
     (root / "README.md").write_text(
-        "# Synthetic reference tree\n\nInvented values for tests.\n", encoding="utf-8"
+        "# Synthetic reference tree\n\nInvented values for tests.\n", encoding="utf-8", newline="\n"
     )
     (root / "scripts").mkdir(exist_ok=True)
-    (root / "scripts" / "09_prerelax_chgnet.py").write_text(_PRERELAX_SCRIPT, encoding="utf-8")
-    (root / "requirements-prerelax.txt").write_text("chgnet==0.4.2\n", encoding="utf-8")
+    (root / "scripts" / "09_prerelax_chgnet.py").write_text(_PRERELAX_SCRIPT, encoding="utf-8", newline="\n")
+    (root / "requirements-prerelax.txt").write_text("chgnet==0.4.2\n", encoding="utf-8", newline="\n")
 
     # --- structures: the CIF, the CHGNet archive, the DFT input and the last DFT geometry
     built = {name: toy_framework(_DESIGN[name][1], grouped=name != D) for name in _DESIGN}
@@ -534,7 +534,9 @@ def write_reference(root: Path) -> Path:
 def git(folder: Path, *args: str) -> str:
     """Output of a git command in ``folder`` (never writes to the index on its own account)."""
     env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
-    done = subprocess.run(["git", "-C", str(folder), *args], check=True, capture_output=True, env=env)
+    # line ends stay as written, whatever the git settings of the machine (Windows: autocrlf)
+    command = ["git", "-c", "core.autocrlf=false", "-C", str(folder), *args]
+    done = subprocess.run(command, check=True, capture_output=True, env=env)
     return done.stdout.decode()
 
 

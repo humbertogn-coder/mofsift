@@ -257,12 +257,14 @@ def test_a_dataset_is_never_guessed():
 
 def test_check_potcar_compares_titles_and_order_only(tmp_path):
     spec = tmp_path / "POTCAR.spec"
-    spec.write_text(inputs.potcar_spec_text(inputs.potcar_datasets(["Cu", "C", "O"], MOFAL_V2, {}), "x"))
+    spec.write_text(
+        inputs.potcar_spec_text(inputs.potcar_datasets(["Cu", "C", "O"], MOFAL_V2, {}), "x"), newline="\n"
+    )
     potcar = tmp_path / "POTCAR"
-    potcar.write_text(potcar_titles_text(["Cu_pv", "C", "O"]))
+    potcar.write_text(potcar_titles_text(["Cu_pv", "C", "O"]), newline="\n")
     good = inputs.check_potcar(potcar, spec)
     assert good.ok and good.found == ["Cu_pv", "C", "O"] and good.problems == []
-    potcar.write_text(potcar_titles_text(["Cu", "O", "C"]))
+    potcar.write_text(potcar_titles_text(["Cu", "O", "C"]), newline="\n")
     bad = inputs.check_potcar(potcar, spec)
     assert not bad.ok and len(bad.problems) == 3
     assert (
@@ -270,11 +272,11 @@ def test_check_potcar_compares_titles_and_order_only(tmp_path):
         in bad.problems
     )
     assert "position 2: the spec names C for C, the POTCAR holds O (another element)" in bad.problems
-    potcar.write_text(potcar_titles_text(["Cu_pv", "C"]))
+    potcar.write_text(potcar_titles_text(["Cu_pv", "C"]), newline="\n")
     assert inputs.check_potcar(potcar, spec).problems == [
         "2 dataset(s) in the POTCAR, 3 element(s) in the spec"
     ]
-    potcar.write_text("not a potcar\n")
+    potcar.write_text("not a potcar\n", newline="\n")
     assert "holds no TITEL line" in inputs.check_potcar(potcar, spec).problems[0]
     # the result holds names only, never a line of the file
     assert set(bad.as_dict()) == {"ok", "expected", "found", "problems"}

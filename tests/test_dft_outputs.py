@@ -18,7 +18,9 @@ from mofsift.dft.outputs import OccupationRule, OutputError
 # ------------------------------------------------------------------------------ OSZICAR
 def test_oszicar_energies_steps_and_magnetisation(tmp_path):
     path = tmp_path / "OSZICAR"
-    path.write_text(oszicar_text([(12, -473.36038, -473.36030, 2.0), (7, -473.40929, -473.40921, -0.0001)]))
+    path.write_text(
+        oszicar_text([(12, -473.36038, -473.36030, 2.0), (7, -473.40929, -473.40921, -0.0001)]), newline="\n"
+    )
     osz = outputs.parse_oszicar(path)
     assert [s.index for s in osz.steps] == [1, 2] and osz.unfinished_electronic_steps == 0
     assert [s.electronic_steps for s in osz.steps] == [12, 7]
@@ -35,7 +37,8 @@ def test_oszicar_number_formats_of_vasp(tmp_path):
         "DAV:   1     0.383413622322E+04    0.38341E+04   -0.18363E+05   992   0.134E+03\n"
         "CGA:  47    -0.489975575854E+03   -0.13727E-05   -0.14044E-05   992   0.408E-05-0.454E-06\n"
         "SDA:  48    -0.489975576209E+03   -0.35483E-06   -0.34819E-06   992   0.303E-05-0.123E-06\n"
-        "   1 F= -.49363958E+03 E0= -.49363945E+03  d E =-.245708E-03  mag=    16.0000\n"
+        "   1 F= -.49363958E+03 E0= -.49363945E+03  d E =-.245708E-03  mag=    16.0000\n",
+        newline="\n",
     )
     step = outputs.parse_oszicar(path).last
     assert (step.free_energy, step.energy, step.magnetization, step.electronic_steps) == (
@@ -45,21 +48,23 @@ def test_oszicar_number_formats_of_vasp(tmp_path):
         48,
     )
     assert step.energy_change == pytest.approx(-2.45708e-4)
-    path.write_text("   1 F= -.10000000E+02 E0= -.10000000E+02  d E =0.000000E+00\n")  # ISPIN = 1: no mag
+    path.write_text(
+        "   1 F= -.10000000E+02 E0= -.10000000E+02  d E =0.000000E+00\n", newline="\n"
+    )  # ISPIN = 1: no mag
     assert outputs.parse_oszicar(path).last.magnetization is None
 
 
 def test_oszicar_cut_inside_an_scf_cycle(tmp_path):
     path = tmp_path / "OSZICAR"
-    path.write_text(oszicar_text([(5, -10.0, -10.0, 1.0)], unfinished=9))
+    path.write_text(oszicar_text([(5, -10.0, -10.0, 1.0)], unfinished=9), newline="\n")
     osz = outputs.parse_oszicar(path)
     assert len(osz.steps) == 1 and osz.unfinished_electronic_steps == 9
-    path.write_text(oszicar_text([], unfinished=37))
+    path.write_text(oszicar_text([], unfinished=37), newline="\n")
     with pytest.raises(
         OutputError, match=r"no finished ionic step \(the run stopped after 37 electronic steps\)"
     ):
         outputs.parse_oszicar(path)
-    path.write_text("")
+    path.write_text("", newline="\n")
     with pytest.raises(OutputError, match="OSZICAR is empty"):
         outputs.parse_oszicar(path)
     with pytest.raises(OutputError, match="OSZICAR not found"):
@@ -84,7 +89,7 @@ OCCUPIED = np.array(
 
 def _eig(tmp_path, energies=ENERGIES, occupations=OCCUPIED, electrons=6):
     path = tmp_path / "EIGENVAL"
-    path.write_text(eigenval_text(energies, occupations, electrons))
+    path.write_text(eigenval_text(energies, occupations, electrons), newline="\n")
     return outputs.parse_eigenval(path)
 
 
@@ -180,13 +185,13 @@ def test_a_truncated_eigenval_is_an_error_not_a_gap(tmp_path):
     text = eigenval_text(ENERGIES, OCCUPIED)
     path = tmp_path / "EIGENVAL"
     lines = text.splitlines(keepends=True)
-    path.write_text("".join(lines[:-2]))
+    path.write_text("".join(lines[:-2]), newline="\n")
     with pytest.raises(OutputError, match="cut short: band 2 of 3 at k-point 2 of 2"):
         outputs.parse_eigenval(path)
-    path.write_text("".join(lines[:11]))  # header and the first k-point only
+    path.write_text("".join(lines[:11]), newline="\n")  # header and the first k-point only
     with pytest.raises(OutputError, match="cut short: 1 of 2 k-points are complete"):
         outputs.parse_eigenval(path)
-    path.write_text("".join(lines[:3]))
+    path.write_text("".join(lines[:3]), newline="\n")
     with pytest.raises(OutputError, match="the header cannot be read"):
         outputs.parse_eigenval(path)
     with pytest.raises(OutputError, match="EIGENVAL not found"):
@@ -200,13 +205,13 @@ def test_contcar_and_its_failure_modes(tmp_path):
     read = outputs.read_poscar(tmp_path / "CONTCAR")
     assert len(read) == 8 and read.cell.volume == pytest.approx(1728.0) and read.pbc.all()
     lines = (tmp_path / "CONTCAR").read_text().splitlines(keepends=True)
-    (tmp_path / "CONTCAR").write_text("".join(lines[:7]))  # the header a stopped job leaves
+    (tmp_path / "CONTCAR").write_text("".join(lines[:7]), newline="\n")  # the header a stopped job leaves
     with pytest.raises(OutputError, match=r"CONTCAR is cut short \(7 lines, no atom positions\)"):
         outputs.read_poscar(tmp_path / "CONTCAR")
-    (tmp_path / "CONTCAR").write_text("".join(lines[:12]))  # some positions missing
+    (tmp_path / "CONTCAR").write_text("".join(lines[:12]), newline="\n")  # some positions missing
     with pytest.raises(OutputError, match="CONTCAR cannot be read"):
         outputs.read_poscar(tmp_path / "CONTCAR")
-    (tmp_path / "CONTCAR").write_text("")
+    (tmp_path / "CONTCAR").write_text("", newline="\n")
     with pytest.raises(OutputError, match="CONTCAR is empty"):
         outputs.read_poscar(tmp_path / "CONTCAR")
 
@@ -223,7 +228,8 @@ def test_outcar_fragment(tmp_path):
             elapsed=7200.0,
             cores=48,
             nelm=120,
-        )
+        ),
+        newline="\n",
     )
     out = outputs.parse_outcar(path)
     assert out.reached_required_accuracy and out.finished
@@ -238,14 +244,16 @@ def test_outcar_fragment(tmp_path):
 
 def test_outcar_of_a_job_that_was_cut(tmp_path):
     path = tmp_path / "OUTCAR"
-    path.write_text(outcar_text(forces=[[0.3, 0.0, 0.4]], finished=False, reached=False, moments=None))
+    path.write_text(
+        outcar_text(forces=[[0.3, 0.0, 0.4]], finished=False, reached=False, moments=None), newline="\n"
+    )
     out = outputs.parse_outcar(path)
     assert not out.finished and not out.reached_required_accuracy
     assert out.fmax == pytest.approx(0.5) and out.site_moments is None and out.elapsed_seconds is None
-    path.write_text(" vasp.6.3.2 (synthetic)\n")
+    path.write_text(" vasp.6.3.2 (synthetic)\n", newline="\n")
     bare = outputs.parse_outcar(path)
     assert bare.forces is None and bare.fmax is None and bare.cores is None and bare.nelm is None
-    path.write_text("")
+    path.write_text("", newline="\n")
     with pytest.raises(OutputError, match="OUTCAR is empty"):
         outputs.parse_outcar(path)
     with pytest.raises(OutputError, match="OUTCAR not found"):
@@ -255,22 +263,22 @@ def test_outcar_of_a_job_that_was_cut(tmp_path):
 # -------------------------------------------------------------------------- vasprun.xml
 def test_vasprun_fragment_through_pymatgen(tmp_path):
     path = tmp_path / "vasprun.xml"
-    path.write_text(vasprun_text(scf_steps=2, nelm=4, energy=-1.25))
+    path.write_text(vasprun_text(scf_steps=2, nelm=4, energy=-1.25), newline="\n")
     run = outputs.parse_vasprun(path)
     assert run.converged_electronic and run.ionic_steps == 1 and run.nelm == 4
     assert run.energy == -1.25
     # up: -5.0 full, -3.0 empty; down: -4.5 full, -2.0 empty
     assert (run.vbm, run.cbm, run.gap, run.direct) == (-4.5, -3.0, 1.5, True)
-    path.write_text(vasprun_text(scf_steps=4, nelm=4))
+    path.write_text(vasprun_text(scf_steps=4, nelm=4), newline="\n")
     assert outputs.parse_vasprun(path).converged_electronic is False  # all NELM steps were used
 
 
 def test_vasprun_cut_short_or_absent(tmp_path):
     path = tmp_path / "vasprun.xml"
-    path.write_text(vasprun_text(cut=True))
+    path.write_text(vasprun_text(cut=True), newline="\n")
     with pytest.raises(OutputError, match=r"vasprun\.xml cannot be read"):
         outputs.parse_vasprun(path)
-    path.write_text("<modeling>\n")
+    path.write_text("<modeling>\n", newline="\n")
     with pytest.raises(OutputError, match=r"vasprun\.xml"):
         outputs.parse_vasprun(path)
     with pytest.raises(OutputError, match=r"vasprun\.xml not found"):

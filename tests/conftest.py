@@ -7,6 +7,9 @@ from types import SimpleNamespace
 # On GitHub Typer forces coloured output, and colour codes split the option names that the tests look
 # for in the help. The switch is read when Typer is imported, so it is set before anything else.
 os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
+# The help is laid out for the width of the terminal, and a narrow one cuts names and sentences.
+os.environ.pop("TERMINAL_WIDTH", None)
+os.environ["COLUMNS"] = "200"
 
 import pytest
 import yaml
