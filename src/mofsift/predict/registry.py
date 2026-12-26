@@ -92,6 +92,9 @@ class _TrainingDataPart(_Strict):
     group_columns: list[str]
     structure_columns: list[str]
     target_summary: dict[str, Any]
+    input_structures: dict[str, int] | None = None
+    """Training rows by the structure their descriptors were computed on (generated, relaxed,
+    not stated); None in the cards written before this was recorded."""
 
 
 class _CalibrationPart(_Strict):
