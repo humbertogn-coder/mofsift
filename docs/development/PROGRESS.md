@@ -13,7 +13,7 @@ against what. A task can be TESTED as software and unvalidated as science; the l
 | P1-CHEM chemistry checks | P1 | TESTED | not validated (a plausibility run on the 131 catalogue frameworks, which were also used to correct two rules) | [progress/P1-CHEM.md](progress/P1-CHEM.md) |
 | P1-XTB xTB frontier quantities | P0 | TESTED | regression vectors and tblite calculations; not against DFT (that is P2-ELEC) | [progress/P1-XTB.md](progress/P1-XTB.md) |
 | P1-STORE stored results, failures, retry | P0 | TESTED | a work folder of the previous version: same values, nothing recomputed | [progress/P1-STORE.md](progress/P1-STORE.md) |
-| P1-REL integration, release readiness | P0 | TESTED | Linux only; Windows, macOS, WSL, cluster, Zeo++ binary, CI not run | [progress/P1-REL.md](progress/P1-REL.md) |
+| P1-REL integration, release readiness | P0 | TESTED | CI green on Linux, Windows and macOS (December 27); WSL, cluster, Zeo++ binary not run | [progress/P1-REL.md](progress/P1-REL.md) |
 | P2-BENCH reference benchmark, CHGNet validation | P1 | VALIDATED (counts, tables) | counts and tables against the reference repository at v1.1 and main; CHGNet analysis from archived data, 5 positives only | [progress/P2-BENCH.md](progress/P2-BENCH.md) |
 | P2-ELEC electronic benchmark (xTB against DFT labels) | P1 | VALIDATED (computation) | 36 labels; negative result for open-shell frameworks | [../benchmarks.md](../benchmarks.md) |
 | P2-RELAX relaxation interface | P1 | TESTED | chgnet and ASE calculators run; **mace never run** | [progress/P2-RELAX.md](progress/P2-RELAX.md) |
@@ -27,14 +27,14 @@ against what. A task can be TESTED as software and unvalidated as science; the l
 | P5-MAG magnetic configurations | P2 | TESTED | archived MAGMOM lines | [progress/P5-DFT.md](progress/P5-DFT.md) |
 | P5-PARSE DFT parsing | P2 | VALIDATED | 45 frameworks, from the raw outputs alone; one VASP version, one protocol | [progress/P5-DFT.md](progress/P5-DFT.md) |
 | P6-CAMP campaigns | P2 | TESTED | synthetic tables; one real round up to the VASP inputs | [../campaigns.md](../campaigns.md) |
-| P7-API Python interface, example structures, portability | P0 | TESTED | same files as the command line, byte for byte; Windows and macOS not run | [PYTHON_API_REPORT.md](PYTHON_API_REPORT.md) |
+| P7-API Python interface, example structures, portability | P0 | TESTED | same files as the command line, byte for byte; core tier green on Windows and macOS in CI | [PYTHON_API_REPORT.md](PYTHON_API_REPORT.md) |
 | P7-VALUE value of the relaxation, count for fine-tuning | P1 | VALIDATED (computation) | 45 frameworks relaxed again, against 36 DFT structures; forces and pressure at 301 DFT geometries; 5 collapses only; mace never run | [../relaxation-value.md](../relaxation-value.md) |
 | P7-CAMP advanced campaign example | P2 | TESTED | synthetic data only | [../../examples/advanced_campaign](../../examples/advanced_campaign/README.md) |
 | F-AUDIT final audit | P0 | TESTED | 24 findings, all addressed | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 
 ## Tests
 
-See [VALIDATION_REPORT.md](VALIDATION_REPORT.md#tests). Baseline before the work (`ccd3f77`): core 499 passed;
+See [validation.md](../validation.md#tests). Baseline before the work (`ccd3f77`): core 499 passed;
 external 16 passed, 2 failed.
 
 ## Decisions waiting for the owner

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below. A paper reference will be added when one exists."
-title: "mofsift: config-driven screening of hypothetical MOFs for electronic properties"
+message: "If you use this software, please cite it as below, with the version or the commit you used."
+title: "mofsift: An open-source Python library for reproducible screening of metal–organic frameworks"
 type: software
 authors:
   - family-names: Guerrero Navarro
@@ -13,4 +13,14 @@ authors:
     given-names: Perla B.
     affiliation: Texas A&M University
 license: MIT
+repository-code: "https://github.com/humbertogn-coder/mofsift"
+keywords:
+  - metal–organic frameworks
+  - computational materials science
+  - high-throughput screening
+  - porous materials
+  - electronic descriptors
+  - scientific software
+  - reproducibility
+  - Python
 version: 0.1.0.dev0

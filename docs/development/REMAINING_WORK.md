@@ -7,7 +7,7 @@ The newest list of what is pending is at the end of [PYTHON_API_REPORT.md](PYTHO
 
 1. Decisions of the owner (list in [PROGRESS.md](PROGRESS.md)); above all, whether the items derived from folders
    the licence file of the reference does not name may be published.
-2. Push the branch and get the CI green: it has new jobs (macOS, weekly run) that have never run.
+2. Done: the CI is green in all nine jobs on `main` (`730a5fa`), macOS and Windows included.
 3. The open boxes of [releasing.md](../releasing.md): one cluster run, one under WSL, the Zeo++ binary, Windows.
 4. A review by the authors of the scientific pages: `electronic-descriptors`, `benchmarks`, `chemistry`, `dft`,
    `magnetism`, `uncertainty`.

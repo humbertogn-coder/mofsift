@@ -3,7 +3,8 @@
 From a folder of CIF files to a table you can decide with, without connecting any program yourself.
 
 ```bash
-pip install mofsift        # until the first release: pip install -e . in a clone of the repository
+git clone https://github.com/humbertogn-coder/mofsift.git && cd mofsift
+python -m pip install .        # there is no release on PyPI yet
 ```
 
 ## The first example
@@ -49,7 +50,7 @@ print(run.summary())
 run.export("results_relaxed/")
 ```
 
-This needs `pip install "mofsift[relax,zeo,xtb]"` (PyTorch, several GB; no pyzeo or tblite on
+This needs `python -m pip install ".[relax,zeo,xtb]"` in the clone (PyTorch, several GB; no pyzeo or tblite on
 Windows: [install.md](install.md)). The three intact example structures take about three minutes on two
 CPU cores. What each number is computed on is in the column `descriptor_structure`; both geometries are
 kept: `run.structure(id, "initial")` and `run.structure(id, "relaxed")` are `ase.Atoms` objects.

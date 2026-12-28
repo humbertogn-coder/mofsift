@@ -60,6 +60,8 @@ LOWER_SOLUTIONS_EV = {
 """Gap of the lowest solution of the study's magnetic controls (``data/dft/magnetic_controls.csv`` at
 ``LABEL_GEOMETRY_COMMIT``) where it lies below the label. Five frameworks were controlled, no others."""
 BOND_FACTOR = 1.2
+NODE_KEYS = ("topology", "metal", "node_block")
+FEWEST_NODES = 5
 PERTURBATIONS = 1
 RATTLE_A, STRAIN = 0.10, 0.03
 SEED = 20261226
@@ -330,13 +332,23 @@ def bond_length_errors(reference, other) -> dict[str, float | None]:
 
 
 def paired(rows: Sequence[Mapping[str, Any]], before: str, after: str) -> dict[str, Any]:
-    """Mean absolute error of two geometries on the same frameworks, and of their difference."""
-    pairs = [(abs(r[before]), abs(r[after])) for r in rows if _both(r, before, after)]
+    """Mean absolute error of two geometries on the same frameworks, and of their difference.
+
+    Two intervals. The first resamples frameworks and takes them as independent, which frameworks with
+    the same node are not. The second resamples whole nodes, with every framework of a node, and is the
+    one to read for a statement about frameworks in general; with six nodes it is approximate itself.
+    """
+    used = [r for r in rows if _both(r, before, after)]
+    pairs = [(abs(r[before]), abs(r[after])) for r in used]
     out: dict[str, Any] = {"n_pairs": len(pairs), "n_missing": len(rows) - len(pairs)}
     if len(pairs) < 5:
         return {**out, "reason": "fewer than 5 pairs: no statistic"}
     a, b = np.array(pairs, dtype=float).T
     low, high = _bootstrap(b - a)
+    by_node: dict[tuple[Any, ...], list[float]] = {}
+    for row, change in zip(used, b - a, strict=True):
+        by_node.setdefault(tuple(row.get(k) for k in NODE_KEYS), []).append(float(change))
+    grouped = _bootstrap_groups(list(by_node.values())) if len(by_node) >= FEWEST_NODES else None
     return {
         **out,
         "mae_before": stats.tidy(a.mean()),
@@ -345,6 +357,8 @@ def paired(rows: Sequence[Mapping[str, Any]], before: str, after: str) -> dict[s
         "median_after": stats.tidy(np.median(b)),
         "mean_change": stats.tidy((b - a).mean()),
         "mean_change_ci95": [stats.tidy(low), stats.tidy(high)],
+        "n_nodes": len(by_node),
+        "mean_change_ci95_by_node": [stats.tidy(x) for x in grouped] if grouped else None,
         "n_closer_after": int((b < a).sum()),
     }
 
@@ -356,6 +370,15 @@ def _both(row: Mapping[str, Any], *names: str) -> bool:
 def _bootstrap(values: np.ndarray, n: int = 10000) -> tuple[float, float]:
     rng = np.random.default_rng(SEED)
     means = values[rng.integers(0, len(values), (n, len(values)))].mean(axis=1)
+    return float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))
+
+
+def _bootstrap_groups(groups: Sequence[Sequence[float]], n: int = 10000) -> tuple[float, float]:
+    """The interval of the mean over all members when whole groups are drawn with replacement."""
+    rng = np.random.default_rng(SEED)
+    sums, sizes = np.array([sum(g) for g in groups]), np.array([len(g) for g in groups])
+    drawn = rng.integers(0, len(groups), (n, len(groups)))
+    means = sums[drawn].sum(axis=1) / sizes[drawn].sum(axis=1)
     return float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))
 
 
@@ -479,7 +502,7 @@ def _where(rows: Sequence[dict[str, Any]], test: Callable[[dict[str, Any]], bool
 def _by_node(rows: Sequence[dict[str, Any]]) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for row in rows:
-        groups.setdefault((row["topology"], row["metal"], row["node_block"]), []).append(row)
+        groups.setdefault(tuple(row[k] for k in NODE_KEYS), []).append(row)
     return dict(sorted(groups.items()))
 
 

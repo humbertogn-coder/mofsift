@@ -12,7 +12,7 @@ the pores and xTB were compared with those at the DFT geometry.
 |---|---|---|
 | Repair the bonds of an assembled structure, start a DFT relaxation | **Yes** | Error of the carbon, oxygen and nitrogen bond lengths 0.063 to 0.006 angstrom, of the metal bonds 0.081 to 0.055; 36 of 36 structures closer to DFT |
 | Cell volume, density | **Yes for Zn4O and the paddlewheels, no for the Co4 and Fe4 clusters** | Mean error 6.8 % to 3.5 % over 36 labels, with opposite signs by node: from 6.4 % to 1.8 % for 30 of them, from 9.1 % to 12.4 % for the 6 on the `bcu` net |
-| Pore diameters | **Yes** | PLD error 0.48 to 0.32 angstrom, LCD 0.46 to 0.23; both changes are distinguishable from zero |
+| Pore diameters | **Often, for Zn4O and the paddlewheels; no for the Co4 clusters** | LCD error 0.46 to 0.23 angstrom, for every node but Co4. PLD 0.48 to 0.32 in the mean, but not distinguishable from zero between nodes, and larger after than before for Co4 (0.53 to 0.88) |
 | xTB gap, closed shell | **Yes** | MAE against the DFT gap 0.47 to 0.18 eV. Eight frameworks of one node |
 | xTB gap, unpaired electrons | **It does not help** | No order before or after, nor at the DFT geometry itself; do not filter on it automatically |
 | Find the frameworks that collapse in DFT | **No** | 0 of 5 found. CHGNet has a [minimum where DFT has none](#the-five-collapses) |
@@ -35,7 +35,10 @@ Fixed before the results were looked at, except where a line says otherwise.
 - **A comparison that favours CHGNet**: 34 of the 36 accepted DFT relaxations started from an archived CHGNet
   structure, so their end is not independent of it. The two that started as assembled agree with the rest
   (volume error 6.1 to 1.0 % and -3.2 to -0.2 %), and two are not enough to settle it.
-- Differences are paired by framework; intervals are 95 % bootstrap intervals over frameworks.
+- Differences are paired by framework. Two 95 % bootstrap intervals are given. *Between frameworks* resamples the 36
+  frameworks as if they were independent. *Between nodes* resamples the six nodes, each with all its frameworks: frameworks
+  with the same node behave alike, so this is the interval to read for a framework that is not in the set. With six
+  nodes it is itself approximate.
 
 Result files: `docs/data/relaxation_value_mof45.json` and, for a second engine,
 `relaxation_value_mof45_chgnet_d3.json`. The table with one row per framework
@@ -45,18 +48,20 @@ reference repository does not state ([benchmarks.md](benchmarks.md)).
 ## Geometry
 
 <!-- table:geometry -->
-| Against the DFT geometry | Frameworks | As assembled | After CHGNet | Change (95 % interval) | Closer after |
-|---|---|---|---|---|---|
-| Volume error, % | 36 | 6.83 | 3.55 | -3.28 (-4.91 to -1.67) | 24 of 36 |
-| Displacement of the atoms (RMS), angstrom | 36 | 0.437 | 0.280 | -0.157 (-0.186 to -0.129) | 36 of 36 |
-| Metal bonds, angstrom | 36 | 0.081 | 0.055 | -0.026 (-0.040 to -0.015) | 31 of 36 |
-| Bonds of C, N and O, angstrom | 36 | 0.063 | 0.006 | -0.057 (-0.069 to -0.046) | 36 of 36 |
-| PLD, angstrom | 36 | 0.48 | 0.32 | -0.16 (-0.26 to -0.05) | 27 of 36 |
-| LCD, angstrom | 36 | 0.46 | 0.23 | -0.22 (-0.34 to -0.12) | 31 of 36 |
+| Against the DFT geometry | Frameworks | As assembled | After CHGNet | Change (95 % between frameworks) | Closer after | 95 % between nodes |
+|---|---|---|---|---|---|---|
+| Volume error, % | 36 | 6.83 | 3.55 | -3.28 (-4.91 to -1.67) | 24 of 36 | -4.78 to -0.43 |
+| Displacement of the atoms (RMS), angstrom | 36 | 0.437 | 0.280 | -0.157 (-0.186 to -0.129) | 36 of 36 | -0.210 to -0.127 |
+| Metal bonds, angstrom | 36 | 0.081 | 0.055 | -0.026 (-0.040 to -0.015) | 31 of 36 | -0.051 to -0.010 |
+| Bonds of C, N and O, angstrom | 36 | 0.063 | 0.006 | -0.057 (-0.069 to -0.046) | 36 of 36 | -0.064 to -0.052 |
+| PLD, angstrom | 36 | 0.48 | 0.32 | -0.16 (-0.26 to -0.05) | 27 of 36 | **-0.31 to 0.04** |
+| LCD, angstrom | 36 | 0.46 | 0.23 | -0.22 (-0.34 to -0.12) | 31 of 36 | -0.32 to -0.12 |
 
 Displacements are taken between matching atoms and the nearest periodic image, after removing the common shift of
-the whole cell, and measured in the DFT cell. With 18 structures the change of the PLD could not be told from zero; with
-36 it can.
+the whole cell, and measured in the DFT cell.
+
+**The PLD does not improve in general.** Its interval between nodes includes zero. An earlier version of this page gave
+only the interval between frameworks and concluded that the change was distinguishable from zero; that was too strong.
 
 **The mean hides two groups.** This split was made after seeing the results, so it is a description and not a test:
 

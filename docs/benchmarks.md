@@ -285,8 +285,8 @@ use this code or data, please cite the article and this repository."):
 > *Active learning for low-band-gap 3D metal-organic frameworks (code and data)*,
 > <https://github.com/humbertogn-coder/MOF_3D_Generator>, tag v1.1 (commit `5c27865`).
 
-The README of the repository gives the DOI `10.5281/zenodo.25217915` for the raw VASP outputs. That
-archive could not be reached from the development machine and nothing here was checked against it.
+The raw VASP outputs are the Zenodo record 10.5281/zenodo.25618593 (version 1.1, CC BY 4.0). The labels and
+decisions of the benchmark were checked against it: [dft.md](dft.md#validation-against-the-raw-outputs).
 
 ## Limits
 

@@ -1,5 +1,10 @@
 # From a folder of CIF files to a reproducible decision: report
 
+> **Later (December 27, 2026).** The branch was merged as `730a5fa`. The continuous integration is green in all nine
+> jobs, Windows and macOS included: what this page calls pending there is done. The statement on the PLD below is
+> withdrawn: between nodes the change cannot be told from zero ([../relaxation-value.md](../relaxation-value.md#geometry)).
+> The current state is in [../validation.md](../validation.md).
+
 Branch `feat/python-api`, from `fix/ci` (`0cf55f1`), which is `main` (`e9c91a1`) plus one commit. Development machine:
 Linux x86_64, two CPU cores, 7 GB. December 26, 2026. Nothing was pushed, published or submitted.
 
@@ -58,7 +63,7 @@ writes CRLF into Unix scripts that Windows never runs.
   the rules give 45 of 45 decisions and 36 of 36 labels from the files alone ([../dft.md](../dft.md#validation-against-the-raw-outputs)).
 - **One fault found and corrected**: a relaxation without `OSZICAR` was rejected although its `vasprun.xml` was complete.
   Two labels of the study are such runs. Two columns now say where steps and energies come from.
-- All 36 DFT geometries are in the comparison, 18 before. The change of the PLD can now be told from zero.
+- All 36 DFT geometries are in the comparison, 18 before. The change of the PLD can now be told from zero (withdrawn, see the note at the top).
 - At the end of all 42 DFT relaxations CHGNet wants to expand the cell, by 2.6 kB on average; D3 removes half.
 - Three labels are not the lowest solution known ([../magnetism.md](../magnetism.md#lower-solutions-found-after-the-labels)).
 

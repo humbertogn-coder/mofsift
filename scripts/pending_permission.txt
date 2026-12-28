@@ -1,0 +1,21 @@
+# Files that a public archive of mofsift must leave out until the authors confirm the licence of their source.
+#
+# The licence file of the reference repository (MOF_3D_Generator) names data/catalogue, data/al, data/dft and
+# results (CC BY 4.0). It does not name data/prerelaxed, data/xtb and runs. The final DFT outputs of runs are also
+# in the Zenodo record 10.5281/zenodo.25618593 (CC BY 4.0); the start structures and the archived CHGNet
+# structures are not. The files below hold numbers computed from what no licence names.
+#
+# scripts/build_deposit.py leaves them out of the curated archive, and a test checks that neither the wheel nor
+# the sdist can hold them. To lift this: the authors name the folders in the licence of the reference
+# repository, and the line is deleted here.
+#
+# path                                                 what it holds from which folder
+benchmarks/mof45/manifest.json                         # dft_start: compared with data/prerelaxed; checksums
+benchmarks/mof45/frameworks.csv                        # dft_started_from: the same category
+docs/data/dft_validation_mof45.json                    # start structures and inputs in runs
+docs/data/finetuning_inventory_mof45.json              # counts of files in runs
+docs/data/relaxation_validation_mof45.json             # volume and angle changes of data/prerelaxed
+docs/data/relaxation_value_mof45.json                  # split by dft_start; two comparisons with data/prerelaxed
+docs/data/relaxation_value_mof45_chgnet_d3.json        # the same
+docs/data/xtb_benchmark_mof45.json                     # xTB on the structures of data/prerelaxed
+docs/relaxation-validation.md                          # the page of relaxation_validation_mof45.json

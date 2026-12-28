@@ -8,6 +8,29 @@ The extension towards a discovery platform, by topic, and
 below it the pipeline of milestones 1 to 8, none of which has been released yet. What a user of
 an earlier state of the repository must know is in [docs/migration.md](docs/migration.md).
 
+### Preparation of the first release
+
+#### Added
+- `docs/cli.md`, `docs/validation.md` (maturity of each part, evidence, negative results; it was
+  `docs/development/VALIDATION_REPORT.md`) and a draft of the release notes.
+- `.zenodo.json`, kept equal to `CITATION.cff` by a test; a title and keywords for the citation.
+- `scripts/build_deposit.py` and `scripts/pending_permission.txt`: a curated archive for a deposit by hand, without the
+  files whose licence is not settled.
+- A workflow that uploads the files of a GitHub release to PyPI, started by hand, without a stored token. Not in use.
+- CI: a job with scikit-learn, and the tests of the sdist run from the sdist.
+- The first example of the README is a test.
+- The relaxation study gives a second interval, which resamples nodes and not frameworks.
+
+#### Changed
+- README and install page: a clone and a commit, not an index that holds no mofsift; three ways to start.
+- The sdist holds the source, the tests that need nothing else, and the examples. The documentation and the benchmark stay
+  in the repository.
+
+#### Fixed
+- `docs/relaxation-value.md` said that relaxing with CHGNet improves the limiting pore diameter. Between nodes the change
+  cannot be told from zero, and it is worse for the Co4 clusters.
+- Pages that still said that Windows, macOS and the CHGNet job were never run.
+
 ### Python interface
 
 #### Added

@@ -59,7 +59,7 @@ pip install -e ".[relax]"        # chgnet, which brings PyTorch (several GB on L
 ```
 
 It is not part of `all`, because of its size. chgnet and PyTorch publish builds for Linux, macOS
-and Windows; we have run the relaxation on Linux only. `mofsift doctor` lists `chgnet` with the
+and Windows; we have run the relaxation on Linux only (it is part of the continuous integration there). `mofsift doctor` lists `chgnet` with the
 other tools. The `mace` and `calculator` backends need their own packages, which mofsift does not
 declare (see [backends](#backends-one-interface-three-sources-of-the-calculator)).
 

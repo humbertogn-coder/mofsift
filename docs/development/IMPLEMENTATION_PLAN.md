@@ -64,7 +64,7 @@ Branch `dev/platform` (from `main` at `ccd3f77`). Nothing is pushed. The referen
 
 | Task | Content |
 |---|---|
-| F-AUDIT | Independent review; `FINAL_AUDIT.md`, `VALIDATION_REPORT.md`, `REMAINING_WORK.md` |
+| F-AUDIT | Independent review; `FINAL_AUDIT.md`, `docs/validation.md`, `REMAINING_WORK.md` |
 
 ## Rules that hold for every task
 

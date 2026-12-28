@@ -1,0 +1,27 @@
+{
+  "title": "mofsift: An open-source Python library for reproducible screening of metal–organic frameworks",
+  "upload_type": "software",
+  "description": "<p>mofsift is a Python library for screening metal–organic frameworks from crystal structures or building blocks. It combines structural checks, optional geometry relaxation, pore and electronic descriptors, and transparent filtering. Each run records the settings, software versions and reasons why individual calculations were skipped or candidates were excluded.</p><p>The package includes a Python interface, a command-line interface and examples. Experimental modules support property prediction, candidate selection and preparation or analysis of external VASP calculations. The documentation describes the evidence and limitations for each method.</p>",
+  "creators": [
+    {"name": "Guerrero Navarro, C. H.", "affiliation": "Texas A&M University"},
+    {"name": "Ghotbi, Maryam", "affiliation": "Texas A&M University"},
+    {"name": "Balbuena, Perla B.", "affiliation": "Texas A&M University"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "metal–organic frameworks",
+    "computational materials science",
+    "high-throughput screening",
+    "porous materials",
+    "electronic descriptors",
+    "scientific software",
+    "reproducibility",
+    "Python"
+  ],
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.25618593", "relation": "references", "resource_type": "dataset"},
+    {"identifier": "https://github.com/humbertogn-coder/MOF_3D_Generator", "relation": "isDerivedFrom", "resource_type": "software"}
+  ]
+}

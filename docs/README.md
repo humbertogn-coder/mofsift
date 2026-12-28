@@ -14,6 +14,7 @@ New here? Two ways in, one pipeline:
 | [python.md](python.md) | `mofsift.screen`: from a folder of CIF files to a table; every argument, one stage at a time, changing the method |
 | [examples.md](examples.md) | Twelve worked examples, from a first screening to the replay of a campaign, and which of them were run |
 | [install.md](install.md) | Installing mofsift and its tools on Linux, macOS, Windows, WSL and a Slurm cluster |
+| [cli.md](cli.md) | The command line: four structures in three commands, the smallest config, every command, exit codes |
 | [running.md](running.md) | The commands for a Windows laptop and for a cluster, in order |
 
 ## The stages
@@ -51,6 +52,7 @@ config.yaml -> generate -> qc -> describe -> score -> (predict) -> filter -> (se
 
 | Page | Content |
 |---|---|
+| [validation.md](validation.md) | What is core, optional, experimental or never run; what was validated and against what; negative results |
 | [limitations.md](limitations.md) | What the structures, the descriptors and the scores do not tell you. Read it before using a number |
 | [electronic-descriptors.md](electronic-descriptors.md) | The xTB columns: definitions, which column answers which question, the spin assumption, and the measurements behind them |
 | [uncertainty.md](uncertainty.md) | What stands next to a prediction: the two spreads of an ensemble, conformal intervals, the applicability flag, and what none of them is; the archived predictions of the reference study against its 36 DFT labels |
@@ -67,6 +69,7 @@ config.yaml -> generate -> qc -> describe -> score -> (predict) -> filter -> (se
 | [migration.md](migration.md) | What a user of an earlier version must know |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Reporting a problem, setting up for development, the rules of the code |
 | [releasing.md](releasing.md) | The steps of a release, for maintainers |
+| [release-notes-0.1.0.md](release-notes-0.1.0.md) | Draft of the notes of the first release, which has not happened |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed |
 
 ## Looking at results
