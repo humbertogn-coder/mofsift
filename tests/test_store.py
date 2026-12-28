@@ -355,7 +355,9 @@ def test_the_module_of_a_substage_adds_what_it_knows_about_its_own_backend(proje
     assert (
         info["model"] == {"name": "CHGNet", "version": "0.3.0", "checksum": "abc"} and info["device"] == "cpu"
     )
-    assert relax.record_provenance({"relax_model": "stand-in 1.0"}) == {"model": None, "device": "cpu"}
+    known = relax.record_provenance({"relax_model": "stand-in 1.0"})
+    assert known["model"] is None and known["device"] == "cpu" and known["precision"] == "float32"
+    assert known["optimizer"]["name"] == "FIRE" and known["capabilities"]["stress"] is True
 
 
 def _chgnet(checksum, version="0.3.0"):

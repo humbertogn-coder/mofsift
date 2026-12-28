@@ -4,6 +4,10 @@ A check of the [pre-relaxation](relax.md) against the one data set in which the 
 the 45 frameworks of the [MOF45 benchmark](benchmarks.md), of which five collapsed or sheared in
 the DFT relaxation.
 
+*Later work:* [relaxation-value.md](relaxation-value.md) relaxed all 45 frameworks again, looked at why the five were
+not found, and compares the geometry, the pores and xTB with those at the DFT geometry. This page stays as the
+record of the archived data.
+
 **Question.** Would a criterion computed on the CHGNet result, before any DFT calculation, have
 flagged the frameworks that then failed structurally in DFT?
 

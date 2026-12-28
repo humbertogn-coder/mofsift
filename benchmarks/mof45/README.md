@@ -25,9 +25,14 @@ gap of such a run, and the manifest names it.
 | `manifest.schema.json` | JSON Schema of the manifest (`schema_version` 1.0) |
 | `manifest.json`, `frameworks.csv` | The import of tag v1.1 (commit `5c27865`); generated, committed, and compared byte for byte with a new import by a test |
 | `chgnet_validation.py` | Archived CHGNet pre-relaxation against DFT structural failure; result in `docs/data/relaxation_validation_mof45.json` |
-| `prepare_xtb_benchmark.py`, `xtb_benchmark.py` | Input and statistics of the electronic benchmark (xTB against the DFT gaps); prepared, not yet run |
+| `prepare_xtb_benchmark.py`, `xtb_benchmark.py` | Input and statistics of the electronic benchmark (xTB against the DFT gaps); result in `docs/data/xtb_benchmark_mof45.json` |
 | `surrogate_evaluation.py` | Archived predictions of the study's four surrogate models against the 36 accepted DFT gaps, without retraining; result in `docs/data/surrogate_evaluation_mof45.json`, discussed in `docs/uncertainty.md`. Reads `data/al` at commit `3cadf19` and needs `mofsift[ml]` for nothing (statistics from `mofsift.predict.metrics`) |
 | `reproduce_surrogate.py` | Trains the study's surrogate again on the QMOF table and compares with the archived predictions of iteration 0. Needs `qmof.csv` (not redistributed) and scikit-learn; run: identical |
+| `relaxation_value.py` | All 45 frameworks relaxed again with mofsift from the assembled structures; geometry, pores and xTB against the DFT geometry, the five collapses, by task; results in `docs/data/relaxation_value_mof45.json` and `..._chgnet_d3.json`, discussed in `docs/relaxation-value.md` |
+| `chgnet_d3.py` | CHGNet plus the D3(BJ) term as a calculator for `describe.relax` (needs `dftd3`) |
+| `finetuning_inventory.py` | What the archived runs hold for training a potential: a count; result in `docs/data/finetuning_inventory_mof45.json` |
+| `raw_outputs.py` | The readers and rules of `mofsift.dft` on the raw VASP outputs of the study (Zenodo 10.5281/zenodo.25618593), against its tables, and a count of the steps usable for a potential; result in `docs/data/raw_outputs_mof45.json` |
+| `potential_errors.py` | CHGNet, alone and with D3(BJ), against DFT forces, pressure and energies along the relaxations; result in `docs/data/potential_errors_mof45.json` |
 | `mof45_stats.py` | Exact binomial intervals, bootstrap intervals, ROC-AUC, enrichment |
 | `replay_selection.py` | The three batch selections of the study chosen again with `mofsift.select`, from what was known at each iteration; result in `docs/data/selection_replay_mof45.json` |
 | `selection_retrospective.py` | What other selection rules would have chosen from the completed pool of iteration 2, against random selection; result in `docs/data/selection_retrospective_mof45.json` |

@@ -65,6 +65,9 @@ _RESULTS: dict[str, tuple[str, ColumnInfo]] = {
     "dft_relax_ionic_steps": _c(
         "Int64", "Finished ionic steps in the OSZICAR of the relaxation (its last round)."
     ),
+    "dft_relax_steps_source": _c(
+        "string", "File the steps of the relaxation were read from: OSZICAR, or vasprun.xml without one."
+    ),
     "dft_relax_energy": _c("Float64", "E0 of the last ionic step of the relaxation, per cell.", _EV),
     "dft_relax_scf_steps": _c("Int64", "Electronic steps of the last ionic step of the relaxation."),
     "dft_relax_nelm": _c("Int64", "NELM of the relaxation (from its INCAR)."),
@@ -109,6 +112,9 @@ _RESULTS: dict[str, tuple[str, ColumnInfo]] = {
     ),
     "dft_structure_check_reasons": _c("string", "Why it does not, separated by ; ."),
     # final electronic structure (static stage, or the only stage)
+    "dft_energy_source": _c(
+        "string", "File the energies and SCF counts of the final stage come from: OSZICAR, or vasprun.xml."
+    ),
     "dft_energy": _c(
         "Float64", "E0 (energy extrapolated to zero smearing) of the final stage, per cell.", _EV
     ),

@@ -180,6 +180,10 @@ Guide: [relax.md](relax.md).
 | `relax_backend` | string |  | Backend that supplied the calculator of the relaxation, as its stored record tells: chgnet, mace or calculator (describe.relax.backend). Empty when the record does not tell. The package and its version are in describe_relax_backend, the potential in relax_model. |
 | `relax_model_checksum` | string |  | SHA-256 of the model file the relaxation used, as recorded when it was computed; empty when the backend has no model file or the checksum was not recorded. |
 | `relax_n_metal_coordination_changed` | integer |  | Number of metal atoms whose count of bonded neighbours differs between the structure as built and the relaxed structure (bonds: covalent radii times qc.bond_factor). Reported only: it is not part of relax_pass and not a validated criterion, and it depends on the bond factor (docs/relaxation-validation.md). Empty without metal atoms. |
+| `relax_n_bonds_broken` | integer |  | Bonds of the structure as built that the relaxed structure does not have, per cell (bonds: covalent radii times qc.bond_factor). Reported only. |
+| `relax_n_bonds_formed` | integer |  | Bonds of the relaxed structure that the structure as built does not have, per cell. Reported only. |
+| `relax_cell_mode` | string |  | variable = cell and atoms were relaxed (needs the stress); fixed = the atoms only. In a fixed cell the volume cannot change, so a shrinking framework is not seen. |
+| `relax_warnings` | string |  | What to look at in this relaxation, separated by ; : not converged, deformed beyond the limits, bond network changed. Empty when nothing stands out, which is not a sign of stability. |
 | `describe_relax_status` | string |  | Whether the relaxation ran: ok, skipped or failed. |
 | `describe_relax_skip_reason` | string |  | Why, when the status is not ok. |
 | `describe_relax_failure_category` | string |  | Kind of failure when the status is failed: timeout, memory_error, missing_dependency, invalid_structure, electronic_nonconvergence, geometry_nonconvergence, backend_failure, interrupted or unknown. The reason is in the skip_reason column. |

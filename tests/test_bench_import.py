@@ -491,6 +491,19 @@ def test_the_working_tree_is_read_only_when_it_is_the_commit(tree_root):
         import_mof45.open_source(tree_root, commit, worktree=True)
 
 
+def test_a_commit_reads_the_same_when_git_converts_line_ends(tree_root, monkeypatch):
+    """Git for Windows sets core.autocrlf=true; the checksums must be those of the commit all the same."""
+    commit = make_git_checkout(tree_root)
+    plain = import_mof45.open_source(tree_root, commit)
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.autocrlf")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
+    converted = import_mof45.open_source(tree_root, commit)
+    for path in ("data/dft/dft_results.csv", "LICENSE"):
+        assert b"\r" not in converted.read_bytes(path)
+        assert converted.sha256(path) == plain.sha256(path)
+
+
 def test_a_folder_without_git_needs_the_worktree_option(tree_root):
     if import_mof45.is_git_checkout(tree_root):
         pytest.skip("the temporary folder is inside a git checkout")

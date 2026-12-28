@@ -1,0 +1,862 @@
+{
+  "schema_version": "1.0",
+  "analysis": "What a relaxation with an interatomic potential adds on MOF45, by task",
+  "generated_by": "benchmarks/mof45/relaxation_value.py",
+  "engine": "chgnet",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "benchmark_commit": "5c27865be4b548d89ea48546e67f584bdf86c728",
+    "label_geometry": {
+      "path": "results/checks/label_geometry_coordination.csv",
+      "commit": "17fea4aeeb4bd99bb22f65ba12de76451fd9cbb5"
+    }
+  },
+  "protocol": {
+    "start": "the structure as assembled, the same file for every engine",
+    "optimizer": "FIRE",
+    "fmax_eV_per_A": 0.05,
+    "max_steps": 1500,
+    "cell": "variable",
+    "dft_geometry": "evaluation only"
+  },
+  "population": {
+    "frameworks": 45,
+    "relaxed": 45,
+    "by_class": {
+      "accepted": 36,
+      "structural": 5,
+      "electronic": 3,
+      "walltime_or_budget": 1
+    },
+    "labels_with_dft_volume": 36,
+    "labels_with_dft_structure": 36,
+    "labels_with_dft_structure_by_source": {
+      "repository": 18,
+      "raw outputs": 18
+    },
+    "labels_by_dft_start": {
+      "prerelaxed": 34,
+      "as_assembled": 2
+    }
+  },
+  "volume_error_pct": {
+    "all_labels": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 6.828,
+      "mae_after": 3.5497,
+      "median_before": 6.4587,
+      "median_after": 1.5653,
+      "mean_change": -3.2784,
+      "mean_change_ci95": [
+        -4.9134,
+        -1.6739
+      ],
+      "n_closer_after": 24
+    },
+    "dft_started_from_chgnet": {
+      "n_pairs": 34,
+      "n_missing": 0,
+      "mae_before": 6.9542,
+      "mae_after": 3.7204,
+      "median_before": 6.8096,
+      "median_after": 1.7795,
+      "mean_change": -3.2338,
+      "mean_change_ci95": [
+        -4.9736,
+        -1.5679
+      ],
+      "n_closer_after": 22
+    },
+    "by_node_after_seeing_the_data": {
+      "bcu__Co-N35": {
+        "n_pairs": 4,
+        "n_missing": 0,
+        "reason": "fewer than 5 pairs: no statistic",
+        "mean_signed_error_after": 15.1204,
+        "mean_abs_errors": [
+          11.321,
+          15.1204
+        ]
+      },
+      "bcu__Fe-N350": {
+        "n_pairs": 2,
+        "n_missing": 0,
+        "reason": "fewer than 5 pairs: no statistic",
+        "mean_signed_error_after": 7.0027,
+        "mean_abs_errors": [
+          4.6673,
+          7.0027
+        ]
+      },
+      "cds__Co-N317": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_before": 6.1437,
+        "mae_after": 2.7331,
+        "median_before": 4.201,
+        "median_after": 2.4423,
+        "mean_change": -3.4106,
+        "mean_change_ci95": [
+          -6.664,
+          -0.4511
+        ],
+        "n_closer_after": 5,
+        "mean_signed_error_after": 2.7331,
+        "mean_abs_errors": [
+          6.1437,
+          2.7331
+        ]
+      },
+      "cds__Cu-N409": {
+        "n_pairs": 7,
+        "n_missing": 0,
+        "mae_before": 6.6095,
+        "mae_after": 1.5606,
+        "median_before": 4.8804,
+        "median_after": 1.6038,
+        "mean_change": -5.0489,
+        "mean_change_ci95": [
+          -9.142,
+          -1.2377
+        ],
+        "n_closer_after": 5,
+        "mean_signed_error_after": 1.4901,
+        "mean_abs_errors": [
+          6.6095,
+          1.5606
+        ]
+      },
+      "cds__Fe-N355": {
+        "n_pairs": 7,
+        "n_missing": 0,
+        "mae_before": 6.8699,
+        "mae_after": 2.0778,
+        "median_before": 6.833,
+        "median_after": 1.5094,
+        "mean_change": -4.7921,
+        "mean_change_ci95": [
+          -6.9973,
+          -2.7336
+        ],
+        "n_closer_after": 7,
+        "mean_signed_error_after": -0.5596,
+        "mean_abs_errors": [
+          6.8699,
+          2.0778
+        ]
+      },
+      "pcu__Zn-N16": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_before": 5.9607,
+        "mae_after": 0.7459,
+        "median_before": 5.7243,
+        "median_after": 0.744,
+        "mean_change": -5.2148,
+        "mean_change_ci95": [
+          -7.8172,
+          -2.8269
+        ],
+        "n_closer_after": 7,
+        "mean_signed_error_after": 0.048,
+        "mean_abs_errors": [
+          5.9607,
+          0.7459
+        ]
+      }
+    },
+    "dft_started_as_assembled": [
+      {
+        "id": "pcu__Zn-N16__short-H",
+        "as_assembled": 6.1313,
+        "relaxed": 1.0478
+      },
+      {
+        "id": "cds__Cu-N409__short-Nring1",
+        "as_assembled": -3.2357,
+        "relaxed": -0.2469
+      }
+    ]
+  },
+  "geometry_against_dft": {
+    "rmsd": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 0.437,
+      "mae_after": 0.2798,
+      "median_before": 0.2897,
+      "median_after": 0.1633,
+      "mean_change": -0.1572,
+      "mean_change_ci95": [
+        -0.1858,
+        -0.1293
+      ],
+      "n_closer_after": 36
+    },
+    "metal_bond_error": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 0.0813,
+      "mae_after": 0.0554,
+      "median_before": 0.0401,
+      "median_after": 0.0339,
+      "mean_change": -0.0258,
+      "mean_change_ci95": [
+        -0.0401,
+        -0.0146
+      ],
+      "n_closer_after": 31
+    },
+    "organic_bond_error": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 0.0632,
+      "mae_after": 0.0058,
+      "median_before": 0.0477,
+      "median_after": 0.0051,
+      "mean_change": -0.0574,
+      "mean_change_ci95": [
+        -0.0688,
+        -0.0462
+      ],
+      "n_closer_after": 36
+    },
+    "bonds_unlike_dft": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 1.4722,
+      "mae_after": 1.1389,
+      "median_before": 0.0,
+      "median_after": 0.0,
+      "mean_change": -0.3333,
+      "mean_change_ci95": [
+        -0.7222,
+        -0.0278
+      ],
+      "n_closer_after": 4
+    }
+  },
+  "descriptors_against_the_same_at_the_dft_geometry": {
+    "pld": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 0.4809,
+      "mae_after": 0.3246,
+      "median_before": 0.2982,
+      "median_after": 0.189,
+      "mean_change": -0.1564,
+      "mean_change_ci95": [
+        -0.2605,
+        -0.0511
+      ],
+      "n_closer_after": 27
+    },
+    "lcd": {
+      "n_pairs": 36,
+      "n_missing": 0,
+      "mae_before": 0.4561,
+      "mae_after": 0.2321,
+      "median_before": 0.3716,
+      "median_after": 0.159,
+      "mean_change": -0.224,
+      "mean_change_ci95": [
+        -0.3447,
+        -0.1192
+      ],
+      "n_closer_after": 31
+    },
+    "xtb_gap_closed_shell": {
+      "n_pairs": 8,
+      "n_missing": 0,
+      "mae_before": 0.3937,
+      "mae_after": 0.1388,
+      "median_before": 0.3981,
+      "median_after": 0.1569,
+      "mean_change": -0.2549,
+      "mean_change_ci95": [
+        -0.48,
+        -0.0309
+      ],
+      "n_closer_after": 5
+    },
+    "xtb_gap_open_shell": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_before": 0.3535,
+      "mae_after": 0.2158,
+      "median_before": 0.3494,
+      "median_after": 0.1472,
+      "mean_change": -0.1378,
+      "mean_change_ci95": [
+        -0.2268,
+        -0.0536
+      ],
+      "n_closer_after": 21
+    }
+  },
+  "xtb_gap_against_the_dft_gap": {
+    "closed_shell": {
+      "high_spin_as_assembled": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_eV": 0.4661,
+        "mae_ci95": [
+          0.2857,
+          0.6523
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.229,
+        "mean_signed_error_eV": -0.366,
+        "spearman": 0.4762,
+        "within_node": {
+          "n": 8,
+          "nodes": 1,
+          "spearman_after_removing_the_node_means": 0.4762
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.229,
+          "spearman": null
+        }
+      },
+      "high_spin_relaxed": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_eV": 0.1816,
+        "mae_ci95": [
+          0.0904,
+          0.2785
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.229,
+        "mean_signed_error_eV": -0.1492,
+        "spearman": 0.881,
+        "within_node": {
+          "n": 8,
+          "nodes": 1,
+          "spearman_after_removing_the_node_means": 0.881
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.229,
+          "spearman": null
+        }
+      },
+      "high_spin_dft_geometry": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_eV": 0.119,
+        "mae_ci95": [
+          0.0624,
+          0.1747
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.229,
+        "mean_signed_error_eV": -0.0104,
+        "spearman": 0.9286,
+        "within_node": {
+          "n": 8,
+          "nodes": 1,
+          "spearman_after_removing_the_node_means": 0.9286
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.229,
+          "spearman": null
+        }
+      },
+      "low_spin_as_assembled": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_eV": 0.4661,
+        "mae_ci95": [
+          0.2857,
+          0.6523
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.229,
+        "mean_signed_error_eV": -0.366,
+        "spearman": 0.4762,
+        "within_node": {
+          "n": 8,
+          "nodes": 1,
+          "spearman_after_removing_the_node_means": 0.4762
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.229,
+          "spearman": null
+        }
+      },
+      "low_spin_relaxed": {
+        "n_pairs": 8,
+        "n_missing": 0,
+        "mae_eV": 0.1816,
+        "mae_ci95": [
+          0.0904,
+          0.2785
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.229,
+        "mean_signed_error_eV": -0.1492,
+        "spearman": 0.881,
+        "within_node": {
+          "n": 8,
+          "nodes": 1,
+          "spearman_after_removing_the_node_means": 0.881
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.229,
+          "spearman": null
+        }
+      }
+    },
+    "open_shell": {
+      "high_spin_as_assembled": {
+        "n_pairs": 28,
+        "n_missing": 0,
+        "mae_eV": 0.5904,
+        "mae_ci95": [
+          0.5104,
+          0.6716
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.2746,
+        "mean_signed_error_eV": 0.3228,
+        "spearman": -0.1089,
+        "within_node": {
+          "n": 26,
+          "nodes": 4,
+          "spearman_after_removing_the_node_means": 0.012
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.1589,
+          "spearman": 0.5125
+        }
+      },
+      "high_spin_relaxed": {
+        "n_pairs": 28,
+        "n_missing": 0,
+        "mae_eV": 0.64,
+        "mae_ci95": [
+          0.5339,
+          0.7468
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.2746,
+        "mean_signed_error_eV": 0.2787,
+        "spearman": -0.0816,
+        "within_node": {
+          "n": 26,
+          "nodes": 4,
+          "spearman_after_removing_the_node_means": 0.2759
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.1589,
+          "spearman": 0.5125
+        }
+      },
+      "high_spin_dft_geometry": {
+        "n_pairs": 28,
+        "n_missing": 0,
+        "mae_eV": 0.6744,
+        "mae_ci95": [
+          0.5316,
+          0.8081
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.2746,
+        "mean_signed_error_eV": 0.3664,
+        "spearman": -0.0914,
+        "within_node": {
+          "n": 26,
+          "nodes": 4,
+          "spearman_after_removing_the_node_means": 0.0434
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.1589,
+          "spearman": 0.5125
+        }
+      },
+      "low_spin_as_assembled": {
+        "n_pairs": 28,
+        "n_missing": 0,
+        "mae_eV": 0.3527,
+        "mae_ci95": [
+          0.2665,
+          0.4398
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.2746,
+        "mean_signed_error_eV": -0.3449,
+        "spearman": 0.7028,
+        "within_node": {
+          "n": 26,
+          "nodes": 4,
+          "spearman_after_removing_the_node_means": 0.133
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.1589,
+          "spearman": 0.5125
+        }
+      },
+      "low_spin_relaxed": {
+        "n_pairs": 28,
+        "n_missing": 0,
+        "mae_eV": 0.366,
+        "mae_ci95": [
+          0.2738,
+          0.4589
+        ],
+        "mae_of_the_mean_of_the_others_eV": 0.2746,
+        "mean_signed_error_eV": -0.362,
+        "spearman": 0.6825,
+        "within_node": {
+          "n": 26,
+          "nodes": 4,
+          "spearman_after_removing_the_node_means": -0.1118
+        },
+        "mean_dft_gap_of_the_others_with_the_same_node": {
+          "mae_eV": 0.1589,
+          "spearman": 0.5125
+        }
+      }
+    }
+  },
+  "open_shell_if_the_lower_solutions_were_the_labels": {
+    "replaced_gaps_eV": {
+      "cds__Cu-N409__short-F4": 0.8855,
+      "cds__Cu-N409__long-Nring2": 0.788,
+      "cds__Co-N317__long-Nring1": 0.6957
+    },
+    "note": "looked at after the fact; only five frameworks were controlled, chosen for their labels",
+    "xtb_gap_relaxed": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_eV": 0.6473,
+      "mae_ci95": [
+        0.5542,
+        0.7377
+      ],
+      "mae_of_the_mean_of_the_others_eV": 0.2838,
+      "mean_signed_error_eV": 0.2236,
+      "spearman": -0.1675,
+      "within_node": {
+        "n": 26,
+        "nodes": 4,
+        "spearman_after_removing_the_node_means": 0.2075
+      },
+      "mean_dft_gap_of_the_others_with_the_same_node": {
+        "mae_eV": 0.081,
+        "spearman": 0.812
+      }
+    },
+    "xtb_gap_low_spin_relaxed": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_eV": 0.4177,
+      "mae_ci95": [
+        0.3271,
+        0.5051
+      ],
+      "mae_of_the_mean_of_the_others_eV": 0.2838,
+      "mean_signed_error_eV": -0.4171,
+      "spearman": 0.8435,
+      "within_node": {
+        "n": 26,
+        "nodes": 4,
+        "spearman_after_removing_the_node_means": -0.2397
+      },
+      "mean_dft_gap_of_the_others_with_the_same_node": {
+        "mae_eV": 0.081,
+        "spearman": 0.812
+      }
+    },
+    "xtb_gap_dft": {
+      "n_pairs": 28,
+      "n_missing": 0,
+      "mae_eV": 0.6817,
+      "mae_ci95": [
+        0.5476,
+        0.8069
+      ],
+      "mae_of_the_mean_of_the_others_eV": 0.2838,
+      "mean_signed_error_eV": 0.3114,
+      "spearman": -0.214,
+      "within_node": {
+        "n": 26,
+        "nodes": 4,
+        "spearman_after_removing_the_node_means": -0.0844
+      },
+      "mean_dft_gap_of_the_others_with_the_same_node": {
+        "mae_eV": 0.081,
+        "spearman": 0.812
+      }
+    },
+    "gap_spread_by_node_eV": {
+      "bcu__Co-N35": {
+        "n": 4,
+        "sd_of_the_labels": 0.0887,
+        "sd_with_the_lower_solutions": 0.0887
+      },
+      "bcu__Fe-N350": {
+        "n": 2,
+        "sd_of_the_labels": 0.0357,
+        "sd_with_the_lower_solutions": 0.0357
+      },
+      "cds__Co-N317": {
+        "n": 8,
+        "sd_of_the_labels": 0.2382,
+        "sd_with_the_lower_solutions": 0.0452
+      },
+      "cds__Cu-N409": {
+        "n": 7,
+        "sd_of_the_labels": 0.2304,
+        "sd_with_the_lower_solutions": 0.0793
+      },
+      "cds__Fe-N355": {
+        "n": 7,
+        "sd_of_the_labels": 0.1395,
+        "sd_with_the_lower_solutions": 0.1395
+      }
+    }
+  },
+  "structural_failures": {
+    "flagged": {
+      "relax_pass_false": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "not_converged": {
+        "k": 0,
+        "n": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5218
+      },
+      "metal_coordination_changed": {
+        "k": 4,
+        "n": 5,
+        "value": 0.8,
+        "ci_low": 0.2836,
+        "ci_high": 0.9949
+      },
+      "bond_network_changed": {
+        "k": 4,
+        "n": 5,
+        "value": 0.8,
+        "ci_low": 0.2836,
+        "ci_high": 0.9949
+      }
+    },
+    "false_rejections": {
+      "relax_pass_false": {
+        "k": 0,
+        "n": 36,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0974
+      },
+      "not_converged": {
+        "k": 0,
+        "n": 36,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0974
+      },
+      "metal_coordination_changed": {
+        "k": 2,
+        "n": 36,
+        "value": 0.0556,
+        "ci_low": 0.0068,
+        "ci_high": 0.1866
+      },
+      "bond_network_changed": {
+        "k": 4,
+        "n": 36,
+        "value": 0.1111,
+        "ci_low": 0.0311,
+        "ci_high": 0.2606
+      }
+    }
+  },
+  "time": {
+    "unit": "seconds per structure, two CPU cores, the start of PyTorch included",
+    "n": 45,
+    "total": 4100.0,
+    "median": 64.0,
+    "largest": 310.0
+  },
+  "against_the_archived_chgnet_run": {
+    "n": 44,
+    "median_abs_difference_of_volume_change_pct": 0.0032,
+    "largest_abs_difference_of_volume_change_pct": 3.5798
+  },
+  "probes": {
+    "cell_could_deform": "yes: the cell was variable in every run (FrechetCellFilter)",
+    "structural_failures": [
+      {
+        "id": "bcu__Fe-N350__short-H",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 0.62,
+          "dft": -25.3,
+          "potential_from_the_dft_geometry": -23.8,
+          "potential_from_disturbed_starts": [
+            -0.8
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": 3.5,
+          "relaxed_from_the_dft_geometry": -13.7
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "cds__Mn-N288__short-F4",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 1.5,
+          "dft": -20.9,
+          "potential_from_the_dft_geometry": -20.6,
+          "potential_from_disturbed_starts": [
+            0.6
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": -0.5,
+          "relaxed_from_the_dft_geometry": -2.7
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "cds__Zn-N153__short-H",
+        "volume_change_pct": {
+          "potential_from_as_assembled": -0.27,
+          "dft": -14.8,
+          "potential_from_the_dft_geometry": -14.7,
+          "potential_from_disturbed_starts": [
+            -0.8
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": -3.3,
+          "relaxed_from_the_dft_geometry": -6.6
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "pcu__Mn-N548__short-H",
+        "volume_change_pct": {
+          "potential_from_as_assembled": -6.81,
+          "dft": -51.3,
+          "potential_from_the_dft_geometry": -50.9,
+          "potential_from_disturbed_starts": [
+            -8.0
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": -29.2,
+          "relaxed_from_the_dft_geometry": -32.6
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "pcu__Mn-N548__short-Nring1",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 1.4,
+          "dft": -49.0,
+          "potential_from_the_dft_geometry": -48.7,
+          "potential_from_disturbed_starts": [
+            -0.3
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": -27.3,
+          "relaxed_from_the_dft_geometry": -31.8
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      }
+    ],
+    "accepted_controls": [
+      {
+        "id": "bcu__Co-N35__short-F4",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 5.06,
+          "dft": -8.5,
+          "potential_from_the_dft_geometry": -8.1,
+          "potential_from_disturbed_starts": [
+            4.8
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": -5.0,
+          "relaxed_from_the_dft_geometry": -9.6
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "cds__Co-N317__short-F4",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 2.59,
+          "dft": -0.3,
+          "potential_from_the_dft_geometry": 2.1,
+          "potential_from_disturbed_starts": [
+            2.6
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": 11.7,
+          "relaxed_from_the_dft_geometry": -0.6
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "cds__Cu-N409__short-F4",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 1.31,
+          "dft": -0.3,
+          "potential_from_the_dft_geometry": 0.2,
+          "potential_from_disturbed_starts": [
+            1.4
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": -1.2,
+          "relaxed_from_the_dft_geometry": -1.8
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "pcu__Zn-N16__short-Nring1",
+        "volume_change_pct": {
+          "potential_from_as_assembled": 4.38,
+          "dft": 5.6,
+          "potential_from_the_dft_geometry": 5.6,
+          "potential_from_disturbed_starts": [
+            4.4
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": 1.2,
+          "relaxed_from_the_dft_geometry": -0.6
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      },
+      {
+        "id": "pcu__Zn-N16__short-H",
+        "volume_change_pct": {
+          "potential_from_as_assembled": -4.79,
+          "dft": -5.8,
+          "potential_from_the_dft_geometry": -5.6,
+          "potential_from_disturbed_starts": [
+            -5.5
+          ]
+        },
+        "energy_above_the_minimum_found_from_as_assembled_meV_per_atom": {
+          "at_the_dft_geometry": 0.9,
+          "relaxed_from_the_dft_geometry": -0.1
+        },
+        "relaxed_from_the_dft_geometry_converged": true
+      }
+    ],
+    "disturbed_starts": {
+      "per_framework": 1,
+      "rattle_A": 0.1,
+      "largest_strain": 0.03
+    }
+  },
+  "not_measured": [
+    "DFT savings: no framework was computed twice under the same conditions from both starts",
+    "a rejection rate for unfinished DFT runs: whether those frameworks keep their shape is unknown"
+  ]
+}

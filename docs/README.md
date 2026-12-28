@@ -1,14 +1,18 @@
 # mofsift documentation
 
-New here? Do the [tutorial](tutorial.md): nine candidates from config to bundle in about two
-minutes of computing, with every output shown.
+New here? Two ways in, one pipeline:
+
+- **From Python**, with your own CIF files: [python.md](python.md), ten lines and ten seconds.
+- **From a config file**, assembling the structures: the [tutorial](tutorial.md), nine candidates from config
+  to bundle in about two minutes of computing, with every output shown.
 
 ## Learn
 
 | Page | What it covers |
 |---|---|
 | [tutorial.md](tutorial.md) | A first screening from start to finish, and the variation that starts from your own CIF files |
-| [examples.md](examples.md) | Ten worked examples, from a first screening to the replay of a campaign, and which of them were run |
+| [python.md](python.md) | `mofsift.screen`: from a folder of CIF files to a table; every argument, one stage at a time, changing the method |
+| [examples.md](examples.md) | Twelve worked examples, from a first screening to the replay of a campaign, and which of them were run |
 | [install.md](install.md) | Installing mofsift and its tools on Linux, macOS, Windows, WSL and a Slurm cluster |
 | [running.md](running.md) | The commands for a Windows laptop and for a cluster, in order |
 
@@ -51,6 +55,7 @@ config.yaml -> generate -> qc -> describe -> score -> (predict) -> filter -> (se
 | [electronic-descriptors.md](electronic-descriptors.md) | The xTB columns: definitions, which column answers which question, the spin assumption, and the measurements behind them |
 | [uncertainty.md](uncertainty.md) | What stands next to a prediction: the two spreads of an ensemble, conformal intervals, the applicability flag, and what none of them is; the archived predictions of the reference study against its 36 DFT labels |
 | [score-validation.md](score-validation.md) | How well each score component separates synthesised from hypothetical MOFs, and how much that depends on the comparison set |
+| [relaxation-value.md](relaxation-value.md) | Whether relaxing first is worth it, task by task: geometry, pores, xTB, collapses, cost; and whether a potential should be fine-tuned with the study's DFT data |
 | [relaxation-validation.md](relaxation-validation.md) | Whether the CHGNet pre-relaxation would have flagged the frameworks that collapsed in DFT, on the 45 frameworks of the reference study |
 | [benchmarks.md](benchmarks.md) | The MOF45 reference benchmark: what it holds, how to import it, the analyses built on it, licence and citation |
 

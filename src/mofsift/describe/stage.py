@@ -839,30 +839,35 @@ def _relax_reasons(cfg: Config, workdir: Path, rid: str, row: pd.Series) -> list
         return [f"the relaxed structure cannot be read: {err}"]
 
 
-def _metal_coordination_changed(cfg: Config, workdir: Path, rid: str, row: pd.Series) -> int | None:
-    """``relax_n_metal_coordination_changed`` of a relaxed row (``relax.metal_coordination_change``).
+def _bond_network(cfg: Config, workdir: Path, rid: str, row: pd.Series) -> dict[str, int | None]:
+    """What changed in the bond network of a relaxed row: the metals affected, bonds gone, bonds new
+    (``relax.metal_coordination_change``, ``relax.bond_changes``).
 
     Stored on its own like the reasons of ``relax_pass``, and worked out again when one of the
-    two structures or ``qc.bond_factor`` has changed. None when the structure holds no metal
-    atom or one of the two files cannot be read; the second case is named in ``relax_reasons``.
+    two structures or ``qc.bond_factor`` has changed. The metal count is None when the structure
+    holds no metal atom, and all three are None when one of the two files cannot be read, which is
+    named in ``relax_reasons``.
     """
+    names = ("n_changed", "n_broken", "n_formed")
     relaxed = relax.relaxed_path(workdir, rid)
     built = workdir / row["cif_path"]
     try:
-        inputs = {"version": 1, "built": sha256_file(built), "bond_factor": cfg.qc.bond_factor}
+        inputs = {"version": 2, "built": sha256_file(built), "bond_factor": cfg.qc.bond_factor}
         path = cache.cache_path(workdir, "relax_coordination", rid)
         key = cache.cache_key("relax_coordination", inputs, sha256_file(relaxed))
         stored = cache.load(path, key)
-        if stored is not None and "n_changed" in stored["values"]:
-            changed = stored["values"]["n_changed"]
-            return changed if isinstance(changed, int) and not isinstance(changed, bool) else None
-        changed = relax.metal_coordination_change(
-            read_structure(built), read_structure(relaxed), cfg.qc.bond_factor
-        )
-        cache.store(path, key, STATUS_OK, {"n_changed": changed})
-        return changed
+        if stored is not None and all(name in stored["values"] for name in names):
+            values = {name: stored["values"][name] for name in names}
+            if all(v is None or type(v) is int for v in values.values()):
+                return values
+        before, after = read_structure(built), read_structure(relaxed)
+        broken, formed = relax.bond_changes(before, after, cfg.qc.bond_factor)
+        changed = relax.metal_coordination_change(before, after, cfg.qc.bond_factor)
+        values = {"n_changed": changed, "n_broken": broken, "n_formed": formed}
+        cache.store(path, key, STATUS_OK, values)
+        return values
     except (OSError, StructureError, ValueError):
-        return None
+        return dict.fromkeys(names)
 
 
 def _relax(
@@ -891,8 +896,16 @@ def _relax(
             reasons = _relax_reasons(cfg, workdir, rid, row)
             out["relax_pass"] = not reasons
             out["relax_reasons"] = "; ".join(reasons) if reasons else pd.NA
-            changed = _metal_coordination_changed(cfg, workdir, rid, row)
-            out["relax_n_metal_coordination_changed"] = pd.NA if changed is None else changed
+            network = _bond_network(cfg, workdir, rid, row)
+            for column, name in (
+                ("relax_n_metal_coordination_changed", "n_changed"),
+                ("relax_n_bonds_broken", "n_broken"),
+                ("relax_n_bonds_formed", "n_formed"),
+            ):
+                out[column] = pd.NA if network[name] is None else network[name]
+            out["relax_cell_mode"] = relax.CELL_VARIABLE if settings.relax_cell else relax.CELL_FIXED
+            notices = relax.warnings_of(out, settings.max_steps)
+            out["relax_warnings"] = "; ".join(notices) if notices else pd.NA
             if reasons:
                 rejected.add(rid)
             elif settings.use_for_descriptors:

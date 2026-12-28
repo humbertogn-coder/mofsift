@@ -40,10 +40,12 @@ import importlib.metadata
 import importlib.util
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from ase.data import chemical_symbols
 
 from mofsift.describe import failures
 from mofsift.io.tables import sha256_file
@@ -52,6 +54,8 @@ CHGNET, MACE, CALCULATOR = "chgnet", "mace", "calculator"
 BACKENDS = (CHGNET, MACE, CALCULATOR)
 """The names ``describe.relax.backend`` accepts."""
 
+CHGNET_MAX_Z = 94
+"""The atom reference energies of CHGNet end at plutonium (``chgnet.model.composition_model``)."""
 MACE_DISTRIBUTION = "mace-torch"
 MACE_MODEL_NAME = "MACE"
 FACTORY_RE = re.compile(r"^[A-Za-z_][\w.]*:[A-Za-z_]\w*$")
@@ -74,6 +78,40 @@ class Loaded:
     relax_model: str
     """Value of the column ``relax_model``: the potential, with its version or file name."""
     provenance: dict[str, Any] = field(default_factory=dict)
+    elements: frozenset[str] | None = None
+    """Symbols of the elements the model has parameters for; None when the backend does not tell."""
+
+    def missing_elements(self, symbols: Iterable[str]) -> list[str]:
+        """The elements of a structure that the model does not know; empty when it does not tell."""
+        return [] if self.elements is None else sorted(set(symbols) - self.elements)
+
+
+def symbols_of(numbers: Iterable[Any]) -> frozenset[str] | None:
+    """Element symbols of atomic numbers; None when they are not atomic numbers."""
+    try:
+        return frozenset(chemical_symbols[int(n)] for n in numbers) or None
+    except (TypeError, ValueError, IndexError):
+        return None
+
+
+def capabilities(calculator: Any) -> dict[str, bool | None]:
+    """Which quantities a calculator says it gives; None where it says nothing about itself."""
+    named = getattr(calculator, "implemented_properties", None)
+    if not isinstance(named, (list, tuple, set, frozenset)) or not named:
+        return {"energy": None, "forces": None, "stress": None}
+    return {name: name in named for name in ("energy", "forces", "stress")}
+
+
+def _elements_of(calculator: Any) -> frozenset[str] | None:
+    """The elements of a MACE calculator, or those a calculator of the user declares itself.
+
+    A calculator can carry the attribute ``supported_elements`` (symbols); no other is read.
+    """
+    declared = getattr(calculator, "supported_elements", None)
+    if isinstance(declared, (list, tuple, set, frozenset)):
+        return frozenset(str(symbol) for symbol in declared) or None
+    numbers = getattr(getattr(calculator, "z_table", None), "zs", None)
+    return None if numbers is None else symbols_of(numbers)
 
 
 # ------------------------------------------------- what the main process may know
@@ -249,7 +287,8 @@ def load_chgnet(model_version: str | None = None) -> Loaded:
     else:
         model = CHGNet.load(model_name=str(model_version), verbose=False, use_device="cpu")
     calculator = CHGNetCalculator(model=model, use_device="cpu")
-    return Loaded(calculator, f"CHGNet {model.version}")
+    elements = symbols_of(range(1, CHGNET_MAX_Z + 1))
+    return Loaded(calculator, f"CHGNet {model.version}", elements=elements)
 
 
 def mace_model_file(model_path: str | None, model_name: str | None, allow_model_download: bool) -> Path:
@@ -341,6 +380,7 @@ def load_mace(
             "device": device,
             "precision": precision,
         },
+        elements=_elements_of(calculator),
     )
 
 
@@ -415,4 +455,5 @@ def load_calculator(factory: str, kwargs: dict[str, Any], model_path: str | None
             "precision": None,
             "calculator": described,
         },
+        elements=_elements_of(calculator),
     )

@@ -13,7 +13,8 @@ data. A feature can be the first without the second. Details are on the pages na
 | Feature preset `mofal_c` (64) | code of the study, 131 frameworks | equal bit for bit |
 | Model preset `mofal_extra_trees` | the study's surrogate of iteration 0: trained again on 20,372 QMOF rows, 131 archived predictions | equal to 1e-15 eV, spreads and applicability flags too |
 | Acquisition rule and batch rules | the three archived batches | reproduced row for row |
-| Reading OSZICAR, EIGENVAL, CONTCAR; acceptance rules; written inputs | archived runs of 27 frameworks | decisions: 19 agree, 0 disagree, 8 cannot be decided from the files; [dft.md](../dft.md) lists three disagreeing values |
+| Reading OUTCAR, vasprun.xml, OSZICAR, EIGENVAL, CONTCAR; acceptance rules | raw outputs of all 45 frameworks | 45 of 45 decisions, 36 of 36 labels, after one correction made on these data; [dft.md](../dft.md#validation-against-the-raw-outputs) lists 11 differing values and their causes |
+| Written VASP inputs | 117 archived stage folders | all differences explained; [dft.md](../dft.md) |
 | Orbital populations of tblite | ethylene, benzene, water, where symmetry fixes the answer | agree |
 
 ## Negative results, to be read before using a number
@@ -34,7 +35,6 @@ data. A feature can be the first without the second. Details are on the pages na
 - Linker strain: no comparison with DFT or with synthesis outcomes.
 - Prediction for hypothetical frameworks: the preset was evaluated on held-out QMOF rows only
   ([machine-learning.md](../machine-learning.md#on-the-qmof-table)).
-- Reading OUTCAR and `vasprun.xml`: synthetic fragments only.
 - The `mace` backend: no model was ever loaded.
 - Everything on Windows, macOS, WSL and a cluster; the Zeo++ binary; the CI workflow of this branch.
 

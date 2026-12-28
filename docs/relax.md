@@ -24,6 +24,34 @@ the geometry every later number refers to. A run without it computes the same nu
 existed; the `relax_` columns are then empty and `descriptor_structure` says `generated` for
 every row.
 
+## What the potential does, and what does not come from it
+
+A machine-learned interatomic potential (CHGNet, MACE) takes a structure and predicts its **energy**, the
+**force** on every atom and, when the model gives it, the **stress** on the cell. It moves nothing. An
+**optimiser** (FIRE) moves the atoms along the forces and, with `relax_cell: true`, the cell along
+the stress, and asks the potential again, until the forces are small. The result is a geometry.
+
+- **No band gap comes from it.** xTB computes its levels on the geometry, and a surrogate model
+  predicts a gap from descriptors ([machine-learning.md](machine-learning.md)); each is trained and
+  evaluated on its own. A better geometry can improve what they read; it does not make them right.
+- **Fixed or variable cell.** With `relax_cell: false` only the atoms move: the volume cannot change, so a
+  framework that would shrink is not seen. A variable cell needs the stress. A calculator without
+  stress stops with that message, and names what it can do: the relaxation in the fixed cell. The column
+  `relax_cell_mode` says which one was run.
+- **Three separate questions**, three separate columns:
+
+| Question | Column | Not answered by it |
+|---|---|---|
+| Did the optimiser finish? | `relax_converged` | whether the framework kept its shape |
+| Did the framework keep its shape in this potential? | `relax_pass`, `relax_reasons`, `relax_n_bonds_broken`, `relax_n_bonds_formed` | whether it would in DFT |
+| Is the framework stable? | none | no relaxation answers this |
+
+`relax_warnings` puts what stands out of the first two into words. In `mofsift.screen`
+([python.md](python.md)) a structure with a warning stays in the table and in the selection, and one that
+was deformed is described as given; `exclude_deformed=True` leaves it out. In a config file the default is
+the older one, `only_relax_passed: true` (no descriptors for `relax_pass` false), and nothing changes for
+a config you already have. Whether relaxing is worth its cost, by task: [relaxation-value.md](relaxation-value.md).
+
 ## Install
 
 ```bash
@@ -100,6 +128,9 @@ order as in the structure as built. The structure as built is not changed.
 | `relax_pass` | The screen: see below |
 | `relax_reasons` | Why `relax_pass` is false |
 | `relax_n_metal_coordination_changed` | Reported only, not part of `relax_pass`: [see below](#a-reported-quantity-metal-coordination) |
+| `relax_n_bonds_broken`, `relax_n_bonds_formed` | Bonds that are gone and bonds that are new, per cell, with the bond definition of the structural checks. Reported only |
+| `relax_cell_mode` | `variable` (atoms and cell) or `fixed` (atoms only) |
+| `relax_warnings` | Not converged, deformed, or another bond network, in words. Empty is not a sign of stability |
 | `descriptor_structure` | `relaxed` or `generated`: the structure pore geometry and xTB read for this row |
 
 ## `relax_pass`: did the framework keep its shape
@@ -169,6 +200,19 @@ the same way, and gets the same checks.
 A key that the chosen backend does not read is an error of the config, not a setting that is
 silently ignored.
 
+Before the first step the worker asks the calculator what it can do. Every structure is computed as a
+periodic crystal.
+
+| | chgnet 0.4.2 | mace | calculator |
+|---|---|---|---|
+| Energy, forces | yes | yes | asked (`implemented_properties`); without forces it stops |
+| Stress, for a variable cell | yes | asked | asked; without it only the fixed cell is possible |
+| Elements | up to plutonium (Z = 94) | those of the model file | those in the attribute `supported_elements`, when it has one |
+| Run here with a real model | yes, on the CPU | **no** | yes, with the EMT and Lennard-Jones calculators of ASE |
+
+An element the model does not know ends the row as `failed` with its name. An element being *accepted* is
+not evidence that the model is good for it.
+
 ### chgnet
 
 ```yaml
@@ -220,8 +264,14 @@ that call surface. **No MACE model has been loaded or run by mofsift:** on the d
 machine mace-torch 0.3.17 (with e3nn 0.4.4) could not be imported with the only PyTorch available
 there (2.16.0: `torch.jit` has no `script`). For the same reason mofsift declares no `mace`
 extra: which versions of mace-torch and PyTorch work together could not be established here.
-Install mace-torch with a PyTorch it supports, and check one relaxation by hand before a run. A
-mace-torch that is installed and cannot be imported gives a `failed` row with the category
+Install mace-torch with a PyTorch it supports, and check one relaxation by hand before a run. The
+missing test is one command, on a machine with mace-torch and a model file:
+
+```bash
+python -c "import mofsift as ms; print(ms.screen(ms.example_cifs('cifs'), workdir='work_mace', relax={'backend': 'mace', 'model_path': 'MODEL.model'}).summary())"
+```
+
+A mace-torch that is installed and cannot be imported gives a `failed` row with the category
 `missing_dependency` and the error of the import.
 
 ### calculator
@@ -283,7 +333,8 @@ Every relaxation stores, in the provenance of its record
 | `backend` (package, version) | chgnet | mace-torch | the distribution that provides the module of the function; a module that belongs to none is named without a version |
 | `relax_backend` | derived from the package | `mace` | `calculator` |
 | `model` | name, version, checkpoint file, SHA-256 | file name, SHA-256 (and the name, for a named model) | file name and SHA-256 of `model_path`, when given |
-| `device`, `precision` | `cpu`; no precision setting | as configured | not recorded: the function chooses them |
+| `device`, `precision` | `cpu`, `float32`; neither is a setting | as configured | not recorded: the function chooses them |
+| `optimizer`, `capabilities` | FIRE with the version of ASE; energy, forces, stress | the same, as the calculator says | the same |
 | `calculator` | | | `factory`, `kwargs`, the class returned and its package and version, SHA-256 of the file that defines the function |
 
 `describe_relax_backend` shows the package and version, `relax_backend`, `relax_model` and
@@ -411,7 +462,8 @@ installed or configured is computed again (`describe.reuse.model_changed`,
   documentation, says how a MACE model or a calculator of yours behaves on frameworks. Numbers
   from different backends, or from different models, do not belong in one comparison;
   `relax_backend` and `relax_model` are there to keep them apart.
-- **It finds the nearest minimum.** There is no search over conformations, no temperature and no
+- **It finds the nearest minimum**, which was the open framework for all five that collapsed in DFT although
+  CHGNet has a lower, collapsed one ([relaxation-value.md](relaxation-value.md#the-five-collapses)). There is no search over conformations, no temperature and no
   solvent or guest.
 - **The relaxed structure has no symmetry imposed.** A cubic cell can come out slightly
   non-cubic.

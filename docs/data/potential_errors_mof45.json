@@ -1,0 +1,1944 @@
+{
+ "schema_version": "1.0",
+ "analysis": "CHGNet, alone and with D3(BJ), against PBE-D3(BJ) along the DFT relaxations of MOF45",
+ "generated_by": "benchmarks/mof45/potential_errors.py",
+ "source": {
+  "record": "10.5281/zenodo.25618593",
+  "licence": "CC BY 4.0"
+ },
+ "all": {
+  "runs": 42,
+  "geometries": 301,
+  "dft_mean_abs_force_component_eV_per_A": 0.042,
+  "chgnet": {
+   "force_mae_eV_per_A": 0.116,
+   "pressure_error_mean_kB": 2.477,
+   "pressure_error_at_the_dft_end_kB": 2.552,
+   "energy_difference_mae_meV_per_atom": 3.996
+  },
+  "chgnet_d3": {
+   "force_mae_eV_per_A": 0.116,
+   "pressure_error_mean_kB": 1.233,
+   "pressure_error_at_the_dft_end_kB": 1.281,
+   "energy_difference_mae_meV_per_atom": 3.681
+  },
+  "runs_with_energy_differences": 20
+ },
+ "by_family": {
+  "bcu__Co-N35": {
+   "runs": 3,
+   "geometries": 56,
+   "dft_mean_abs_force_component_eV_per_A": 0.028,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.124,
+    "pressure_error_mean_kB": 4.426,
+    "pressure_error_at_the_dft_end_kB": 4.827,
+    "energy_difference_mae_meV_per_atom": 2.005
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.123,
+    "pressure_error_mean_kB": 1.306,
+    "pressure_error_at_the_dft_end_kB": 1.641,
+    "energy_difference_mae_meV_per_atom": 1.243
+   },
+   "runs_with_energy_differences": 2
+  },
+  "bcu__Fe-N350": {
+   "runs": 2,
+   "geometries": 34,
+   "dft_mean_abs_force_component_eV_per_A": 0.091,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.143,
+    "pressure_error_mean_kB": 5.444,
+    "pressure_error_at_the_dft_end_kB": 6.084,
+    "energy_difference_mae_meV_per_atom": 9.157
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.143,
+    "pressure_error_mean_kB": 2.885,
+    "pressure_error_at_the_dft_end_kB": 3.313,
+    "energy_difference_mae_meV_per_atom": 8.081
+   },
+   "runs_with_energy_differences": 2
+  },
+  "cds__Co-N317": {
+   "runs": 9,
+   "geometries": 83,
+   "dft_mean_abs_force_component_eV_per_A": 0.08,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.14,
+    "pressure_error_mean_kB": 3.845,
+    "pressure_error_at_the_dft_end_kB": 3.85,
+    "energy_difference_mae_meV_per_atom": 4.916
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.139,
+    "pressure_error_mean_kB": 2.995,
+    "pressure_error_at_the_dft_end_kB": 2.999,
+    "energy_difference_mae_meV_per_atom": 4.773
+   },
+   "runs_with_energy_differences": 8
+  },
+  "cds__Cu-N409": {
+   "runs": 8,
+   "geometries": 37,
+   "dft_mean_abs_force_component_eV_per_A": 0.015,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.084,
+    "pressure_error_mean_kB": 1.027,
+    "pressure_error_at_the_dft_end_kB": 1.018,
+    "energy_difference_mae_meV_per_atom": 0.693
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.084,
+    "pressure_error_mean_kB": 0.125,
+    "pressure_error_at_the_dft_end_kB": 0.115,
+    "energy_difference_mae_meV_per_atom": 0.778
+   },
+   "runs_with_energy_differences": 2
+  },
+  "cds__Fe-N355": {
+   "runs": 8,
+   "geometries": 38,
+   "dft_mean_abs_force_component_eV_per_A": 0.039,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.136,
+    "pressure_error_mean_kB": 2.357,
+    "pressure_error_at_the_dft_end_kB": 2.336,
+    "energy_difference_mae_meV_per_atom": 3.647
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.136,
+    "pressure_error_mean_kB": 1.53,
+    "pressure_error_at_the_dft_end_kB": 1.461,
+    "energy_difference_mae_meV_per_atom": 3.584
+   },
+   "runs_with_energy_differences": 3
+  },
+  "cds__Mn-N288": {
+   "runs": 1,
+   "geometries": 36,
+   "dft_mean_abs_force_component_eV_per_A": 0.061,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.093,
+    "pressure_error_mean_kB": 1.816,
+    "pressure_error_at_the_dft_end_kB": 2.557,
+    "energy_difference_mae_meV_per_atom": 5.704
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.092,
+    "pressure_error_mean_kB": 1.038,
+    "pressure_error_at_the_dft_end_kB": 1.621,
+    "energy_difference_mae_meV_per_atom": 4.285
+   },
+   "runs_with_energy_differences": 1
+  },
+  "cds__Zn-N153": {
+   "runs": 1,
+   "geometries": 3,
+   "dft_mean_abs_force_component_eV_per_A": 0.008,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.106,
+    "pressure_error_mean_kB": 2.343,
+    "pressure_error_at_the_dft_end_kB": 2.332,
+    "energy_difference_mae_meV_per_atom": 0.04
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.103,
+    "pressure_error_mean_kB": 1.172,
+    "pressure_error_at_the_dft_end_kB": 1.158,
+    "energy_difference_mae_meV_per_atom": 0.122
+   },
+   "runs_with_energy_differences": 1
+  },
+  "dia__Ni-N649": {
+   "runs": 1,
+   "geometries": 2,
+   "dft_mean_abs_force_component_eV_per_A": 0.172,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.211,
+    "pressure_error_mean_kB": 1.409,
+    "pressure_error_at_the_dft_end_kB": 1.511,
+    "energy_difference_mae_meV_per_atom": null
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.21,
+    "pressure_error_mean_kB": 0.685,
+    "pressure_error_at_the_dft_end_kB": 0.784,
+    "energy_difference_mae_meV_per_atom": null
+   },
+   "runs_with_energy_differences": 0
+  },
+  "pcu__Mn-N548": {
+   "runs": 1,
+   "geometries": 3,
+   "dft_mean_abs_force_component_eV_per_A": 0.01,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.131,
+    "pressure_error_mean_kB": 6.184,
+    "pressure_error_at_the_dft_end_kB": 6.216,
+    "energy_difference_mae_meV_per_atom": 0.201
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.129,
+    "pressure_error_mean_kB": -0.386,
+    "pressure_error_at_the_dft_end_kB": -0.345,
+    "energy_difference_mae_meV_per_atom": 0.067
+   },
+   "runs_with_energy_differences": 1
+  },
+  "pcu__Zn-N16": {
+   "runs": 8,
+   "geometries": 9,
+   "dft_mean_abs_force_component_eV_per_A": 0.011,
+   "chgnet": {
+    "force_mae_eV_per_A": 0.082,
+    "pressure_error_mean_kB": 0.804,
+    "pressure_error_at_the_dft_end_kB": 0.807,
+    "energy_difference_mae_meV_per_atom": null
+   },
+   "chgnet_d3": {
+    "force_mae_eV_per_A": 0.082,
+    "pressure_error_mean_kB": -0.075,
+    "pressure_error_at_the_dft_end_kB": -0.072,
+    "energy_difference_mae_meV_per_atom": null
+   },
+   "runs_with_energy_differences": 0
+  }
+ },
+ "by_size_of_the_dft_force": [
+  {
+   "dft_mean_abs_component_from_eV_per_A": 0.0,
+   "geometries": 195,
+   "runs": 41,
+   "error_of_zero_forces": 0.025,
+   "chgnet": {
+    "force_mae": 0.118,
+    "correlation": 0.15
+   },
+   "chgnet_d3": {
+    "force_mae": 0.118,
+    "correlation": 0.15
+   }
+  },
+  {
+   "dft_mean_abs_component_from_eV_per_A": 0.05,
+   "geometries": 81,
+   "runs": 14,
+   "error_of_zero_forces": 0.076,
+   "chgnet": {
+    "force_mae": 0.125,
+    "correlation": 0.4
+   },
+   "chgnet_d3": {
+    "force_mae": 0.124,
+    "correlation": 0.42
+   }
+  },
+  {
+   "dft_mean_abs_component_from_eV_per_A": 0.15,
+   "geometries": 15,
+   "runs": 9,
+   "error_of_zero_forces": 0.229,
+   "chgnet": {
+    "force_mae": 0.171,
+    "correlation": 0.59
+   },
+   "chgnet_d3": {
+    "force_mae": 0.171,
+    "correlation": 0.59
+   }
+  },
+  {
+   "dft_mean_abs_component_from_eV_per_A": 0.3,
+   "geometries": 10,
+   "runs": 9,
+   "error_of_zero_forces": 0.408,
+   "chgnet": {
+    "force_mae": 0.148,
+    "correlation": 0.92
+   },
+   "chgnet_d3": {
+    "force_mae": 0.148,
+    "correlation": 0.91
+   }
+  }
+ ],
+ "paths_with_a_large_change_of_volume": [
+  {
+   "run": "iter0/bcu__Co-N35__short-F4/relax",
+   "volume_change_pct": [
+    0.0,
+    -0.63,
+    -1.25,
+    -1.71,
+    -1.68,
+    -2.02,
+    -2.22,
+    -2.76,
+    -3.12,
+    -3.44,
+    -3.88,
+    -4.45,
+    -4.82,
+    -5.21,
+    -5.62,
+    -5.95,
+    -6.06,
+    -6.31,
+    -6.47,
+    -6.6,
+    -6.78,
+    -6.95,
+    -7.16,
+    -7.34,
+    -7.46,
+    -7.73,
+    -8.08,
+    -8.59,
+    -9.04,
+    -9.47,
+    -9.85,
+    -10.16,
+    -10.3,
+    -10.53,
+    -10.8,
+    -10.82,
+    -10.83,
+    -10.92,
+    -11.15,
+    -11.34,
+    -11.32,
+    -11.46,
+    -11.66,
+    -11.63,
+    -11.77,
+    -11.91,
+    -12.04
+   ],
+   "dft": {
+    "energy_meV_per_atom": [
+     0.0,
+     -5.5,
+     -6.43,
+     -7.56,
+     -8.34,
+     -9.03,
+     -9.57,
+     -10.24,
+     -10.92,
+     -11.49,
+     -11.97,
+     -12.47,
+     -12.91,
+     -13.58,
+     -14.01,
+     -14.55,
+     -15.02,
+     -15.33,
+     -15.71,
+     -16.14,
+     -16.41,
+     -16.7,
+     -16.97,
+     -17.15,
+     -17.32,
+     -17.63,
+     -17.9,
+     -18.18,
+     -18.55,
+     -18.91,
+     -19.46,
+     -19.87,
+     -20.42,
+     -20.9,
+     -21.43,
+     -22.24,
+     -22.65,
+     -23.02,
+     -23.26,
+     -23.48,
+     -23.61,
+     -23.86,
+     -24.03,
+     -24.24,
+     -24.42,
+     -24.6,
+     -24.75
+    ],
+    "pressure_kB": [
+     0.72,
+     -2.09,
+     0.21,
+     0.94,
+     -0.5,
+     0.41,
+     -1.39,
+     0.44,
+     0.4,
+     -1.37,
+     -0.86,
+     0.55,
+     0.72,
+     -0.4,
+     0.04,
+     0.73,
+     -0.62,
+     -0.05,
+     0.33,
+     -0.37,
+     -0.05,
+     -0.14,
+     0.05,
+     0.33,
+     -0.24,
+     -0.67,
+     0.1,
+     0.21,
+     -0.76,
+     0.44,
+     -0.16,
+     0.54,
+     -0.48,
+     0.41,
+     1.1,
+     0.47,
+     0.64,
+     -0.06,
+     -0.0,
+     0.31,
+     -0.81,
+     -0.44,
+     0.13,
+     -0.24,
+     0.03,
+     -0.13,
+     0.08
+    ]
+   },
+   "chgnet": {
+    "energy_meV_per_atom": [
+     0.0,
+     -2.84,
+     -2.85,
+     -2.94,
+     -3.49,
+     -3.59,
+     -3.57,
+     -3.56,
+     -3.83,
+     -3.97,
+     -3.97,
+     -3.91,
+     -4.15,
+     -4.65,
+     -4.68,
+     -4.63,
+     -5.06,
+     -5.1,
+     -5.29,
+     -5.64,
+     -5.6,
+     -5.7,
+     -5.8,
+     -5.87,
+     -5.88,
+     -6.09,
+     -5.91,
+     -5.79,
+     -5.82,
+     -5.73,
+     -5.98,
+     -5.94,
+     -6.43,
+     -6.62,
+     -6.89,
+     -7.63,
+     -8.18,
+     -8.6,
+     -8.8,
+     -8.89,
+     -9.18,
+     -9.43,
+     -9.52,
+     -9.9,
+     -10.02,
+     -10.28,
+     -10.41
+    ],
+    "pressure_kB": [
+     5.93,
+     2.2,
+     4.31,
+     5.53,
+     4.32,
+     5.16,
+     3.49,
+     5.39,
+     5.4,
+     3.87,
+     4.45,
+     5.96,
+     6.11,
+     5.06,
+     5.48,
+     6.2,
+     5.06,
+     5.79,
+     6.18,
+     5.67,
+     6.02,
+     5.99,
+     6.25,
+     6.65,
+     6.34,
+     6.06,
+     6.8,
+     6.95,
+     6.23,
+     7.61,
+     7.02,
+     7.88,
+     7.01,
+     7.87,
+     8.56,
+     7.94,
+     8.1,
+     7.49,
+     7.43,
+     7.73,
+     6.69,
+     7.01,
+     7.48,
+     7.14,
+     7.39,
+     7.2,
+     7.39
+    ]
+   },
+   "chgnet_d3": {
+    "energy_meV_per_atom": [
+     0.0,
+     -3.16,
+     -3.42,
+     -3.64,
+     -4.18,
+     -4.45,
+     -4.51,
+     -4.71,
+     -5.15,
+     -5.43,
+     -5.61,
+     -5.77,
+     -6.14,
+     -6.77,
+     -6.96,
+     -7.05,
+     -7.51,
+     -7.6,
+     -7.83,
+     -8.2,
+     -8.23,
+     -8.39,
+     -8.56,
+     -8.68,
+     -8.71,
+     -9.01,
+     -8.97,
+     -9.06,
+     -9.27,
+     -9.36,
+     -9.77,
+     -9.87,
+     -10.41,
+     -10.69,
+     -11.04,
+     -11.76,
+     -12.29,
+     -12.72,
+     -13.0,
+     -13.17,
+     -13.44,
+     -13.73,
+     -13.9,
+     -14.25,
+     -14.41,
+     -14.71,
+     -14.88
+    ],
+    "pressure_kB": [
+     3.43,
+     -0.37,
+     1.72,
+     2.95,
+     1.74,
+     2.57,
+     0.89,
+     2.79,
+     2.79,
+     1.24,
+     1.82,
+     3.31,
+     3.45,
+     2.39,
+     2.8,
+     3.49,
+     2.33,
+     3.05,
+     3.44,
+     2.91,
+     3.24,
+     3.19,
+     3.45,
+     3.84,
+     3.53,
+     3.23,
+     3.95,
+     4.08,
+     3.33,
+     4.69,
+     4.08,
+     4.92,
+     4.04,
+     4.88,
+     5.57,
+     4.95,
+     5.11,
+     4.49,
+     4.43,
+     4.72,
+     3.68,
+     3.99,
+     4.45,
+     4.11,
+     4.35,
+     4.16,
+     4.34
+    ]
+   }
+  },
+  {
+   "run": "iter0/bcu__Fe-N350__short-NH2/relax",
+   "volume_change_pct": [
+    0.0,
+    -0.83,
+    -1.27,
+    -1.6,
+    -1.46,
+    -2.03,
+    -2.65,
+    -3.41,
+    -4.25,
+    -4.9,
+    -5.6,
+    -6.21,
+    -6.83,
+    -7.72,
+    -8.27,
+    -8.67,
+    -8.75,
+    -8.59,
+    -8.54,
+    -8.38,
+    -8.44,
+    -8.4,
+    -8.54,
+    -8.75,
+    -8.92,
+    -9.07,
+    -9.28
+   ],
+   "dft": {
+    "energy_meV_per_atom": [
+     0.0,
+     -13.59,
+     -14.87,
+     -15.74,
+     -16.3,
+     -17.83,
+     -18.87,
+     -19.48,
+     -20.13,
+     -20.94,
+     -22.07,
+     -22.36,
+     -23.59,
+     -24.79,
+     -26.14,
+     -27.24,
+     -28.51,
+     -29.88,
+     -31.42,
+     -33.02,
+     -34.15,
+     -35.18,
+     -35.84,
+     -36.38,
+     -36.72,
+     -37.23,
+     -37.59
+    ],
+    "pressure_kB": [
+     -1.96,
+     0.03,
+     -0.72,
+     1.01,
+     -1.56,
+     0.22,
+     -2.57,
+     -0.97,
+     1.27,
+     0.97,
+     -1.07,
+     0.21,
+     0.76,
+     -0.22,
+     0.07,
+     5.28,
+     0.46,
+     -0.52,
+     0.02,
+     -0.46,
+     0.38,
+     -0.13,
+     0.27,
+     0.49,
+     0.56,
+     -0.07,
+     -0.01
+    ]
+   },
+   "chgnet": {
+    "energy_meV_per_atom": [
+     0.0,
+     -9.7,
+     -9.68,
+     -9.62,
+     -9.47,
+     -9.05,
+     -8.8,
+     -8.25,
+     -7.5,
+     -7.65,
+     -8.01,
+     -7.37,
+     -6.94,
+     -5.6,
+     -4.28,
+     -3.05,
+     -2.67,
+     -2.85,
+     -2.17,
+     -2.36,
+     -2.54,
+     -2.24,
+     -2.3,
+     -2.61,
+     -2.89,
+     -3.15,
+     -3.38
+    ],
+    "pressure_kB": [
+     3.81,
+     4.39,
+     3.72,
+     5.35,
+     3.23,
+     5.25,
+     3.11,
+     4.67,
+     6.94,
+     6.76,
+     5.03,
+     6.41,
+     6.96,
+     6.24,
+     6.59,
+     6.47,
+     7.09,
+     6.48,
+     6.5,
+     6.5,
+     7.06,
+     6.62,
+     7.06,
+     6.86,
+     7.0,
+     6.31,
+     6.67
+    ]
+   },
+   "chgnet_d3": {
+    "energy_meV_per_atom": [
+     0.0,
+     -10.14,
+     -10.28,
+     -10.38,
+     -10.22,
+     -10.05,
+     -10.08,
+     -9.85,
+     -9.45,
+     -9.89,
+     -10.54,
+     -10.17,
+     -10.02,
+     -9.12,
+     -8.07,
+     -6.9,
+     -6.74,
+     -6.86,
+     -6.17,
+     -6.36,
+     -6.56,
+     -6.28,
+     -6.38,
+     -6.73,
+     -7.05,
+     -7.33,
+     -7.64
+    ],
+    "pressure_kB": [
+     1.01,
+     1.53,
+     0.84,
+     2.47,
+     0.35,
+     2.37,
+     0.21,
+     1.75,
+     3.98,
+     3.79,
+     2.03,
+     3.41,
+     3.94,
+     3.2,
+     3.55,
+     8.94,
+     4.2,
+     3.43,
+     3.85,
+     3.46,
+     4.21,
+     3.66,
+     4.09,
+     4.23,
+     4.19,
+     3.67,
+     3.59
+    ]
+   }
+  },
+  {
+   "run": "iter1/cds__Mn-N288__short-F4/relax",
+   "volume_change_pct": [
+    0.0,
+    -0.43,
+    -0.14,
+    -0.74,
+    -1.71,
+    -2.34,
+    -2.39,
+    -2.6,
+    -2.57,
+    -2.83,
+    -3.47,
+    -4.39,
+    -5.33,
+    -5.94,
+    -6.42,
+    -7.34,
+    -8.4,
+    -9.82,
+    -10.61,
+    -11.5,
+    -12.56,
+    -13.53,
+    -14.29,
+    -15.2,
+    -15.94,
+    -16.82,
+    -17.53,
+    -18.25,
+    -19.02,
+    -19.69,
+    -20.18,
+    -20.7,
+    -21.14,
+    -21.53,
+    -21.87,
+    -22.03
+   ],
+   "dft": {
+    "energy_meV_per_atom": [
+     0.0,
+     2.01,
+     -0.66,
+     -1.14,
+     -2.29,
+     -3.05,
+     -3.61,
+     -4.25,
+     -4.69,
+     -5.2,
+     -5.71,
+     -6.16,
+     -6.53,
+     -6.73,
+     -7.03,
+     -7.3,
+     -7.63,
+     -7.79,
+     -8.16,
+     -8.45,
+     -8.58,
+     -9.04,
+     -9.39,
+     -9.64,
+     -10.1,
+     -10.42,
+     -10.62,
+     -10.98,
+     -11.29,
+     -11.57,
+     -11.82,
+     -12.06,
+     -12.32,
+     -12.68,
+     -13.07,
+     -13.26
+    ],
+    "pressure_kB": [
+     -0.92,
+     -1.22,
+     -1.1,
+     0.59,
+     0.38,
+     0.52,
+     -0.33,
+     0.31,
+     -0.13,
+     -0.48,
+     -0.07,
+     -0.52,
+     0.26,
+     0.38,
+     -0.29,
+     -0.42,
+     0.19,
+     -0.47,
+     -0.2,
+     0.04,
+     -0.61,
+     0.32,
+     0.31,
+     -0.34,
+     -0.69,
+     -0.27,
+     0.61,
+     -0.12,
+     0.01,
+     0.29,
+     -0.27,
+     0.33,
+     -0.07,
+     -0.18,
+     0.11,
+     0.19
+    ]
+   },
+   "chgnet": {
+    "energy_meV_per_atom": [
+     0.0,
+     4.91,
+     0.52,
+     1.16,
+     1.34,
+     1.4,
+     1.14,
+     0.72,
+     0.29,
+     0.03,
+     -0.21,
+     -0.26,
+     -0.36,
+     -0.38,
+     -0.62,
+     -0.75,
+     -0.7,
+     -0.58,
+     -0.88,
+     -0.93,
+     -0.96,
+     -0.93,
+     -1.01,
+     -1.1,
+     -1.35,
+     -1.45,
+     -1.31,
+     -1.57,
+     -1.58,
+     -1.38,
+     -1.47,
+     -1.17,
+     -1.09,
+     -0.81,
+     -0.67,
+     -0.53
+    ],
+    "pressure_kB": [
+     0.0,
+     0.55,
+     0.02,
+     1.85,
+     1.55,
+     1.7,
+     0.91,
+     1.62,
+     1.29,
+     0.94,
+     1.4,
+     1.0,
+     1.8,
+     1.88,
+     1.24,
+     1.24,
+     1.89,
+     1.39,
+     1.63,
+     1.93,
+     1.33,
+     2.27,
+     2.28,
+     1.72,
+     1.4,
+     1.93,
+     2.82,
+     2.14,
+     2.27,
+     2.64,
+     2.09,
+     2.76,
+     2.35,
+     2.34,
+     2.62,
+     2.74
+    ]
+   },
+   "chgnet_d3": {
+    "energy_meV_per_atom": [
+     0.0,
+     4.77,
+     0.47,
+     0.94,
+     0.99,
+     1.03,
+     0.81,
+     0.39,
+     0.05,
+     -0.2,
+     -0.5,
+     -0.66,
+     -0.91,
+     -1.02,
+     -1.3,
+     -1.55,
+     -1.67,
+     -1.77,
+     -2.16,
+     -2.32,
+     -2.49,
+     -2.62,
+     -2.81,
+     -3.0,
+     -3.33,
+     -3.56,
+     -3.53,
+     -3.85,
+     -3.96,
+     -3.86,
+     -4.0,
+     -3.79,
+     -3.75,
+     -3.49,
+     -3.34,
+     -3.2
+    ],
+    "pressure_kB": [
+     -0.65,
+     -0.09,
+     -0.63,
+     1.19,
+     0.87,
+     1.02,
+     0.22,
+     0.95,
+     0.61,
+     0.26,
+     0.71,
+     0.29,
+     1.09,
+     1.17,
+     0.52,
+     0.51,
+     1.15,
+     0.63,
+     0.86,
+     1.14,
+     0.54,
+     1.47,
+     1.47,
+     0.89,
+     0.56,
+     1.08,
+     1.95,
+     1.26,
+     1.39,
+     1.74,
+     1.18,
+     1.85,
+     1.42,
+     1.41,
+     1.68,
+     1.81
+    ]
+   }
+  }
+ ],
+ "by_run": [
+  {
+   "run": "iter0/bcu__Co-N35__short-F4/relax",
+   "parent": "bcu__Co-N35__short-F4",
+   "steps": 47,
+   "family": "bcu__Co-N35",
+   "dft_force_mean_abs": 0.0524,
+   "chgnet": {
+    "force_mae": 0.1061,
+    "pressure_error_mean": 6.2822,
+    "pressure_error_at_the_end": 7.3126,
+    "energy_difference_mae": 3.7547,
+    "energy_change_first_to_last": -10.4092
+   },
+   "dft_energy_range": 24.7461,
+   "dft_energy_change_first_to_last": -24.7461,
+   "chgnet_d3": {
+    "force_mae": 0.1067,
+    "pressure_error_mean": 3.4684,
+    "pressure_error_at_the_end": 4.265,
+    "energy_difference_mae": 2.1876,
+    "energy_change_first_to_last": -14.8835
+   }
+  },
+  {
+   "run": "iter0/bcu__Fe-N350__short-F4/relax",
+   "parent": "bcu__Fe-N350__short-F4",
+   "steps": 7,
+   "family": "bcu__Fe-N350",
+   "dft_force_mean_abs": 0.0938,
+   "chgnet": {
+    "force_mae": 0.1288,
+    "pressure_error_mean": 5.0597,
+    "pressure_error_at_the_end": 5.4926,
+    "energy_difference_mae": 3.3948,
+    "energy_change_first_to_last": 2.603
+   },
+   "dft_energy_range": 7.5775,
+   "dft_energy_change_first_to_last": -6.6347,
+   "chgnet_d3": {
+    "force_mae": 0.1307,
+    "pressure_error_mean": 2.6506,
+    "pressure_error_at_the_end": 3.0288,
+    "energy_difference_mae": 2.777,
+    "energy_change_first_to_last": 1.2631
+   }
+  },
+  {
+   "run": "iter0/bcu__Fe-N350__short-NH2/relax",
+   "parent": "bcu__Fe-N350__short-NH2",
+   "steps": 27,
+   "family": "bcu__Fe-N350",
+   "dft_force_mean_abs": 0.0876,
+   "chgnet": {
+    "force_mae": 0.1572,
+    "pressure_error_mean": 5.8273,
+    "pressure_error_at_the_end": 6.676,
+    "energy_difference_mae": 14.919,
+    "energy_change_first_to_last": -3.3802
+   },
+   "dft_energy_range": 37.5887,
+   "dft_energy_change_first_to_last": -37.5887,
+   "chgnet_d3": {
+    "force_mae": 0.156,
+    "pressure_error_mean": 3.1192,
+    "pressure_error_at_the_end": 3.5973,
+    "energy_difference_mae": 13.3853,
+    "energy_change_first_to_last": -7.6407
+   }
+  },
+  {
+   "run": "iter0/cds__Cu-N409__short-NH2/relax",
+   "parent": "cds__Cu-N409__short-NH2",
+   "steps": 24,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0304,
+   "chgnet": {
+    "force_mae": 0.0917,
+    "pressure_error_mean": 1.7063,
+    "pressure_error_at_the_end": 1.72,
+    "energy_difference_mae": 1.1791,
+    "energy_change_first_to_last": -0.5405
+   },
+   "dft_energy_range": 7.2091,
+   "dft_energy_change_first_to_last": -7.2091,
+   "chgnet_d3": {
+    "force_mae": 0.0921,
+    "pressure_error_mean": 0.2947,
+    "pressure_error_at_the_end": 0.3096,
+    "energy_difference_mae": 1.399,
+    "energy_change_first_to_last": -0.2079
+   }
+  },
+  {
+   "run": "iter0/cds__Cu-N409__short-Nring1/relax",
+   "parent": "cds__Cu-N409__short-Nring1",
+   "steps": 1,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0061,
+   "chgnet": {
+    "force_mae": 0.0942,
+    "pressure_error_mean": 0.49,
+    "pressure_error_at_the_end": 0.49
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0922,
+    "pressure_error_mean": -0.6155,
+    "pressure_error_at_the_end": -0.6155
+   }
+  },
+  {
+   "run": "iter0/cds__Zn-N153__short-H/relax",
+   "parent": "cds__Zn-N153__short-H",
+   "steps": 3,
+   "family": "cds__Zn-N153",
+   "dft_force_mean_abs": 0.0084,
+   "chgnet": {
+    "force_mae": 0.1055,
+    "pressure_error_mean": 2.3433,
+    "pressure_error_at_the_end": 2.3317,
+    "energy_difference_mae": 0.0402,
+    "energy_change_first_to_last": -0.2607
+   },
+   "dft_energy_range": 0.2711,
+   "dft_energy_change_first_to_last": -0.2711,
+   "chgnet_d3": {
+    "force_mae": 0.1033,
+    "pressure_error_mean": 1.172,
+    "pressure_error_at_the_end": 1.1578,
+    "energy_difference_mae": 0.1218,
+    "energy_change_first_to_last": -0.0986
+   }
+  },
+  {
+   "run": "iter0/dia__Ni-N649__short-NH2/relax",
+   "parent": "dia__Ni-N649__short-NH2",
+   "steps": 2,
+   "family": "dia__Ni-N649",
+   "dft_force_mean_abs": 0.1722,
+   "chgnet": {
+    "force_mae": 0.2109,
+    "pressure_error_mean": 1.4094,
+    "pressure_error_at_the_end": 1.5113
+   },
+   "chgnet_d3": {
+    "force_mae": 0.2098,
+    "pressure_error_mean": 0.685,
+    "pressure_error_at_the_end": 0.7843
+   }
+  },
+  {
+   "run": "iter0/pcu__Mn-N548__short-Nring1/relax",
+   "parent": "pcu__Mn-N548__short-Nring1",
+   "steps": 3,
+   "family": "pcu__Mn-N548",
+   "dft_force_mean_abs": 0.0098,
+   "chgnet": {
+    "force_mae": 0.131,
+    "pressure_error_mean": 6.1838,
+    "pressure_error_at_the_end": 6.2159,
+    "energy_difference_mae": 0.2013,
+    "energy_change_first_to_last": -0.473
+   },
+   "dft_energy_range": 0.14,
+   "dft_energy_change_first_to_last": -0.14,
+   "chgnet_d3": {
+    "force_mae": 0.1292,
+    "pressure_error_mean": -0.3862,
+    "pressure_error_at_the_end": -0.3455,
+    "energy_difference_mae": 0.0673,
+    "energy_change_first_to_last": -0.0823
+   }
+  },
+  {
+   "run": "iter0/pcu__Zn-N16__short-H/relax",
+   "parent": "pcu__Zn-N16__short-H",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0053,
+   "chgnet": {
+    "force_mae": 0.0467,
+    "pressure_error_mean": 1.1457,
+    "pressure_error_at_the_end": 1.1457
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0454,
+    "pressure_error_mean": 0.0212,
+    "pressure_error_at_the_end": 0.0212
+   }
+  },
+  {
+   "run": "iter1/bcu__Co-N35__short-Nring1/relax",
+   "parent": "bcu__Co-N35__short-Nring1",
+   "steps": 2,
+   "family": "bcu__Co-N35",
+   "dft_force_mean_abs": 0.0119,
+   "chgnet": {
+    "force_mae": 0.1203,
+    "pressure_error_mean": 2.4625,
+    "pressure_error_at_the_end": 2.5554
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1186,
+    "pressure_error_mean": -0.618,
+    "pressure_error_at_the_end": -0.5071
+   }
+  },
+  {
+   "run": "iter1/cds__Co-N317__short-F4/relax",
+   "parent": "cds__Co-N317__short-F4",
+   "steps": 7,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.0579,
+   "chgnet": {
+    "force_mae": 0.1273,
+    "pressure_error_mean": 6.7517,
+    "pressure_error_at_the_end": 6.8868,
+    "energy_difference_mae": 1.2262,
+    "energy_change_first_to_last": -1.1758
+   },
+   "dft_energy_range": 4.2452,
+   "dft_energy_change_first_to_last": -4.2452,
+   "chgnet_d3": {
+    "force_mae": 0.1278,
+    "pressure_error_mean": 5.5249,
+    "pressure_error_at_the_end": 5.6637,
+    "energy_difference_mae": 1.2712,
+    "energy_change_first_to_last": -1.2179
+   }
+  },
+  {
+   "run": "iter1/cds__Cu-N409__short-F4/relax",
+   "parent": "cds__Cu-N409__short-F4",
+   "steps": 2,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0145,
+   "chgnet": {
+    "force_mae": 0.0735,
+    "pressure_error_mean": 2.0599,
+    "pressure_error_at_the_end": 2.0445
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0735,
+    "pressure_error_mean": 0.7977,
+    "pressure_error_at_the_end": 0.7826
+   }
+  },
+  {
+   "run": "iter1/cds__Fe-N355__short-F4/relax",
+   "parent": "cds__Fe-N355__short-F4",
+   "steps": 1,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.0116,
+   "chgnet": {
+    "force_mae": 0.1522,
+    "pressure_error_mean": 3.9724,
+    "pressure_error_at_the_end": 3.9724
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1524,
+    "pressure_error_mean": 2.7285,
+    "pressure_error_at_the_end": 2.7285
+   }
+  },
+  {
+   "run": "iter1/cds__Mn-N288__short-F4/relax",
+   "parent": "cds__Mn-N288__short-F4",
+   "steps": 36,
+   "family": "cds__Mn-N288",
+   "dft_force_mean_abs": 0.0605,
+   "chgnet": {
+    "force_mae": 0.0932,
+    "pressure_error_mean": 1.8161,
+    "pressure_error_at_the_end": 2.5566,
+    "energy_difference_mae": 5.7043,
+    "energy_change_first_to_last": -0.5269
+   },
+   "dft_energy_range": 15.2661,
+   "dft_energy_change_first_to_last": -13.258,
+   "chgnet_d3": {
+    "force_mae": 0.0922,
+    "pressure_error_mean": 1.0384,
+    "pressure_error_at_the_end": 1.6212,
+    "energy_difference_mae": 4.2855,
+    "energy_change_first_to_last": -3.2031
+   }
+  },
+  {
+   "run": "iter1/pcu__Zn-N16__long-Nring2/relax",
+   "parent": "pcu__Zn-N16__long-Nring2",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0105,
+   "chgnet": {
+    "force_mae": 0.0993,
+    "pressure_error_mean": 0.1884,
+    "pressure_error_at_the_end": 0.1884
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0981,
+    "pressure_error_mean": -0.3798,
+    "pressure_error_at_the_end": -0.3798
+   }
+  },
+  {
+   "run": "iter1/pcu__Zn-N16__short-NH2/relax",
+   "parent": "pcu__Zn-N16__short-NH2",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0116,
+   "chgnet": {
+    "force_mae": 0.0933,
+    "pressure_error_mean": 1.4057,
+    "pressure_error_at_the_end": 1.4057
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0932,
+    "pressure_error_mean": 0.1171,
+    "pressure_error_at_the_end": 0.1171
+   }
+  },
+  {
+   "run": "iter2/bcu__Co-N35__short-NH2/relax",
+   "parent": "bcu__Co-N35__short-NH2",
+   "steps": 7,
+   "family": "bcu__Co-N35",
+   "dft_force_mean_abs": 0.0191,
+   "chgnet": {
+    "force_mae": 0.1456,
+    "pressure_error_mean": 4.5341,
+    "pressure_error_at_the_end": 4.6128,
+    "energy_difference_mae": 0.2562,
+    "energy_change_first_to_last": -0.9645
+   },
+   "dft_energy_range": 1.3282,
+   "dft_energy_change_first_to_last": -1.3282,
+   "chgnet_d3": {
+    "force_mae": 0.1435,
+    "pressure_error_mean": 1.0689,
+    "pressure_error_at_the_end": 1.1649,
+    "energy_difference_mae": 0.2974,
+    "energy_change_first_to_last": -0.7629
+   }
+  },
+  {
+   "run": "iter2/cds__Cu-N409__long-F8/relax",
+   "parent": "cds__Cu-N409__long-F8",
+   "steps": 3,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0195,
+   "chgnet": {
+    "force_mae": 0.1101,
+    "pressure_error_mean": 0.9014,
+    "pressure_error_at_the_end": 0.8689,
+    "energy_difference_mae": 0.2064,
+    "energy_change_first_to_last": 0.1311
+   },
+   "dft_energy_range": 0.257,
+   "dft_energy_change_first_to_last": -0.257,
+   "chgnet_d3": {
+    "force_mae": 0.1119,
+    "pressure_error_mean": 0.2989,
+    "pressure_error_at_the_end": 0.2636,
+    "energy_difference_mae": 0.1577,
+    "energy_change_first_to_last": 0.0509
+   }
+  },
+  {
+   "run": "iter2/cds__Cu-N409__long-Nring1/relax",
+   "parent": "cds__Cu-N409__long-Nring1",
+   "steps": 2,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0161,
+   "chgnet": {
+    "force_mae": 0.0808,
+    "pressure_error_mean": 0.3855,
+    "pressure_error_at_the_end": 0.4073
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0795,
+    "pressure_error_mean": -0.1514,
+    "pressure_error_at_the_end": -0.1295
+   }
+  },
+  {
+   "run": "iter2/cds__Fe-N355__short-NH2/relax",
+   "parent": "cds__Fe-N355__short-NH2",
+   "steps": 22,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.0764,
+   "chgnet": {
+    "force_mae": 0.1463,
+    "pressure_error_mean": 3.185,
+    "pressure_error_at_the_end": 3.2836,
+    "energy_difference_mae": 5.2601,
+    "energy_change_first_to_last": 8.2711
+   },
+   "dft_energy_range": 26.2693,
+   "dft_energy_change_first_to_last": -19.4001,
+   "chgnet_d3": {
+    "force_mae": 0.1463,
+    "pressure_error_mean": 1.8014,
+    "pressure_error_at_the_end": 1.9104,
+    "energy_difference_mae": 5.4243,
+    "energy_change_first_to_last": 8.6552
+   }
+  },
+  {
+   "run": "iter2/cds__Fe-N355__short-Nring1/relax",
+   "parent": "cds__Fe-N355__short-Nring1",
+   "steps": 3,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.019,
+   "chgnet": {
+    "force_mae": 0.1428,
+    "pressure_error_mean": 1.507,
+    "pressure_error_at_the_end": 1.5069,
+    "energy_difference_mae": 0.4815,
+    "energy_change_first_to_last": -0.0582
+   },
+   "dft_energy_range": 0.7255,
+   "dft_energy_change_first_to_last": -0.7255,
+   "chgnet_d3": {
+    "force_mae": 0.1413,
+    "pressure_error_mean": 0.4434,
+    "pressure_error_at_the_end": 0.4444,
+    "energy_difference_mae": 0.4915,
+    "energy_change_first_to_last": -0.0302
+   }
+  },
+  {
+   "run": "iter2/pcu__Zn-N16__long-Nring1/relax",
+   "parent": "pcu__Zn-N16__long-Nring1",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0108,
+   "chgnet": {
+    "force_mae": 0.0784,
+    "pressure_error_mean": 0.4815,
+    "pressure_error_at_the_end": 0.4815
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0763,
+    "pressure_error_mean": -0.1208,
+    "pressure_error_at_the_end": -0.1208
+   }
+  },
+  {
+   "run": "iter2/pcu__Zn-N16__short-Nring1/relax",
+   "parent": "pcu__Zn-N16__short-Nring1",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0123,
+   "chgnet": {
+    "force_mae": 0.1062,
+    "pressure_error_mean": 0.2588,
+    "pressure_error_at_the_end": 0.2588
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1048,
+    "pressure_error_mean": -0.7936,
+    "pressure_error_at_the_end": -0.7936
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__long-F8/relax",
+   "parent": "cds__Co-N317__long-F8",
+   "steps": 4,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.1048,
+   "chgnet": {
+    "force_mae": 0.1537,
+    "pressure_error_mean": 2.3566,
+    "pressure_error_at_the_end": 2.4949,
+    "energy_difference_mae": 4.0015,
+    "energy_change_first_to_last": -26.8928
+   },
+   "dft_energy_range": 38.1487,
+   "dft_energy_change_first_to_last": -38.1487,
+   "chgnet_d3": {
+    "force_mae": 0.1549,
+    "pressure_error_mean": 1.7722,
+    "pressure_error_at_the_end": 1.8986,
+    "energy_difference_mae": 3.7693,
+    "energy_change_first_to_last": -27.5162
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__long-H/relax",
+   "parent": "cds__Co-N317__long-H",
+   "steps": 6,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.0544,
+   "chgnet": {
+    "force_mae": 0.1052,
+    "pressure_error_mean": 2.7072,
+    "pressure_error_at_the_end": 2.6112,
+    "energy_difference_mae": 1.2045,
+    "energy_change_first_to_last": -7.3785
+   },
+   "dft_energy_range": 8.9032,
+   "dft_energy_change_first_to_last": -8.9032,
+   "chgnet_d3": {
+    "force_mae": 0.1034,
+    "pressure_error_mean": 2.1541,
+    "pressure_error_at_the_end": 2.0522,
+    "energy_difference_mae": 0.9498,
+    "energy_change_first_to_last": -7.937
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__long-Nring1/relax",
+   "parent": "cds__Co-N317__long-Nring1",
+   "steps": 13,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.0825,
+   "chgnet": {
+    "force_mae": 0.1458,
+    "pressure_error_mean": 1.8738,
+    "pressure_error_at_the_end": 1.8792,
+    "energy_difference_mae": 2.4522,
+    "energy_change_first_to_last": -6.4492
+   },
+   "dft_energy_range": 17.5541,
+   "dft_energy_change_first_to_last": -17.5541,
+   "chgnet_d3": {
+    "force_mae": 0.1439,
+    "pressure_error_mean": 1.3543,
+    "pressure_error_at_the_end": 1.3614,
+    "energy_difference_mae": 2.4736,
+    "energy_change_first_to_last": -6.6012
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__long-Nring2/relax",
+   "parent": "cds__Co-N317__long-Nring2",
+   "steps": 1,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.0103,
+   "chgnet": {
+    "force_mae": 0.1319,
+    "pressure_error_mean": 1.5279,
+    "pressure_error_at_the_end": 1.5279
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1303,
+    "pressure_error_mean": 1.01,
+    "pressure_error_at_the_end": 1.01
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__short-H/relax",
+   "parent": "cds__Co-N317__short-H",
+   "steps": 7,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.1637,
+   "chgnet": {
+    "force_mae": 0.1413,
+    "pressure_error_mean": 6.4396,
+    "pressure_error_at_the_end": 5.436,
+    "energy_difference_mae": 12.1303,
+    "energy_change_first_to_last": 6.485
+   },
+   "dft_energy_range": 28.2358,
+   "dft_energy_change_first_to_last": -28.2358,
+   "chgnet_d3": {
+    "force_mae": 0.1399,
+    "pressure_error_mean": 5.275,
+    "pressure_error_at_the_end": 4.2478,
+    "energy_difference_mae": 11.3951,
+    "energy_change_first_to_last": 4.8941
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__short-NH2/relax",
+   "parent": "cds__Co-N317__short-NH2",
+   "steps": 24,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.0534,
+   "chgnet": {
+    "force_mae": 0.1394,
+    "pressure_error_mean": 6.135,
+    "pressure_error_at_the_end": 6.2817,
+    "energy_difference_mae": 1.8039,
+    "energy_change_first_to_last": -13.121
+   },
+   "dft_energy_range": 19.1212,
+   "dft_energy_change_first_to_last": -19.1212,
+   "chgnet_d3": {
+    "force_mae": 0.1382,
+    "pressure_error_mean": 4.7493,
+    "pressure_error_at_the_end": 4.916,
+    "energy_difference_mae": 2.1435,
+    "energy_change_first_to_last": -13.0724
+   }
+  },
+  {
+   "run": "pool_completion/cds__Co-N317__short-Nring1/relax",
+   "parent": "cds__Co-N317__short-Nring1",
+   "steps": 10,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.118,
+   "chgnet": {
+    "force_mae": 0.1717,
+    "pressure_error_mean": 4.9151,
+    "pressure_error_at_the_end": 5.3411,
+    "energy_difference_mae": 10.3193,
+    "energy_change_first_to_last": 3.9506
+   },
+   "dft_energy_range": 42.3638,
+   "dft_energy_change_first_to_last": -42.3638,
+   "chgnet_d3": {
+    "force_mae": 0.1691,
+    "pressure_error_mean": 3.8193,
+    "pressure_error_at_the_end": 4.2511,
+    "energy_difference_mae": 10.1323,
+    "energy_change_first_to_last": 3.0471
+   }
+  },
+  {
+   "run": "pool_completion/cds__Cu-N409__long-H/relax",
+   "parent": "cds__Cu-N409__long-H",
+   "steps": 2,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0096,
+   "chgnet": {
+    "force_mae": 0.0606,
+    "pressure_error_mean": 0.8683,
+    "pressure_error_at_the_end": 0.8646
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0602,
+    "pressure_error_mean": 0.3016,
+    "pressure_error_at_the_end": 0.2979
+   }
+  },
+  {
+   "run": "pool_completion/cds__Cu-N409__long-Nring2/relax",
+   "parent": "cds__Cu-N409__long-Nring2",
+   "steps": 1,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0081,
+   "chgnet": {
+    "force_mae": 0.1014,
+    "pressure_error_mean": 0.0724,
+    "pressure_error_at_the_end": 0.0724
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1005,
+    "pressure_error_mean": -0.4543,
+    "pressure_error_at_the_end": -0.4543
+   }
+  },
+  {
+   "run": "pool_completion/cds__Cu-N409__short-H/relax",
+   "parent": "cds__Cu-N409__short-H",
+   "steps": 2,
+   "family": "cds__Cu-N409",
+   "dft_force_mean_abs": 0.0184,
+   "chgnet": {
+    "force_mae": 0.0609,
+    "pressure_error_mean": 1.7342,
+    "pressure_error_at_the_end": 1.6765
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0611,
+    "pressure_error_mean": 0.5267,
+    "pressure_error_at_the_end": 0.4677
+   }
+  },
+  {
+   "run": "pool_completion/cds__Fe-N355__long-F8/relax",
+   "parent": "cds__Fe-N355__long-F8",
+   "steps": 2,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.0106,
+   "chgnet": {
+    "force_mae": 0.156,
+    "pressure_error_mean": 1.7027,
+    "pressure_error_at_the_end": 1.7042
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1576,
+    "pressure_error_mean": 1.0983,
+    "pressure_error_at_the_end": 1.0996
+   }
+  },
+  {
+   "run": "pool_completion/cds__Fe-N355__long-H/relax",
+   "parent": "cds__Fe-N355__long-H",
+   "steps": 2,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.0173,
+   "chgnet": {
+    "force_mae": 0.093,
+    "pressure_error_mean": 1.1151,
+    "pressure_error_at_the_end": 1.1004
+   },
+   "chgnet_d3": {
+    "force_mae": 0.092,
+    "pressure_error_mean": 0.5701,
+    "pressure_error_at_the_end": 0.5552
+   }
+  },
+  {
+   "run": "pool_completion/cds__Fe-N355__long-Nring1/relax",
+   "parent": "cds__Fe-N355__long-Nring1",
+   "steps": 1,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.0119,
+   "chgnet": {
+    "force_mae": 0.1101,
+    "pressure_error_mean": 0.8927,
+    "pressure_error_at_the_end": 0.8927
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1083,
+    "pressure_error_mean": 0.3503,
+    "pressure_error_at_the_end": 0.3503
+   }
+  },
+  {
+   "run": "pool_completion/cds__Fe-N355__long-Nring2/relax",
+   "parent": "cds__Fe-N355__long-Nring2",
+   "steps": 1,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.0101,
+   "chgnet": {
+    "force_mae": 0.128,
+    "pressure_error_mean": 0.5048,
+    "pressure_error_at_the_end": 0.5048
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1269,
+    "pressure_error_mean": 0.0007,
+    "pressure_error_at_the_end": 0.0007
+   }
+  },
+  {
+   "run": "pool_completion/cds__Fe-N355__short-H/relax",
+   "parent": "cds__Fe-N355__short-H",
+   "steps": 6,
+   "family": "cds__Fe-N355",
+   "dft_force_mean_abs": 0.1565,
+   "chgnet": {
+    "force_mae": 0.1621,
+    "pressure_error_mean": 5.974,
+    "pressure_error_at_the_end": 5.7198,
+    "energy_difference_mae": 5.198,
+    "energy_change_first_to_last": -11.6043
+   },
+   "dft_energy_range": 22.9707,
+   "dft_energy_change_first_to_last": -22.9707,
+   "chgnet_d3": {
+    "force_mae": 0.1636,
+    "pressure_error_mean": 5.245,
+    "pressure_error_at_the_end": 4.6005,
+    "energy_difference_mae": 4.8364,
+    "energy_change_first_to_last": -12.7011
+   }
+  },
+  {
+   "run": "pool_completion/pcu__Zn-N16__long-F8/relax",
+   "parent": "pcu__Zn-N16__long-F8",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0115,
+   "chgnet": {
+    "force_mae": 0.1049,
+    "pressure_error_mean": 0.7609,
+    "pressure_error_at_the_end": 0.7609
+   },
+   "chgnet_d3": {
+    "force_mae": 0.1069,
+    "pressure_error_mean": 0.1238,
+    "pressure_error_at_the_end": 0.1238
+   }
+  },
+  {
+   "run": "pool_completion/pcu__Zn-N16__long-H/relax",
+   "parent": "pcu__Zn-N16__long-H",
+   "steps": 2,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0111,
+   "chgnet": {
+    "force_mae": 0.0518,
+    "pressure_error_mean": 0.5525,
+    "pressure_error_at_the_end": 0.5766
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0493,
+    "pressure_error_mean": -0.0664,
+    "pressure_error_at_the_end": -0.0424
+   }
+  },
+  {
+   "run": "pool_completion/pcu__Zn-N16__short-F4/relax",
+   "parent": "pcu__Zn-N16__short-F4",
+   "steps": 1,
+   "family": "pcu__Zn-N16",
+   "dft_force_mean_abs": 0.0117,
+   "chgnet": {
+    "force_mae": 0.0766,
+    "pressure_error_mean": 1.6385,
+    "pressure_error_at_the_end": 1.6385
+   },
+   "chgnet_d3": {
+    "force_mae": 0.0781,
+    "pressure_error_mean": 0.4974,
+    "pressure_error_at_the_end": 0.4974
+   }
+  },
+  {
+   "run": "pool_completion_earlier_rounds/cds__Co-N317__long-F8/relax",
+   "parent": "cds__Co-N317__long-F8",
+   "steps": 11,
+   "family": "cds__Co-N317",
+   "dft_force_mean_abs": 0.0712,
+   "chgnet": {
+    "force_mae": 0.1436,
+    "pressure_error_mean": 1.8951,
+    "pressure_error_at_the_end": 2.1919,
+    "energy_difference_mae": 6.1926,
+    "energy_change_first_to_last": 6.7308
+   },
+   "dft_energy_range": 26.323,
+   "dft_energy_change_first_to_last": -26.323,
+   "chgnet_d3": {
+    "force_mae": 0.1449,
+    "pressure_error_mean": 1.2969,
+    "pressure_error_at_the_end": 1.5942,
+    "energy_difference_mae": 6.0526,
+    "energy_change_first_to_last": 6.2845
+   }
+  }
+ ]
+}

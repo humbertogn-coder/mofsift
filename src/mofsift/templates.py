@@ -236,3 +236,25 @@ export:                      # the bundle: table + records for a viewer + struct
 #   zeopp: /path/to/network
 #   xtb: /path/to/xtb
 """
+
+EXAMPLE_CIFS_CONFIG = """\
+# Four small structures, screened with the core install. 'mofsift example' wrote this file.
+project: example_cifs
+workdir: work
+
+generate:
+  source: cifs
+  cif_dir: cifs              # a folder with CIF files, or one CIF file
+
+describe:
+  geometry:
+    enabled: auto            # pore geometry: runs when pyzeo is installed (mofsift[zeo])
+  xtb:
+    enabled: auto            # electronic proxies: run when tblite is installed (mofsift[xtb])
+  relax:
+    enabled: false           # true = relax with CHGNet first (mofsift[relax])
+
+filter:
+  - "qc_pass == True"
+"""
+"""Text of the config written by ``mofsift example``."""

@@ -18,6 +18,7 @@ from pathlib import Path
 import typer
 
 from mofsift import __version__
+from mofsift.api import example_cifs
 from mofsift.campaign.cli import app as campaign_app
 from mofsift.config import Config, ConfigError, load_config, valid_project_name
 from mofsift.describe import FAILURE_CATEGORIES, SUBSTAGES, Retry, parse_block, parse_categories, parse_only
@@ -45,9 +46,10 @@ from mofsift.runner import (
     run_score,
     run_select,
     selection_lines,
+    table_stages,
 )
-from mofsift.templates import EXAMPLE_CONFIG
-from mofsift.tools import ToolStatus, default_tools
+from mofsift.templates import EXAMPLE_CIFS_CONFIG, EXAMPLE_CONFIG
+from mofsift.tools import ToolStatus, available_tools, default_tools
 
 app = typer.Typer(
     add_completion=False,
@@ -87,6 +89,22 @@ def init(
     path.write_text(EXAMPLE_CONFIG, encoding="utf-8")
     typer.echo(f"Wrote {path}")
     typer.echo(f"Next: edit it, then check it with:  mofsift doctor {path}")
+
+
+@app.command()
+def example(
+    folder: Path = typer.Argument(Path("mofsift_example"), help="Folder to write; it is made if needed."),
+) -> None:
+    """Write four small CIF files and a config that screens them (core install, no network)."""
+    config = folder / "example.yaml"
+    if config.exists():
+        typer.echo(f"{config} exists; choose another folder", err=True)
+        raise typer.Exit(code=1)
+    cifs = example_cifs(folder / "cifs")
+    config.write_text(EXAMPLE_CIFS_CONFIG, encoding="utf-8", newline="\n")
+    typer.echo(f"wrote {config} and {len(list(cifs.glob('*.cif')))} CIF files in {cifs}")
+    shown = f'"{config}"' if " " in str(config) else str(config)
+    typer.echo(f"next: mofsift run {shown}")
 
 
 def _table(rows: list[list[str]], header: list[str]) -> list[str]:
@@ -285,7 +303,7 @@ def _do_describe(
     quiet: bool,
     retry: Retry | None = None,
 ):
-    available = {t.name: t.check()[0] for t in default_tools(run_.cfg.tools)}
+    available = available_tools(run_.cfg, default_tools(run_.cfg.tools))
     try:
         outcome = run_describe(
             run_,
@@ -838,20 +856,22 @@ def run_all(config: Path = _CONFIG_ARG, force: bool = _FORCE_OPT, quiet: bool = 
     run_ = _load_run(config)
     # A filter that names an unknown column, or an export that cannot be written, would only
     # show after the long stages; check both before starting.
-    available = {t.name: t.check()[0] for t in default_tools(run_.cfg.tools)}
+    available = available_tools(run_.cfg, default_tools(run_.cfg.tools))
     for plan in plan_stages(run_.cfg, available):
         if plan.stage in ("predict", "filter", "export") and plan.action == "error":
             typer.echo(f"{config}: {plan.stage} cannot run: {plan.reason}", err=True)
             raise typer.Exit(code=2 if plan.stage == "filter" else 1)
-    _do_generate(run_, force, quiet)
-    _do_qc(run_)
-    _do_describe(run_, SUBSTAGES, None, False, quiet)
-    _do_score(run_)
-    if run_.cfg.predict.enabled:
-        _do_predict(run_)
-    _do_filter(run_)
-    if run_.cfg.select.enabled:
-        _do_select(run_)
+    stages = {
+        "generate": lambda: _do_generate(run_, force, quiet),
+        "qc": lambda: _do_qc(run_),
+        "describe": lambda: _do_describe(run_, SUBSTAGES, None, False, quiet),
+        "score": lambda: _do_score(run_),
+        "predict": lambda: _do_predict(run_),
+        "filter": lambda: _do_filter(run_),
+        "select": lambda: _do_select(run_),
+    }
+    for stage in table_stages(run_.cfg):  # the order is decided in one place, for Python as well
+        stages[stage]()
     _do_export(run_, None, False)
 
 

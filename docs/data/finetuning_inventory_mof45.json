@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "analysis": "DFT data of MOF45 that could train an interatomic potential",
+  "generated_by": "benchmarks/mof45/finetuning_inventory.py",
+  "source": {
+    "repository": "https://github.com/humbertogn-coder/MOF_3D_Generator",
+    "commit": "5c27865be4b548d89ea48546e67f584bdf86c728"
+  },
+  "raw_output_files_in_the_repository": {
+    "OUTCAR": 0,
+    "vasprun.xml": 0,
+    "XDATCAR": 0,
+    "ML_ABN": 0
+  },
+  "training_frames_available_here": 0,
+  "why_none": "no file of the repository holds the forces or the stress of a geometry",
+  "relaxations": {
+    "runs": 31,
+    "parent_structures": 25,
+    "families_topology_metal_node": 11,
+    "ionic_steps": 1599,
+    "electronically_converged": 1569,
+    "distinct_in_energy": 124,
+    "largest_share_of_one_run": 0.218,
+    "runs_whose_moment_changed": 6,
+    "steps_of_runs_whose_moment_changed": 109,
+    "by_outcome": {
+      "accepted": {
+        "runs": 22,
+        "distinct_in_energy": 90
+      },
+      "electronic": {
+        "runs": 5,
+        "distinct_in_energy": 3
+      },
+      "structural": {
+        "runs": 3,
+        "distinct_in_energy": 16
+      },
+      "walltime_or_budget": {
+        "runs": 1,
+        "distinct_in_energy": 15
+      }
+    }
+  },
+  "static_runs": {
+    "runs": 29
+  },
+  "by_family": {
+    "bcu__Co-N35": {
+      "parents": 4,
+      "distinct_in_energy": 27
+    },
+    "bcu__Fe-N350": {
+      "parents": 2,
+      "distinct_in_energy": 36
+    },
+    "cds__Co-N317": {
+      "parents": 1,
+      "distinct_in_energy": 5
+    },
+    "cds__Cu-N409": {
+      "parents": 5,
+      "distinct_in_energy": 16
+    },
+    "cds__Fe-N355": {
+      "parents": 3,
+      "distinct_in_energy": 17
+    },
+    "cds__Mn-N288": {
+      "parents": 1,
+      "distinct_in_energy": 14
+    },
+    "cds__Zn-N153": {
+      "parents": 1,
+      "distinct_in_energy": 1
+    },
+    "dia__Ni-N649": {
+      "parents": 1,
+      "distinct_in_energy": 2
+    },
+    "nbo__Co-N317": {
+      "parents": 1,
+      "distinct_in_energy": 0
+    },
+    "pcu__Mn-N548": {
+      "parents": 1,
+      "distinct_in_energy": 1
+    },
+    "pcu__Zn-N16": {
+      "parents": 5,
+      "distinct_in_energy": 5
+    }
+  },
+  "method_groups_of_the_relaxations": [
+    {
+      "runs": 31,
+      "tags": {
+        "EDIFF": "1E-5",
+        "ENCUT": "520",
+        "ISMEAR": "0",
+        "ISPIN": "2",
+        "IVDW": "12",
+        "LASPH": ".TRUE.",
+        "PREC": "Accurate",
+        "SIGMA": "0.01"
+      }
+    }
+  ],
+  "definitions": {
+    "electronically_converged": "fewer electronic steps than NELM",
+    "distinct_in_energy": "energy more than 1 meV/atom from the last step kept in the same run: a measure of redundancy, not a count of independent frames",
+    "moment_changed": "the total moment moved by more than 0.5 Bohr magneton per metal atom along the run"
+  },
+  "not_read": [
+    {
+      "path": "runs/iter0/pcu__Mn-N548__short-H/relax/OSZICAR",
+      "why": "OSZICAR holds no finished ionic step"
+    },
+    {
+      "path": "runs/iter1/bcu__Fe-N350__short-H/relax/OSZICAR",
+      "why": "OSZICAR holds no finished ionic step (the run stopped after 37 electronic steps)"
+    }
+  ],
+  "split_rule": "by family (topology, metal, node), or at least by parent structure, chosen before any step; the steps of one relaxation and the magnetic solutions of one framework stay together"
+}

@@ -126,6 +126,30 @@ dft:
     enumerate: {max_configurations: 6, remove_symmetry_equivalent: true, symmetry_tolerance: 0.01}
 ```
 
+## Lower solutions found after the labels
+
+The study repeated five frameworks from further starts, each on two clusters with the same input (its magnetic
+controls; `data/dft/magnetic_controls.csv` and the Zenodo record). For three of them a solution lower than the one
+behind the published label was found:
+
+| Framework | Gap of the label, eV | Gap of the lower solution, eV | Energy below the label, eV per cell |
+|---|---|---|---|
+| `cds__Cu-N409__short-F4` | 0.339 | 0.886 | 0.223 |
+| `cds__Cu-N409__long-Nring2` | 0.462 | 0.788 | 0.086 |
+| `cds__Co-N317__long-Nring1` | 0.026 | 0.696 | 0.227; the geometry was relaxed in the other solution, and forces of 1.27 eV/angstrom are left |
+
+Two consequences for anybody who computes such frameworks:
+
+- **The same input can end in different solutions.** In 6 of 12 pairs of runs the two clusters gave the same solution, in
+  the others not. One converged run is not a check of the magnetic state.
+- **The state can weigh more than the linker.** With these three gaps in place of the labels, the standard deviation
+  of the gap over the eight cobalt paddlewheels falls from 0.24 to 0.05 eV and over the seven copper ones from 0.23 to 0.08.
+  A model fitted to the labels would learn part of this as an effect of the linker. This was seen after the fact and on
+  frameworks chosen because their labels looked odd, so it is a reason to control more of them and not a result about
+  linkers (`open_shell_if_the_lower_solutions_were_the_labels` in `docs/data/relaxation_value_mof45.json`).
+
+The [benchmark](benchmarks.md) keeps the labels as published.
+
 ## Comparing the solutions
 
 `mofsift dft parse` fills, for every run, the columns below, and `mofsift dft compare mofsift.yaml`

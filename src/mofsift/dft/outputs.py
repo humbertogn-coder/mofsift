@@ -405,6 +405,25 @@ class VasprunSummary:
     efermi: float | None
     nelm: int | None
     notes: list[str] = field(default_factory=list)
+    steps: list[IonicStep] = field(default_factory=list)
+    """The ionic steps as an OSZICAR would list them; the magnetisation is not in ``vasprun.xml``."""
+
+
+def _steps_of(ionic_steps: Sequence[Any]) -> list[IonicStep]:
+    out: list[IonicStep] = []
+    for number, step in enumerate(ionic_steps, start=1):
+        energy = float(step["e_0_energy"])
+        out.append(
+            IonicStep(
+                index=number,
+                free_energy=float(step["e_fr_energy"]),
+                energy=energy,
+                energy_change=energy - out[-1].energy if out else 0.0,
+                magnetization=None,
+                electronic_steps=len(step["electronic_steps"]),
+            )
+        )
+    return out
 
 
 def parse_vasprun(path: str | Path, occupation_threshold: float = 1e-8) -> VasprunSummary:
@@ -440,6 +459,8 @@ def parse_vasprun(path: str | Path, occupation_threshold: float = 1e-8) -> Vaspr
     except OutputError:
         raise
     except Exception as err:  # pymatgen raises many kinds of error on a damaged file
+        if isinstance(err, IndexError):  # what it does with a file cut inside the first SCF cycle
+            raise OutputError("vasprun.xml holds no finished ionic step") from err
         raise OutputError(f"vasprun.xml cannot be read ({type(err).__name__})") from err
     gap = vbm = cbm = direct = None
     try:
@@ -461,6 +482,7 @@ def parse_vasprun(path: str | Path, occupation_threshold: float = 1e-8) -> Vaspr
         efermi=float(run.efermi) if run.efermi is not None else None,
         nelm=int(nelm) if nelm is not None else None,
         notes=notes,
+        steps=_steps_of(run.ionic_steps),
     )
 
 

@@ -33,7 +33,7 @@ Where candidate structures come from.
 | `generate.nodes` | list of text | `[]` | PORMAKE node building blocks, e.g. N16. |
 | `generate.edges` | list of text | `[]` | PORMAKE edge building blocks, e.g. E14. Leave empty to connect the nodes directly. |
 | `generate.building_block_dir` | path \| `null` | `null` | Optional folder with extra building blocks in PORMAKE .xyz format. |
-| `generate.cif_dir` | path \| `null` | `null` | Folder with CIF files (source: cifs). |
+| `generate.cif_dir` | path \| `null` | `null` | Folder with CIF files, or one CIF file (source: cifs). |
 | `generate.max_atoms` | whole number \| `null` (> 0) | `null` | Skip structures larger than this. null = no limit. |
 
 ## `generate.linkers`

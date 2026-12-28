@@ -1,6 +1,6 @@
 # Worked examples
 
-Ten complete examples. "Run here" says what was executed on the development machine (Linux) and what
+Twelve complete examples. "Run here" says what was executed on the development machine (Linux) and what
 was not.
 
 | # | Example | Where | Run here |
@@ -15,6 +15,10 @@ was not.
 | 8 | Parsing archived calculations | below; [dft.md](dft.md) | yes, on the archive of the reference study |
 | 9 | Replaying a historical campaign | below; [candidate-selection.md](candidate-selection.md) | yes |
 | 10 | A reproducible benchmark | below; [benchmarks.md](benchmarks.md) | yes |
+| 11 | From a folder of CIF files to a table, in Python | [python.md](python.md); without and with a relaxation | yes, both |
+| 12 | A campaign from training to a second round | [examples/advanced_campaign](../examples/advanced_campaign/README.md) | yes, on **synthetic** data; no VASP |
+
+**New to mofsift: 11, then 1.** 5 to 10 and 12 are for later.
 
 Examples 8 to 10 read a checkout of the reference repository and change nothing in it:
 
