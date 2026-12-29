@@ -192,3 +192,20 @@ def small_table(tmp_path):
         "b2": write_cif(tmp_path / "src" / "b2.cif", methane(cell=12.0)),
     }
     return normalise(table), files
+
+
+def stopped_by_the_limit(module: str, limits: tuple[float, ...] = (1.5, 15.0, 60.0)):
+    """The error of a worker that writes a result and then runs past its time limit, and that limit.
+
+    The limit covers the start of Python too, which took more than 1.5 s on a busy macOS runner. A worker
+    stopped before it could write anything is therefore given more time. A result that is written and then
+    lost is missing at every limit, so the longer limits do not hide it.
+    """
+    from mofsift.describe.isolate import WorkerError, run_worker
+
+    for limit in limits:
+        with pytest.raises(WorkerError, match="time limit") as err:
+            run_worker(module, {}, timeout=limit)
+        if err.value.partial:
+            break
+    return err.value, limit

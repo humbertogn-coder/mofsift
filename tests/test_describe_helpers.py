@@ -9,6 +9,7 @@ import textwrap
 import numpy as np
 import pytest
 
+from conftest import stopped_by_the_limit
 from mofsift.describe import cache, geometry, xtb
 from mofsift.describe.isolate import WorkerError, run_worker
 
@@ -49,9 +50,8 @@ def test_worker_error_message_missing_done_and_timeout(worker):
     assert err.value.partial == {"a": 1}
     with pytest.raises(WorkerError, match="the calculation stopped"):
         run_worker(worker('emit({"a": 1})\n'), {})  # ended without saying it was done
-    with pytest.raises(WorkerError, match="time limit") as err:
-        run_worker(worker('emit({"a": 1})\ntime.sleep(30)\n'), {}, timeout=1.5)
-    assert err.value.partial == {"a": 1}
+    error, _ = stopped_by_the_limit(worker('emit({"a": 1})\ntime.sleep(600)\n'))
+    assert error.partial == {"a": 1}
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
