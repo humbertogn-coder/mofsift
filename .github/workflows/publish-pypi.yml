@@ -1,0 +1,58 @@
+name: Publish to PyPI
+
+# Started by hand only, after a release exists on GitHub. It uploads the two files that are attached to
+# that release and builds nothing: what was checked is what is published. No token is stored: PyPI trusts
+# this workflow in the environment "pypi" (trusted publishing). Nothing works until the owner has set up
+# both sides; the steps are in docs/releasing.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release, for example v0.1.0"
+        required: true
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Download the files of the release and check them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir dist
+          gh release download "$TAG" --dir dist --pattern "*.whl" --pattern "*.tar.gz" --pattern "SHA256SUMS"
+          cd dist && sha256sum --check SHA256SUMS && rm SHA256SUMS && cd ..
+          version="${TAG#v}"
+          test -f "dist/mofsift-$version.tar.gz" && test -f "dist/mofsift-$version-py3-none-any.whl"
+          grep -q "__version__ = \"$version\"" src/mofsift/__init__.py
+          case "$version" in *dev*) echo "a development version is not published" && exit 1;; esac
+          pip install twine && python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/mofsift/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

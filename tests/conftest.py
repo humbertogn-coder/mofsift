@@ -11,10 +11,26 @@ os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
 os.environ.pop("TERMINAL_WIDTH", None)
 os.environ["COLUMNS"] = "200"
 
+from pathlib import Path
+
 import pytest
 import yaml
 
 from mofsift.templates import EXAMPLE_CONFIG
+
+# The curated archive (scripts/build_deposit.py) holds no file of scripts/pending_permission.txt. The tests
+# that compare the documentation and the benchmark with these files cannot run there.
+_ROOT = Path(__file__).resolve().parents[1]
+_PENDING = _ROOT / "scripts" / "pending_permission.txt"
+collect_ignore: list[str] = []
+if _PENDING.is_file():
+    _paths = [line.split("#")[0].strip() for line in _PENDING.read_text("utf-8").splitlines()]
+    if any(path and not (_ROOT / path).is_file() for path in _paths):
+        collect_ignore = [
+            p.name
+            for p in Path(__file__).parent.glob("test_*.py")
+            if p.name == "test_docs.py" or "bench_helpers import" in p.read_text("utf-8")
+        ]
 
 
 @pytest.fixture
@@ -176,3 +192,20 @@ def small_table(tmp_path):
         "b2": write_cif(tmp_path / "src" / "b2.cif", methane(cell=12.0)),
     }
     return normalise(table), files
+
+
+def stopped_by_the_limit(module: str, limits: tuple[float, ...] = (1.5, 15.0, 60.0)):
+    """The error of a worker that writes a result and then runs past its time limit, and that limit.
+
+    The limit covers the start of Python too, which took more than 1.5 s on a busy macOS runner. A worker
+    stopped before it could write anything is therefore given more time. A result that is written and then
+    lost is missing at every limit, so the longer limits do not hide it.
+    """
+    from mofsift.describe.isolate import WorkerError, run_worker
+
+    for limit in limits:
+        with pytest.raises(WorkerError, match="time limit") as err:
+            run_worker(module, {}, timeout=limit)
+        if err.value.partial:
+            break
+    return err.value, limit

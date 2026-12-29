@@ -68,6 +68,21 @@ def test_pairs_are_counted_and_a_small_sample_gives_no_number():
     assert agreement["mae_eV"] == 0.5 and agreement["spearman"] == 1.0 and agreement["n_missing"] == 1
 
 
+def test_frameworks_of_one_node_do_not_count_as_independent():
+    """Five nodes with ten frameworks each: four nodes gain 1, one loses 1, without any scatter inside."""
+    rows = [
+        {"topology": "t", "metal": str(node), "node_block": "n", "a": 3.0, "b": 4.0 if node == 0 else 2.0}
+        for node in range(5)
+        for _ in range(10)
+    ]
+    found = value.paired(rows, "a", "b")
+    assert found["mean_change"] == -0.6 and found["n_nodes"] == 5
+    assert found["mean_change_ci95"][1] < -0.3  # fifty rows look like enough
+    assert found["mean_change_ci95_by_node"][1] > 0  # five nodes are not
+    one_node = [r | {"metal": "0"} for r in rows]
+    assert value.paired(one_node, "a", "b")["mean_change_ci95_by_node"] is None
+
+
 def test_a_number_that_only_tells_the_metals_apart_is_found_out():
     rows = [
         {"topology": "pcu", "metal": m, "node_block": m, "x": level, "dft_gap_eV": level + 0.1 * k}
@@ -149,6 +164,13 @@ def test_the_page_shows_the_numbers_of_the_result_file():
         wanted = [found["mean_change"], *found["mean_change_ci95"]]
         assert shown == pytest.approx(wanted, abs=0.51 * 10**-digits), cells
         assert cells[5] == f"{found['n_closer_after']} of {found['n_pairs']}"
+        between_nodes = [float(x) for x in cells[6].strip("*").split(" to ")]
+        assert between_nodes == pytest.approx(found["mean_change_ci95_by_node"], abs=0.51 * 10**-digits), (
+            cells
+        )
+        assert found["n_nodes"] == 6
+    pld = described["pld"]["mean_change_ci95_by_node"]
+    assert pld[0] < 0 < pld[1], "the page says that the PLD does not improve in general"
     nodes = list(result["volume_error_pct"]["by_node_after_seeing_the_data"].values())
     shown = sorted((int(n), float(a), float(b)) for _, n, a, b in _rows("nodes"))
     wanted = sorted((v["n_pairs"], *(round(x, 2) for x in v["mean_abs_errors"])) for v in nodes)

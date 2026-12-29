@@ -1,13 +1,12 @@
 [build-system]
 # 1.27 is the first hatchling that reads the licence fields below (PEP 639).
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "mofsift"
-dynamic = ["version"]
-description = "Config-driven screening of hypothetical MOFs for electronic properties: generate, check, describe, score, export."
-readme = "README.md"
+dynamic = ["version", "readme"]
+description = "Reproducible screening of metal-organic frameworks: check structures, calculate descriptors, filter, and keep the reasons."
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -16,7 +15,10 @@ authors = [
   { name = "Maryam Ghotbi" },
   { name = "Perla B. Balbuena" },
 ]
-keywords = ["metal-organic frameworks", "MOF", "high-throughput screening", "band gap", "materials informatics"]
+keywords = [
+  "metal-organic frameworks", "MOF", "computational materials science", "high-throughput screening",
+  "porous materials", "electronic descriptors", "scientific software", "reproducibility",
+]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Science/Research",
@@ -71,16 +73,40 @@ Issues = "https://github.com/humbertogn-coder/mofsift/issues"
 [tool.hatch.version]
 path = "src/mofsift/__init__.py"
 
+# The package index shows the README without the repository around it: relative links become links to GitHub.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#)([^)\s]+)\)'
+replacement = '](https://github.com/humbertogn-coder/mofsift/blob/main/\1)'
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/mofsift"]
 
 [tool.hatch.build.targets.sdist]
+# What is needed to build, test and use the package. The documentation, the benchmark on the reference study and
+# the scripts of the maintainers stay in the repository: some of their data files wait for a confirmed licence
+# (scripts/pending_permission.txt).
 include = [
-  "src", "tests", "docs", "examples", "scripts", "benchmarks",
-  "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "environment*.yml",
+  "/src", "/tests", "/examples",
+  "/README.md", "/LICENSE", "/CHANGELOG.md", "/CITATION.cff", "/CONTRIBUTING.md",
+  "/environment.yml", "/environment-min.yml",
 ]
-# Working notes of the development (audit, plan, progress) stay in the repository only.
-exclude = ["docs/development"]
+exclude = [  # tests of the documentation and of the benchmark
+  "/tests/bench_helpers.py",
+  "/tests/test_bench_*.py",
+  "/tests/test_docs.py",
+  "/tests/test_tutorial_external.py",
+  "/tests/test_dft_validation.py",
+  "/tests/test_distribution.py",
+  "/tests/test_predict_features.py",
+  "/tests/test_predict_models.py",
+  "/tests/test_score_structure.py",
+  "/tests/test_select_replay.py",
+  "/tests/test_select_retrospective.py",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

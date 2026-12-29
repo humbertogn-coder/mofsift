@@ -415,11 +415,27 @@ def _compare(run, columns, tolerance):
 
 
 # ------------------------------------------------------------------- the page docs/python.md
+ROOT = Path(__file__).resolve().parents[1]
+needs_docs = pytest.mark.skipif(not (ROOT / "docs").is_dir(), reason="the sdist holds no documentation")
+
+
+def test_the_example_of_the_readme_runs_with_the_core_install(folder, without_tools, capsys):
+    """The first thing a reader copies: four structures, three pass, and the reason of the fourth."""
+    readme = (ROOT / "README.md").read_text("utf-8")
+    first = next(body for language, body in fenced_blocks(readme) if language == "python")
+    exec(compile(first, "README.md", "exec"), {})
+    shown = capsys.readouterr().out
+    for line in ("3 of 4 (qc_pass == True)", "left out: damaged_zn4o_bdc: 1 pair(s) closer than 0.7 A"):
+        assert line in shown and line in readme
+    assert validate_bundle("results").ok
+
+
 def _python_page() -> list[str]:
-    page = Path(__file__).resolve().parents[1] / "docs" / "python.md"
+    page = ROOT / "docs" / "python.md"
     return [body for language, body in fenced_blocks(page.read_text("utf-8")) if language == "python"]
 
 
+@needs_docs
 def test_the_code_of_the_python_page_runs_with_the_core_install(folder, without_tools, capsys):
     blocks = _python_page()
     first = next(b for b in blocks if "ms.example_cifs" in b)
@@ -432,6 +448,7 @@ def test_the_code_of_the_python_page_runs_with_the_core_install(folder, without_
     assert len(names["run"].selected) == 3
 
 
+@needs_docs
 def test_the_other_code_of_the_python_page_names_real_settings(folder, monkeypatch):
     """What needs the optional tools is prepared, which validates every argument, and not run."""
     ms.example_cifs("cifs")

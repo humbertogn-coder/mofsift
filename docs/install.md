@@ -1,20 +1,38 @@
 # Installing mofsift and its tools
 
-mofsift needs Python 3.11, 3.12 or 3.13.
+mofsift needs Python 3.11, 3.12 or 3.13. **There is no release on PyPI yet**: install from a clone.
+
+```bash
+git clone https://github.com/humbertogn-coder/mofsift.git
+cd mofsift
+python -m venv .venv
+source .venv/bin/activate          # Linux, macOS, WSL
+python -m pip install .
+mofsift --version
+```
+
+In Windows PowerShell the fourth line is `.\.venv\Scripts\Activate.ps1`. If PowerShell refuses to run scripts, use
+the Python of the environment directly: `.\.venv\Scripts\python.exe -m pip install .`
+
+To repeat somebody's work, install the commit they used: `git checkout COMMIT` before the `pip` line. To change
+mofsift itself, `python -m pip install -e ".[dev]"`.
 
 | What | Package | Linux / macOS | Windows |
 |---|---|---|---|
 | Core (config, QC, SMILES linkers, composition) | `mofsift` | pip | pip |
-| Structure assembly | PORMAKE (`mofsift[generate]`) | pip | pip (not tested by us on Windows) |
+| Structure assembly | PORMAKE (`mofsift[generate]`) | pip | pip (not run by us on Windows) |
 | Pore geometry | pyzeo (`mofsift[zeo]`) | pip | no Windows build: use WSL or a cluster |
 | xTB | tblite (`mofsift[xtb]`) | pip | no Windows build on PyPI: use WSL or a cluster |
-| Pre-relaxation (optional, off by default) | chgnet (`mofsift[relax]`) | pip; brings PyTorch, several GB | pip (not tested by us on Windows) |
+| Pre-relaxation (optional, off by default) | chgnet (`mofsift[relax]`) | pip; brings PyTorch, several GB | pip (not run by us on Windows) |
+
+What was run where: the core on Linux, Windows and macOS; every optional tool on Linux only
+([validation.md](validation.md#tests)). The macOS builds of the optional tools exist and were not run by us.
 
 `mofsift doctor` shows what is installed and, with a config, which stages will run.
 
 ## What each extra installs
 
-| `pip install "mofsift[...]"` | Installs | Size of the packages | Needs a binary or weights | Runs on the CPU | Windows |
+| Extra: `pip install ".[...]"` in the clone | Installs | Size of the packages | Needs a binary or weights | Runs on the CPU | Windows |
 |---|---|---|---|---|---|
 | (nothing) | numpy, pandas, scipy, ASE, pymatgen, RDKit, pydantic, typer | about 0.6 GB | no | yes | yes |
 | `generate` | PORMAKE, and jax through it | +0.4 GB | no: topologies and blocks are in the package | yes | pip; not tested by us |
@@ -30,9 +48,10 @@ Not an extra: **MACE**. It needs mace-torch, a PyTorch that it supports, and a m
 [relax.md](relax.md#mace). mofsift downloads no weights unless the config says so.
 
 PyTorch for the CPU only, much smaller on Linux: install it first with
-`pip install torch --index-url https://download.pytorch.org/whl/cpu`, then `pip install "mofsift[relax]"`.
+`pip install torch --index-url https://download.pytorch.org/whl/cpu`, then `python -m pip install ".[relax]"`.
 
-**First check of any installation**, about ten seconds with the core:
+**First check of any installation.** With the core it takes a few seconds (4 s on two cores of a Linux machine, Python 3.12);
+with pyzeo and tblite it also calculates pores and xTB (20 s there). The installation itself takes longer, by the network:
 
 ```bash
 mofsift example demo

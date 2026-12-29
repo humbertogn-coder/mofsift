@@ -1,70 +1,99 @@
 # mofsift
 
-**Config-driven screening of hypothetical metal–organic frameworks (MOFs) for electronic properties.**
+**Screen metal–organic frameworks with Python.**
 
-One config file declares a set of building blocks; mofsift turns it into a filtered, described and
-scored table of hypothetical MOFs, plus a bundle that a static viewer can display.
-
-```
-config.yaml -> generate -> qc -> describe -> score -> filter -> export -> viewer
-               (PORMAKE)  (QC)  (Zeo++, xTB)  (components)        (JSON + CIF)
-```
-
-Most open MOF workflows target gas adsorption. mofsift targets **electronic properties**
-(band gap and related proxies).
-
-**Why it exists.** Screening hypothetical MOFs means chaining several tools: one to assemble
-structures, checks that throw out the broken ones, fast descriptors, some estimate of whether a
-linker is realistic, and a great deal of bookkeeping about what was computed with which version
-and what was skipped. mofsift does the chaining and the bookkeeping. Every candidate keeps a row
-from start to finish, with a status and a reason for each stage, a value that was not computed
-stays empty, and the result is a folder that explains itself. It is meant for choosing what
-deserves a DFT calculation, not for replacing one.
-
-> **Status: pre-alpha, no release yet** (version `0.1.0.dev0`). Every stage of the pipeline runs:
-> `generate`, `qc`, `describe` (composition, pore geometry, xTB, and an optional pre-relaxation),
-> `score` (synthetic-accessibility components), `filter` and `export`. The automated tests cover
-> Linux (Python 3.11 to 3.13; with PORMAKE, pyzeo and tblite on 3.12) and, for the parts that need
-> none of the optional tools, Windows and macOS. What has not been run anywhere yet (a cluster job array,
-> WSL, the Zeo++ binary, the CI job with CHGNet) is listed in [docs/releasing.md](docs/releasing.md).
-> Prediction, selection, the DFT interface and campaigns are **experimental**: what is validated, and
-> against what, is in [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md).
-
-## From a folder of CIF files to a decision
-
-```bash
-git clone https://github.com/humbertogn-coder/mofsift && pip install ./mofsift
-```
+Start with CIF files or building blocks. Check the structures, calculate descriptors, and see why each candidate was
+selected or excluded. Every run keeps the settings, the software versions and the reason for each value that is missing.
 
 ```python
 import mofsift as ms
 
-ms.example_cifs("cifs")  # four small structures that ship with mofsift; or use your own folder
+ms.example_cifs("cifs")  # four small structures that ship with mofsift
 run = ms.screen("cifs/", workdir="work", descriptors=["composition"])
 
 print(run.table[["id", "formula", "qc_pass"]])
-print(run.summary())  # what passed, what was left out, and why
-run.export("results/")  # table, structures and a manifest that explains itself
+print(run.summary())
+run.export("results/")
 ```
 
-The core install is enough for that, on Linux, macOS and Windows, without a network. With the
-optional tools, the same call relaxes the structures first and adds pore geometry and electronic proxies:
+Three of the four structures pass. The fourth is damaged on purpose, stays in the table, and the summary says why it was
+left out:
+
+```
+  selected:          3 of 4 (qc_pass == True)
+    left out: damaged_zn4o_bdc: 1 pair(s) closer than 0.7 A; 1 heavy-heavy or H-H pair(s) closer than 1 A
+```
+
+> **Status: in development, no release yet** (version `0.1.0.dev0`). There is no package on PyPI and no DOI for mofsift.
+> Install it from a commit, as below, and note the commit with your results. What works, what is experimental and what was
+> never run: [docs/validation.md](docs/validation.md).
+
+## Install
+
+Python 3.11 to 3.13. In a new environment:
+
+```bash
+git clone https://github.com/humbertogn-coder/mofsift.git
+cd mofsift
+python -m venv .venv
+source .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install .
+mofsift --version
+```
+
+For work that somebody else has to repeat, fix the source before the install: `git checkout COMMIT`, and write the
+commit down (`git rev-parse HEAD`).
+
+The plain install is enough for the example above, on Linux, macOS and Windows, without a network. The optional tools are
+extras. Quote them, and leave out what you do not need:
+
+```bash
+python -m pip install ".[all]"               # PORMAKE, pyzeo (Zeo++), tblite (xTB), scikit-learn, pyarrow
+python -m pip install ".[relax,zeo,xtb]"     # CHGNet, which brings PyTorch (several GB), pores and xTB
+```
+
+`all` leaves out `relax`. The `dft` extra installs neither VASP nor pseudopotentials. pyzeo and tblite have no Windows
+builds: use WSL or a cluster for these two stages. Sizes, conda, WSL and Slurm: [docs/install.md](docs/install.md).
+
+## Three ways to start
+
+**One CIF file, or a folder of them**
+
+```python
+run = ms.screen("my_structure.cif")
+run = ms.screen("my_folder/", workdir="work_mine")
+```
+
+**With pores, xTB and a relaxation first** (needs `relax,zeo,xtb`)
 
 ```python
 run = ms.screen("cifs/", workdir="work_relaxed", relax="chgnet", descriptors=["zeo", "xtb"])
 ```
 
-No code to connect PORMAKE, ASE, Zeo++, tblite or CHGNet is needed. The call and the command line are one
-pipeline: `mofsift run work/screen.yaml` repeats it. All arguments: **[docs/python.md](docs/python.md)**.
+The column `descriptor_structure` says which geometry each number was calculated on. A tool that you ask for and that is
+missing stops the call with the command that installs it; `on_missing="skip"` goes on and leaves its columns empty.
+
+**From building blocks** (needs `generate`)
+
+```python
+run = ms.screen({"topologies": ["pcu"], "nodes": ["N16"], "edges": ["E14"]}, workdir="work_built")
+```
+
+The same from the command line, with a config file in YAML: [docs/cli.md](docs/cli.md).
+
+```bash
+mofsift example demo
+mofsift run demo/example.yaml
+mofsift validate demo/export/example_cifs
+```
 
 | You want to | Go to |
 |---|---|
-| Check a first set of structures | the example above, then [docs/python.md](docs/python.md) |
-| Assemble MOFs and learn what each number means | the [tutorial](docs/tutorial.md): nine candidates in about two minutes of computing |
+| Every argument, one stage at a time | [docs/python.md](docs/python.md) |
+| Assemble MOFs and learn what each number means | the [tutorial](docs/tutorial.md) |
 | Know whether relaxing first is worth it | [docs/relaxation-value.md](docs/relaxation-value.md) |
-| Run a campaign: model, batch, VASP inputs, next round | [examples/advanced_campaign](examples/advanced_campaign/README.md) (experimental) |
-
-All the documentation: [docs/](docs/README.md).
+| Know what a number does not tell you | [docs/limitations.md](docs/limitations.md) |
+| Everything else | [docs/](docs/README.md) |
 
 ## Read this first
 
@@ -87,32 +116,7 @@ All the documentation: [docs/](docs/README.md).
 
 More in [docs/limitations.md](docs/limitations.md).
 
-## Install
-
-Python 3.11–3.13. What each extra adds, its size, and what still needs a binary or model weights:
-[docs/install.md](docs/install.md#what-each-extra-installs). On Linux, macOS or WSL, everything but PyTorch:
-
-```bash
-pip install -e ".[all]"          # PORMAKE, pyzeo (Zeo++), tblite (xTB), pyarrow, and the ml extra
-```
-
-Pore geometry (Zeo++) and the xTB electronic proxies are the descriptors this package exists
-for. They are optional only in the sense that a run does not crash without them: the stage is
-skipped and the table says why. Smaller installs:
-
-```bash
-pip install -e .                 # core: config, structure I/O, QC, SMILES linkers, linker scores
-pip install -e ".[generate]"     # + PORMAKE (structure assembly)
-pip install -e ".[zeo,xtb]"      # + pyzeo and tblite
-pip install -e ".[relax]"        # + chgnet for the optional pre-relaxation (brings PyTorch, several GB)
-pip install -e ".[all,dev]"      # everything except chgnet, plus pytest and ruff
-```
-
-`pyzeo` and `tblite` have no Windows wheels. On Windows the core tier and PORMAKE work natively;
-run the geometry and xTB stages under WSL or on a cluster. Conda users: `environment.yml`
-(everything, Linux) and `environment-min.yml` (core only, any OS).
-
-## Quickstart on the command line
+## What a run does
 
 ```bash
 mofsift init                  # writes a commented example config: mofsift.yaml
@@ -184,7 +188,7 @@ Optionally, the structures are **relaxed first** with a machine-learned potentia
 relaxation marks the frameworks that do not keep their shape (`relax_pass`), and pore geometry
 and xTB are then computed on the relaxed structure; `descriptor_structure` says for every row
 which geometry was used, and `relax_warnings` what to look at. It is off unless the config sets `describe.relax.enabled: true`, and it
-needs `pip install -e ".[relax]"`. See [docs/relax.md](docs/relax.md).
+needs the `relax` extra. See [docs/relax.md](docs/relax.md).
 Installing the tools (Linux, Windows with WSL, clusters): [docs/install.md](docs/install.md).
 
 ### Synthetic-accessibility components
@@ -294,24 +298,6 @@ recorded. Set `enabled: true` together with `on_missing: error` to make a tool m
 - **A bundle explains itself.** Its manifest carries the config, the filters, the tool versions,
   a checksum of every file and the meaning of every column.
 
-## Roadmap
-
-| # | Milestone | Status |
-|---|---|---|
-| 1 | Skeleton: install, `init`, `doctor`, config validation, CI | done |
-| 2 | Generate (PORMAKE blocks, linkers from SMILES, or existing CIFs) + QC | done |
-| 3 | Describe: composition, pore geometry (pyzeo), xTB (tblite) | done |
-| 4 | Score: linker and precedent components, with a published validation benchmark | done |
-| 5 | Filter and export: table + viewer bundle + manifest; `merge`; `validate` | done |
-| 6 | Viewer for bundles: the Bundles section of [MOF Discovery Studio](https://github.com/humbertogn-coder/MOF_Discovery_Studio) | done |
-| 7 | Tutorial, reference pages, contribution guide, release checklist | done |
-| 8 | Optional pre-relaxation with a machine-learned potential (CHGNet) | done |
-| 9 | Reliability: periodic dimensionality, chemistry checks, xTB columns by occupation class, provenance of stored results, failure categories and retry, structure identity | done |
-| 10 | First release (0.1.0), after the checks in [docs/releasing.md](docs/releasing.md) | next |
-| 11 | Reference benchmark from the study data; relaxation validated against DFT failures | done: import, CHGNet analysis, xTB benchmark |
-| 12 | Relaxation backends, orbital character, prediction, candidate selection, DFT preparation and parsing, campaigns | written, experimental; what is validated and what is not: [docs/development/VALIDATION_REPORT.md](docs/development/VALIDATION_REPORT.md) |
-| 13 | Python interface (`mofsift.screen`), example structures in the package, value of the relaxation by task, advanced campaign example | done; see [docs/development](docs/development/PYTHON_API_REPORT.md) |
-
 ## Development
 
 ```bash
@@ -338,7 +324,9 @@ holds no study-specific catalogue, DFT result, prediction or trained model. The 
 holds a manifest and one table derived from the study's published data (CC BY 4.0, with
 attribution), and the scripts that rebuild them from a checkout of that repository.
 
-MIT licence; see [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
+MIT licence; see [LICENSE](LICENSE). **To cite mofsift** before the first release, give the repository and the commit you
+used; [CITATION.cff](CITATION.cff) has the authors and the title. The DOI 10.5281/zenodo.25618593 belongs to the DFT data of
+the study and not to this package.
 
 mofsift builds on PORMAKE, Zeo++ (via pyzeo), tblite, RDKit, ASE and pymatgen. Please cite
 them when you use the corresponding stages.

@@ -12,7 +12,7 @@ pip install -e ".[generate,dev]"
 mofsift doctor
 ```
 
-PORMAKE on Windows has not been tested by us. If it does not install, use `pip install -e .`
+PORMAKE on Windows has not been run by us. If it does not install, use `pip install -e .`
 and build the structures on the cluster.
 
 Each time:

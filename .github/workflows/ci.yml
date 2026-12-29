@@ -69,6 +69,22 @@ jobs:
           mofsift run ci-example/example.yaml
           mofsift validate ci-example/export/example_cifs
 
+  ml:
+    name: tests with scikit-learn (prediction, selection, campaigns)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (core tier + scikit-learn and pyarrow)
+        run: |
+          pip install -e ".[dev,ml,parquet]"
+          pip install pytest-github-actions-annotate-failures  # names the failed tests on the run page
+      - name: The tests that the core jobs skip without scikit-learn
+        run: pytest -m "not external"
+
   external:
     name: tests with PORMAKE, pyzeo and tblite
     runs-on: ubuntu-24.04
@@ -120,11 +136,17 @@ jobs:
       - run: pip install build twine
       - run: python -m build
       - run: python -m twine check dist/*
-      - name: The sdist holds the benchmark and not the working notes of the development
+      - name: No package holds a file of scripts/pending_permission.txt
         run: |
-          tar -tzf dist/*.tar.gz > /tmp/sdist.txt
-          grep -q "/benchmarks/mof45/manifest.json$" /tmp/sdist.txt
-          ! grep -q "/docs/development/" /tmp/sdist.txt
+          tar -tzf dist/*.tar.gz | sed 's|^[^/]*/||' > /tmp/files.txt
+          python -m zipfile -l dist/*.whl | awk '{print $1}' >> /tmp/files.txt
+          grep -v '^#' scripts/pending_permission.txt | awk 'NF {print $1}' > /tmp/pending.txt
+          ! grep -Fxf /tmp/pending.txt /tmp/files.txt
+      - name: The tests that ship with the sdist pass from the unpacked sdist
+        run: |
+          python -m venv /tmp/sdist-env
+          mkdir /tmp/sdist && tar -xzf dist/*.tar.gz -C /tmp/sdist --strip-components=1
+          cd /tmp/sdist && /tmp/sdist-env/bin/pip install ".[dev]" && /tmp/sdist-env/bin/pytest -m "not external" -q
       - name: Install the wheel in a clean environment and run it
         run: |
           python -m venv /tmp/wheel-env

@@ -9,7 +9,7 @@ import textwrap
 
 import pytest
 
-from conftest import methane, write_cif
+from conftest import methane, stopped_by_the_limit, write_cif
 from mofsift.describe import FAILURE_CATEGORIES, failures, geometry, parse_categories
 from mofsift.describe.isolate import WorkerError, failure, run_worker
 from mofsift.io.structures import StructureError
@@ -177,8 +177,8 @@ def _failure_of(module: str, **kwargs) -> WorkerError:
 
 
 def test_timeout(worker):
-    err = _failure_of(worker('emit({"a": 1})\ntime.sleep(30)\n'), timeout=1.5)
-    assert err.category == "timeout" and err.reason == "stopped after 0.025 min (time limit)"
+    err, limit = stopped_by_the_limit(worker('emit({"a": 1})\ntime.sleep(600)\n'))
+    assert err.category == "timeout" and err.reason == f"stopped after {limit / 60:g} min (time limit)"
     assert err.partial == {"a": 1}
 
 
