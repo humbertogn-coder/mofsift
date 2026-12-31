@@ -66,18 +66,19 @@ Details are on the pages named.
 
 ## Tests
 
-The continuous integration of the repository runs on every pull request and on `main`. The run after the last merge
-(`730a5fa`, December 27, 2026) was green in all nine jobs:
+The jobs are defined in [`ci.yml`](../.github/workflows/ci.yml). They run on every pull request, on every change of
+`main`, and once a week with the newest versions of all dependencies. Whether they pass is on the page of the
+[runs on `main`](https://github.com/humbertogn-coder/mofsift/actions/workflows/ci.yml?query=branch%3Amain) and next to
+every commit, not here. Before you rely on a commit, look at its own run.
 
-| Job | System | What it runs |
+| Job in `ci.yml` | System | What it runs |
 |---|---|---|
-| Core tier, Python 3.11, 3.12, 3.13 | Linux | everything that needs no optional tool |
-| Core tier, Python 3.12 | Windows; macOS | the same |
-| PORMAKE, pyzeo, tblite | Linux | tests with the real tools, and three example runs |
-| CHGNet | Linux | real relaxations |
-| scikit-learn | Linux | *added after that run*: prediction, selection and campaigns, which the core jobs skip in part |
-| Build | Linux | wheel and sdist, installed and used outside the repository |
-| Lint | Linux | ruff |
+| `tests` | Linux with Python 3.11, 3.12 and 3.13; Windows and macOS with Python 3.12 | the core tier: everything that needs no optional tool |
+| `ml` | Linux | the same with scikit-learn and pyarrow: prediction, selection and campaigns, which `tests` skips in part |
+| `external` | Linux | PORMAKE, pyzeo and tblite for real, and three example runs |
+| `relax` | Linux | real relaxations with CHGNet |
+| `build` | Linux | wheel and sdist, installed and used outside the repository |
+| `lint` | Linux | ruff |
 
 A green core tier on Windows and macOS says that the core works there. It says nothing on the optional tools on those
 systems. Tests that need the reference study (`reference`) or `qmof.csv` run on the development machine only.

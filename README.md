@@ -5,6 +5,10 @@
 Start with CIF files or building blocks. Check the structures, calculate descriptors, and see why each candidate was
 selected or excluded. Every run keeps the settings, the software versions and the reason for each value that is missing.
 
+**[Website](https://mofsift-site.humbertogn.workers.dev/)** · [Explorer](https://mofsift-site.humbertogn.workers.dev/explorer/):
+the four example structures in the browser, nothing to install · [Get started](https://mofsift-site.humbertogn.workers.dev/start/) ·
+[Recipes](https://mofsift-site.humbertogn.workers.dev/examples/#recipes) that reproduce the explorer
+
 ```python
 import mofsift as ms
 
@@ -89,6 +93,7 @@ mofsift validate demo/export/example_cifs
 
 | You want to | Go to |
 |---|---|
+| Go through a first screening step by step | a [notebook](examples/notebooks/first_screening.ipynb), plain install, seconds |
 | Every argument, one stage at a time | [docs/python.md](docs/python.md) |
 | Assemble MOFs and learn what each number means | the [tutorial](docs/tutorial.md) |
 | Know whether relaxing first is worth it | [docs/relaxation-value.md](docs/relaxation-value.md) |

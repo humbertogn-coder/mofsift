@@ -14,6 +14,7 @@ authors:
     affiliation: Texas A&M University
 license: MIT
 repository-code: "https://github.com/humbertogn-coder/mofsift"
+url: "https://mofsift-site.humbertogn.workers.dev/"
 keywords:
   - metal–organic frameworks
   - computational materials science

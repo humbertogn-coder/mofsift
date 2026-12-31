@@ -65,6 +65,9 @@ dev = ["pytest>=8", "ruff>=0.6", "build>=1.2"]
 mofsift = "mofsift.cli:app"
 
 [project.urls]
+Homepage = "https://mofsift-site.humbertogn.workers.dev/"
+"Get started" = "https://mofsift-site.humbertogn.workers.dev/start/"
+Explorer = "https://mofsift-site.humbertogn.workers.dev/explorer/"
 Repository = "https://github.com/humbertogn-coder/mofsift"
 Documentation = "https://github.com/humbertogn-coder/mofsift/blob/main/docs/README.md"
 Changelog = "https://github.com/humbertogn-coder/mofsift/blob/main/CHANGELOG.md"

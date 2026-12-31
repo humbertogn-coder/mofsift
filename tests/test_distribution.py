@@ -50,6 +50,19 @@ def test_the_doi_of_the_study_is_not_taken_for_that_of_the_package():
     assert related[STUDY_DOI] == "references"
 
 
+def test_the_website_has_one_address():
+    """It will change when the project gets a domain: then in all these places at once."""
+    urls = project()["project"]["urls"]
+    home = urls["Homepage"]
+    assert home.startswith("https://") and home.endswith("/")
+    assert yaml.safe_load((ROOT / "CITATION.cff").read_text("utf-8"))["url"] == home
+    readme = (ROOT / "README.md").read_text("utf-8")
+    hosts = set(re.findall(r"https://[\w.-]*workers\.dev/", readme + json.dumps(urls)))
+    assert hosts == {home}
+    for path in ("explorer/", "start/", "examples/#recipes"):
+        assert f"{home}{path}" in readme
+
+
 def test_a_development_version_claims_no_release():
     if "dev" not in mofsift.__version__:
         pytest.skip("this is a release")
@@ -70,6 +83,20 @@ def test_files_without_a_settled_licence_are_in_no_package():
     roots = [p.strip("/") for p in targets["sdist"]["include"]]
     for path in PENDING:
         assert not any(path == r or path.startswith(r + "/") for r in roots), path
+
+
+def test_the_pages_that_quote_files_without_a_settled_licence_are_listed():
+    """The curated archive leaves out the files and not the pages. docs/releasing.md lists the pages."""
+    data = [Path(p).name for p in PENDING if p.startswith("docs/data/")]
+    pages = [
+        p
+        for p in (ROOT / "docs").glob("*.md")
+        if f"docs/{p.name}" not in PENDING and p.name != "releasing.md"
+    ]
+    quoting = {p.name for p in pages if any(name in p.read_text("utf-8") for name in data)}
+    text = (ROOT / "docs/releasing.md").read_text("utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| Curated archive"))
+    assert set(re.findall(r"\]\(([\w-]+\.md)\)", row)) == quoting
 
 
 def test_the_curated_archive_leaves_them_out_and_is_reproducible(tmp_path):

@@ -1,6 +1,6 @@
 # Worked examples
 
-Twelve complete examples. "Run here" says what was executed on the development machine (Linux) and what
+Thirteen complete examples. "Run here" says what was executed on the development machine (Linux) and what
 was not.
 
 | # | Example | Where | Run here |
@@ -17,8 +17,9 @@ was not.
 | 10 | A reproducible benchmark | below; [benchmarks.md](benchmarks.md) | yes |
 | 11 | From a folder of CIF files to a table, in Python | [python.md](python.md); without and with a relaxation | yes, both |
 | 12 | A campaign from training to a second round | [examples/advanced_campaign](../examples/advanced_campaign/README.md) | yes, on **synthetic** data; no VASP |
+| 13 | The four example structures, step by step | [first_screening.ipynb](../examples/notebooks/first_screening.ipynb), a Jupyter notebook; plain install | yes, in a new environment |
 
-**New to mofsift: 11, then 1.** 5 to 10 and 12 are for later.
+**New to mofsift: 13 or 11, then 1.** 5 to 10 and 12 are for later.
 
 Examples 8 to 10 read a checkout of the reference repository and change nothing in it:
 
