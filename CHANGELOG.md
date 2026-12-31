@@ -33,6 +33,8 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
   in the repository.
 
 #### Fixed
+- The extra `generate` asks for PORMAKE below 1.0. Version 1.0.0, published on December 31, 2026, builds some nets on several
+  cells, and every such structure failed the composition check.
 - `docs/relaxation-value.md` said that relaxing with CHGNet improves the limiting pore diameter. Between nodes the change
   cannot be told from zero, and it is worse for the Co4 clusters.
 - Pages that still said that Windows, macOS and the CHGNet job were never run.

@@ -45,7 +45,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-generate = ["pormake>=0.2.3"]
+# PORMAKE 1.0.0 (December 31, 2026) builds some nets on larger cells: MOF-5 has 424 atoms and not 53. The composition check
+# and the record IDs of mofsift were written for one cell of the net, so 1.x waits until it has been worked through.
+generate = ["pormake>=0.2.3,<1"]
 # pyzeo and tblite publish wheels for Linux and macOS only (checked 2026-11). On Windows the
 # extras install nothing; use WSL or run those stages on a cluster and `merge` the results.
 zeo = ["pyzeo>=0.2.0; sys_platform != 'win32'"]

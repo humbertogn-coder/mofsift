@@ -50,6 +50,12 @@ def test_the_doi_of_the_study_is_not_taken_for_that_of_the_package():
     assert related[STUDY_DOI] == "references"
 
 
+def test_the_next_major_version_of_pormake_is_not_installed_by_itself():
+    """1.0 changed the cell it builds; see the note in pyproject.toml. Raise the limit with the code."""
+    (wanted,) = project()["project"]["optional-dependencies"]["generate"]
+    assert wanted == "pormake>=0.2.3,<1"
+
+
 def test_the_website_has_one_address():
     """It will change when the project gets a domain: then in all these places at once."""
     urls = project()["project"]["urls"]
