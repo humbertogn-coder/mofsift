@@ -44,6 +44,10 @@ What was run where: the core on Linux, Windows and macOS; every optional tool on
 | `dft` | nothing more | 0 | VASP and its POTCAR files, which are licensed and which mofsift neither installs nor ships | writing inputs and reading outputs, yes | yes |
 | `all` | `generate`, `zeo`, `xtb`, `ml`, `parquet` | | as above | yes | without `zeo` and `xtb` |
 
+**PORMAKE below 1.0.** Version 1.0.0 builds some nets on several cells, and mofsift then says that the formula differs from the
+sum of the building blocks. The extra asks for an earlier version. If you installed PORMAKE yourself:
+`python -m pip install "pormake>=0.2.3,<1"`.
+
 Not an extra: **MACE**. It needs mace-torch, a PyTorch that it supports, and a model file you choose; see
 [relax.md](relax.md#mace). mofsift downloads no weights unless the config says so.
 

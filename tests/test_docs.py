@@ -286,3 +286,18 @@ def test_the_numbers_of_the_qmof_evaluation_are_those_of_the_result_file():
         mae, coverage = result[split]["overall"]["mae"], result[split]["coverage"]["value"]
         assert f"{mae['value']:.3f} [{mae['ci_low']:.3f}, {mae['ci_high']:.3f}]" in line
         assert f"{100 * coverage:.1f} %" in line
+
+
+def test_the_table_of_ci_jobs_is_that_of_the_workflow():
+    """The workflow says which jobs there are and on what they run. The page names them, without a count."""
+    jobs = yaml.safe_load(_read(ROOT / ".github/workflows/ci.yml"))["jobs"]
+    page = _read(DOCS / "validation.md").split("\n## Tests\n")[1]
+    assert set(re.findall(r"^\| `([a-z]+)` \|", page, re.M)) == set(jobs)
+    matrix = jobs["tests"]["strategy"]["matrix"]
+    row = next(line for line in page.splitlines() if line.startswith("| `tests`"))
+    for version in matrix["python-version"]:
+        assert version in row
+    names = {"windows-latest": "Windows", "macos-latest": "macOS"}
+    assert all(names[extra["os"]] in row for extra in matrix["include"])
+    for text in (page, _read(DOCS / "releasing.md")):
+        assert not re.search(r"\b(\d+|six|seven|eight|nine|ten|eleven) (CI )?jobs\b", text)

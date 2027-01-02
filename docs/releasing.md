@@ -4,12 +4,12 @@ For maintainers. The version on `main` is a development version (`X.Y.Z.dev0`) b
 
 ## Before the first release (0.1.0)
 
-State on December 27, 2026. *Required* boxes belong to the release; *recommended* ones may stay open if the page
+State on December 30, 2026. *Required* boxes belong to the release; *recommended* ones may stay open if the page
 named says so.
 
 | | Item | Kind | State |
 |---|---|---|---|
-| ☑ | CI green on the merged branch (`730a5fa`): Linux, Windows, macOS, real tools, build | required | done; **repeat for the commit that is released** |
+| ☐ | [CI](https://github.com/humbertogn-coder/mofsift/actions/workflows/ci.yml?query=branch%3Amain) green on the very commit that is released, in every job of [validation.md](validation.md#tests) | required | look at that commit; an earlier green run does not count |
 | ☐ | Licence of the files in `scripts/pending_permission.txt`, or the curated archive for the deposit | required | the authors decide |
 | ☐ | Authors, order, spelling of the names, affiliations, ORCID in `CITATION.cff` and `.zenodo.json` | required | the authors confirm |
 | ☐ | A person outside the project follows [install.md](install.md) and [python.md](python.md) | recommended | nobody yet |
@@ -96,7 +96,8 @@ named says so.
 
 10. **PyPI** (below), then **go back to a development version**: `0.2.0.dev0` in the two places of step 4. Write the
     DOIs in `README.md` and `CITATION.cff`: the general one to cite the project, that of the version to repeat a
-    result. Update the website; the steps are in the README of its own repository.
+    result. Update the website; the steps are in the README of its own repository. It installs and cites one commit or
+    tag, and refuses to build when a part of it comes from another.
 
 ## PyPI
 
@@ -120,6 +121,21 @@ python -c "import mofsift; print(mofsift.__version__)"
 ```
 
 Only then change the install commands of the README and of [install.md](install.md) to the package index.
+
+## What may be distributed, and what waits for the authors
+
+`scripts/pending_permission.txt` names the files whose source no licence covers yet, and says for each what it holds. The
+folders behind them are `data/prerelaxed`, `data/xtb` and `runs` of the reference repository.
+
+| Where | What it holds of them | State |
+|---|---|---|
+| Wheel and sdist | none; a test and the `build` job look | may be distributed |
+| Curated archive (`scripts/build_deposit.py`) | none of the files. Four of its pages quote numbers from them: [benchmarks.md](benchmarks.md), [dft.md](dft.md), [magnetism.md](magnetism.md), [relaxation-value.md](relaxation-value.md) | the authors confirm the quoted numbers |
+| Snapshot of a tag, which GitHub offers and Zenodo would archive by itself | all of them | only after the authors name the three folders in the licence of the reference repository |
+| Website, page Benchmarks | numbers from two of them, `manifest.json` and `relaxation_value_mof45.json`; marked as a draft and kept from search engines | the authors read the page |
+
+Nobody but the authors changes this table's last column: not a licence, not an author, not `benchmarksReviewed` of the
+website.
 
 ## What a release must not contain
 

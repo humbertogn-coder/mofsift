@@ -19,14 +19,22 @@ an earlier state of the repository must know is in [docs/migration.md](docs/migr
 - A workflow that uploads the files of a GitHub release to PyPI, started by hand, without a stored token. Not in use.
 - CI: a job with scikit-learn, and the tests of the sdist run from the sdist.
 - The first example of the README is a test.
+- `tests/test_scenarios.py`: six complete uses, from one CIF file to the choice that a relaxation changes, with the
+  results that the website gives.
+- `examples/notebooks/first_screening.ipynb`: a first screening with the plain install; a test runs its cells.
+- Links to the website, its explorer and its recipes in the README, the package metadata and `CITATION.cff`.
 - The relaxation study gives a second interval, which resamples nodes and not frameworks.
 
 #### Changed
 - README and install page: a clone and a commit, not an index that holds no mofsift; three ways to start.
+- `docs/validation.md` and `docs/releasing.md` name the jobs of the continuous integration and link to its runs. They no
+  longer repeat a result of one day.
 - The sdist holds the source, the tests that need nothing else, and the examples. The documentation and the benchmark stay
   in the repository.
 
 #### Fixed
+- The extra `generate` asks for PORMAKE below 1.0. Version 1.0.0, published on December 31, 2026, builds some nets on several
+  cells, and every such structure failed the composition check.
 - `docs/relaxation-value.md` said that relaxing with CHGNet improves the limiting pore diameter. Between nodes the change
   cannot be told from zero, and it is worse for the Co4 clusters.
 - Pages that still said that Windows, macOS and the CHGNet job were never run.
